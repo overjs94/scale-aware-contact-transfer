@@ -6,8 +6,9 @@ from functools import lru_cache
 import casadi as ca
 import numpy as np
 
-TIMING_SEEDS = ('smooth', 'minimum_acceleration', 'ddp', 'fddp')
-SQP_QP = {'sqp-daqp': 'daqp', 'sqp-osqp': 'osqp', 'sqp-qrqp': 'qrqp'}
+TIMING_SEEDS = ('smooth', 'minimum_acceleration', 'ddp', 'fddp', 'csqp')
+SQP_QP = {'sqp-daqp': 'daqp', 'sqp-osqp': 'osqp', 'sqp-qrqp': 'qrqp',
+          'sqp-proxqp': 'proxqp'}
 NLP_BACKENDS = ('ipopt', 'snopt', *SQP_QP)
 EXPERIMENTAL_NLP_BACKENDS = ('fatrop',)
 
@@ -91,6 +92,9 @@ def sqp_options(settings):
                            eps_rel=settings.tolerance, max_iter=10000, polish=True)
     elif qp == 'qrqp':
         sub.update(print_header=verbose, print_iter=verbose, print_info=verbose)
+    elif qp == 'proxqp':
+        sub['proxqp'] = dict(verbose=verbose, eps_abs=settings.tolerance,
+                             eps_rel=settings.tolerance, max_iter=10000)
     else:
         sub['daqp'] = dict(primal_tol=settings.tolerance, dual_tol=settings.tolerance)
     return dict(expand=True, qpsol=qp, qpsol_options=sub, print_time=verbose,

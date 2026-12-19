@@ -62,7 +62,7 @@ def planning_manifest(problem, settings, steps):
     objects = task.object.bodies.values() if hasattr(task.object, 'bodies') else [task.object]
     package = Path(__file__).parent
     libraries = {}
-    for name in ('numpy', 'scipy', 'casadi', 'pin', 'clarabel', 'scs', 'mujoco'):
+    for name in ('numpy', 'scipy', 'casadi', 'pin', 'clarabel', 'scs', 'mujoco', 'crocoddyl', 'mim-solvers'):
         try:
             libraries[name] = version(name)
         except PackageNotFoundError:

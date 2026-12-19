@@ -10,11 +10,13 @@ from contact_transfer.path_seed import progress_seed
 from contact_transfer.full_scene import check_passive_objects
 
 
-@pytest.mark.parametrize('method',['smooth','minimum_acceleration','ddp','fddp'])
+@pytest.mark.parametrize('method',['smooth','minimum_acceleration','ddp','fddp','csqp'])
 @pytest.mark.parametrize('n,duration',[(2,.05),(7,4.2),(16,5.)])
 def test_timing_seeds_have_exact_endpoints_and_midpoint_dynamics(method,n,duration):
     if method in ('ddp','fddp'):
         pytest.importorskip('crocoddyl')
+    if method == 'csqp':
+        pytest.importorskip('mim_solvers')
     x,v = progress_seed(n,duration,method)
     assert np.all(np.diff(x) >= 0)
     np.testing.assert_array_equal(x[[0,-1]], [0.,1.])

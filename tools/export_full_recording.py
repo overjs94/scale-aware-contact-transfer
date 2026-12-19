@@ -51,15 +51,18 @@ def load_recorded_plan(root,task_id,variant='full',*,model_directory=None):
     return p,tuple(keys),tuple(rs),tuple(cs),report
 
 
-def export_recording(root,task_id,variant,web):
+def export_recording(root,task_id,variant,web,*,dataset_id=None,title=None):
+    import re
+    if dataset_id is not None and not re.fullmatch(r"[a-z0-9_]+",dataset_id):
+        raise ValueError("Expected a simple recording ID")
     root=Path(root);folder=root/task_id/variant;p,keys,rs,cs,report=load_recorded_plan(root,task_id,variant)
     # Playback needs the accepted phase schedule, not a second dense IK solve.
     from contact_transfer.full_execution import FullEpisode
     episode=FullEpisode(p,tuple(keys),tuple(rs),tuple(cs));trace=ExecutionTrace.load(folder/'native/execution.npz');scene=build_scene(p,folder/'native/export-scene-check.xml',timestep=trace.metadata['timestep'],contacts_enabled=variant!='contact_disabled')
     if hashlib.sha256(scene.path.read_bytes()).hexdigest()!=trace.metadata['scene_sha256']:raise RuntimeError('Current native scene differs from recorded physics')
     if abs(episode.duration-trace.time[-1])>trace.metadata['timestep']*1.1:raise RuntimeError('Recorded horizon differs from accepted schedule')
-    matrix=json.loads((root/task_id/'ablation-results.json').read_text())['variants'];data=export_full(episode,trace,report,scene,web,variant=variant,ablation_results=matrix);print(data['id'],report['execution_passed'],len(data['times']))
+    matrix=json.loads((root/task_id/'ablation-results.json').read_text())['variants'];data=export_full(episode,trace,report,scene,web,variant=variant,ablation_results=matrix,dataset_id=dataset_id,recording_metadata={'title':title} if title else None);print(data['id'],report['execution_passed'],len(data['times']))
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--task',choices=['panel','box','assembly'],required=True);parser.add_argument('--variant',default='full');parser.add_argument('--web',type=Path,default=Path('web'));args=parser.parse_args();export_recording(args.root,args.task,args.variant,args.web)
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--task',choices=['panel','box','assembly'],required=True);parser.add_argument('--variant',default='full');parser.add_argument('--web',type=Path,default=Path('web'));parser.add_argument('--dataset-id');parser.add_argument('--title');args=parser.parse_args();export_recording(args.root,args.task,args.variant,args.web,dataset_id=args.dataset_id,title=args.title)

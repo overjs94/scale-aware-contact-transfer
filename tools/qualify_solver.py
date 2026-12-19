@@ -8,6 +8,7 @@ from time import perf_counter, process_time
 import numpy as np
 
 from contact_transfer.full_pipeline import FullPlanner, scenario_solver_settings, source_solver_settings
+from contact_transfer.optimization import TIMING_SEEDS
 from contact_transfer.full_recording import load_key
 from contact_transfer.full_scenario import FullTask, FullProblem, polish_keyframe
 from contact_transfer.full_scene import build_scene
@@ -94,7 +95,7 @@ def main():
     parser.add_argument('--root',type=Path,default=Path('docs/validation/research_2026-11-24/plans'))
     parser.add_argument('--backend',default='ipopt')
     parser.add_argument('--index',type=int)
-    parser.add_argument('--seed',choices=('smooth','ddp','fddp','minimum_acceleration'),default='smooth')
+    parser.add_argument('--seed',choices=TIMING_SEEDS,default='smooth')
     parser.add_argument('--repeats',type=int,default=1)
     parser.add_argument('--cpu',type=float)
     parser.add_argument('--spral',action='store_true')

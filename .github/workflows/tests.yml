@@ -25,6 +25,19 @@ jobs:
       - run: python tools/benchmark_cito_solvers.py --repeats 1
       - run: contact-transfer demo-control franka_panda --seconds 1.4
       - run: python -m build
+  shooting:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev,simulation,conic,constrained-shooting]"
+      - run: python -c 'import crocoddyl, mim_solvers'
+      - run: python -m pytest -q tests/test_solver_review.py -k timing_seeds
   wheel:
     runs-on: ubuntu-latest
     steps:

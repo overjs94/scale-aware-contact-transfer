@@ -133,7 +133,16 @@ class FullTask:
     configuration: TaskConfiguration | None=None
     def __post_init__(self):
         if self.configuration is None:self.configuration=load_task_configuration(self.id)
-        for feature in self.features:feature.phase_modes.update(self.configuration.feature_phase_modes.get(feature.id,{}))
+        policy=self.configuration.allowed_contact_types
+        if set(policy)-{f.id for f in self.features}:
+            raise ValueError('Unknown contact group in allowed_contact_types')
+        self.features=deepcopy(self.features)
+        for feature in self.features:
+            feature.phase_modes.update(self.configuration.feature_phase_modes.get(feature.id,{}))
+            allowed=tuple(policy.get(feature.id,feature.allowed_types))
+            if not set(allowed).issubset(feature.allowed_types):
+                raise ValueError(f'No compatible physical interface for {feature.id}')
+            feature.allowed_types=allowed
     @classmethod
     def load(cls,id,directory,*,configuration=None):
         out=Path(directory);out.mkdir(parents=True,exist_ok=True);config=load_task_configuration(id,configuration)
@@ -150,7 +159,11 @@ class FullTask:
             keys[-1]['freeze_holding_posture']=True;keys[-2]['freeze_posture']=True;keys.insert(-1,dict(id='open_gripper',time=keys[-2]['time']+config.transition.opening_dwell_s,object_q=keys[-1]['object_q'].copy(),phase='released',retreat_m=0.,freeze_posture=True))
             return cls(id,c,c.panel,tuple(features),tuple(keys),tuple(arms),tuple(np.array(s['q_initial']) for s in c.data['arms']),c.path.parent/'gripper_arm.urdf',raw['source_to_target_scale'],posture_reference_rule=layout['posture_reference_rule'],posture_trust_radius_rad=layout['posture_trust_radius_rad'],configuration=config)
         if id=='box':
-            c=FreeCase.load('free_box_lid');features=[]
+            case=None
+            if config.object_case:
+                case=Path(__file__).with_name('scenarios')/'free_articulated'/(config.object_case+'.json')
+                if not case.is_file():raise ValueError('Unknown free box variant')
+            c=FreeCase.load('free_box_lid',path=case);features=[]
             for i,s in enumerate(c.data['arms']):
                 p=np.array(s['point_link']);n=-np.array(s['inward_link']);size=nearest_box(c.object,s['link_id'],p);surface=p.copy()
                 if s['kind']=='G':n=np.array([0.,-1. if i==0 else 1.,0.]);surface=p+n*(abs(n)@size/2)
@@ -304,7 +317,7 @@ class FullProblem:
         if task.configuration.source.site_file:
             from .grouped_source import fixture_path
             source_hash=(source_hash,file_digest(fixture_path(task.configuration.source.site_file)))
-        identity=content_identity(dict(configuration=task.configuration,source_settings=self.source_settings,source_file=source_hash,case=task.original.data,scale=task.scale,models=[model_manifest(o) for o in objects],features=[vars(f) for f in task.features],object_q=key['object_q'],enabled=self.refine_enabled,code={p.name:file_digest(p) for p in Path(__file__).parent.glob('*.py')}),namespace='source')
+        identity=content_identity(dict(configuration=task.configuration,source_settings=self.source_settings,conic_settings=getattr(self,"conic_settings",None),source_file=source_hash,case=task.original.data,scale=task.scale,models=[model_manifest(o) for o in objects],features=[vars(f) for f in task.features],object_q=key['object_q'],enabled=self.refine_enabled,code={p.name:file_digest(p) for p in Path(__file__).parent.glob('*.py')}),namespace='source')
         if not hasattr(task,'_source_cache'):task._source_cache={}
         if identity in task._source_cache:
             result=deepcopy(task._source_cache[identity]);result['record'].update(source_cache_hit=True,new_source_solver_executed=False);return result

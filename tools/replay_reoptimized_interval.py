@@ -10,6 +10,7 @@ from export_full_recording import load_recorded_plan
 from contact_transfer.full_assessment import assess
 from contact_transfer.full_execution import FullEpisode, run_full_episode
 from contact_transfer.full_pipeline import scenario_solver_settings
+from contact_transfer.optimization import TIMING_SEEDS
 from contact_transfer.full_recording import save_interval, write_json
 from contact_transfer.full_trajectory import solve_interval
 
@@ -19,7 +20,7 @@ def main():
     parser.add_argument('--root',type=Path,default=Path('docs/validation/research_2026-11-24/plans'))
     parser.add_argument('--task', choices=('panel','assembly','box'), default='panel')
     parser.add_argument('--index',type=int,default=1)
-    parser.add_argument('--seed',choices=('smooth','ddp','fddp','minimum_acceleration'),default='fddp')
+    parser.add_argument('--seed',choices=TIMING_SEEDS,default='fddp')
     parser.add_argument('--output',type=Path,required=True)
     args = parser.parse_args()
     out = args.output

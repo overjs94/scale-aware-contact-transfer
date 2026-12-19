@@ -1,5 +1,4 @@
 """Complete-task candidate search, accepted stage recording and controlled ablations."""
-from itertools import permutations
 from pathlib import Path
 from time import perf_counter
 import numpy as np
@@ -13,10 +12,10 @@ from .full_assessment import assess
 from .full_recording import fingerprint,save_key,load_key,save_interval,load_interval,write_json,archive_manifest_matches
 from .contracted import numerical_pose_ik
 from .optimization import SolverSettings,SolverUnavailableError,backend_available
-from .provenance import planning_manifest,stage_identity
+from .provenance import planning_manifest,stage_identity,content_identity,model_manifest
 from .configuration import task_configuration
 from .conic_backends import ConicSettings
-from .sequence import choose_sequence
+from .sequence import choose_sequence,injective_assignments
 
 
 ABLATIONS=('full','no_source_refinement','fixed_contact_types','no_target_robustness','fixed_path','no_arm_force_feedforward','contact_disabled','external_push')
@@ -41,6 +40,25 @@ def source_solver_settings(max_iterations=1000,backend='ipopt',*,expand=None):
     return SolverSettings(tolerance=1e-9,acceptance_tolerance=2e-8,max_iterations=max_iterations,backend=backend,options=options)
 
 
+def fixed_identity_report(selected):
+    """Restrict the reused plan to its actual deterministic baseline candidate."""
+    from copy import deepcopy
+    report = deepcopy(selected)
+    types, assignment = report['selected_types'], report['selected_assignment']
+    winner, = [c for c in report['accepted_candidates']
+               if c['types'] == types and c['assignment'] == assignment]
+    report.update(selection_executed=False, selection_search='identity_control',
+                  selection_method='Same hardware and assignment as selected full run',
+                  candidate_count=1, accepted_candidates=[winner], rejections=[], pruned_candidates=[],
+                  allowed_contact_types={name:[kind] for name,kind in zip(report['allowed_contact_types'],types)},
+                  screening=dict(unique_ik_requests=0,reused_ik_requests=0),
+                  planning_wall_time_s=None, stage_cache_counts=dict(cached=0,fresh=0),
+                  continuous_plan_reused=True, new_target_solver_executed=False,
+                  reuse_reason='The supplied fixed candidate is identical to the full winner',
+                  solver_timing_comparison_valid=False)
+    return report
+
+
 class FullPlanner:
     def __init__(self,task,directory,*,steps=16,max_steps=64,refine_source=True,settings=None,progress=print,keyframe_archive=None,interval_archive=None,conic_settings=None,source_settings=None):
         from .equation_contract import require_literal_task
@@ -49,6 +67,8 @@ class FullPlanner:
         self.max_steps=max_steps;self.interval_archive=None if interval_archive is None else Path(interval_archive);self.conic_settings=conic_settings or ConicSettings();self.source_settings=source_settings or source_solver_settings(backend=self.settings.backend)
         if not isinstance(steps,int) or steps<2 or max_steps<steps:raise ValueError('Require 2 <= steps <= max_steps')
         if not backend_available(self.settings.backend):raise SolverUnavailableError(f'Selected NLP solver {self.settings.backend} is unavailable')
+        self._ik_screen = {}
+        self._ik_hits = 0
     def current_identity(self,p):
         identity=self.identities[(p.types,p.assignment)]
         if fingerprint(p,self.settings,self.steps)!=identity:
@@ -57,7 +77,17 @@ class FullPlanner:
     def problem(self,types,assignment):
         index=(tuple(types),tuple(assignment))
         if index not in self.problems:
-            folder=self.directory/(''.join(types)+'_'+''.join(map(str,assignment)));p=FullProblem.create(self.task,folder,types,assignment,refine_source=self.refine_source,source_settings=self.source_settings,conic_settings=self.conic_settings);self.problems[index]=p;self.identities[index]=fingerprint(p,self.settings,self.steps);write_json(folder/'planning-manifest.json',planning_manifest(p,self.settings,self.steps));self.scenes[index]=build_scene(p,folder/'planning-scene.xml');self.preflight(p)
+            folder=self.directory/(''.join(types)+'_'+''.join(map(str,assignment)))
+            p=FullProblem.create(self.task,folder,types,assignment,refine_source=self.refine_source,
+                                 source_settings=self.source_settings,conic_settings=self.conic_settings)
+            identity=fingerprint(p,self.settings,self.steps)
+            write_json(folder/'planning-manifest.json',planning_manifest(p,self.settings,self.steps))
+            scene=build_scene(p,folder/'planning-scene.xml')
+            self.preflight(p)
+            # A failed screen must not become a successful cache hit on retry.
+            self.problems[index]=p
+            self.identities[index]=identity
+            self.scenes[index]=scene
         return self.problems[index]
     def preflight(self,p):
         """Local IK screening only: retain numerical rejection, no global infeasibility claim."""
@@ -77,8 +107,23 @@ class FullPlanner:
                 T=self.task.object.fk(key['object_q'],f.frame);goal=np.eye(4);goal[:3,3]=T[:3,3]+T[:3,:3]@f.surface
                 from .contacts import contact_basis
                 goal[:3,:3]=T[:3,:3]@(contact_basis(f.normal)@np.diag([1.,-1.,-1.]) if p.types[i]=='G' else Rotation.align_vectors(np.array([-f.normal]),np.array([f.tool_rotation[:,2]]))[0].as_matrix()@f.tool_rotation)
-                if p.types[i]=='P':point_pose_ik(r,frame,goal[:3,3],T[:3,:3]@f.normal,spec['q_initial'])
-                else:numerical_pose_ik(r,frame,goal,spec['q_initial'])
+                # Only this single-arm, fixed-seed IK call is separable.
+                # Never reuse a joint feasibility or geometry certificate here.
+                normal=T[:3,:3]@f.normal
+                token=content_identity([model_manifest(r),frame,p.types[i],goal,normal,
+                                        spec['q_initial']],namespace='ik-screen')
+                if token in self._ik_screen:
+                    self._ik_hits+=1
+                    error=self._ik_screen[token]
+                    if error is not None:raise RuntimeError(error)
+                    continue
+                try:
+                    if p.types[i]=='P':point_pose_ik(r,frame,goal[:3,3],normal,spec['q_initial'])
+                    else:numerical_pose_ik(r,frame,goal,spec['q_initial'])
+                except RuntimeError as exc:
+                    self._ik_screen[token]=str(exc)
+                    raise
+                self._ik_screen[token]=None
     def environment(self,p,k):
         q=np.r_[np.zeros(p.system.object_q.start),self.task.keyframes[k]['object_q']]
         return tuple(c for c in support_contacts(p,self.task.keyframes[k]['phase'],self.steps) if abs(numeric_contact(p,c,q)[0])<=2e-5 and support_patch_contains(p,c,q))
@@ -197,14 +242,20 @@ class FullPlanner:
         check=validate_interval(p,r,contacts)
         if not check['passed']:return None
         write_json(p.directory/f'interval{k}-archive.json',dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest(),original_formulation_identity=old_identity,sliding_norm_branch_absent=sticking_only,identical_friction_regularization=same_friction_model,mechanical_URDFs_byte_identical=True,current_independent=check));return r
-    def search(self,*,fixed=False,forced_types=None,forced_assignment=None):
+    def search(self,*,fixed=False,forced_types=None,forced_assignment=None,search='bounded'):
         start=perf_counter();given=tuple(forced_types or self.task.configuration.default_types)
         if fixed and (len(given)!=len(self.task.features) or any(kind not in f.allowed_types for kind,f in zip(given,self.task.features))):raise ValueError('Fixed baseline types must be explicitly configured and hardware compatible')
         if forced_types is not None:
             if len(given)!=len(self.task.features) or any(kind not in f.allowed_types for kind,f in zip(given,self.task.features)):raise ValueError('Counterfactual types must be hardware-compatible task candidates')
             fixed=True
         if forced_assignment is not None and sorted(forced_assignment)!=list(range(len(self.task.arms))):raise ValueError('Counterfactual assignment must be injective')
-        allowed=[(kind,) for kind in given] if fixed else [tuple(sorted(f.allowed_types)) for f in self.task.features];assignments=[tuple(forced_assignment)] if forced_assignment is not None else [(0,1,2)] if fixed else list(permutations(range(len(self.task.arms))));sequences=[tuple(a for _ in self.task.keyframes) for a in assignments]
+        allowed=[(kind,) for kind in given] if fixed else [tuple(sorted(f.allowed_types)) for f in self.task.features]
+        if len(allowed)!=len(self.task.arms):
+            raise ValueError('Full scene requires one modeled arm per contact group')
+        if forced_assignment is not None:assignments=[tuple(forced_assignment)]
+        elif fixed:assignments=[tuple(range(len(allowed)))]
+        else:assignments=injective_assignments(len(allowed),len(self.task.arms))
+        sequences=[tuple(a for _ in self.task.keyframes) for a in assignments]
         def key(k,types,assignment,previous):
             try:return self.keyframe(k,types,assignment,previous)
             except (RuntimeError,ValueError) as error:
@@ -213,9 +264,25 @@ class FullPlanner:
             try:return self.transition(k,left,right,types,assignments)
             except (RuntimeError,ValueError) as error:
                 self.ledger.append(dict(types=types,assignment=assignments[0],interval=k,accepted=False,reason=str(error)));write_json(self.directory/'candidate-ledger.json',self.ledger);raise RuntimeError(str(error)) from error
-        try:result=choose_sequence(allowed,sequences,key,transition,transition_cost_lower_bound=0.)
+        try:result=choose_sequence(allowed,sequences,key,transition,transition_cost_lower_bound=0.,search=search)
         finally:write_json(self.directory/'stage-timings.json',self.timings)
-        p=self.problem(result.best.types,result.best.assignments[0]);contacts=tuple(interval_contacts(p,k,left,len(r.dt)) for k,(left,r) in enumerate(zip(result.best.keyframes,result.best.transitions)));episode=FullEpisode(p,result.best.keyframes,result.best.transitions,contacts);report=dict(selection_executed=not fixed,selection_method='exhaustive configured hardware-compatible P/G and fixed-through-sequence injective assignment candidates',candidate_count=int(np.prod([len(a) for a in allowed]))*len(sequences),accepted_candidates=[dict(types=c.types,assignment=c.assignments[0],objective=c.objective) for c in result.candidates],rejections=result.failures,pruned_candidates=result.pruned,transition_cost_bound_scope='Nonnegative interval objective conditional on each realized keyframe sequence; not a global IK bound',selected_types=result.best.types,selected_assignment=result.best.assignments[0],objective=result.best.objective,objective_definition='sum keyframe geometry/posture minus robustness plus sum interval motion costs; no type penalty',planning_wall_time_s=perf_counter()-start,source_refinement_enabled=self.refine_source,source_certificates=[k.source for k in result.best.keyframes],target_keyframe_margins=[key.rho for key in episode.keyframes],target_methods=[getattr(key,'target_provenance',{}) for key in episode.keyframes],actual_interval_nodes=[len(r.dt) for r in episode.trajectories],solver_configuration={k:v for k,v in vars(self.settings).items() if k not in {'diagnostics_path','verbose'}},stage_cache_counts=dict(cached=sum(bool(t['cache_hit']) for t in self.timings),fresh=sum(not t['cache_hit'] for t in self.timings)),all_keyframes_optimized=True,all_intervals_cito_optimized=all(r.objective_mode=='motion_cost' for r in episode.trajectories),all_moving_object_intervals_cito_optimized=True,interval_methods=[r.objective_mode for r in episode.trajectories],keyframes=len(episode.keyframes),intervals=len(episode.trajectories),restricted_contact_candidates=True,sampled_geometry=True,continuous_certificate=False,configuration_update=[r.configuration_update for r in episode.trajectories],manuscript_literal_equations_passed=False,extension='free articulated object' if self.task.id=='box' else 'two independent floating bodies and equal/opposite inter-object contacts' if self.task.id=='assembly' else None,full_paper_pipeline_executed=False)
+        p=self.problem(result.best.types,result.best.assignments[0])
+        contacts=tuple(interval_contacts(p,k,left,len(r.dt)) for k,(left,r) in enumerate(zip(result.best.keyframes,result.best.transitions)))
+        episode=FullEpisode(p,result.best.keyframes,result.best.transitions,contacts)
+        report=dict(selection_executed=not fixed,candidate_count=int(np.prod([len(a) for a in allowed]))*len(sequences),rejections=result.failures,pruned_candidates=result.pruned,transition_cost_bound_scope='Nonnegative interval objective conditional on each realized keyframe sequence; not a global IK bound',selected_types=result.best.types,selected_assignment=result.best.assignments[0],objective=result.best.objective,objective_definition='sum keyframe geometry/posture minus robustness plus sum interval motion costs; no type penalty',planning_wall_time_s=perf_counter()-start,source_refinement_enabled=self.refine_source,source_certificates=[k.source for k in result.best.keyframes],target_keyframe_margins=[key.rho for key in episode.keyframes],target_methods=[getattr(key,'target_provenance',{}) for key in episode.keyframes],actual_interval_nodes=[len(r.dt) for r in episode.trajectories],solver_configuration={k:v for k,v in vars(self.settings).items() if k not in {'diagnostics_path','verbose'}},stage_cache_counts=dict(cached=sum(bool(t['cache_hit']) for t in self.timings),fresh=sum(not t['cache_hit'] for t in self.timings)),all_keyframes_optimized=True,all_intervals_cito_optimized=all(r.objective_mode=='motion_cost' for r in episode.trajectories),all_moving_object_intervals_cito_optimized=all(
+                        r.objective_mode=='motion_cost' or np.allclose(
+                            r.q[:,p.system.object_q],r.q[0,p.system.object_q],atol=2e-5,rtol=0)
+                        for r in episode.trajectories),interval_methods=[r.objective_mode for r in episode.trajectories],keyframes=len(episode.keyframes),intervals=len(episode.trajectories),restricted_contact_candidates=True,sampled_geometry=True,continuous_certificate=False,configuration_update=[r.configuration_update for r in episode.trajectories],manuscript_literal_equations_passed=False,extension='free articulated object' if self.task.id=='box' else 'two independent floating bodies and equal/opposite inter-object contacts' if self.task.id=='assembly' else None,full_paper_pipeline_executed=False,selection_search=search,
+                      selection_method='Finite contact-type and injective assignment search with fixed hardware across keyframes',
+                      allowed_contact_types={f.id:list(opts) for f,opts in zip(self.task.features,allowed)},
+                      screening=dict(unique_ik_requests=len(self._ik_screen),reused_ik_requests=self._ik_hits),
+                      globally_optimal=False,
+                      accepted_candidates=[dict(types=c.types,assignment=c.assignments[0],
+                          keyframe_costs=[x.objective for x in c.keyframes],
+                          transition_costs=[x.objective for x in c.transitions],
+                          objective=c.objective) for c in result.candidates])
+        if report['candidate_count']!=len(result.candidates)+len(result.failures)+len(result.pruned):
+            raise RuntimeError('Incomplete discrete search accounting')
         from .equation_contract import audit_episode
         contract=audit_episode(episode);report.update(equation_contract=contract,manuscript_literal_equations_passed=contract['manuscript_literal_equations_passed'],full_paper_pipeline_executed=contract['full_paper_pipeline_executed'],source_solver_configuration={k:v for k,v in vars(self.source_settings).items() if k not in {'diagnostics_path','verbose'}})
         if self.task.configuration.formulation_mode=='manuscript_literal' and not contract['manuscript_literal_equations_passed']:
@@ -226,7 +293,7 @@ class FullPlanner:
         write_json(self.directory/'selection.json',report);return episode,report
 
 
-def run_task(task_id,directory,*,variants=ABLATIONS,steps=16,max_steps=64,settings=None,progress=print,web_directory=None,keyframe_archive=None,interval_archive=None,accepted_full=None,configuration=None,conic_settings=None,source_settings=None):
+def run_task(task_id,directory,*,variants=ABLATIONS,steps=16,max_steps=64,settings=None,progress=print,web_directory=None,keyframe_archive=None,interval_archive=None,accepted_full=None,configuration=None,conic_settings=None,source_settings=None,selection_search='bounded'):
     out=Path(directory);task=FullTask.load(task_id,out/'task',configuration=configuration);write_json(out/'resolved-task-configuration.json',task.configuration.to_dict());results={};full_episode,full_selection=(None,None) if accepted_full is None else accepted_full;recordings=[]
     if accepted_full is not None and (out/'ablation-results.json').exists():results=__import__('json').loads((out/'ablation-results.json').read_text())['variants']
     for variant in variants:
@@ -248,8 +315,9 @@ def run_task(task_id,directory,*,variants=ABLATIONS,steps=16,max_steps=64,settin
                     if identical:
                         episode=FullEpisode(other,full_episode.keyframes,full_episode.trajectories,full_episode.contacts_by_interval);selection=deepcopy(full_selection);selection.update(source_refinement_enabled=False,source_certificates=new_sources,continuous_plan_reused=True,reuse_reason='Identical transferred geometric priors at every keyframe; source forces are never transferred',new_target_solver_executed=False,solver_timing_comparison_valid=False);reused=True
                 if full_episode is not None and variant=='fixed_contact_types' and tuple(full_episode.problem.types)==tuple(task.configuration.default_types) and tuple(full_episode.problem.assignment)==tuple(range(len(task.features))):
-                    from copy import deepcopy
-                    episode=full_episode;selection=deepcopy(full_selection);selection.update(selection_executed=False,candidate_count=1,accepted_candidates=[dict(types=episode.problem.types,assignment=(0,1,2),objective=selection['objective'])],continuous_plan_reused=True,reuse_reason='The supplied fixed candidate is the same continuous problem as the selected full candidate',new_target_solver_executed=False,solver_timing_comparison_valid=False);reused=True
+                    episode=full_episode
+                    selection=fixed_identity_report(full_selection)
+                    reused=True
                 if variant=='fixed_contact_types':
                     # Fixing the discrete candidate set does not change an
                     # individual candidate's continuous problem. Reuse only
@@ -264,7 +332,7 @@ def run_task(task_id,directory,*,variants=ABLATIONS,steps=16,max_steps=64,settin
                     if variant in {'no_target_robustness','no_source_refinement'} and full_episode is not None:
                         episode,selection=planner.search(forced_types=full_episode.problem.types,forced_assignment=full_episode.problem.assignment)
                         selection.update(controlled_candidate_fixed_to_full=True,only_ablation=variant)
-                    else:episode,selection=planner.search(fixed=variant=='fixed_contact_types')
+                    else:episode,selection=planner.search(fixed=variant=='fixed_contact_types',search=selection_search)
                 if reused:write_json(folder/'plan-origin.json',dict(planning_directory=str(full_episode.problem.directory),independent_native_validation_required=True,reason=selection['reuse_reason']))
                 if variant=='full':full_episode,full_selection=episode,selection
             else:

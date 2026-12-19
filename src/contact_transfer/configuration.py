@@ -96,8 +96,19 @@ class TaskConfiguration:
     feature_phase_modes: dict = field(default_factory=dict)
     default_types: tuple = ()
     schema_version: int = 1
+    object_case: str | None = None
+    allowed_contact_types: dict = field(default_factory=dict)
 
     def __post_init__(self):
+        if not isinstance(self.allowed_contact_types, dict) or any(
+                not isinstance(opts, (list,tuple)) or not opts
+                or any(kind not in ('P','G') for kind in opts) or len(set(opts)) != len(opts)
+                for opts in self.allowed_contact_types.values()):
+            raise ValueError('Provide a nonempty list of distinct P/G alternatives per group')
+        if self.object_case is not None:
+            if (not isinstance(self.object_case,str) or not self.object_case
+                    or not self.object_case.replace('_','').isalnum()):
+                raise ValueError('Expected a packaged object case name')
         s, t, e, d = self.source, self.transition, self.execution, self.disturbance
         target=self.target
         if self.formulation_mode not in {'declared_extension','manuscript_literal'}:
@@ -199,7 +210,10 @@ def load_task_configuration(task_id, override=None):
     data = _merge(profiles['defaults'], data)
     if override is not None:
         data = _merge(data, json.loads(Path(override).read_text()) if isinstance(override, (str, Path)) else override)
-    return configuration_from_dict(data)
+    config = configuration_from_dict(data)
+    if config.object_case is not None and task_id != 'box':
+        raise ValueError('Only the free box adapter supports packaged object variants')
+    return config
 
 
 def task_configuration(task):

@@ -67,6 +67,19 @@ def verify_vertex_witnesses(maps,load,caps,rho,reactions,tolerance=2e-6):
         vertices_checked=len(load.vertices),mechanics='native Pinocchio point maps and unscaled NumPy circular-cone checks')
 
 
+def equilibrium_row_scale(load):
+    """Scale equalities only, keeping the physical right hand side intact.
+
+    A nominal moment from two cancelling masses may have a round-off remnant.
+    Treat such a row like an unloaded row instead of dividing by ~1e-19.
+    """
+    demand = np.maximum(np.abs(load.nominal), np.linalg.norm(load.E @ load.D, axis=1))
+    if demand.ndim != 1 or not np.all(np.isfinite(demand)):
+        raise ValueError('Expected one finite scale per equilibrium equation')
+    resolved = demand > 64 * np.finfo(float).eps * demand.max(initial=0.)
+    return np.where(resolved, demand, demand[resolved].min() if resolved.any() else 1.)
+
+
 def refine_functional_groups(obj,q,load,features,*,scale,policy,enabled,
                              settings=None,conic_settings=None):
     from .generalized_load import link_reaction_map
@@ -120,8 +133,7 @@ def refine_functional_groups(obj,q,load,features,*,scale,policy,enabled,
             patches.append(SurfacePatch(ca.Function('site_p',[u],[position]),ca.Function('site_R',[u],[contact_basis(n)]),-half,half,np.zeros(d)))
             caps.append(Capability(mu=policy.mu,normal_max=bound));labels.append(index);frames.append(frame);limits.append(bound)
             maps.append(link_reaction_map(symbolic,q,frame))
-    row_scale=np.maximum(abs(np.asarray(load.nominal)),np.linalg.norm(np.asarray(load.E)@np.asarray(load.D),axis=1))
-    row_scale=np.where(row_scale>0,row_scale,np.min(row_scale[row_scale>0]))
+    row_scale=equilibrium_row_scale(load)
     p0=[np.asarray(p.position(p.initial)).ravel() for p in patches];R0=[np.asarray(p.rotation(p.initial)) for p in patches]
     initial=fixed_generalized_margin([native_map(obj,q,f,p,R) for f,p,R in zip(frames,p0,R0)],load,caps,solver_settings=conic_settings)
     warm=None
@@ -145,7 +157,7 @@ def refine_functional_groups(obj,q,load,features,*,scale,policy,enabled,
             source_model='functional_group_sites',source_model_extension=True,
             source_refinement_enabled=enabled,source_contact_positions_optimized=enabled,
             source_status='positive_margin',source_certificate=True,source_rho=result.rho,
-            source_nlp_primal_residual=result.primal_residual,
+            source_nlp_primal_residual=result.primal_residual,source_equilibrium_scale=row_scale.tolist(),
             source_group_ids=ids,source_group_count=len(groups),source_site_count=len(patches),
             source_coordinate_groups=labels,source_anchor_indices=anchors,
             source_positions_before_m=[np.asarray(p.position(p.initial)).ravel().tolist() for p in patches],

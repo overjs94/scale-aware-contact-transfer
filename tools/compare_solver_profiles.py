@@ -16,6 +16,7 @@ import numpy as np
 
 from qualify_solver import prepare
 from evaluation_summary import summarize
+from contact_transfer.optimization import TIMING_SEEDS
 
 
 def compare(args):
@@ -27,7 +28,7 @@ def compare(args):
         for profile in profiles:
             expand = profile in ("expand", "expand-spral")
             spral = profile in ("spral", "expand-spral")
-            seed = profile if profile in ("ddp", "fddp", "minimum_acceleration") else "smooth"
+            seed = profile if profile in TIMING_SEEDS else "smooth"
             if args.stage != "cito" and seed != "smooth":
                 raise ValueError("Shooting seeds apply to CITO only")
             options = argparse.Namespace(
@@ -36,8 +37,10 @@ def compare(args):
             configs.append(options)
             stages.append(prepare(options, Path(tmp) / profile))
         versions = {p: version(p) for p in ["numpy", "scipy", "casadi", "mujoco", "pin"]}
-        if any(m in profiles for m in ("ddp", "fddp")):
+        if any(m in profiles for m in ("ddp", "fddp", "csqp")):
             versions["crocoddyl"] = version("crocoddyl")
+        if "csqp" in profiles:
+            versions["mim-solvers"] = version("mim-solvers")
         data = dict(
             versions=versions,
             task=args.task,
@@ -95,7 +98,7 @@ if __name__ == "__main__":
         "--profiles",
         nargs="+",
         required=True,
-        choices=("base", "expand", "spral", "expand-spral", "ddp", "fddp", "minimum_acceleration"),
+        choices=("base", "expand", "spral", "expand-spral", *TIMING_SEEDS[1:]),
     )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

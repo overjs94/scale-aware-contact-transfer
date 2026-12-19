@@ -5,6 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 from contact_transfer.full_pipeline import ABLATIONS,run_task,scenario_solver_settings,source_solver_settings
 from contact_transfer.optimization import NLP_BACKENDS, TIMING_SEEDS
+from contact_transfer.sequence import SEARCH_METHODS
 from contact_transfer.conic_backends import CONIC_BACKENDS,ConicSettings
 
 
@@ -26,6 +27,7 @@ def main():
     parser.add_argument('--source-expand',action=argparse.BooleanOptionalAction,
                         help='Expand only the source graph to SX (default on for IPOPT)')
     parser.add_argument('--interval-seed',choices=TIMING_SEEDS,default='smooth')
+    parser.add_argument('--selection-search',choices=SEARCH_METHODS,default='bounded')
     parser.add_argument('--conic-solver',choices=CONIC_BACKENDS,default='clarabel')
     parser.add_argument('--configuration',type=Path,help='Validated JSON task-policy overrides; resolved values recorded with every run')
     args=parser.parse_args();settings=scenario_solver_settings(args.iterations,args.verbose,args.solver_cpu_seconds,args.solver);passed=True
@@ -33,7 +35,7 @@ def main():
     source = source_solver_settings(backend=args.source_solver or args.solver,
                                     expand=args.source_expand)
     for task in args.tasks:
-        result=run_task(task,args.output/task,variants=args.variants,steps=args.steps,max_steps=args.max_steps,settings=settings,web_directory=args.web,keyframe_archive=args.keyframe_archive,interval_archive=args.interval_archive,configuration=args.configuration,source_settings=source,conic_settings=ConicSettings(backend=args.conic_solver));passed=passed and all(r['execution_passed'] for v,r in result.items() if v=='full');print(task,{v:r['execution_passed'] for v,r in result.items()},flush=True)
+        result=run_task(task,args.output/task,variants=args.variants,selection_search=args.selection_search,steps=args.steps,max_steps=args.max_steps,settings=settings,web_directory=args.web,keyframe_archive=args.keyframe_archive,interval_archive=args.interval_archive,configuration=args.configuration,source_settings=source,conic_settings=ConicSettings(backend=args.conic_solver));passed=passed and all(r['execution_passed'] for v,r in result.items() if v=='full');print(task,{v:r['execution_passed'] for v,r in result.items()},flush=True)
     return 0 if passed else 1
 
 
