@@ -109,5 +109,48 @@ def generate(root=ROOT):
         path.write_text(json.dumps(content, indent=2) + "\n")
 
 
+def verify_snapshot(generated, reference=ROOT):
+    """Keep the recorded URDF byte-stable across BLAS implementations.
+
+    A symmetric mass sum can be exactly zero or differ by ~1e-18 m.
+    Permit only floating-point noise on COM and inertia. All geometry,
+    non-numeric attributes, masses, source sites and task settings must match.
+    """
+    for rel in ("free_articulated/clamshell.json", "certified_sources/clamshell.json"):
+        if (generated / rel).read_bytes() != (reference / rel).read_bytes():
+            raise ValueError(f"Changed scenario data in {rel}")
+    model = "free_articulated/clamshell.urdf"
+    actual, expected = (ET.parse(root / model) for root in (generated, reference))
+    for element, fields in [
+        ("origin", ["xyz"]),
+        ("inertia", ["ixx", "ixy", "ixz", "iyy", "iyz", "izz"]),
+    ]:
+        path = f"link/inertial/{element}"
+        for a, b in zip(actual.findall(path), expected.findall(path), strict=True):
+            for field in fields:
+                x, y = (np.array(node.attrib[field].split(), dtype=float) for node in (a, b))
+                if (
+                    x.shape != y.shape
+                    or not np.isfinite(x).all()
+                    or not np.allclose(x, y, rtol=0, atol=5e-16)
+                ):
+                    raise ValueError(f"Changed inertial field {element}.{field}")
+                a.set(field, b.attrib[field])
+    if ET.tostring(actual.getroot()) != ET.tostring(expected.getroot()):
+        raise ValueError("Changed URDF structure, geometry or non-inertial data")
+
+
 if __name__ == "__main__":
-    generate()
+    import argparse
+    from tempfile import TemporaryDirectory
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check", action="store_true", help="Verify without changing the recorded URDF"
+    )
+    if parser.parse_args().check:
+        with TemporaryDirectory() as tmp:
+            generate(Path(tmp))
+            verify_snapshot(Path(tmp))
+    else:
+        generate()

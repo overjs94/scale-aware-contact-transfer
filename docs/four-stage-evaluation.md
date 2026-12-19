@@ -140,7 +140,7 @@ python tools/fetch_panda_meshes.py
 python tools/fetch_robotiq_assets.py
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 
-python tools/build_clamshell.py
+python tools/build_clamshell.py --check
 python tools/run_full_scenarios.py --tasks box --variants full \
   --configuration configs/clamshell.json --output outputs/box-study
 python tools/ablate_native_contacts.py --root outputs/box-study \

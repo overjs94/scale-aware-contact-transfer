@@ -13,7 +13,7 @@ from contact_transfer.configuration import TaskConfiguration
 from contact_transfer.full_scenario import FullTask
 from contact_transfer.grouped_source import equilibrium_row_scale
 from contact_transfer.sequence import SEARCH_METHODS, choose_sequence
-from tools.build_clamshell import ROOT, generate
+from tools.build_clamshell import generate, verify_snapshot
 
 
 def test_discrete_search_matches_enumeration_with_local_rejections():
@@ -134,12 +134,7 @@ def test_equilibrium_normalization_does_not_modify_physical_load():
 
 def test_clamshell_reproducible_closed_and_open(tmp_path):
     generate(tmp_path)
-    for rel in [
-        "free_articulated/clamshell.urdf",
-        "free_articulated/clamshell.json",
-        "certified_sources/clamshell.json",
-    ]:
-        assert (ROOT / rel).read_bytes() == (tmp_path / rel).read_bytes()
+    verify_snapshot(tmp_path)
     t = FullTask.load("box", tmp_path / "task", configuration="configs/clamshell.json")
     assert t.object.floating_base
     assert t.object.path.name == "clamshell.urdf"
@@ -283,3 +278,26 @@ def test_deposited_evaluation_matches_independent_records(monkeypatch):
             assert case["clarabel_passed"] == case["scs_passed"]
             if case["clarabel_passed"]:
                 assert case["clarabel"] == pytest.approx(case["scs"], abs=1e-5)
+
+
+def test_snapshot_only_allows_roundoff_in_inertial_terms(tmp_path):
+    generate(tmp_path)
+    path = tmp_path / "free_articulated/clamshell.urdf"
+    tree = ET.parse(path)
+    origin = tree.find("link/inertial/origin")
+    coordinates = origin.get("xyz").split()
+    coordinates[1] = "0"
+    origin.set("xyz", " ".join(coordinates))
+    tree.write(path, encoding="utf-8", xml_declaration=True)
+    verify_snapshot(tmp_path)
+    coordinates[1] = "1e-9"
+    origin.set("xyz", " ".join(coordinates))
+    tree.write(path, encoding="utf-8", xml_declaration=True)
+    with pytest.raises(ValueError, match="inertial field"):
+        verify_snapshot(tmp_path)
+    generate(tmp_path)
+    tree = ET.parse(path)
+    tree.find("link/collision/geometry/box").set("size", "0.5 0.32 0.017")
+    tree.write(path, encoding="utf-8", xml_declaration=True)
+    with pytest.raises(ValueError, match="geometry"):
+        verify_snapshot(tmp_path)
