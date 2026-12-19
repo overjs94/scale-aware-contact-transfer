@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102d31">
+  <title>Evaluation · Functional Contact Transfer</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+  <header><nav class="wrap" aria-label="Study">
+    <a href="../" class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20 13 5 22 20Z"/><circle cx="13" cy="15" r="4"/></g>
+      <g fill="#7ff2cf"><circle cx="13" cy="5" r="3"/><circle cx="4" cy="20" r="3"/><circle cx="22" cy="20" r="3"/></g>
+    </svg>Functional Contact Transfer</a>
+    <div><a href="#solvers">Solvers</a><a href="#physics">Physics</a><a href="../">Replay library</a></div>
+  </nav></header>
+  <main class="wrap">
+    <div class="intro"><div><p class="tag">Research supplement &nbsp; / &nbsp; Multi-arm manipulation</p>
+      <h1>Evaluation</h1></div>
+      <div id="tasks" role="group" aria-label="Task">
+        <button data-task="panel">Panel</button><button data-task="box">Box</button><button data-task="assembly">Assembly</button>
+      </div>
+    </div>
+    <p id="status" role="status">Loading measured frames and solver reports…</p>
+    <section class="hero" aria-label="Recorded task frames" hidden>
+      <figure>
+        <a id="full" target="_blank" rel="noopener"><img id="photo" width="1600" height="900" alt=""></a>
+        <figcaption><span id="stamp"></span><a id="metadata">Frame metadata</a></figcaption>
+      </figure>
+      <article>
+        <p class="tag" id="number"></p>
+        <h2 id="taskTitle"></h2><p id="description"></p>
+        <div id="roles"></div>
+        <div id="frames" role="group" aria-label="Measured keyframes"></div>
+        <a class="action" id="replay">Open interactive replay <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 15 15 3M4 3h11v11"/></svg></a>
+      </article>
+    </section>
+    <p class="caption">These offline Blender Cycles images use the archived MuJoCo joint and object states, URDF visuals and the simulated fixtures. The work surface and lighting are for display. Select the image for full resolution. The interactive viewer uses WebGL.</p>
+    <section id="solvers" class="section">
+      <p class="tag">01 &nbsp; / &nbsp; Optimization</p>
+      <h2>Where did solve time change?</h2>
+      <p>Each comparison uses the same supplied contacts, selected tools, endpoints and feasibility checks within a stage. Bars show median wall time in seconds. Each row uses its own scale.</p>
+      <div id="timings"></div>
+      <div class="notes">
+        <div><h3>Source refinement · III-B</h3><p>CasADi expands the symbolic graph to scalar operations before calling IPOPT. This is now the default for source refinement. The same change slowed the tested target pose and force solve in III-C.</p></div>
+        <div><h3>Interval optimization · IV</h3><p>Crocoddyl FDDP and minimum acceleration initialize path timing. IPOPT still solves the coupled contact-implicit problem on 16 steps. These two intervals maintain the same contacts. They do not test regrasping or online MPC.</p></div>
+      </div>
+      <details><summary>Comparison protocol and rejected solvers</summary>
+        <p>Single-thread runs alternate or rotate profile order on a shared CPU. Repetitions use identical inputs, so the counts measure numerical repeatability. The speed ratio is reported only for complete, passing pairs whose margin or objective matches within relative tolerance 10⁻⁶ or absolute tolerance 10⁻⁸. This reporting filter is separate from physical feasibility. Expand each row for ranges and metrics.</p>
+        <p>SPRAL changes the sparse linear solve within IPOPT. In separate qualification runs, SQP with DAQP or OSQP failed the source check. SQP with OSQP reached a 150 s wall limit on the moving lift interval. The timed comparisons exclude rejected candidates and simulation time.</p>
+      </details>
+    </section>
+    <section class="section" id="physics">
+      <p class="tag">02 &nbsp; / &nbsp; Physical execution</p>
+      <h2>Did the panel stay supported?</h2>
+      <p>Each row represents one 30.581 s MuJoCo replay. The three modified plans each replace one interval of the archived panel plan. The other intervals and keyframes are revalidated. Tracking error is measured against the corresponding reference.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Timing seed</th><th>Interval</th><th>Peak error</th><th>Final error</th><th>Jig load</th><th>Result</th></tr></thead>
+        <tbody id="panelResults"></tbody>
+      </table></div>
+      <div class="notes">
+        <div><h3>Grasp mechanics</h3><p>Finger forces and friction hold a passive object. The modified panel runs use no object actuator, weld or prescribed object pose. The gripper has internal linkage constraints. All tasks begin with established contacts.</p></div>
+        <div><h3>Contact removal control</h3><p id="grasp"></p></div>
+      </div>
+    </section>
+    <section class="section">
+      <p class="tag">03 &nbsp; / &nbsp; Scope</p>
+      <h2>Source contact feasibility</h2>
+      <p>Counts cover every source keyframe with the new IPOPT settings. In the box and assembly studies, 19 physical sites are grouped into three functional contacts. The original one-point-per-group condition is retained below.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Task</th><th>Three representative points</th><th>Grouped sites</th></tr></thead>
+        <tbody id="sourceResults"></tbody>
+      </table></div>
+      <p class="caption">Inputs are synthetic contracted contacts. These results do not establish learned contraction accuracy, continuous collision freedom, hardware performance or full-pipeline generalization to other embodiments.</p>
+      <footer><a href="./evidence.json">Trial data (JSON)</a>
+        <a href="https://github.com/overjs94/scale-aware-contact-transfer/blob/feat/conic-contact-validation/docs/evaluation-suite.md">Reproduction guide</a>
+        <a href="https://github.com/overjs94/scale-aware-contact-transfer/blob/feat/conic-contact-validation/docs/solver-review.md">Solver equations</a>
+        <a href="../robustness-comparison.html?study=current">Disturbance study</a>
+      </footer>
+    </section>
+  </main>
+  <script type="module" src="study.js"></script>
+</body>
+</html>

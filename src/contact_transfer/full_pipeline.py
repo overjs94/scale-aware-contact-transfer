@@ -31,10 +31,12 @@ def scenario_solver_settings(max_iterations=1000,verbose=False,solver_cpu_second
     return SolverSettings(tolerance=1e-6,max_iterations=max_iterations,verbose=verbose,options={'expand':False,'ipopt.max_cpu_time':float(solver_cpu_seconds),'ipopt.mu_strategy':'adaptive','ipopt.mu_init':1e-5,'ipopt.bound_push':1e-8,'ipopt.bound_frac':1e-8,'ipopt.slack_bound_push':1e-8,'ipopt.slack_bound_frac':1e-8,'ipopt.acceptable_tol':1e-4,'ipopt.acceptable_constr_viol_tol':1e-6,'ipopt.acceptable_compl_inf_tol':1e-4,'ipopt.acceptable_dual_inf_tol':1e-3,'ipopt.acceptable_obj_change_tol':1e-6,'ipopt.acceptable_iter':8})
 
 
-def source_solver_settings(max_iterations=1000,backend='ipopt'):
+def source_solver_settings(max_iterations=1000,backend='ipopt',*,expand=None):
     # Small source moments need stricter cone feasibility than a trajectory's
     # global KKT acceptable-stop profile. Physical validation remains unscaled.
-    options={'expand':False}
+    # SX expansion is qualified only on the source IPOPT problem. Keep MX
+    # for the much larger joint-pose and contact-implicit trajectory graphs.
+    options={'expand':backend=='ipopt' if expand is None else expand}
     if backend=='ipopt':options.update({'ipopt.constr_viol_tol':1e-10,'ipopt.compl_inf_tol':1e-9,'ipopt.acceptable_iter':0,'ipopt.max_cpu_time':180.})
     return SolverSettings(tolerance=1e-9,acceptance_tolerance=2e-8,max_iterations=max_iterations,backend=backend,options=options)
 

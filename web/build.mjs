@@ -11,6 +11,7 @@ await build({
 await build({entryPoints:[new URL('src/comparison.js',here).pathname],bundle:true,minify:true,format:'esm',outfile:new URL('dist/comparison.js',here).pathname});
 for (const file of ["index.html", "style.css", "robustness-comparison.html", "comparison.css"])
   await cp(new URL("src/" + file, here), new URL("dist/" + file, here));
+await cp(new URL("src/evaluation", here), new URL("dist/evaluation", here), { recursive: true });
 await cp(new URL("data", here), new URL("dist/data", here), { recursive: true });
 await cp(new URL("models", here), new URL("dist/models", here), { recursive: true });
 await cp(new URL("node_modules/three/LICENSE", here), new URL("dist/THREE-LICENSE.txt", here));

@@ -1,5 +1,13 @@
 # Scale-aware contact transfer
 
+**[Evaluation & Cycles renders](https://overjs94.github.io/Contact_contraction/evaluation/)** · [재현 절차와 검증 범위](docs/evaluation-suite.md) · [그리퍼 물리와 솔버 수식](docs/solver-review.md)
+
+패널·박스·가구 조립의 MuJoCo 측정 상태를 URDF 시각 형상으로 렌더링했습니다.
+III-B의 IPOPT 경로에만 CasADi SX 전개를 기본 적용했습니다. 이전 설정은
+`--no-source-expand`로 재현할 수 있습니다. IV의 Crocoddyl FDDP는 선택 가능한
+경로 시간 초기화 기법이며 최종 접촉 궤적은 기존 동역학 제약과 함께 풉니다.
+단계별 계산시간, 미통과 조건, 패널 물리 재실행을 별도로 보고합니다.
+
 URDF 기반 동역학·기구학과 논문의 Sec. III-B–IV를 위한 연구용 Python 패키지입니다.
 로봇별 System_Param의 질량·관성·축·링크 길이를 재작성하지 않고 URDF에서 읽습니다.
 

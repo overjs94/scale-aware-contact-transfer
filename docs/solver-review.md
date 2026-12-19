@@ -1,5 +1,7 @@
 # 그리퍼 파지와 최적화 성능 검토
 
+> 이 문서는 첫 비교 당시의 설정과 결과입니다. [후속 검증](evaluation-suite.md)에서 III-B IPOPT의 SX 전개를 기본 적용하고, 최소 가속도 초기화의 인양 구간 및 FDDP 초기화의 재배향 구간을 각각 교체해 전체 동작을 실행했습니다. [측정 장면과 비교표](https://overjs94.github.io/Contact_contraction/evaluation/)에서 확인할 수 있습니다.
+
 [기준 연구 코드 9f42d93](https://github.com/overjs94/scale-aware-contact-transfer/tree/9f42d939c031835cecb5735c0a935d27bb62f29f)에서 시작했다. 입력은 `docs/validation/research_2026-11-24/plans`의 full 설정과 선택된 접촉 조합이다. 공개 뷰어는 기록된 상태를 재생한다. 이 검증은 Python 연구 패키지에서 실행했으며 다른 브랜치, 실제 하드웨어, 학습 네트워크의 성능을 보증하지 않는다.
 
 ## 무엇이 물체를 붙잡는가

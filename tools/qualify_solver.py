@@ -24,7 +24,8 @@ def prepare(args, work):
     manifest = json.loads((archive/'planning-manifest.json').read_text())
     task = FullTask.load(args.task, work/'task', configuration=manifest['configuration'])
     backend = args.backend if args.stage == 'source' else 'ipopt'
-    source = source_solver_settings(backend=backend)
+    # Freeze the benchmark baseline, even when the production default changes.
+    source = source_solver_settings(backend=backend, expand=False)
     settings = scenario_solver_settings(backend=args.backend, solver_cpu_seconds=args.cpu)
     setting = source if args.stage == 'source' else settings
     if args.stage == 'source' and args.backend == 'ipopt':
