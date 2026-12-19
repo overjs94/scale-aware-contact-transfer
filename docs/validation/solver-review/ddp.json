@@ -1,0 +1,69 @@
+{
+  "task": "panel",
+  "stage": "cito",
+  "index": 1,
+  "backend": "ipopt",
+  "expand": false,
+  "seed": "ddp",
+  "trials": [
+    {
+      "passed": true,
+      "objective": 0.4820445268044825,
+      "residual": 8.662959238847634e-12,
+      "complementarity": 1.3627348980580525e-14,
+      "friction": 3.013970834279677e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.1841937448704286e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000066977555,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.069143131450573e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "ddp",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 46.44248036800002,
+      "process_seconds": 45.866554348
+    }
+  ],
+  "ipopt_cpu_limit_s": 150.0
+}

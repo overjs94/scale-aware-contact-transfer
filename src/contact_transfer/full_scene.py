@@ -46,6 +46,44 @@ class FullScene:
     fixtures: tuple
 
 
+def check_passive_objects(model, roots, gripper_prefixes):
+    """Fail closed for the full-task MJCF, including inactive equalities.
+
+    Only native four-bar connections and driver couplings inside one gripper
+    are allowed. The generic simulator also supports other experimental scenes.
+    """
+    import mujoco as mj
+    root_ids = {model.body(name).id for name in roots}
+    if not root_ids:
+        raise ValueError("Missing object roots")
+    for i in root_ids:
+        j = model.body_jntadr[i]
+        if j < 0 or model.jnt_type[j] != mj.mjtJoint.mjJNT_FREE:
+            raise ValueError("Object root must have a free joint")
+    objects = np.isin(model.body_rootid, list(root_ids))
+    if (model.body_mocapid[objects] >= 0).any() or model.body_gravcomp[objects].any():
+        raise ValueError("Object mocap or gravity compensation is forbidden")
+    for kind, ids in zip(model.actuator_trntype, model.actuator_trnid):
+        if kind != mj.mjtTrn.mjTRN_JOINT or ids[0] < 0 or objects[model.jnt_bodyid[ids[0]]]:
+            raise ValueError("Full scenes allow joint actuators on the robots only")
+    prefixes = tuple(gripper_prefixes)
+    for kind, first, second in zip(model.eq_type, model.eq_obj1id, model.eq_obj2id):
+        if min(first, second) < 0:
+            raise ValueError("Unexpected equality to world")
+        if kind == mj.mjtEq.mjEQ_CONNECT:
+            bodies = [first, second]
+        elif kind == mj.mjtEq.mjEQ_JOINT:
+            bodies = model.jnt_bodyid[[first, second]]
+        else:
+            raise ValueError("Unsupported equality in full scene")
+        if objects[bodies].any() or not any(
+                all(model.body(i).name.startswith(prefix) for i in bodies)
+                for prefix in prefixes):
+            raise ValueError("Equality outside one gripper")
+    return dict(object_equality_constraints_used=0, internal_gripper_equalities=int(model.neq),
+                object_actuators=0, free_object_roots=len(root_ids))
+
+
 def build_scene(problem,path,*,timestep=None,contacts_enabled=True):
     task=problem.task_definition;timestep=task_configuration(task).execution.physics_dt_s if timestep is None else timestep;root=ET.Element('mujoco',model='full_'+task.id);ET.SubElement(root,'compiler',angle='radian',inertiafromgeom='false',fusestatic='false');ET.SubElement(root,'option',timestep=str(timestep),gravity='0 0 -9.81',integrator='implicitfast',cone='elliptic',impratio='100',iterations='100',tolerance='1e-10');assets=ET.SubElement(root,'asset');world=ET.SubElement(root,'worldbody');act=ET.SubElement(root,'actuator');contact=ET.SubElement(root,'contact')
     meshes={p.name:p.resolve() for directory in ['.cache/panda_meshes','.cache/robotiq_2f85/assets'] for p in Path(directory).glob('*.stl')};robot_geoms=[]

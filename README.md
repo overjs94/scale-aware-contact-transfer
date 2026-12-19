@@ -51,6 +51,10 @@ Source/target/CITO, 저수준 제어, MuJoCo/CRISP, Robotiq 기구·렌더링, �
 현재 검증 상태를 정리했습니다. 아래의 기존 공개 기록과 검증 범위는 구분합니다.
 
 
+## 파지 물리와 솔버 비교
+
+[그리퍼 접촉 대조 시험, III-B·III-C·IV 성능과 한 구간 교체 후 전체 물리 실행](docs/solver-review.md)에서 재현 명령과 개선 순서를 확인할 수 있습니다.
+
 ## 자유 articulated object · 3-arm 명목 진단 baseline
 
 **새 기록은 시나리오·동역학 검증용 baseline이며 Sec. III-B–IV 전체 계획 및 hybrid 제어의 완료 결과가 아닙니다.**

@@ -1,0 +1,19 @@
+{
+  "task": "panel",
+  "stage": "target",
+  "index": 0,
+  "backend": "ipopt",
+  "expand": true,
+  "spral": true,
+  "seed": "smooth",
+  "trials": [
+    {
+      "passed": true,
+      "rho": 8.081945386172862,
+      "residual": 1.5987211554602254e-14,
+      "seconds": 18.08574510199992,
+      "process_seconds": 18.075668045
+    }
+  ],
+  "ipopt_cpu_limit_s": 150.0
+}

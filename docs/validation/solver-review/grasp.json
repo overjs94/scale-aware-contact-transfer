@@ -1,0 +1,76 @@
+{
+  "scope": "given initial grasp, native Robotiq calibration block, identical command replay",
+  "passed": true,
+  "mujoco": "4.0.0",
+  "input_id": "9cda12aca2bec7ea4e32ca13954a564bff643ef787eff6f642a98b37cd148f8f",
+  "mass_kg": 0.1,
+  "dt_s": 0.0005,
+  "duration_s": 0.05,
+  "expected_discrete_free_fall_m": 0.012385124999999999,
+  "calibration_last_second_mean_N": [
+    39.9990902002737,
+    39.99909028413444
+  ],
+  "pads_on": {
+    "drop_m": 3.2627604838603164e-05,
+    "mean_normal_N": [
+      11.388342056245262,
+      11.388342056245303
+    ],
+    "peak_normal_N": 18.061486373297846
+  },
+  "pads_off": {
+    "drop_m": 0.012385124999999969,
+    "mean_normal_N": [
+      0.0,
+      0.0
+    ],
+    "peak_normal_N": 0.0
+  },
+  "separated_initial_state_diagnostics": [
+    {
+      "initial_total_clearance_m": 0.0005000000007841163,
+      "initial_block_contacts": 0,
+      "duration_s": 0.05,
+      "first_bilateral_force_s": 0.002,
+      "drop_m": 1.3430181341339553e-05,
+      "last_normal_N": [
+        7.253987961944776,
+        7.253987961944804
+      ]
+    },
+    {
+      "initial_total_clearance_m": 0.0010000000006046492,
+      "initial_block_contacts": 0,
+      "duration_s": 0.05,
+      "first_bilateral_force_s": null,
+      "drop_m": 0.012385124999999969,
+      "last_normal_N": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "initial_total_clearance_m": 0.0020000000003656884,
+      "initial_block_contacts": 0,
+      "duration_s": 0.05,
+      "first_bilateral_force_s": null,
+      "drop_m": 0.012385124999999969,
+      "last_normal_N": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "initial_total_clearance_m": 0.004000000000136346,
+      "initial_block_contacts": 0,
+      "duration_s": 0.05,
+      "first_bilateral_force_s": null,
+      "drop_m": 0.012385124999999969,
+      "last_normal_N": [
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

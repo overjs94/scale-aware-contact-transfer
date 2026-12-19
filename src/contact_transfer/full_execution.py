@@ -197,7 +197,16 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
     objects=list(scene.object_roots.values());articulated={}
     if p.task_definition.id=='box':objects.append(scene.object_frames['moving']);articulated[scene.object_frames['moving']]=scene.object_joints['articulation']
     simulator=MujocoContactScene(scene.path,names,actuators,objects,actuator_modes=modes,articulated_object_joints=articulated);case_id,plan_id=episode.identity();schedule=WrenchSchedule(disturbances)
-    trace=simulator.run(controller,controller.reference,episode.duration,initial_q=controller.reference(0)[0],case_id=case_id,plan_id=plan_id,external_forces=schedule,progress=progress);trace.metadata.update(object_pose_prescribed=False,object_equality_constraints_used=0,internal_gripper_equalities=int(simulator.model.neq),external_disturbances=schedule.to_list(),reference_interpolation=geometry['reference_interpolation'],contacts_enabled=contacts_enabled)
+    from .full_scene import check_passive_objects
+    audit = check_passive_objects(simulator.model, scene.object_roots.values(),
+                                  [s['id']+'_' for s in p.specs if s.get('gripper_profile')])
+    trace = simulator.run(controller, controller.reference, episode.duration,
+                          initial_q=controller.reference(0)[0], case_id=case_id, plan_id=plan_id,
+                          external_forces=schedule, progress=progress)
+    trace.metadata.update(object_pose_prescribed=False, **audit,
+                          external_disturbances=schedule.to_list(),
+                          reference_interpolation=geometry['reference_interpolation'],
+                          contacts_enabled=contacts_enabled)
     trace.metadata['controller_configuration']=dict(mode=episode.control_mode,arm_reaction_feedforward=episode.force_feedforward,jaw_force_fraction=episode.jaw_force_fraction,jaw_force_target_N={f.id:episode.jaw_force_fraction*c.closing_force_per_finger for f,c in zip(p.task_definition.features,p.hardware_capabilities) if c.kind=='G'},jaw_targets_dynamic=controller.policy.adaptive_jaw_force,planning_gripper_fraction=p.task_definition.configuration.target.gripper_force_fraction,joint_nullspace_stiffness=task_configuration(p.task_definition).execution.joint_k,joint_nullspace_damping=task_configuration(p.task_definition).execution.joint_d)
     trace.metadata.update(reference_id=episode.reference_identity,reference_mesh=episode.reference_mesh_diagnostics)
     if controller.policy.online_allocation:

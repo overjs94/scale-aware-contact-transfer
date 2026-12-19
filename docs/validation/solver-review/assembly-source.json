@@ -1,0 +1,177 @@
+{
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "casadi": "3.7.2",
+    "mujoco": "4.0.0",
+    "pin": "4.1.0"
+  },
+  "task": "assembly",
+  "stage": "source",
+  "index": 0,
+  "profiles": [
+    "base",
+    "expand"
+  ],
+  "rounds": 4,
+  "ipopt_cpu_limit_s": 180.0,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "trials": [
+    {
+      "passed": true,
+      "rho": 3.5132918870068135,
+      "certificate": true,
+      "verification": {
+        "certificate": true,
+        "rho": 3.5132918870068135,
+        "residual": 1.0269562977782698e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 3.513291887006832,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "seconds": 21.856486226000015,
+      "process_seconds": 21.71475629,
+      "profile": "base",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "rho": 3.513291887006813,
+      "certificate": true,
+      "verification": {
+        "certificate": true,
+        "rho": 3.513291887006813,
+        "residual": 1.7208456881689926e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 3.513291887006771,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "seconds": 6.4145435079999515,
+      "process_seconds": 6.393086976000003,
+      "profile": "expand",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "rho": 3.513291887006813,
+      "certificate": true,
+      "verification": {
+        "certificate": true,
+        "rho": 3.513291887006813,
+        "residual": 1.7208456881689926e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 3.513291887006771,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "seconds": 5.459222379000039,
+      "process_seconds": 5.447106527999999,
+      "profile": "expand",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "rho": 3.5132918870068135,
+      "certificate": true,
+      "verification": {
+        "certificate": true,
+        "rho": 3.5132918870068135,
+        "residual": 1.0269562977782698e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 3.513291887006832,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "seconds": 30.185939764000068,
+      "process_seconds": 29.775630979,
+      "profile": "base",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "rho": 3.5132918870068135,
+      "certificate": true,
+      "verification": {
+        "certificate": true,
+        "rho": 3.5132918870068135,
+        "residual": 1.0269562977782698e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 3.513291887006832,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "seconds": 16.02846073400019,
+      "process_seconds": 15.785415532000002,
+      "profile": "base",
+      "round": 3
+    },
+    {
+      "passed": true,
+      "rho": 3.513291887006813,
+      "certificate": true,
+      "verification": {
+        "certificate": true,
+        "rho": 3.513291887006813,
+        "residual": 1.7208456881689926e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 3.513291887006771,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "seconds": 5.685108107000133,
+      "process_seconds": 5.4959814129999955,
+      "profile": "expand",
+      "round": 3
+    },
+    {
+      "passed": true,
+      "rho": 3.513291887006813,
+      "certificate": true,
+      "verification": {
+        "certificate": true,
+        "rho": 3.513291887006813,
+        "residual": 1.7208456881689926e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 3.513291887006771,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "seconds": 5.684011735000013,
+      "process_seconds": 5.382547582000001,
+      "profile": "expand",
+      "round": 4
+    },
+    {
+      "passed": true,
+      "rho": 3.5132918870068135,
+      "certificate": true,
+      "verification": {
+        "certificate": true,
+        "rho": 3.5132918870068135,
+        "residual": 1.0269562977782698e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 3.513291887006832,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "seconds": 24.64045610900007,
+      "process_seconds": 24.300719406,
+      "profile": "base",
+      "round": 4
+    }
+  ]
+}

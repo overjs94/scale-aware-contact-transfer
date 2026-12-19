@@ -17,14 +17,14 @@ import casadi as ca
 import numpy as np
 
 from contact_transfer.contacts import Capability
-from contact_transfer.optimization import SolverSettings, NLP_BACKENDS, EXPERIMENTAL_NLP_BACKENDS
+from contact_transfer.optimization import backend_available, SolverSettings, NLP_BACKENDS, EXPERIMENTAL_NLP_BACKENDS
 from contact_transfer.system import MechanicalSystem, RigidObject
 from contact_transfer.trajectory import Contact, solve_cito
 
 
 def worker(backend, output):
     settings = SolverSettings(backend=backend, allow_experimental=backend in EXPERIMENTAL_NLP_BACKENDS)
-    if not ca.has_nlpsol(backend):
+    if not backend_available(backend):
         Path(output).write_text(json.dumps(dict(available=False, accepted=False)))
         return
     system = MechanicalSystem([], RigidObject(1., np.zeros(3), np.eye(3)*.02))

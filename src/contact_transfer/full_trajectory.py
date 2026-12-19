@@ -161,8 +161,13 @@ def nominal_distribution(problem,q,v,a,contacts,step,steps,*,next_configuration=
     return tau,values
 
 
-def initial_interval(problem,k,left,right,steps,duration,contacts):
-    sys=problem.system;obj=problem.task_definition.object;Q=[];V=[];h=duration/steps;samples=np.linspace(0,1,steps+1);beta=30*samples**2*(1-samples)**2;alpha=np.r_[0,np.cumsum(.5*h*(beta[:-1]+beta[1:]))];normalization=alpha[-1];alpha/=normalization;beta/=normalization;object_twist=difference(obj,left.q[sys.object_q],right.q[sys.object_q],1.)
+def initial_interval(problem,k,left,right,steps,duration,contacts,*,seed_method="smooth"):
+    from .path_seed import progress_seed
+    sys, obj = problem.system, problem.task_definition.object
+    Q, V = [], []
+    h = duration/steps
+    alpha, beta = progress_seed(steps, duration, seed_method)
+    object_twist = difference(obj, left.q[sys.object_q], right.q[sys.object_q], 1.)
     for j in range(steps+1):
         s=alpha[j];qo=constant_twist_object(obj,left.q[sys.object_q],right.q[sys.object_q],s);vo=beta[j]*object_twist;row=[];velocities=[]
         for i,(f,r,frame,c) in enumerate(zip(problem.task_definition.features,problem.robots,problem.frames,contacts)):
@@ -209,7 +214,7 @@ def panel_support_admissibility(problem,contacts):
     return constraints
 
 
-def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update=None,configuration_defect_bounds=(2e-5,5e-5),collision_margins=None,initial_guess=None,force_coordinates='cartesian'):
+def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update=None,configuration_defect_bounds=(2e-5,5e-5),collision_margins=None,initial_guess=None,force_coordinates='cartesian',seed_method=None):
     from .full_static import stationary_interval,released_arm_interval
     sys=problem.system;duration=problem.task_definition.keyframes[k+1]['time']-problem.task_definition.keyframes[k]['time'];contacts=interval_contacts(problem,k,left,steps)
     if configuration_update is None:configuration_update=task_configuration(problem.task_definition).transition.configuration_update
@@ -218,13 +223,17 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
         return stationary_interval(problem,left,right,contacts,duration,steps)
     if condensed and left.phase in {'released','release_leg'} and np.max(abs(left.q[sys.object_q]-right.q[sys.object_q]))<1e-8:
         return released_arm_interval(problem,left,right,contacts,duration,steps,settings)
-    initial=initial_interval(problem,k,left,right,steps,duration,contacts)
+    if seed_method is None:
+        seed_method = settings.interval_seed if settings is not None else 'smooth'
+    if initial_guess is not None and seed_method != 'smooth':
+        raise ValueError('Choose either an explicit trajectory or a timing seed')
+    initial=initial_interval(problem,k,left,right,steps,duration,contacts,seed_method=seed_method)
     obj=problem.task_definition.object;frames=list(obj.names) if isinstance(obj,RigidCollection) else list(obj.tree.links) if problem.task_definition.id=='box' else [obj.tree.root];desired={f:[] for f in frames}
     # Failed iterates are optional numerical seeds, never accepted plans. A
     # fresh successful NLP and all independent gates below remain mandatory.
     failure_path=problem.directory/f'interval{k}-unaccepted.npz';kinematic_report=None;loaded_seed=False
     if initial_guess is not None:initial=initial_guess
-    elif failure_path.exists():
+    elif seed_method == 'smooth' and failure_path.exists():
         with np.load(failure_path,allow_pickle=False) as a:
             if a['q'].shape==initial.q.shape and a['v'].shape==initial.v.shape and np.isfinite(a['q']).all() and np.isfinite(a['v']).all():
                 initial.q=a['q'].copy();initial.v=a['v'].copy();initial.tau=a['tau'].copy();initial.dt=np.clip(a['dt'].copy(),.9*duration/steps,1.1*duration/steps);initial.q[[0,-1]]=np.array([left.q,right.q]);initial.v[[0,-1]]=0.;loaded_seed=True
@@ -232,11 +241,14 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
                     name='impulse_'+c.name
                     if name in a and a[name].shape==initial.impulses[c.name].shape:initial.impulses[c.name]=a[name].copy()
     if configuration_update in {'grasp_consistent_midpoint','contact_coordinate_midpoint'}:
-        kinematic_report=dict(initializer='smooth IK and instantaneous contact-velocity projection',configuration_update=configuration_update,accepted_for_execution=False,dynamics_certified=False)
+        kinematic_report=dict(initializer='IK and instantaneous contact-velocity projection',configuration_update=configuration_update,accepted_for_execution=False,dynamics_certified=False)
     elif initial_guess is None and not loaded_seed:
         from dataclasses import replace
         import json
-        kin_settings=replace(settings,max_iterations=min(settings.max_iterations,400),verbose=False,options={**settings.options,'ipopt.max_cpu_time':min(45.,settings.options.get('ipopt.max_cpu_time',180.))},diagnostics_path=str(problem.directory/f'interval{k}-kinematic-failure.json'));initial,kinematic_report=refine_kinematic_initialization(problem,initial,contacts,kin_settings);(problem.directory/f'interval{k}-kinematic.json').write_text(json.dumps(kinematic_report,indent=2)+'\n')
+        kin_options = settings.options.copy()
+        if settings.backend == 'ipopt':
+            kin_options['ipopt.max_cpu_time'] = min(45., kin_options.get('ipopt.max_cpu_time',180.))
+        kin_settings=replace(settings,max_iterations=min(settings.max_iterations,400),verbose=False,options=kin_options,diagnostics_path=str(problem.directory/f'interval{k}-kinematic-failure.json'));initial,kinematic_report=refine_kinematic_initialization(problem,initial,contacts,kin_settings);(problem.directory/f'interval{k}-kinematic.json').write_text(json.dumps(kinematic_report,indent=2)+'\n')
         if kinematic_report['required_grasp_velocity_band']>8e-6:raise RuntimeError(f'Kinematic initialization at {steps} nodes requires {kinematic_report["required_grasp_velocity_band"]:.3g} grasp velocity; refine the common task grid')
     for j in range(steps+1):
         s=j/steps;qo=object_interpolate(obj,left.q[sys.object_q],right.q[sys.object_q],np.zeros(obj.nv),np.zeros(obj.nv),duration,s)
@@ -249,5 +261,7 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
     check=validate_interval(problem,result,contacts)
     if not check['passed']:raise RuntimeError('Independent interval validation rejected: '+str(check))
     if kinematic_report is not None:result.continuation['kinematic_initialization']=kinematic_report
+    result.continuation['initial_seed'] = ('explicit' if initial_guess is not None else
+                                           'prior_failed_iterate' if loaded_seed else seed_method)
     result.continuation['direct_final_feasible_initialization']=feasible_initial
     return result,contacts,check

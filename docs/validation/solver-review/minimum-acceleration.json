@@ -1,0 +1,74 @@
+{
+  "task": "panel",
+  "stage": "cito",
+  "index": 1,
+  "backend": "ipopt",
+  "expand": false,
+  "spral": false,
+  "seed": "minimum_acceleration",
+  "trials": [
+    {
+      "passed": true,
+      "objective": 0.48204454926929385,
+      "residual": 1.1315337555828364e-11,
+      "complementarity": 1.3353618859291213e-14,
+      "friction": 3.4010973849943988e-15,
+      "gap": -5.29599338464992e-15,
+      "gripper_velocity": 1.5751506002253182e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000082906498,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          36
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.068917756176575e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "minimum_acceleration",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 33.82892190999996,
+      "process_seconds": 33.810707397
+    }
+  ],
+  "ipopt_cpu_limit_s": 150.0
+}

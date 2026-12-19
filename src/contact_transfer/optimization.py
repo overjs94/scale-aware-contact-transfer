@@ -6,7 +6,9 @@ from functools import lru_cache
 import casadi as ca
 import numpy as np
 
-NLP_BACKENDS = ('ipopt', 'snopt')
+TIMING_SEEDS = ('smooth', 'minimum_acceleration', 'ddp', 'fddp')
+SQP_QP = {'sqp-daqp': 'daqp', 'sqp-osqp': 'osqp', 'sqp-qrqp': 'qrqp'}
+NLP_BACKENDS = ('ipopt', 'snopt', *SQP_QP)
 EXPERIMENTAL_NLP_BACKENDS = ('fatrop',)
 
 
@@ -22,6 +24,8 @@ class NLPRejectedError(RuntimeError):
 
 @lru_cache(maxsize=None)
 def backend_available(backend):
+    if backend in SQP_QP:
+        return bool(ca.has_nlpsol('sqpmethod') and ca.has_conic(SQP_QP[backend]))
     if backend not in NLP_BACKENDS+EXPERIMENTAL_NLP_BACKENDS:
         return False
     return bool(ca.has_nlpsol(backend))
@@ -37,8 +41,11 @@ class SolverSettings:
     options: dict = field(default_factory=dict)
     diagnostics_path: str | None = None
     allow_experimental: bool = False
+    interval_seed: str = 'smooth'
 
     def __post_init__(self):
+        if self.interval_seed not in TIMING_SEEDS:
+            raise ValueError(f'interval_seed must be one of {TIMING_SEEDS}')
         if self.backend not in NLP_BACKENDS+EXPERIMENTAL_NLP_BACKENDS:
             raise ValueError(f'backend must be one of {NLP_BACKENDS}')
         if self.backend in EXPERIMENTAL_NLP_BACKENDS and not self.allow_experimental:
@@ -59,21 +66,45 @@ def equality(opti, expression):
     # SX expansion discovers them without a tolerance-based numerical rank test.
     symbols = ca.symvar(expression)
     f = ca.Function("equality_simplification", symbols, [expression]).expand()
-    sx = [ca.SX.sym(s.name(), s.size1(), s.size2()) for s in symbols]
+    sx = [ca.SX.sym(s.name(), s.sparsity()) for s in symbols]
     simplified = f.call(sx)[0]
-    for i in range(expression.numel()):
-        row = simplified[i]
-        if any(ca.depends_on(row, s) for s in sx):
-            opti.subject_to(expression[i] == 0)
-        elif abs(float(ca.evalf(row))) > 1e-10:
+    # One structural sweep for all output rows, including nonsmooth terms.
+    # Keep the original MX graph and column-major row order for the solver.
+    active = (np.asarray(ca.which_depends(simplified, ca.veccat(*sx), 1, True))
+              if sx else np.zeros(expression.numel(), dtype=bool))
+    if not active.all():
+        constants = np.asarray(ca.evalf(simplified[np.flatnonzero(~active).tolist()]))
+        if not np.isfinite(constants).all() or np.any(abs(constants) > 1e-10):
             raise ValueError("inconsistent constant equality")
+    if active.any():
+        rows = expression if active.all() else expression[np.flatnonzero(active).tolist()]
+        opti.subject_to(rows == 0)
+
+
+def sqp_options(settings):
+    """Exact-Hessian CasADi SQP with regularized convex QP subproblems."""
+    qp = SQP_QP[settings.backend]
+    verbose = settings.verbose
+    sub = {'print_problem': False, 'error_on_fail': True}
+    if qp == 'osqp':
+        sub['osqp'] = dict(verbose=verbose, eps_abs=settings.tolerance,
+                           eps_rel=settings.tolerance, max_iter=10000, polish=True)
+    elif qp == 'qrqp':
+        sub.update(print_header=verbose, print_iter=verbose, print_info=verbose)
+    else:
+        sub['daqp'] = dict(primal_tol=settings.tolerance, dual_tol=settings.tolerance)
+    return dict(expand=True, qpsol=qp, qpsol_options=sub, print_time=verbose,
+                max_iter=settings.max_iterations, tol_pr=settings.tolerance,
+                tol_du=settings.tolerance, convexify_strategy='regularize',
+                convexify_margin=1e-8, print_header=verbose,
+                print_iteration=verbose, print_status=verbose)
 
 
 def solve(opti, settings=None):
     settings = settings or SolverSettings()
     if not backend_available(settings.backend):
         raise SolverUnavailableError(f'Selected NLP backend {settings.backend} is unavailable; install its CasADi plugin and required runtime/license')
-    options = {
+    options = sqp_options(settings) if settings.backend in SQP_QP else {
         "expand": True, "print_time": settings.verbose,
         "ipopt.print_level": 5 if settings.verbose else 0,
         "ipopt.sb": "yes", "ipopt.max_iter": settings.max_iterations,
@@ -97,14 +128,17 @@ def solve(opti, settings=None):
             options[key] = {**options[key], **value}
         else:
             options[key] = value
-    opti.solver(settings.backend, options)
+    if settings.backend in SQP_QP and options['qpsol'] != SQP_QP[settings.backend]:
+        raise ValueError('QP plugin must match the chosen SQP backend')
+    opti.solver('sqpmethod' if settings.backend in SQP_QP else settings.backend, options)
     try:
         solution = opti.solve()
     except RuntimeError as error:
         try:
             status = opti.stats().get("return_status", "unknown")
         except RuntimeError:
-            status = "solver initialization failed"
+            status = ('QP subproblem rejected' if 'conic process failed' in str(error).lower()
+                      else 'solver raised before returning a status')
         if settings.diagnostics_path is not None:
             import json
             from pathlib import Path
@@ -120,6 +154,10 @@ def solve(opti, settings=None):
     lo = np.asarray(solution.value(opti.lbg)).reshape(-1)
     hi = np.asarray(solution.value(opti.ubg)).reshape(-1)
     residual = float(max(np.max(lo-g, initial=0), np.max(g-hi, initial=0), 0))
-    if not np.isfinite(g).all() or residual > settings.acceptance_tolerance:
+    if (not np.isfinite(solution.value(opti.x)).all()
+            or not np.isfinite(solution.value(opti.f))
+            or np.isnan(lo).any() or np.isnan(hi).any() or not np.isfinite(g).all()):
+        raise RuntimeError("nonfinite primal solution, objective or invalid constraint data")
+    if residual > settings.acceptance_tolerance:
         raise RuntimeError(f"primal residual {residual:.3g} exceeds acceptance tolerance")
     return solution, residual

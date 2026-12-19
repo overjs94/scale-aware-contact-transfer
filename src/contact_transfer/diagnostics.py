@@ -14,7 +14,8 @@ from .optimization import NLP_BACKENDS,EXPERIMENTAL_NLP_BACKENDS
 def runtime_capabilities(crisp_binary=None):
     result=dict(nlp={},conic={name:conic_available(name) for name in CONIC_BACKENDS})
     for backend in NLP_BACKENDS+EXPERIMENTAL_NLP_BACKENDS:
-        source='import casadi,json; print(json.dumps(bool(casadi.has_nlpsol('+repr(backend)+'))))'
+        source=("import json; from contact_transfer.optimization import backend_available; "
+                f"print(json.dumps(backend_available({backend!r})))")
         try:
             probe=subprocess.run([sys.executable,'-c',source],capture_output=True,text=True,timeout=20,
                                  env=dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1'))

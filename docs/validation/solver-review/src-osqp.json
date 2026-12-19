@@ -1,0 +1,18 @@
+{
+  "task": "panel",
+  "stage": "source",
+  "index": 0,
+  "backend": "sqp-osqp",
+  "expand": false,
+  "spral": false,
+  "seed": "smooth",
+  "trials": [
+    {
+      "passed": false,
+      "error": "Source refinement failed: NLP rejected [sqp-osqp]: QP subproblem rejected",
+      "seconds": 0.9885147510000252,
+      "process_seconds": 0.9870103989999999
+    }
+  ],
+  "ipopt_cpu_limit_s": null
+}

@@ -224,7 +224,7 @@ class FullPlanner:
         write_json(self.directory/'selection.json',report);return episode,report
 
 
-def run_task(task_id,directory,*,variants=ABLATIONS,steps=16,max_steps=64,settings=None,progress=print,web_directory=None,keyframe_archive=None,interval_archive=None,accepted_full=None,configuration=None,conic_settings=None):
+def run_task(task_id,directory,*,variants=ABLATIONS,steps=16,max_steps=64,settings=None,progress=print,web_directory=None,keyframe_archive=None,interval_archive=None,accepted_full=None,configuration=None,conic_settings=None,source_settings=None):
     out=Path(directory);task=FullTask.load(task_id,out/'task',configuration=configuration);write_json(out/'resolved-task-configuration.json',task.configuration.to_dict());results={};full_episode,full_selection=(None,None) if accepted_full is None else accepted_full;recordings=[]
     if accepted_full is not None and (out/'ablation-results.json').exists():results=__import__('json').loads((out/'ablation-results.json').read_text())['variants']
     for variant in variants:
@@ -258,7 +258,7 @@ def run_task(task_id,directory,*,variants=ABLATIONS,steps=16,max_steps=64,settin
                         if re.fullmatch(r'(key|interval)\d+\.npz',cached.name):
                             target=folder/'planning'/cached.parent.name/cached.name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(cached,target)
                 if not reused:
-                    archive=None if keyframe_archive is None else Path(keyframe_archive)/task_id/variant/'planning';previous_intervals=None if interval_archive is None else Path(interval_archive)/task_id/variant/'planning';planner=FullPlanner(variant_task,folder/'planning',steps=steps,max_steps=max_steps,settings=settings,refine_source=variant!='no_source_refinement',progress=progress,keyframe_archive=archive,interval_archive=previous_intervals,conic_settings=conic_settings)
+                    archive=None if keyframe_archive is None else Path(keyframe_archive)/task_id/variant/'planning';previous_intervals=None if interval_archive is None else Path(interval_archive)/task_id/variant/'planning';planner=FullPlanner(variant_task,folder/'planning',steps=steps,max_steps=max_steps,settings=settings,refine_source=variant!='no_source_refinement',progress=progress,keyframe_archive=archive,interval_archive=previous_intervals,conic_settings=conic_settings,source_settings=source_settings)
                     if variant in {'no_target_robustness','no_source_refinement'} and full_episode is not None:
                         episode,selection=planner.search(forced_types=full_episode.problem.types,forced_assignment=full_episode.problem.assignment)
                         selection.update(controlled_candidate_fixed_to_full=True,only_ablation=variant)

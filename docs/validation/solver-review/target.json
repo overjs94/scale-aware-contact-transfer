@@ -1,0 +1,97 @@
+{
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "casadi": "3.7.2",
+    "mujoco": "4.0.0",
+    "pin": "4.1.0"
+  },
+  "task": "panel",
+  "stage": "target",
+  "index": 0,
+  "profiles": [
+    "base",
+    "expand"
+  ],
+  "rounds": 4,
+  "ipopt_cpu_limit_s": 150.0,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "trials": [
+    {
+      "passed": true,
+      "rho": 8.081945386172869,
+      "residual": 1.4210854715202004e-14,
+      "seconds": 39.56598311099992,
+      "process_seconds": 34.650395227000004,
+      "profile": "base",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "rho": 8.08194538680753,
+      "residual": 1.7763568394002505e-14,
+      "seconds": 23.62777855599984,
+      "process_seconds": 23.212035299,
+      "profile": "expand",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "rho": 8.08194538680753,
+      "residual": 1.7763568394002505e-14,
+      "seconds": 10.514080826000054,
+      "process_seconds": 10.375891715999998,
+      "profile": "expand",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "rho": 8.081945386172869,
+      "residual": 1.4210854715202004e-14,
+      "seconds": 16.31362460100013,
+      "process_seconds": 16.127534459000003,
+      "profile": "base",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "rho": 8.081945386172869,
+      "residual": 1.4210854715202004e-14,
+      "seconds": 13.911682200000087,
+      "process_seconds": 13.725046582999994,
+      "profile": "base",
+      "round": 3
+    },
+    {
+      "passed": true,
+      "rho": 8.08194538680753,
+      "residual": 1.7763568394002505e-14,
+      "seconds": 10.724511311000015,
+      "process_seconds": 10.344104579999993,
+      "profile": "expand",
+      "round": 3
+    },
+    {
+      "passed": true,
+      "rho": 8.08194538680753,
+      "residual": 1.7763568394002505e-14,
+      "seconds": 26.984696945999985,
+      "process_seconds": 26.364397729000004,
+      "profile": "expand",
+      "round": 4
+    },
+    {
+      "passed": true,
+      "rho": 8.081945386172869,
+      "residual": 1.4210854715202004e-14,
+      "seconds": 14.332835103999969,
+      "process_seconds": 13.963639913000009,
+      "profile": "base",
+      "round": 4
+    }
+  ]
+}

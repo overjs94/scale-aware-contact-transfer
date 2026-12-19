@@ -51,6 +51,11 @@ def test_complete_scenes_preserve_unactuated_objects_and_native_mechanics(task_i
     if not Path('.cache/robotiq_2f85/2f85.xml').exists():pytest.skip('Fetch pinned native gripper assets')
     task=FullTask.load(task_id,tmp_path/'task');p=FullProblem.create(task,tmp_path/'problem',types);scene=build_scene(p,tmp_path/'scene.xml');g=Geometry(p,scene);q=np.r_[*[r.neutral() for r in p.robots],task.keyframes[-1]['object_q']];g.set_state(q);m,d=g.model,g.data;M=np.zeros((m.nv,m.nv));mj.mj_fullM(m,d,M) if mj.__version__.startswith('4.') else mj.mj_fullM(m,M,d.qM)
     assert m.neq==3*types.count('G') and m.nmocap==0
+    from contact_transfer.full_scene import check_passive_objects
+    audit=check_passive_objects(m,scene.object_roots.values(),
+                                [s['id']+'_' for s in p.specs if s.get('gripper_profile')])
+    assert audit['object_actuators']==0 and audit['object_equality_constraints_used']==0
+    assert audit['free_object_roots']==(2 if task_id=='assembly' else 1)
     for i,(r,spec,qs) in enumerate(zip(p.robots,p.specs,p.system.q_slices)):
         ids=[mj.mj_name2id(m,mj.mjtObj.mjOBJ_JOINT,spec['id']+'_'+n) for n in r.joint_names];v=m.jnt_dofadr[ids];np.testing.assert_allclose(M[np.ix_(v,v)],r.mass(q[qs]),atol=1e-8);np.testing.assert_allclose(d.qfrc_bias[v],r.gravity(q[qs]),atol=1e-8)
     obj=task.object;B=np.zeros((m.nv,obj.nv));qo=q[p.system.object_q]

@@ -549,6 +549,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     opti.minimize(objective if objective_mode=='motion_cost' else 0)
     residual = np.inf
     feasibility_record=None
+    iterations = []
     if feasibility_warm_start:
         from dataclasses import replace
         opti.set_value(eps,relaxations[0]);opti.set_value(eps_friction,friction_relaxations[0]);opti.set_value(eps_velocity,velocity_relaxations[0]);opti.minimize(0)
@@ -556,8 +557,24 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         # Stop this initializer on primal feasibility, without spending the
         # final motion solve's budget fitting irrelevant barrier multipliers.
         base_settings=settings or SolverSettings()
-        warm_settings=replace(base_settings,options={**base_settings.options,'ipopt.acceptable_tol':1e10,'ipopt.acceptable_dual_inf_tol':1e10,'ipopt.acceptable_compl_inf_tol':1e10,'ipopt.acceptable_constr_viol_tol':min(1e-6,base_settings.acceptance_tolerance/2),'ipopt.acceptable_iter':2})
-        warm_sol,warm_residual=solve(opti,warm_settings);feasibility_record=dict(objective='constant zero',termination='successful primal-feasible initializer only',primal_residual=warm_residual,status=warm_sol.stats()['return_status'],motion_solver_settings_unchanged=True);opti.set_initial(opti.x,warm_sol.value(opti.x));opti.minimize(objective if objective_mode=='motion_cost' else 0)
+        warm_settings = base_settings
+        if base_settings.backend == 'ipopt':
+            warm_settings = replace(base_settings, options={
+                **base_settings.options,
+                'ipopt.acceptable_tol': 1e10,
+                'ipopt.acceptable_dual_inf_tol': 1e10,
+                'ipopt.acceptable_compl_inf_tol': 1e10,
+                'ipopt.acceptable_constr_viol_tol': min(1e-6, base_settings.acceptance_tolerance/2),
+                'ipopt.acceptable_iter': 2,
+            })
+        warm_sol, warm_residual = solve(opti, warm_settings)
+        stats = warm_sol.stats()
+        feasibility_record = dict(
+            objective='constant zero', termination='successful primal-feasible initializer only',
+            primal_residual=warm_residual, status=stats['return_status'],
+            motion_solver_settings_unchanged=True, iterations=stats.get('iter_count'))
+        opti.set_initial(opti.x, warm_sol.value(opti.x))
+        opti.minimize(objective if objective_mode == 'motion_cost' else 0)
     for relaxation,friction_relaxation,velocity_relaxation in zip(relaxations,friction_relaxations,velocity_relaxations):
         opti.set_value(eps, relaxation)
         opti.set_value(eps_friction,friction_relaxation)
@@ -573,6 +590,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     arrays.update({'impulse_'+n:np.array([np.asarray(opti.debug.value(p)).reshape(-1) for p in ps]) for n,ps in impulses.items()});arrays.update({'aperture_'+n:np.asarray(opti.debug.value(a)).reshape(-1) for n,a in apertures.items()});arrays['metadata_json']=json.dumps(dict(accepted=False,purpose='warm start only; requires a successful solve and every independent gate',configuration_update=configuration_update,contact_force_coordinates=contact_force_coordinates,continuation=dict(gap=relaxation,friction=friction_relaxation,velocity=velocity_relaxation)));np.savez_compressed(path,**arrays)
                 except RuntimeError:pass
             raise
+        iterations.append(sol.stats().get('iter_count'))
         opti.set_initial(opti.x, sol.value(opti.x))
     comp_res = max([abs(float(sol.value(x))) for x in comp], default=0.)
     fric_res = max([abs(float(sol.value(x))) for x in friction], default=0.)
@@ -590,7 +608,9 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         comp_res, fric_res, min_gap, False, tuple(relaxations), gripper_res)
     result.apertures={name:np.asarray(sol.value(a)).reshape(-1) for name,a in apertures.items()}
     result.continuation=dict(normal_gap_Ns_m=tuple(relaxations),friction_work_Nm=friction_relaxations,velocity_m_s_or_rad_s=velocity_relaxations,per_contact_force_coordinates={c.name:dict(coordinates=c.force_coordinates or contact_force_coordinates,tangent_ratio_regularization=c.tangent_ratio_regularization) for c in contacts})
-    if feasibility_record is not None:result.continuation['feasibility_initialization']=feasibility_record
+    result.continuation['motion_iterations'] = iterations
+    if feasibility_record is not None:
+        result.continuation['feasibility_initialization'] = feasibility_record
     result.grasp_velocity_model=grasp_velocity_model
     result.objective_mode=objective_mode
     result.configuration_update=configuration_update

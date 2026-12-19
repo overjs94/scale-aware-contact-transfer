@@ -1,0 +1,18 @@
+{
+  "task": "panel",
+  "stage": "source",
+  "index": 0,
+  "backend": "sqp-daqp",
+  "expand": false,
+  "spral": false,
+  "seed": "smooth",
+  "trials": [
+    {
+      "passed": false,
+      "error": "Source refinement failed: NLP rejected [sqp-daqp]: QP subproblem rejected",
+      "seconds": 4.15186409599994,
+      "process_seconds": 4.097242907
+    }
+  ],
+  "ipopt_cpu_limit_s": null
+}
