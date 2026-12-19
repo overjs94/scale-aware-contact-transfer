@@ -1,0 +1,36 @@
+{
+  "updates": [
+    {
+      "knot": 4,
+      "time": 10.851,
+      "remaining": 12,
+      "applied": false,
+      "q_error_inf": 0.006645756676406878,
+      "v_error_inf": 0.0010597440058032065,
+      "reason": "DDP CPU budget exhausted",
+      "last": [
+        {
+          "it": 112,
+          "cost": 0.23080898999603047,
+          "primal": 0.004638142945833729,
+          "slack": 0.0,
+          "dual": 0.00032215084505438085,
+          "complementarity": 1.0997634284630698e-05,
+          "mu": 1e-05
+        }
+      ],
+      "seconds": 537.6155093199995,
+      "cpu_seconds": 181.06864240600004
+    }
+  ],
+  "expected_knots": [
+    4,
+    8,
+    12
+  ],
+  "all_applied": false,
+  "real_time": false,
+  "clock": "optimized initial grid, held fixed for feedback",
+  "initial_and_suffix_solver": "implicit constrained DDP",
+  "feedback": "measured robot and free object q,v before servo command"
+}

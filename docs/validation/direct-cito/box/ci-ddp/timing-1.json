@@ -1,0 +1,53 @@
+{
+  "task": "box",
+  "index": 4,
+  "method": "ci-ddp",
+  "seed": "smooth",
+  "steps": 16,
+  "nx": 2171,
+  "ng": 3363,
+  "initial_sha256": "e14697b76f72c102d95c0ea30ee53146069fb39304b9dbe782c5cd20f3797516",
+  "solver_wall_s": 17.557485874000122,
+  "solver_cpu_s": 17.414396629,
+  "total_cpu_s": 34.201805324000006,
+  "total_wall_s": 34.61230804200022,
+  "objective": 0.22995539914777757,
+  "independent": {
+    "passed": true,
+    "residuals": {
+      "momentum": 1.3620671701630727e-08,
+      "integration": 3.3306690738754696e-16,
+      "complementarity": 4.601463371163824e-16,
+      "dissipation": 3.2603253485856532e-18,
+      "capability": 0.0,
+      "closure": 4.440892098500626e-16,
+      "rotation_closure": 6.43604881003919e-16,
+      "grasp_velocity": 1.6653345369377348e-16,
+      "point_alignment": 4.743007882084092e-16,
+      "point_tangent_bounds": 0.0,
+      "limits": 0.0,
+      "endpoint_velocity": 1.6578237588546887e-20,
+      "quaternion_norm": 2.220446049250313e-16,
+      "contact_chart_singularity": 0.0
+    },
+    "configuration_update": "contact_coordinate_midpoint",
+    "configuration_defect": {
+      "maximum_translation_component_m": 0.0,
+      "maximum_rotation_component_rad": 0.0,
+      "maximum_translation_norm_m": 0.0,
+      "maximum_rotation_norm_rad": 0.0,
+      "bounds": []
+    },
+    "contact_chart": {
+      "dependent_joint_midpoint_difference_rad": 0.0002841137176085029,
+      "minimum_native_singular_value": 0.07870099320260537
+    },
+    "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+  },
+  "primal": 1.3620672145719936e-08,
+  "iterations": [
+    18
+  ],
+  "feasibility_iterations": 0,
+  "repeat_max_difference": 0.0
+}

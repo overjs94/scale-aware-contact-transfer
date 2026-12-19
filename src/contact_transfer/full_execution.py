@@ -97,15 +97,13 @@ class FullContactController(CoupledContactController):
             idx=mj.mj_name2id(model,mj.mjtObj.mjOBJ_BODY,body);frames[frame]=np.r_[data.xpos[idx],data.xquat[idx][[1,2,3,0]]]
         self.observe_contacts(data.qpos[addresses],next(iter(frames.values())),contacts,frame_poses=frames)
         if self.policy.online_allocation:self.observe_object(mj,model,data,frames,contacts)
+        if self.feedback is not None:
+            self.feedback(self,mj,model,data,t)
 
-    def observe_object(self,mj,model,data,frames,contacts):
-        """State/contact sensors only: never read applied-force arrays or schedule.
+    feedback = None
 
-        Native free-joint velocity is [linear_world; angular_body]. The public
-        mechanics model uses [angular_body; linear_body]. All object contacts,
-        including environmental and internal contacts, enter the observer.
-        """
-        from .full_validation import numeric_object_point,bias_object
+    def object_measurement(self,mj,model,data):
+        """Map native [linear_world; angular_body] to [angular_body; linear_body]."""
         obj=self.problem.task_definition.object;qs=[];vs=[]
         components=obj.bodies if isinstance(obj,RigidCollection) else {'object':obj}
         for name,component in components.items():
@@ -114,7 +112,14 @@ class FullContactController(CoupledContactController):
             joints=[mj.mj_name2id(model,mj.mjtObj.mjOBJ_JOINT,self.scene.object_joints[n]) for n in component.joint_names]
             qs.extend(np.r_[pose,[data.qpos[model.jnt_qposadr[j]] for j in joints]])
             vs.extend(np.r_[data.qvel[dof+3:dof+6],R.T@data.qvel[dof:dof+3],[data.qvel[model.jnt_dofadr[j]] for j in joints]])
-        q=np.array(qs);v=np.array(vs);total=np.zeros(obj.nv);environment=total.copy()
+        return np.array(qs),np.array(vs)
+
+    def observe_object(self,mj,model,data,frames,contacts):
+        """State/contact sensors only, including environmental and internal contacts."""
+        from .full_validation import numeric_object_point,bias_object
+        obj=self.problem.task_definition.object
+        q,v=self.object_measurement(mj,model,data)
+        total=np.zeros(obj.nv);environment=total.copy()
         for c in contacts:
             for side,geom in enumerate(c['pair']):
                 frame=self.geom_frames.get(geom)
@@ -181,7 +186,7 @@ def reference_geometry(episode,scene):
     return dict(passed=not failures,samples=len(states),continuous_certificate=False,reference_interpolation='object_SE3_and_conditioned_joint_Hermite_with_dense_IK',reference_id=episode.reference_identity,reference_mesh=episode.reference_mesh_diagnostics,released_gripper_reference='native URDF open configuration after stationary opening dwell',projection_limit_rad=task_configuration(p.task_definition).execution.reference_projection_limit_rad,projection_max_rad=episode.reference_projection_max_rad,compliant_pad_allowance_m=geometry.pad_compliance_allowance,unintended_clearance_m=geometry.clearance,violations=failures)
 
 
-def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),progress=None,allow_reduced_baseline=False):
+def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),progress=None,allow_reduced_baseline=False,feedback=None):
     out=Path(output);out.mkdir(parents=True,exist_ok=True);p=episode.problem
     scene=build_scene(p,out/'scene.xml',timestep=p.case.data['simulation']['timestep'],contacts_enabled=contacts_enabled);geometry=reference_geometry(episode,scene)
     (out/'reference-geometry.json').write_text(json.dumps(geometry,indent=2)+'\n')
@@ -191,6 +196,7 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
         if not check['passed'] and not allow_reduced_baseline:raise RuntimeError('Native independent interval rejected '+str(check))
         r.full_geometry_checked=True
     controller=FullContactController(episode,scene);names=[];actuators=[];modes=[]
+    controller.feedback = feedback
     for r,spec in zip(controller.robots,p.specs):
         for j,n in enumerate(r.joint_names):
             names.append(spec['id']+'_'+n);actuators.append(spec['id']+'_motor_'+n if r.effort[j]>0 else None);modes.append('passive' if r.effort[j]==0 else 'position' if n in spec.get('gripper_profile',{}).get('drivers',{}) else 'torque')
@@ -214,6 +220,8 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
         trace.metadata['online_allocation']=dict(policy=asdict(controller.policy),sensor_inputs='native object pose/velocity and all object contact wrenches; no applied-force/schedule input',passed_solves=sum(x['accepted'] for x in controller.allocation_logs),total_solves=len(controller.allocation_logs),no_holding_interface_updates=len(controller.allocation_scope_logs),offline_plan_reoptimized=False,hardware_validation=False)
         (out/'allocation.json').write_text(json.dumps(controller.allocation_logs,separators=(',',':')))
         (out/'allocation-scope.json').write_text(json.dumps(controller.allocation_scope_logs,separators=(',',':')))
+    if feedback is not None:
+        trace.metadata['receding_horizon'] = feedback.summary()
     trace.save(out/'execution.npz');(out/'control.json').write_text(json.dumps(controller.logs,separators=(',',':')))
     # Task/capability assessment is provided separately; a trace alone is not a pass.
     return trace,controller,scene,geometry

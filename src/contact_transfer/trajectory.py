@@ -214,6 +214,8 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                initial=None, collision_margins=None, full_geometry_validator=None,
                scene_constraints=None,
                failure_recording_path=None,
+               interval_solver=None,
+               timings=None,
                settings=None):
     if steps < 2 or duration <= 0 or not relaxations or min(relaxations) < 0 or kinematic_tolerance <= 0:
         raise ValueError("invalid transcription or continuation")
@@ -340,6 +342,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                 opti.subject_to(opti.bounded(-system.object.velocity, vo, system.object.velocity))
         if collision_margins is not None:
             opti.subject_to(collision_margins(Q[:, l]) >= 0)
+    stage_ends = []
     for l in range(steps):
         h = H[l]
         if system.nu:
@@ -546,11 +549,20 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                 T, Td = system.object_pose(Q[:, l],object_frame), ca.DM(poses[l])
                 ep = (T[:3, 3]-Td[:3, 3])/characteristic_length
                 objective += h*(.5*ca.mtimes([ep.T, Kp, ep])+kR*rotation_cost(T[:3, :3], Td[:3, :3]))
+        if interval_solver is not None:
+            stage_ends.append(opti.nx)
     opti.minimize(objective if objective_mode=='motion_cost' else 0)
+    if timings is not None:
+        import hashlib
+        from time import perf_counter, process_time
+        raw = np.asarray(opti.debug.value(opti.x, opti.initial()), dtype='<f8')
+        timings.update(nx=opti.nx, ng=opti.ng,
+                       initial_sha256=hashlib.sha256(raw.tobytes()).hexdigest())
+        wall_start, cpu_start = perf_counter(), process_time()
     residual = np.inf
     feasibility_record=None
     iterations = []
-    if feasibility_warm_start:
+    if feasibility_warm_start and interval_solver is None:
         from dataclasses import replace
         opti.set_value(eps,relaxations[0]);opti.set_value(eps_friction,friction_relaxations[0]);opti.set_value(eps_velocity,velocity_relaxations[0]);opti.minimize(0)
         # Every feasible point globally minimizes the constant warm objective.
@@ -579,9 +591,14 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         opti.set_value(eps, relaxation)
         opti.set_value(eps_friction,friction_relaxation)
         opti.set_value(eps_velocity,velocity_relaxation)
-        try:sol, residual = solve(opti, settings)
+        try:
+            if interval_solver is None:
+                sol, residual = solve(opti, settings)
+            else:
+                sol, residual = interval_solver(opti, Q, V, U, H, apertures, impulses,
+                                                stage_ends, settings or SolverSettings())
         except RuntimeError:
-            if failure_recording_path is not None:
+            if failure_recording_path is not None and interval_solver is None:
                 from pathlib import Path
                 import json
                 path=Path(failure_recording_path);path.parent.mkdir(parents=True,exist_ok=True)
@@ -592,6 +609,13 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
             raise
         iterations.append(sol.stats().get('iter_count'))
         opti.set_initial(opti.x, sol.value(opti.x))
+    if timings is not None:
+        timings.update(solver_wall_s=perf_counter()-wall_start,
+                       solver_cpu_s=process_time()-cpu_start)
+    if getattr(interval_solver, 'batch_readout', False):
+        sol.prepare([Q,V,U,H,objective,*apertures.values(),*comp,*friction,*gap_records,
+                     *grasp_velocities,*instantaneous_grasp_velocities,
+                     *(p for ps in impulses.values() for p in ps)])
     comp_res = max([abs(float(sol.value(x))) for x in comp], default=0.)
     fric_res = max([abs(float(sol.value(x))) for x in friction], default=0.)
     min_gap = min([float(sol.value(x)) for x in gap_records], default=0.)

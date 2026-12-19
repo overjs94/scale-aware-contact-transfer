@@ -1,0 +1,167 @@
+{
+  "updates": [
+    {
+      "knot": 4,
+      "time": 5.126,
+      "remaining": 12,
+      "applied": true,
+      "q_error_inf": 0.0038272232789167138,
+      "v_error_inf": 0.0004100891731574196,
+      "optimization_s": 25.67536144600308,
+      "optimization_cpu_s": 10.20925961100005,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 2.284838984678572e-13,
+          "integration": 1.776935362903225e-15,
+          "complementarity": 1.3411579657907117e-14,
+          "dissipation": 6.315450016587839e-14,
+          "capability": 0.0,
+          "closure": 1.0366707492437399e-14,
+          "rotation_closure": 2.5020761967266715e-15,
+          "grasp_velocity": 5.578523754046216e-14,
+          "point_alignment": 2.2708800182584396e-13,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 7.393132781940402e-23,
+          "quaternion_norm": 2.220446049250313e-16,
+          "contact_chart_singularity": 0.0,
+          "initial_state": 0.0
+        },
+        "configuration_update": "contact_coordinate_midpoint",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 0.010688003460485263,
+          "minimum_native_singular_value": 0.15538892049555383
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+      },
+      "primal": 2.2765123119938835e-13,
+      "iterations": 3,
+      "composite_objective": 0.4829069958434281,
+      "max_impulse_change": 0.016340739831213202,
+      "geometry_passed": true,
+      "reference_id": "b29ca4831e753fa412e69d9f1c5d8b57a24c9f27756faafdd7a225f2c06fb236",
+      "seconds": 251.24118135800381,
+      "cpu_seconds": 100.30480802
+    },
+    {
+      "knot": 8,
+      "time": 6.251,
+      "remaining": 8,
+      "applied": true,
+      "q_error_inf": 0.003675432406512802,
+      "v_error_inf": 0.0005955145265119591,
+      "optimization_s": 20.73053672900278,
+      "optimization_cpu_s": 8.31829368199999,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 6.678898931133936e-07,
+          "integration": 2.4266043618936806e-09,
+          "complementarity": 1.0764671294125754e-08,
+          "dissipation": 2.317578461245918e-07,
+          "capability": 0.0,
+          "closure": 1.2502237634048896e-08,
+          "rotation_closure": 2.4499301619627868e-08,
+          "grasp_velocity": 3.3397574594751234e-07,
+          "point_alignment": 1.2898570150458529e-08,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 3.3382892272499445e-18,
+          "quaternion_norm": 2.4396535902582173e-09,
+          "contact_chart_singularity": 0.0,
+          "initial_state": 7.284483346386983e-19
+        },
+        "configuration_update": "contact_coordinate_midpoint",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 0.011092213841298104,
+          "minimum_native_singular_value": 0.15538892049556005
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+      },
+      "primal": 6.678898925582821e-07,
+      "iterations": 2,
+      "composite_objective": 0.4837515778716933,
+      "max_impulse_change": 0.018128605910923468,
+      "geometry_passed": true,
+      "reference_id": "1d3933660b86a515fd54eb915f83d2e3ca7f80885179d5d452084d57097ee6a9",
+      "seconds": 88.91460083999846,
+      "cpu_seconds": 43.224283129000014
+    },
+    {
+      "knot": 12,
+      "time": 7.376,
+      "remaining": 4,
+      "applied": true,
+      "q_error_inf": 0.003887887324139916,
+      "v_error_inf": 0.00044921848717255006,
+      "optimization_s": 1.954125436997856,
+      "optimization_cpu_s": 1.5715234030000147,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 1.2673169391685946e-07,
+          "integration": 4.242165507761797e-10,
+          "complementarity": 3.834498320462082e-09,
+          "dissipation": 6.092638318863126e-08,
+          "capability": 0.0,
+          "closure": 2.2407038446914385e-09,
+          "rotation_closure": 4.163032744295081e-09,
+          "grasp_velocity": 5.859455973200589e-08,
+          "point_alignment": 3.7196763444496295e-09,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 3.495214811651937e-18,
+          "quaternion_norm": 4.264903985529145e-10,
+          "contact_chart_singularity": 0.0,
+          "initial_state": 4.336808689942018e-19
+        },
+        "configuration_update": "contact_coordinate_midpoint",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 0.01156812713036115,
+          "minimum_native_singular_value": 0.15538892049555897
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+      },
+      "primal": 1.2673169508259363e-07,
+      "iterations": 2,
+      "composite_objective": 0.4847236305517366,
+      "max_impulse_change": 0.019879435282424973,
+      "geometry_passed": true,
+      "reference_id": "410d632934a3015597d36a1fbc15e4854304e115b167bbc5a6b0e53f62fab0c5",
+      "seconds": 22.005360597999243,
+      "cpu_seconds": 17.730640203999997
+    }
+  ],
+  "expected_knots": [
+    4,
+    8,
+    12
+  ],
+  "all_applied": true,
+  "real_time": false,
+  "clock": "optimized initial grid, held fixed for feedback",
+  "initial_and_suffix_solver": "implicit constrained DDP",
+  "feedback": "measured robot and free object q,v before servo command"
+}

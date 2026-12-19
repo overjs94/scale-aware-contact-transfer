@@ -91,11 +91,29 @@ def support_patch_contains(problem,c,q,tolerance=2e-5):
 
 
 def validate_interval(problem,r,contacts,tolerance=2e-5):
+    return _validate_horizon(problem,r,contacts,tolerance,0)
+
+
+def validate_feedback_horizon(problem,r,contacts,start,measurement,tolerance=2e-5):
+    """Check a measured-state suffix, including its initial boundary condition."""
+    if not 0 < start < len(r.dt):
+        raise ValueError('Expected interior feedback knot')
+    boundary=np.r_[r.q[start],r.v[start]]
+    if np.shape(measurement)!=boundary.shape or not np.isfinite(measurement).all():
+        raise ValueError('Expected finite initial q,v')
+    report=_validate_horizon(problem,r,contacts,tolerance,start)
+    error=float(np.max(np.abs(boundary-measurement)))
+    report['residuals']['initial_state']=error
+    report['passed']=bool(report['passed'] and error<=tolerance)
+    return report
+
+
+def _validate_horizon(problem,r,contacts,tolerance,start_step):
     from .trajectory import chart_active
     chart_mode=r.configuration_update=='contact_coordinate_midpoint'
     reconstruction=0.;minimum_chart_sigma=float('inf')
     sys=problem.system;obj=problem.task_definition.object;res=dict(momentum=0.,integration=0.,complementarity=0.,dissipation=0.,capability=0.,closure=0.,rotation_closure=0.,grasp_velocity=0.,point_alignment=0.,point_tangent_bounds=0.,limits=0.,endpoint_velocity=0.,quaternion_norm=0.);defect=dict(maximum_translation_component_m=0.,maximum_rotation_component_rad=0.,maximum_translation_norm_m=0.,maximum_rotation_norm_rad=0.,bounds=r.configuration_defect_bounds)
-    for k,h in enumerate(r.dt):
+    for k,h in enumerate(r.dt[start_step:], start_step):
         q,qn=r.q[k:k+2];v,vn=r.v[k:k+2];M=block_diag(*[robot.mass(q[s]) for robot,s in zip(problem.robots,sys.q_slices)],obj.mass(q[sys.object_q]));b=np.r_[*[robot.bias(q[qs],v[vs]) for robot,qs,vs in zip(problem.robots,sys.q_slices,sys.v_slices)],bias_object(problem,q[sys.object_q],v[sys.object_v])];impulse=np.zeros(sys.nv)
         for c in contacts:
             P=r.impulses[c.name][k];_,J,_,_=numeric_contact(problem,c,q);gap,Jn,closure,rotation=numeric_contact(problem,c,qn);relative=Jn@vn;impulse+=J.T@P
@@ -156,11 +174,11 @@ def validate_interval(problem,r,contacts,tolerance=2e-5):
     from .configuration import task_configuration
     if task_configuration(problem.task_definition).transition.support_gap_hermite_bounds and any(c.robot_index is None for c in contacts):
         res['support_Hermite_control_gap']=0.
-        for k,h in enumerate(r.dt):
+        for k,h in enumerate(r.dt[start_step:], start_step):
             for c in contacts:
                 if c.robot_index is not None:continue
                 gap,J,_,_=numeric_contact(problem,c,r.q[k]);after,Jafter,_,_=numeric_contact(problem,c,r.q[k+1]);res['support_Hermite_control_gap']=max(res['support_Hermite_control_gap'],-gap-h*(J@r.v[k])[2]/3,-after+h*(Jafter@r.v[k+1])[2]/3)
-    res['endpoint_velocity']=np.max(abs(r.v[[0,-1]]));res={k:float(max(0.,v)) for k,v in res.items()};return dict(passed=max(res.values())<=tolerance and (not chart_mode or minimum_chart_sigma>=1e-7),residuals=res,configuration_update=r.configuration_update,configuration_defect=defect,contact_chart=dict(dependent_joint_midpoint_difference_rad=reconstruction,minimum_native_singular_value=minimum_chart_sigma if np.isfinite(minimum_chart_sigma) else None),independent='native Pinocchio mass/bias/J and NumPy transforms')
+    res['endpoint_velocity']=np.max(abs(r.v[[0,-1] if start_step==0 else [-1]]));res={k:float(max(0.,v)) for k,v in res.items()};return dict(passed=max(res.values())<=tolerance and (not chart_mode or minimum_chart_sigma>=1e-7),residuals=res,configuration_update=r.configuration_update,configuration_defect=defect,contact_chart=dict(dependent_joint_midpoint_difference_rad=reconstruction,minimum_native_singular_value=minimum_chart_sigma if np.isfinite(minimum_chart_sigma) else None),independent='native Pinocchio mass/bias/J and NumPy transforms')
 
 
 class Geometry:
