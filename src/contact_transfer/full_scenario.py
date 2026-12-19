@@ -380,7 +380,8 @@ class FullProblem:
             if contact_phase_mode(key['phase'],f)!='released':reference[qs]=previous.q[qs] if previous is not None and self.task_definition.posture_reference_rule=='previous_keyframe' else spec['q_initial']
         if self.task_definition.posture_reference_rule=='sequential_ik_branch':
             reference=self.branch_reference(k);radius=self.task_definition.posture_trust_radius_rad;bounds=(reference[:self.system.object_q.start]-radius,reference[:self.system.object_q.start]+radius);seed[:self.system.object_q.start]=np.clip(seed[:self.system.object_q.start],bounds[0]+1e-6,bounds[1]-1e-6)
-        target_settings=settings or SolverSettings(tolerance=1e-7,max_iterations=800,options={'expand':False});certificate=None
+        target_settings=(settings or SolverSettings(tolerance=1e-7,max_iterations=800,options={'expand':False})).for_target()
+        certificate=None
         if previous is not None and len(interfaces)==len(self.task_definition.features):
             from .full_static import fixed_geometry_keyframe
             certificate=fixed_geometry_keyframe(self,seed,interfaces,prior,environment,target_settings,q_reference=reference,robot_configuration_bounds=bounds)

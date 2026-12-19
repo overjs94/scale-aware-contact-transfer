@@ -31,10 +31,16 @@ def prepare(args, work):
     setting = source if args.stage == 'source' else settings
     if args.stage == 'source' and args.backend == 'ipopt':
         source.options['ipopt.max_cpu_time'] = args.cpu
-    if args.spral:
-        setting.options['ipopt.linear_solver'] = 'spral'
-    if args.expand:
-        setting.options['expand'] = True
+    if args.stage == 'target' and args.backend == 'ipopt':
+        from dataclasses import replace
+        profile = {(False,False):'base', (True,False):'expand',
+                   (False,True):'spral', (True,True):'expand-spral'}
+        settings = replace(settings,target_profile=profile[args.expand,args.spral])
+    else:
+        if args.spral:
+            setting.options['ipopt.linear_solver'] = 'spral'
+        if args.expand:
+            setting.options['expand'] = True
     p = FullProblem.create(task, work/'models', types, assignment, refine_source=True,
                            source_settings=source)
     steps = manifest['steps']

@@ -1,0 +1,346 @@
+{
+  "task": "panel",
+  "interval_seed": "csqp",
+  "steps": 16,
+  "max_steps": 16,
+  "shared_stage_cache": true,
+  "timing_comparison_valid": false,
+  "matched": true,
+  "searches": {
+    "exhaustive": {
+      "selected_types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "selected_assignment": [
+        0,
+        1,
+        2
+      ],
+      "candidate_count": 12,
+      "accepted_candidates": [
+        {
+          "types": [
+            "G",
+            "P",
+            "P"
+          ],
+          "assignment": [
+            0,
+            1,
+            2
+          ],
+          "keyframe_costs": [
+            -8.08069135612633,
+            -8.08069135612633,
+            -8.080691346579444,
+            -8.24873626833942,
+            -8.248735356173002,
+            -9.966271992463959,
+            -5.442451786515003,
+            -5.443699421963656,
+            -5.4436994219643475
+          ],
+          "transition_costs": [
+            0.2138756909611484,
+            0.4820587576660823,
+            0.4817292140682519,
+            0.571244751634098,
+            0.3849857460342659,
+            0.315480052240198,
+            0.08418255215625647,
+            0.39837389445731536
+          ],
+          "objective": -64.10373764703388
+        },
+        {
+          "types": [
+            "P",
+            "P",
+            "P"
+          ],
+          "assignment": [
+            0,
+            1,
+            2
+          ],
+          "keyframe_costs": [
+            -1.7965677632973538,
+            -1.7965677632973538,
+            -1.7965672740919685,
+            -3.1743138886278692,
+            -3.174314117320718,
+            -5.442290763493551,
+            -5.442290763495787,
+            -5.443699421964021,
+            -5.443699421963644
+          ],
+          "transition_costs": [
+            0.2137113091418395,
+            0.48128443944391713,
+            0.4804221359583679,
+            0.5708041626176321,
+            0.3850839334469007,
+            0.3152964034733806,
+            0.08408081395309241,
+            0.39818208214055656
+          ],
+          "objective": -30.581445897376582
+        }
+      ],
+      "pruned_candidates": [],
+      "objective": -64.10373764703388,
+      "screening": {
+        "unique_ik_requests": 25,
+        "reused_ik_requests": 41
+      },
+      "keyframe_failures": 10,
+      "interval_failures": 0,
+      "accepted_interval_requests": 16,
+      "accepted_interval_cache_hits": 8
+    },
+    "bounded": {
+      "selected_types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "selected_assignment": [
+        0,
+        1,
+        2
+      ],
+      "candidate_count": 12,
+      "accepted_candidates": [
+        {
+          "types": [
+            "G",
+            "P",
+            "P"
+          ],
+          "assignment": [
+            0,
+            1,
+            2
+          ],
+          "keyframe_costs": [
+            -8.08069135612633,
+            -8.08069135612633,
+            -8.080691346579444,
+            -8.24873626833942,
+            -8.248735356173002,
+            -9.966271992463959,
+            -5.442451786515003,
+            -5.443699421963656,
+            -5.4436994219643475
+          ],
+          "transition_costs": [
+            0.2138756909611484,
+            0.4820587576660823,
+            0.4817292140682519,
+            0.571244751634098,
+            0.3849857460342659,
+            0.315480052240198,
+            0.08418255215625647,
+            0.39837389445731536
+          ],
+          "objective": -64.10373764703388
+        }
+      ],
+      "pruned_candidates": [
+        {
+          "types": [
+            "P",
+            "P",
+            "P"
+          ],
+          "assignments": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ],
+          "reason": "Dominated cost bound for these realized keyframes; no physical infeasibility claim",
+          "realized_keyframe_cost": -33.51031117755227,
+          "completed_intervals": 0,
+          "incurred_weighted_transition_cost": 0.0,
+          "transition_cost_lower_bound": 0.0,
+          "sequence_cost_lower_bound": -33.51031117755227,
+          "incumbent_objective": -64.10373764703388
+        }
+      ],
+      "objective": -64.10373764703388,
+      "screening": {
+        "unique_ik_requests": 25,
+        "reused_ik_requests": 41
+      },
+      "keyframe_failures": 10,
+      "interval_failures": 0,
+      "accepted_interval_requests": 8,
+      "accepted_interval_cache_hits": 8
+    },
+    "best_bound": {
+      "selected_types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "selected_assignment": [
+        0,
+        1,
+        2
+      ],
+      "candidate_count": 12,
+      "accepted_candidates": [
+        {
+          "types": [
+            "G",
+            "P",
+            "P"
+          ],
+          "assignment": [
+            0,
+            1,
+            2
+          ],
+          "keyframe_costs": [
+            -8.08069135612633,
+            -8.08069135612633,
+            -8.080691346579444,
+            -8.24873626833942,
+            -8.248735356173002,
+            -9.966271992463959,
+            -5.442451786515003,
+            -5.443699421963656,
+            -5.4436994219643475
+          ],
+          "transition_costs": [
+            0.2138756909611484,
+            0.4820587576660823,
+            0.4817292140682519,
+            0.571244751634098,
+            0.3849857460342659,
+            0.315480052240198,
+            0.08418255215625647,
+            0.39837389445731536
+          ],
+          "objective": -64.10373764703388
+        }
+      ],
+      "pruned_candidates": [
+        {
+          "types": [
+            "P",
+            "P",
+            "P"
+          ],
+          "assignments": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ],
+          "reason": "Dominated cost bound for these realized keyframes; no physical infeasibility claim",
+          "realized_keyframe_cost": -33.51031117755227,
+          "completed_intervals": 0,
+          "incurred_weighted_transition_cost": 0.0,
+          "transition_cost_lower_bound": 0.0,
+          "sequence_cost_lower_bound": -33.51031117755227,
+          "incumbent_objective": -64.10373764703388
+        }
+      ],
+      "objective": -64.10373764703388,
+      "screening": {
+        "unique_ik_requests": 25,
+        "reused_ik_requests": 41
+      },
+      "keyframe_failures": 10,
+      "interval_failures": 0,
+      "accepted_interval_requests": 8,
+      "accepted_interval_cache_hits": 8
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "task": "box",
+  "duration_s": 0.2,
+  "dt_s": 0.001,
+  "measured_commands": true,
+  "identical_inputs": true,
+  "closed_loop_on": true,
+  "open_loop_off": true,
+  "scope": "initial support only; no full-task success inferred",
+  "original_pose_max_difference": 0.0,
+  "on": {
+    "root": "object_urdf_base",
+    "drop_m": 0.00041789780084056094,
+    "loaded_steps": {
+      "base_grasp": 200,
+      "base_support": 200,
+      "moving_manipulation": 199
+    },
+    "passive_body_audit": {
+      "object_equality_constraints_used": 0,
+      "internal_gripper_equalities": 6,
+      "object_actuators": 0,
+      "free_object_roots": 1
+    },
+    "scene_sha256": "3651bc160aafb4d18c0b9d278f014f02a14301be8015aac6c1a25dadf5803b6a"
+  },
+  "off": {
+    "root": "object_urdf_base",
+    "drop_m": 0.19718100000000016,
+    "loaded_steps": {
+      "base_grasp": 0,
+      "base_support": 0,
+      "moving_manipulation": 0
+    },
+    "passive_body_audit": {
+      "object_equality_constraints_used": 0,
+      "internal_gripper_equalities": 6,
+      "object_actuators": 0,
+      "free_object_roots": 1
+    },
+    "scene_sha256": "149e92d5ab9e6b60338542164cc5aebae306eebfb66f3954e30a49f9e8051e9b"
+  },
+  "command_shape": [
+    200,
+    37
+  ],
+  "command_sha256": "ce050c37684eea4c2ef9cf84c90245ded20e9119a5afcd2e41d6ea9500d7090f"
+}

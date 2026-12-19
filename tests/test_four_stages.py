@@ -203,3 +203,83 @@ def test_fixed_identity_does_not_inherit_competitors_or_timing():
     assert fixed["accepted_candidates"] == [winner]
     assert fixed["allowed_contact_types"] == {"a": ["G"], "b": ["P"]}
     assert not fixed["solver_timing_comparison_valid"] and fixed["planning_wall_time_s"] is None
+
+
+def test_target_profile_does_not_change_motion_or_source():
+    from contact_transfer.optimization import SolverSettings
+
+    original = pipeline.scenario_solver_settings()
+    profile = replace(original, target_profile="expand-spral")
+    target = profile.for_target()
+    assert target.options["expand"] and target.options["ipopt.linear_solver"] == "spral"
+    assert not profile.options["expand"] and "ipopt.linear_solver" not in original.options
+    assert profile.options == original.options and target.options is not profile.options
+    assert "ipopt.linear_solver" not in pipeline.source_solver_settings().options
+    with pytest.raises(ValueError, match="require IPOPT"):
+        SolverSettings(backend="sqp-proxqp", target_profile="expand-spral")
+    with pytest.raises(ValueError, match="target_profile"):
+        SolverSettings(target_profile="invalid")
+
+
+def test_native_motor_ablation_is_identical_input_and_passive():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    folder = Path("docs/validation/four-stages/native-ablation")
+    r = json.loads((folder / "comparison.json").read_text())
+    with np.load(folder / "inputs.npz", allow_pickle=False) as inputs:
+        u = inputs["commands"]
+        assert len(u) == round(r["duration_s"] / r["dt_s"])
+        assert list(u.shape) == r["command_shape"]
+        assert hashlib.sha256(u.tobytes()).hexdigest() == r["command_sha256"]
+        assert set(inputs["actuator_modes"]) >= {"torque", "position"}
+    assert r["original_pose_max_difference"] < 1e-7
+    for side in ["on", "off"]:
+        audit = r[side]["passive_body_audit"]
+        assert audit["object_equality_constraints_used"] == audit["object_actuators"] == 0
+    assert min(r["on"]["loaded_steps"].values()) > 0 and not any(r["off"]["loaded_steps"].values())
+    assert abs(r["on"]["drop_m"]) < 0.001
+    assert r["off"]["drop_m"] == pytest.approx(0.5 * 9.81 * r["duration_s"] ** 2, abs=0.002)
+
+
+def test_deposited_evaluation_matches_independent_records(monkeypatch):
+    from pathlib import Path
+    import json
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tools"))
+    import publish_four_stages as study
+
+    d = study.compile_results()
+    assert d == json.loads((study.WEB / "report.json").read_text())
+    for row in d["runs"]:
+        assert row["count"] == row["rejected"] + row["pruned"] + row["complete"]
+    for name in ("box", "panel"):
+        full = study.EVIDENCE / "plans" / name / "full"
+        selection = study.load(full / "result.json")["selection"]
+        assert selection["equation_contract"]["full_framework_stage_execution"]
+        prefix = (
+            "".join(selection["selected_types"])
+            + "_"
+            + "".join(map(str, selection["selected_assignment"]))
+        )
+        path = full / "planning" / prefix
+        for kind, count in [("key", selection["keyframes"]), ("interval", selection["intervals"])]:
+            for i in range(count):
+                assert study.load(path / f"{kind}{i}-validation.json")["independent"]["passed"]
+    searches = d["search"]["searches"]
+    ref = searches["exhaustive"]
+    assert len(ref["accepted_candidates"]) == 2
+    for trial in searches.values():
+        assert trial["selected_types"] == ref["selected_types"]
+        assert trial["selected_assignment"] == ref["selected_assignment"]
+        assert trial["objective"] == pytest.approx(ref["objective"], abs=1e-8)
+        for candidate in trial["accepted_candidates"]:
+            assert sum(candidate["keyframe_costs"]) + sum(
+                candidate["transition_costs"]
+            ) == pytest.approx(candidate["objective"])
+    for rows in d["capacity"].values():
+        for case in rows:
+            assert case["clarabel_passed"] == case["scs_passed"]
+            if case["clarabel_passed"]:
+                assert case["clarabel"] == pytest.approx(case["scs"], abs=1e-5)

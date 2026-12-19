@@ -8,6 +8,7 @@ export const categories = [
 ];
 
 const entries = [
+  ["clamshell", "paper", 2, "Equal-depth box opening", "Panda × 3 · two 100 mm trays · measured contact replay"],
   ["full_panel", "paper", 0, "Panel reorientation and placement", "Contact-type/arm-assignment selection → CITO → contact execution"],
   ["full_box", "paper", 2, "Free articulated box opening", "Functional contacts on the base and lid → three-arm realization"],
   ["full_assembly", "paper", 3, "Tabletop–leg assembly", "Two free parts → insertion, load transfer, and release"],

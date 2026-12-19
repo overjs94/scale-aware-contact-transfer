@@ -1,0 +1,28 @@
+main.wrap{padding-top:50px;max-width:1100px}
+.lede{font-size:clamp(17px,1.6vw,21px);max-width:74ch;color:var(--muted);margin-bottom:32px}
+.showcase{display:grid;grid-template-columns:2fr 1fr;background:var(--deep);color:white;border-radius:18px;overflow:hidden}
+.showcase figure{margin:0;display:flex;flex-direction:column;justify-content:center;min-width:0;background:#173b3e}
+.showcase img{width:100%;height:auto;display:block}
+.showcase figcaption{padding:10px 16px;color:#e2f5ec;letter-spacing:0;gap:8px;flex-wrap:wrap}
+.showcase a,.readout .tag{color:var(--mint)}
+.readout{padding:clamp(18px,2vw,30px);align-self:center}
+.readout h2{font-size:clamp(25px,2vw,32px)}
+dl div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff29;font-size:14px;gap:7px}
+dd{margin:0;font-variant-numeric:tabular-nums}
+.switch{display:flex;gap:7px;flex-wrap:wrap}
+.switch button,select{padding:7px 15px;border:1px solid #8fa9a4;border-radius:26px;font-size:14px;font-weight:500}
+.readout button[aria-pressed=true]{background:var(--mint);color:var(--deep);border-color:var(--mint)}
+.watch{display:inline-block;margin-top:20px;font-weight:600}
+.lineNote{margin:24px 0 12px;border-left:3px solid #0e8c70;padding-left:16px;max-width:88ch}
+.quiet{font-size:14px;color:var(--muted);max-width:96ch}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;padding:0;margin:30px 0 0;list-style:none;counter-reset:step}
+.steps li{border-top:2px solid var(--deep);padding-top:12px;font-size:15px}
+.steps li:before{counter-increment:step;content:counter(step,decimal-leading-zero);display:block;font:14px monospace;color:var(--accent);margin-bottom:10px}
+.steps code{display:block;font-size:14px;margin-top:10px;color:var(--accent)}
+.steps p{color:var(--muted)}
+.scroll{overflow-x:auto;margin:17px 0}
+h3{font-size:24px;margin:33px 0 18px}
+label{font-size:14px;font-weight:600}select{color:var(--deep);background:white;border-radius:7px;margin:5px;max-width:95%}
+header nav div{flex-wrap:wrap}
+@media(max-width:910px){.steps{grid-template-columns:repeat(2,1fr)}.showcase{grid-template-columns:1fr}.readout{padding:23px 24px}.readout dl{max-width:440px}}
+@media(max-width:550px){main.wrap{padding-top:30px}.steps{grid-template-columns:1fr;gap:13px}header nav div{gap:9px}.readout{padding:20px}.showcase figcaption{font-size:11px}}

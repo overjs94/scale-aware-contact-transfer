@@ -1,0 +1,1156 @@
+{
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "casadi": "3.7.2",
+    "mujoco": "4.0.0",
+    "pin": "4.1.0",
+    "crocoddyl": "3.2.1.1"
+  },
+  "task": "panel",
+  "stage": "cito",
+  "index": 1,
+  "profiles": [
+    "base",
+    "minimum_acceleration",
+    "ddp",
+    "fddp"
+  ],
+  "rounds": 4,
+  "ipopt_cpu_limit_s": 150.0,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "trials": [
+    {
+      "passed": true,
+      "objective": 0.4820445454569016,
+      "residual": 9.930556377213406e-12,
+      "complementarity": 1.3627421214857127e-14,
+      "friction": 3.099953292656584e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.3716756150750455e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000079328661,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          49
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.163336673305821e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "smooth",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 57.34402326899999,
+      "process_seconds": 57.200498186999994,
+      "profile": "base",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "objective": 0.48204454926929385,
+      "residual": 1.1315337555828364e-11,
+      "complementarity": 1.3353618859291213e-14,
+      "friction": 3.4010973849943988e-15,
+      "gap": -5.29599338464992e-15,
+      "gripper_velocity": 1.5751506002253182e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000082906498,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          36
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.068917756176575e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "minimum_acceleration",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 44.66852685499998,
+      "process_seconds": 44.667342023,
+      "profile": "minimum_acceleration",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445268044825,
+      "residual": 8.662959238847634e-12,
+      "complementarity": 1.3627348980580525e-14,
+      "friction": 3.013970834279677e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.1841937448704286e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000066977555,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          37
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.069143131450573e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "ddp",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 48.476318115999675,
+      "process_seconds": 48.449918008,
+      "profile": "ddp",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445268044825,
+      "residual": 8.662959238847634e-12,
+      "complementarity": 1.3627348980580525e-14,
+      "friction": 3.013970834279677e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.1841937448704286e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000066977555,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          37
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.069143131450573e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "fddp",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 44.77231011299955,
+      "process_seconds": 44.697661900000014,
+      "profile": "fddp",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "objective": 0.48204454926929385,
+      "residual": 1.1315337555828364e-11,
+      "complementarity": 1.3353618859291213e-14,
+      "friction": 3.4010973849943988e-15,
+      "gap": -5.29599338464992e-15,
+      "gripper_velocity": 1.5751506002253182e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000082906498,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          36
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.068917756176575e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "minimum_acceleration",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 69.49453669000013,
+      "process_seconds": 68.48518518200001,
+      "profile": "minimum_acceleration",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445268044825,
+      "residual": 8.662959238847634e-12,
+      "complementarity": 1.3627348980580525e-14,
+      "friction": 3.013970834279677e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.1841937448704286e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000066977555,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          37
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.069143131450573e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "ddp",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 61.674406954000005,
+      "process_seconds": 57.47478258899997,
+      "profile": "ddp",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445268044825,
+      "residual": 8.662959238847634e-12,
+      "complementarity": 1.3627348980580525e-14,
+      "friction": 3.013970834279677e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.1841937448704286e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000066977555,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          37
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.069143131450573e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "fddp",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 64.82011925000006,
+      "process_seconds": 64.57649252300001,
+      "profile": "fddp",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445454569016,
+      "residual": 9.930556377213406e-12,
+      "complementarity": 1.3627421214857127e-14,
+      "friction": 3.099953292656584e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.3716756150750455e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000079328661,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          49
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.163336673305821e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "smooth",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 37.020546806999846,
+      "process_seconds": 36.813151683,
+      "profile": "base",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445268044825,
+      "residual": 8.662959238847634e-12,
+      "complementarity": 1.3627348980580525e-14,
+      "friction": 3.013970834279677e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.1841937448704286e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000066977555,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          37
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.069143131450573e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "ddp",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 34.748627425999985,
+      "process_seconds": 34.539906707,
+      "profile": "ddp",
+      "round": 3
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445268044825,
+      "residual": 8.662959238847634e-12,
+      "complementarity": 1.3627348980580525e-14,
+      "friction": 3.013970834279677e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.1841937448704286e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000066977555,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          37
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.069143131450573e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "fddp",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 34.57069548999971,
+      "process_seconds": 34.300802319999946,
+      "profile": "fddp",
+      "round": 3
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445454569016,
+      "residual": 9.930556377213406e-12,
+      "complementarity": 1.3627421214857127e-14,
+      "friction": 3.099953292656584e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.3716756150750455e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000079328661,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          49
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.163336673305821e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "smooth",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 43.23112754799968,
+      "process_seconds": 42.77323882799999,
+      "profile": "base",
+      "round": 3
+    },
+    {
+      "passed": true,
+      "objective": 0.48204454926929385,
+      "residual": 1.1315337555828364e-11,
+      "complementarity": 1.3353618859291213e-14,
+      "friction": 3.4010973849943988e-15,
+      "gap": -5.29599338464992e-15,
+      "gripper_velocity": 1.5751506002253182e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000082906498,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          36
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.068917756176575e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "minimum_acceleration",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 38.00387830699947,
+      "process_seconds": 37.58624003600005,
+      "profile": "minimum_acceleration",
+      "round": 3
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445268044825,
+      "residual": 8.662959238847634e-12,
+      "complementarity": 1.3627348980580525e-14,
+      "friction": 3.013970834279677e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.1841937448704286e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000066977555,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          37
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.069143131450573e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "fddp",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 49.42121920900081,
+      "process_seconds": 48.96603218000007,
+      "profile": "fddp",
+      "round": 4
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445454569016,
+      "residual": 9.930556377213406e-12,
+      "complementarity": 1.3627421214857127e-14,
+      "friction": 3.099953292656584e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.3716756150750455e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000079328661,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          49
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.163336673305821e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "smooth",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 61.11643009999989,
+      "process_seconds": 60.67779300199993,
+      "profile": "base",
+      "round": 4
+    },
+    {
+      "passed": true,
+      "objective": 0.48204454926929385,
+      "residual": 1.1315337555828364e-11,
+      "complementarity": 1.3353618859291213e-14,
+      "friction": 3.4010973849943988e-15,
+      "gap": -5.29599338464992e-15,
+      "gripper_velocity": 1.5751506002253182e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000082906498,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          36
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.068917756176575e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "minimum_acceleration",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 53.9425278560002,
+      "process_seconds": 53.751090749000014,
+      "profile": "minimum_acceleration",
+      "round": 4
+    },
+    {
+      "passed": true,
+      "objective": 0.4820445268044825,
+      "residual": 8.662959238847634e-12,
+      "complementarity": 1.3627348980580525e-14,
+      "friction": 3.013970834279677e-15,
+      "gap": -5.404589583431572e-15,
+      "gripper_velocity": 1.1841937448704286e-14,
+      "steps": 16,
+      "contacts": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "duration": 4.500000066977555,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "edge_grip": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_left": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "under_right": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          }
+        },
+        "motion_iterations": [
+          37
+        ],
+        "feasibility_initialization": {
+          "objective": "constant zero",
+          "termination": "successful primal-feasible initializer only",
+          "primal_residual": 8.069143131450573e-10,
+          "status": "Solved_To_Acceptable_Level",
+          "motion_solver_settings_unchanged": true,
+          "iterations": 2
+        },
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "ddp",
+        "direct_final_feasible_initialization": false
+      },
+      "seconds": 56.66603569900053,
+      "process_seconds": 53.774370010999974,
+      "profile": "ddp",
+      "round": 4
+    }
+  ],
+  "summary": {
+    "task": "panel",
+    "stage": "cito",
+    "index": 1,
+    "metric": "objective",
+    "rounds": 4,
+    "baseline": "base",
+    "rtol": 1e-06,
+    "atol": 1e-08,
+    "profiles": {
+      "base": {
+        "attempted": 4,
+        "passed": 4,
+        "matched": true,
+        "wall_speedup": 1.0,
+        "paired_wins": 0,
+        "objective": {
+          "median": 0.4820445454569016,
+          "low": 0.4820445454569016,
+          "high": 0.4820445454569016
+        },
+        "seconds": {
+          "median": 50.28757540849983,
+          "low": 37.020546806999846,
+          "high": 61.11643009999989
+        },
+        "process_seconds": {
+          "median": 49.98686850749999,
+          "low": 36.813151683,
+          "high": 60.67779300199993
+        },
+        "max_metric_delta": 0.0
+      },
+      "minimum_acceleration": {
+        "attempted": 4,
+        "passed": 4,
+        "matched": true,
+        "wall_speedup": 1.0199176057061317,
+        "paired_wins": 3,
+        "objective": {
+          "median": 0.48204454926929385,
+          "low": 0.48204454926929385,
+          "high": 0.48204454926929385
+        },
+        "seconds": {
+          "median": 49.30552735550009,
+          "low": 38.00387830699947,
+          "high": 69.49453669000013
+        },
+        "process_seconds": {
+          "median": 49.20921638600001,
+          "low": 37.58624003600005,
+          "high": 68.48518518200001
+        },
+        "max_metric_delta": 3.812392235236217e-09
+      },
+      "ddp": {
+        "attempted": 4,
+        "passed": 4,
+        "matched": true,
+        "wall_speedup": 0.9565617200653829,
+        "paired_wins": 3,
+        "objective": {
+          "median": 0.4820445268044825,
+          "low": 0.4820445268044825,
+          "high": 0.4820445268044825
+        },
+        "seconds": {
+          "median": 52.5711769075001,
+          "low": 34.748627425999985,
+          "high": 61.674406954000005
+        },
+        "process_seconds": {
+          "median": 51.112144009499985,
+          "low": 34.539906707,
+          "high": 57.47478258899997
+        },
+        "max_metric_delta": 1.865241910925519e-08
+      },
+      "fddp": {
+        "attempted": 4,
+        "passed": 4,
+        "matched": true,
+        "wall_speedup": 1.0677501049268867,
+        "paired_wins": 3,
+        "objective": {
+          "median": 0.4820445268044825,
+          "low": 0.4820445268044825,
+          "high": 0.4820445268044825
+        },
+        "seconds": {
+          "median": 47.09676466100018,
+          "low": 34.57069548999971,
+          "high": 64.82011925000006
+        },
+        "process_seconds": {
+          "median": 46.83184704000004,
+          "low": 34.300802319999946,
+          "high": 64.57649252300001
+        },
+        "max_metric_delta": 1.865241910925519e-08
+      }
+    }
+  }
+}

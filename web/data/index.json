@@ -902,6 +902,13 @@
       "engine": "mujoco_contact_recording",
       "dof": 25,
       "floating_base": false
+    },
+    {
+      "id": "clamshell",
+      "title": "Equal-depth box opening",
+      "engine": "mujoco_contact_recording",
+      "dof": 37,
+      "floating_base": false
     }
   ],
   "tests_passed": 120,

@@ -1,0 +1,18 @@
+{
+  "task": "panel",
+  "stage": "source",
+  "index": 0,
+  "backend": "sqp-proxqp",
+  "expand": false,
+  "spral": false,
+  "seed": "smooth",
+  "ipopt_cpu_limit_s": null,
+  "trials": [
+    {
+      "passed": false,
+      "error": "Source refinement failed: NLP rejected [sqp-proxqp]: QP subproblem rejected",
+      "seconds": 56.504787017000126,
+      "process_seconds": 53.611238760000006
+    }
+  ]
+}

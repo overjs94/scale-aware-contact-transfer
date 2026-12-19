@@ -1,5 +1,13 @@
 # Scale-aware contact transfer
 
+**[네 단계의 수식과 재현 방법](docs/four-stage-evaluation.md)** ·
+[접촉 유형과 솔버 비교](https://overjs94.github.io/Contact_contraction/evaluation/four-stages/) ·
+[상하부 깊이가 같은 박스 3D 재생](https://overjs94.github.io/Contact_contraction/?model=clamshell)
+
+세 Panda의 물리 실행을 대상으로 G/P 공구와 팔 배정, 자세·힘 최적화, 전이 계획의 결과를 구분합니다.
+구형 팁과 그리퍼 조합은 시퀀스 전체에서 유지합니다. DDP·FDDP·CSQP는 전이 초기화 옵션입니다.
+기준 패널, 자유 박스, 조립의 비교와 새 박스의 접촉 제거 시험을 [검증 기록](docs/validation/four-stages/)에 보존합니다.
+
 **[Evaluation & Cycles renders](https://overjs94.github.io/Contact_contraction/evaluation/)** · [재현 절차와 검증 범위](docs/evaluation-suite.md) · [그리퍼 물리와 솔버 수식](docs/solver-review.md)
 
 패널·박스·가구 조립의 MuJoCo 측정 상태를 URDF 시각 형상으로 렌더링했습니다.

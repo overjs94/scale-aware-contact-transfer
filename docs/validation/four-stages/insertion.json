@@ -1,0 +1,535 @@
+{
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "casadi": "3.7.2",
+    "mujoco": "4.0.0",
+    "pin": "4.1.0",
+    "crocoddyl": "3.2.1.1",
+    "mim-solvers": "0.3.0"
+  },
+  "task": "assembly",
+  "stage": "cito",
+  "index": 5,
+  "profiles": [
+    "base",
+    "fddp",
+    "csqp"
+  ],
+  "rounds": 2,
+  "ipopt_cpu_limit_s": 180.0,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "trials": [
+    {
+      "passed": true,
+      "objective": 0.48566469244012883,
+      "residual": 4.289212626905543e-10,
+      "complementarity": 5.027115987791703e-09,
+      "friction": 1.1960595586474018e-10,
+      "gap": -1.1102870298501066e-16,
+      "gripper_velocity": 1.9705238959765652e-15,
+      "steps": 16,
+      "contacts": [
+        "top_gripper",
+        "point_support",
+        "leg_gripper",
+        "shoulder_0",
+        "shoulder_1",
+        "shoulder_2"
+      ],
+      "duration": 4.500000003564127,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "top_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "point_support": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "leg_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "shoulder_0": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_1": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_2": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          }
+        },
+        "motion_iterations": [
+          101
+        ],
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "smooth",
+        "direct_final_feasible_initialization": true
+      },
+      "seconds": 101.54540925099991,
+      "process_seconds": 80.55452626900001,
+      "profile": "base",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "objective": 0.4856646921741283,
+      "residual": 7.859586343295782e-10,
+      "complementarity": 5.030224540927658e-09,
+      "friction": 1.1212736026974827e-10,
+      "gap": -1.1102584246864015e-16,
+      "gripper_velocity": 2.019590820552382e-15,
+      "steps": 16,
+      "contacts": [
+        "top_gripper",
+        "point_support",
+        "leg_gripper",
+        "shoulder_0",
+        "shoulder_1",
+        "shoulder_2"
+      ],
+      "duration": 4.500000003468084,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "top_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "point_support": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "leg_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "shoulder_0": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_1": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_2": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          }
+        },
+        "motion_iterations": [
+          121
+        ],
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "fddp",
+        "direct_final_feasible_initialization": true
+      },
+      "seconds": 161.15742396099995,
+      "process_seconds": 128.26721977199998,
+      "profile": "fddp",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "objective": 0.4856646919809572,
+      "residual": 3.51223875124599e-10,
+      "complementarity": 5.012534258652682e-09,
+      "friction": 9.626971561845327e-11,
+      "gap": -2.2203467845852297e-16,
+      "gripper_velocity": 4.0094812776111846e-16,
+      "steps": 16,
+      "contacts": [
+        "top_gripper",
+        "point_support",
+        "leg_gripper",
+        "shoulder_0",
+        "shoulder_1",
+        "shoulder_2"
+      ],
+      "duration": 4.500000003359145,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "top_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "point_support": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "leg_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "shoulder_0": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_1": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_2": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          }
+        },
+        "motion_iterations": [
+          119
+        ],
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "csqp",
+        "direct_final_feasible_initialization": true
+      },
+      "seconds": 318.1886340350002,
+      "process_seconds": 206.15973306499998,
+      "profile": "csqp",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "objective": 0.4856646921741283,
+      "residual": 7.859586343295782e-10,
+      "complementarity": 5.030224540927658e-09,
+      "friction": 1.1212736026974827e-10,
+      "gap": -1.1102584246864015e-16,
+      "gripper_velocity": 2.019590820552382e-15,
+      "steps": 16,
+      "contacts": [
+        "top_gripper",
+        "point_support",
+        "leg_gripper",
+        "shoulder_0",
+        "shoulder_1",
+        "shoulder_2"
+      ],
+      "duration": 4.500000003468084,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "top_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "point_support": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "leg_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "shoulder_0": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_1": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_2": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          }
+        },
+        "motion_iterations": [
+          121
+        ],
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "fddp",
+        "direct_final_feasible_initialization": true
+      },
+      "seconds": 220.79924352099988,
+      "process_seconds": 143.14893689899998,
+      "profile": "fddp",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "objective": 0.4856646919809572,
+      "residual": 3.51223875124599e-10,
+      "complementarity": 5.012534258652682e-09,
+      "friction": 9.626971561845327e-11,
+      "gap": -2.2203467845852297e-16,
+      "gripper_velocity": 4.0094812776111846e-16,
+      "steps": 16,
+      "contacts": [
+        "top_gripper",
+        "point_support",
+        "leg_gripper",
+        "shoulder_0",
+        "shoulder_1",
+        "shoulder_2"
+      ],
+      "duration": 4.500000003359145,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "top_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "point_support": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "leg_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "shoulder_0": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_1": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_2": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          }
+        },
+        "motion_iterations": [
+          119
+        ],
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "csqp",
+        "direct_final_feasible_initialization": true
+      },
+      "seconds": 298.73561810200044,
+      "process_seconds": 167.27685459000008,
+      "profile": "csqp",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "objective": 0.48566469244012883,
+      "residual": 4.289212626905543e-10,
+      "complementarity": 5.027115987791703e-09,
+      "friction": 1.1960595586474018e-10,
+      "gap": -1.1102870298501066e-16,
+      "gripper_velocity": 1.9705238959765652e-15,
+      "steps": 16,
+      "contacts": [
+        "top_gripper",
+        "point_support",
+        "leg_gripper",
+        "shoulder_0",
+        "shoulder_1",
+        "shoulder_2"
+      ],
+      "duration": 4.500000003564127,
+      "continuation": {
+        "normal_gap_Ns_m": [
+          1e-08
+        ],
+        "friction_work_Nm": [
+          1e-08
+        ],
+        "velocity_m_s_or_rad_s": [
+          0.0
+        ],
+        "per_contact_force_coordinates": {
+          "top_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "point_support": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "leg_gripper": {
+            "coordinates": "cartesian",
+            "tangent_ratio_regularization": 0.0
+          },
+          "shoulder_0": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_1": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          },
+          "shoulder_2": {
+            "coordinates": "scaled_tangent",
+            "tangent_ratio_regularization": 1e-06
+          }
+        },
+        "motion_iterations": [
+          101
+        ],
+        "kinematic_initialization": {
+          "initializer": "IK and instantaneous contact-velocity projection",
+          "configuration_update": "contact_coordinate_midpoint",
+          "accepted_for_execution": false,
+          "dynamics_certified": false
+        },
+        "initial_seed": "smooth",
+        "direct_final_feasible_initialization": true
+      },
+      "seconds": 203.15552232200025,
+      "process_seconds": 147.90389774999994,
+      "profile": "base",
+      "round": 2
+    }
+  ],
+  "summary": {
+    "task": "assembly",
+    "stage": "cito",
+    "index": 5,
+    "metric": "objective",
+    "rounds": 2,
+    "baseline": "base",
+    "rtol": 1e-06,
+    "atol": 1e-08,
+    "profiles": {
+      "base": {
+        "attempted": 2,
+        "passed": 2,
+        "matched": true,
+        "wall_speedup": 1.0,
+        "paired_wins": 0,
+        "objective": {
+          "median": 0.48566469244012883,
+          "low": 0.48566469244012883,
+          "high": 0.48566469244012883
+        },
+        "seconds": {
+          "median": 152.35046578650008,
+          "low": 101.54540925099991,
+          "high": 203.15552232200025
+        },
+        "process_seconds": {
+          "median": 114.22921200949997,
+          "low": 80.55452626900001,
+          "high": 147.90389774999994
+        },
+        "max_metric_delta": 0.0
+      },
+      "fddp": {
+        "attempted": 2,
+        "passed": 2,
+        "matched": true,
+        "wall_speedup": 0.7977369097434581,
+        "paired_wins": 0,
+        "objective": {
+          "median": 0.4856646921741283,
+          "low": 0.4856646921741283,
+          "high": 0.4856646921741283
+        },
+        "seconds": {
+          "median": 190.97833374099991,
+          "low": 161.15742396099995,
+          "high": 220.79924352099988
+        },
+        "process_seconds": {
+          "median": 135.70807833549998,
+          "low": 128.26721977199998,
+          "high": 143.14893689899998
+        },
+        "max_metric_delta": 2.660005549159905e-10
+      },
+      "csqp": {
+        "attempted": 2,
+        "passed": 2,
+        "matched": true,
+        "wall_speedup": 0.4939033123070271,
+        "paired_wins": 0,
+        "objective": {
+          "median": 0.4856646919809572,
+          "low": 0.4856646919809572,
+          "high": 0.4856646919809572
+        },
+        "seconds": {
+          "median": 308.4621260685003,
+          "low": 298.73561810200044,
+          "high": 318.1886340350002
+        },
+        "process_seconds": {
+          "median": 186.71829382750002,
+          "low": 167.27685459000008,
+          "high": 206.15973306499998
+        },
+        "max_metric_delta": 4.591716451507466e-10
+      }
+    }
+  }
+}

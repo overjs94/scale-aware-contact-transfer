@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102d31">
+  <title>Four-stage study · Functional Contact Transfer</title>
+  <link rel="stylesheet" href="../study.css">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header><nav class="wrap" aria-label="Study">
+  <a class="brand" href="../../">Functional Contact Transfer</a>
+  <div><a href="../">Evaluation</a><a href="#choices">Tool choice</a><a href="#solvers">Solvers</a></div>
+</nav></header>
+<main class="wrap">
+  <p class="tag">Multi-arm manipulation &nbsp; / &nbsp; Experimental supplement</p>
+  <h1>From contacts to motion</h1>
+  <p class="lede">Can three arms lift a free box, hold its base steady and open the lid?
+    Two hollow trays meet at a passive hinge. Both trays are 100 mm deep.</p>
+  <p role="status" id="status">Loading recorded measurements…</p>
+  <div id="results" hidden>
+    <section class="showcase">
+      <figure>
+        <a id="original"><img id="box" width="1600" height="900" alt="Three Panda arms manipulating a free two-tray box"></a>
+        <figcaption><span id="time"></span><a id="metadata">Render metadata</a></figcaption>
+      </figure>
+      <div class="readout">
+        <p class="tag">01 &nbsp; / &nbsp; Measured motion</p>
+        <h2>Equal-depth box</h2>
+        <dl id="measurements"></dl>
+        <div class="switch" role="group" aria-label="Recorded frame">
+          <button data-frame="0">Closed</button><button data-frame="1">Open</button>
+        </div>
+        <a class="watch" href="../../?model=clamshell">Open 3D replay ↗</a>
+      </div>
+    </section>
+    <p id="ablation" class="lineNote"></p>
+    <p class="quiet">Cycles renders use the recorded joint and object states. The collision model drives the simulation. The visual assets and studio lighting are used for presentation. The opening arm was moved 60 mm for reach. This geometry differs from the reference box below.</p>
+    <section class="section" id="stages">
+      <p class="tag">02 &nbsp; / &nbsp; Formulation</p><h2>Four connected decisions</h2>
+      <ol class="steps">
+        <li><strong>Refine source contacts</strong><code>min J<sub>geom</sub> − ρ<sub>s</sub></code><p>Refine the small-scale sites and solve for reaction forces at every disturbance vertex. The input groups are supplied.</p></li>
+        <li><strong>Realize at target scale</strong><code>min J<sub>geom</sub> + J<sub>posture</sub> − ρ<sub>t</sub></code><p>Transfer material geometry. Recompute forces, postures and margin under target joint limits, with the preceding keyframe as a reference where applicable.</p></li>
+        <li><strong>Select tools and arms</strong><code>min<sub>type, assignment</sub> Σ J<sub>k</sub> + Σ L<sub>k</sub></code><p>Compare admissible grippers (G) and spherical tips (P). Each candidate keeps its hardware and arm assignment throughout the sequence.</p></li>
+        <li><strong>Connect keyframes</strong><code>0 ≤ gap ⟂ impulse ≥ 0</code><p>Restricted contact-implicit optimization connects moving endpoints. A condensed force allocation handles stationary holds. Both contribute to the preceding selection.</p></li>
+      </ol>
+      <p class="quiet">The collection includes grouped sites, articulated objects and multiple free bodies. These extensions and the restricted contact sets limit claims about the original single-rigid-body formulation. Validation uses sampled geometry and independent dynamics residuals.</p>
+    </section>
+    <section class="section" id="choices">
+      <p class="tag">03 &nbsp; / &nbsp; Discrete search</p><h2>What the optimizer considered</h2>
+      <p class="lede">A candidate can fail a reach or wrench check before any trajectory solve. A cost bound can also eliminate a candidate that is physically feasible.</p>
+      <div class="scroll"><table><thead><tr><th>Run</th><th>Winner</th><th>Candidates</th><th>Rejected</th><th>Pruned</th><th>Complete</th><th>Cost</th><th>Execution</th></tr></thead><tbody id="selection"></tbody></table></div>
+      <p id="discrete" class="lineNote"></p>
+      <h3>Why GPP won on the panel</h3>
+      <div class="scroll"><table><thead><tr><th>Tools</th><th>Keyframe cost</th><th>Transition cost</th><th>Sequence cost ↓</th></tr></thead><tbody id="decomposition"></tbody></table></div>
+      <p>The all-point layout uses slightly less motion cost. The advantage in the keyframe terms, which include robustness, is large enough to select GPP. The exhaustive run evaluated all eight transitions for both alternatives.</p>
+      <p class="quiet">Reference runs use the archived three-Panda tasks. A fixed hardware control identical to the winner cannot measure the benefit of selection. In the forced PPP reference run the panel reached the jig, but required contact was lost.</p>
+      <h3>Wrench margin at fixed material points</h3>
+      <div class="switch" id="tasks" role="group" aria-label="Reference task">
+        <button data-task="panel">Panel</button><button data-task="box">Box</button><button data-task="assembly">Assembly</button>
+      </div>
+      <p id="basis"></p>
+      <div class="scroll"><table><thead><tr><th>Tools</th><th>Clarabel ρ</th><th>SCS ρ</th><th>Difference</th><th>Sequence winner</th></tr></thead><tbody id="cones"></tbody></table></div>
+      <p class="quiet">Both solvers use the same object pose, material points, load basis and torque limits. Posture is re-solved for each tool. Compare ρ within a task. Rejection refers to this frozen test only.</p>
+    </section>
+    <section class="section" id="solvers">
+      <p class="tag">04 &nbsp; / &nbsp; Paired trials</p><h2>Solver comparison</h2>
+      <p>CasADi builds the nonlinear programs. IPOPT solves the final motion problem in these profiles. DDP, FDDP and CSQP optimize a reduced timing model for initialization.</p>
+      <label>Test case <select id="study"></select></label>
+      <div class="scroll"><table><thead><tr><th>Profile</th><th>Checks passed</th><th>Median wall time</th><th id="metric">Metric</th><th>Matched speedup</th></tr></thead><tbody id="benchmarks"></tbody></table></div>
+      <p class="quiet">Comparisons require all rounds to pass, a matched margin or objective within relative tolerance 10⁻⁶ and absolute tolerance 10⁻⁸, and the same contact set and grid for motion. Runs share CPU resources. Small samples do not establish a general speed ranking.</p>
+      <p id="replay" class="lineNote"></p>
+      <p>CasADi SQP with ProxQP rejected a source subproblem. The target and motion processes reached their 150 s wall limits. These outcomes remain outside the speed comparison.</p>
+      <p class="quiet">These are offline solves and MuJoCo tests on three Panda arms. Learned contraction, online contact-implicit MPC, full-order CI-DDP and hardware execution remain unverified.</p>
+    </section>
+    <footer><a href="../">All evaluation results</a><a href="report.json" download>Download study data ↓</a></footer>
+  </div>
+</main>
+<script type="module" src="report.js"></script>
+</body></html>

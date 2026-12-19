@@ -1,0 +1,90 @@
+{
+  "recording_id": "clamshell",
+  "recording_sha256": "2a5dde97fef49ac0f0766e27912bf947f45504a279c36be361160238dee3bb3f",
+  "plan_id": "a96a7e78d0dd9aecce07a625865fdecf98236a9ad5fe49959a40ccb398342b88",
+  "times": [
+    2.0,
+    4.0,
+    5.8,
+    6.8,
+    10.401,
+    12.201,
+    14.001,
+    19.001
+  ],
+  "indices": [
+    60,
+    120,
+    174,
+    204,
+    312,
+    366,
+    420,
+    570
+  ],
+  "visual_source": "URDF visual + recorded fixtures",
+  "urdfs": {
+    "arm0": "82eacf5eebe705cb8700198e1059c85a94471454db879fdbd2f71c2903691b10",
+    "arm1": "d1e9dffae1ee1e61d037c7188a3a321696d967f4b243a440c216b5d21ad158f4",
+    "arm2": "7b13ba66e9c42e0768122e5521dc23f5f6505046516f0621a6da592246f9c474",
+    "object": "15632cdd5b8cae2a2c8db1d273b7d22e360e4ded7e38963862ec23af0b937222"
+  },
+  "sources": {
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link0.dae": "4240e8cc303b1318bf8038acfb1185b6c701492a0b8ff8eca41db18c371607d1",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link1.dae": "4ac961729aeddbe8aaa0a259d335388e73c19be58ea5a6673fc1ce9893de3e88",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link2.dae": "78a49e2990d2006d57ea7ec4340a200dbfdebdc0b7cd774dc59a5f1241d2baf4",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link3.dae": "0b8e5e3bcab812109a4c20ffabe96ef3fe1fc7b667f10912404b515f49dc43ee",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link4.dae": "340e99b3dc12b5a5dbdf5d130c940a4d0b68315fab7caebed62cd037c38f0680",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link5.dae": "8e5dbc1cc6bae1501d2c81d55b75d718780654aa82d683128d08cfc7876f094f",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link6.dae": "d1a40a84982b6539f9e161fd036cbdba95c7da2c0c327b7f2fef349947819541",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link7.dae": "9b72fa02ee286116d2afbbeba37cc63a5163799955790d789d9ba097826ff349",
+    "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/370c43965323c0944b433b202aac5058b5f907a9/robotiq_2f85/assets/base_mount.stl": "87971dfdd6e5311b5a723e7b73c4701ebf5c2364df671500f30dfc1c53c8e61a",
+    "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/370c43965323c0944b433b202aac5058b5f907a9/robotiq_2f85/assets/base.stl": "1c7b9f2bd92d705fc4e897c94e905973a3c05f406845e942229433deb7041453",
+    "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/370c43965323c0944b433b202aac5058b5f907a9/robotiq_2f85/assets/driver.stl": "bbd6e868b1778bead60d2516c7ede581d7ad4e431744b1828757d6ea5129c112",
+    "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/370c43965323c0944b433b202aac5058b5f907a9/robotiq_2f85/assets/coupler.stl": "d5ee95e62f8415bf5b6e503c831a958f5fc1990bf9b2865329ec38a28932727c",
+    "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/370c43965323c0944b433b202aac5058b5f907a9/robotiq_2f85/assets/spring_link.stl": "4fb74a8a0d76c0e471cf19fd48bc676fd5b19123798e7a39eb6aa56869354283",
+    "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/370c43965323c0944b433b202aac5058b5f907a9/robotiq_2f85/assets/follower.stl": "633793332c081641ce200df27a40643cc293b29956e3cb5cb29cb811c33ef1c7",
+    "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/370c43965323c0944b433b202aac5058b5f907a9/robotiq_2f85/assets/pad.stl": "4af1fa8d9bb285abecbf5dfc88e74cb30f059a7a074c2030dc35e9ee4316019d",
+    "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/370c43965323c0944b433b202aac5058b5f907a9/robotiq_2f85/assets/silicone_pad.stl": "ca20c0fa61e6d3ce7b04bed25360e048e31dfd88ace04187aa6d9e8f4ca3fd0f"
+  },
+  "max_link_origin_error_m": 1.5700924586837752e-16,
+  "sample_index": 420,
+  "time_s": 14.001,
+  "engine": "Blender Cycles",
+  "version": "4.5.4 LTS",
+  "resolution": [
+    1600,
+    900
+  ],
+  "samples": 12,
+  "two_tone": true,
+  "camera_world": [
+    [
+      0.7986354231834412,
+      -0.2351478785276413,
+      0.5539737939834595,
+      2.8351993560791016
+    ],
+    [
+      0.6018151640892029,
+      0.3120516836643219,
+      -0.7351477742195129,
+      -4.103469371795654
+    ],
+    [
+      -1.5555794874444473e-08,
+      0.9205048680305481,
+      0.3907310664653778,
+      2.6356184482574463
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "lens_mm": 56.0,
+  "seed": 41,
+  "sha256": "cb57e9c7c8492dce5c7065a8aa5823729c4d1c0c2edb67199fa5f692b334dc6f"
+}

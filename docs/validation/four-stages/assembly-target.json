@@ -1,0 +1,119 @@
+{
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "casadi": "3.7.2",
+    "mujoco": "4.0.0",
+    "pin": "4.1.0"
+  },
+  "task": "assembly",
+  "stage": "target",
+  "index": 0,
+  "profiles": [
+    "base",
+    "expand-spral"
+  ],
+  "rounds": 2,
+  "ipopt_cpu_limit_s": 180.0,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "trials": [
+    {
+      "passed": true,
+      "rho": 7.319767707847246,
+      "residual": 1.5636834932030046e-08,
+      "seconds": 38.915418413000225,
+      "process_seconds": 22.330442343,
+      "profile": "base",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "rho": 7.319767707846767,
+      "residual": 3.783518925670782e-07,
+      "seconds": 66.57496554999852,
+      "process_seconds": 42.253532535000005,
+      "profile": "expand-spral",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "rho": 7.319767707846767,
+      "residual": 3.783518925670782e-07,
+      "seconds": 52.70717611100008,
+      "process_seconds": 27.630284611999997,
+      "profile": "expand-spral",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "rho": 7.319767707847246,
+      "residual": 1.5636834932030046e-08,
+      "seconds": 36.05757097600144,
+      "process_seconds": 30.214243118000013,
+      "profile": "base",
+      "round": 2
+    }
+  ],
+  "summary": {
+    "task": "assembly",
+    "stage": "target",
+    "index": 0,
+    "metric": "rho",
+    "rounds": 2,
+    "baseline": "base",
+    "rtol": 1e-06,
+    "atol": 1e-08,
+    "profiles": {
+      "base": {
+        "attempted": 2,
+        "passed": 2,
+        "matched": true,
+        "wall_speedup": 1.0,
+        "paired_wins": 0,
+        "rho": {
+          "median": 7.319767707847246,
+          "low": 7.319767707847246,
+          "high": 7.319767707847246
+        },
+        "seconds": {
+          "median": 37.486494694500834,
+          "low": 36.05757097600144,
+          "high": 38.915418413000225
+        },
+        "process_seconds": {
+          "median": 26.272342730500007,
+          "low": 22.330442343,
+          "high": 30.214243118000013
+        },
+        "max_metric_delta": 0.0
+      },
+      "expand-spral": {
+        "attempted": 2,
+        "passed": 2,
+        "matched": true,
+        "wall_speedup": 0.6285349034231451,
+        "paired_wins": 0,
+        "rho": {
+          "median": 7.319767707846767,
+          "low": 7.319767707846767,
+          "high": 7.319767707846767
+        },
+        "seconds": {
+          "median": 59.6410708304993,
+          "low": 52.70717611100008,
+          "high": 66.57496554999852
+        },
+        "process_seconds": {
+          "median": 34.9419085735,
+          "low": 27.630284611999997,
+          "high": 42.253532535000005
+        },
+        "max_metric_delta": 4.796163466380676e-13
+      }
+    }
+  }
+}

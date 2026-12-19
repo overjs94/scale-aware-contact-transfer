@@ -70,6 +70,8 @@ def palette():
         fixture=material("Blue steel", (0.091, 0.139, 0.171), 0.34, 0.59),
         tool=material("Coated sphere", (0.014, 0.173, 0.187), 0.43, 0.06),
         oak=textured("Oiled oak", (5.0, 150.0, 225.0), grain, 0.00032, 0.4),
+        stained=textured("Smoked oak", (6.0, 145.0, 220.0),
+                         [(r*.36, g*.39, b*.48) for r,g,b in grain], 0.00027, 0.37),
         oak_vertical=textured("Oak upright", (160.0, 160.0, 7.0), grain, 0.00032, 0.4),
         plate=textured(
             "Tooling plate",
@@ -139,7 +141,7 @@ def make_surface(key, pack, mesh_cache):
     return obj
 
 
-def compose(scene, pack, stage, mats):
+def compose(scene, pack, stage, mats, *, two_tone=False):
     bodies, cache = [], {}
     for item in stage["visuals"]:
         for key in item.get("meshes", [None]):
@@ -153,7 +155,11 @@ def compose(scene, pack, stage, mats):
             if not obj.data.materials:
                 obj.data.materials.append(None)
             obj.material_slots[0].link = "OBJECT"
-            obj.material_slots[0].material = mats[link_material(item, rgb)]
+            finish = link_material(item, rgb)
+            if (two_tone and item["role"] == "free_articulated_object"
+                    and item["link"] == "base" and finish == "oak"):
+                finish = "stained"
+            obj.material_slots[0].material = mats[finish]
             bodies.append((item, obj))
     return bodies
 
@@ -269,7 +275,7 @@ def run(args):
     if any(i < 0 or i >= len(info["times"]) for i in frames):
         raise ValueError("Unknown frame in packed scene")
     mats = palette()
-    bodies = compose(scene, pack, stage, mats)
+    bodies = compose(scene, pack, stage, mats, two_tone=args.two_tone)
     studio(scene, mats)
     cam = camera(scene, bodies, frames, args)
     args.output.mkdir(parents=True, exist_ok=True)
@@ -287,6 +293,7 @@ def run(args):
             version=bpy.app.version_string,
             resolution=[scene.render.resolution_x, scene.render.resolution_y],
             samples=args.samples,
+            two_tone=args.two_tone,
             camera_world=[list(row) for row in cam.matrix_world],
             lens_mm=cam.data.lens,
             seed=scene.cycles.seed,
@@ -307,5 +314,6 @@ if __name__ == "__main__":
     parser.add_argument("--lens", type=float, default=56.0)
     parser.add_argument("--width", type=int, default=1600)
     parser.add_argument("--samples", type=int, default=32)
+    parser.add_argument("--two-tone", action="store_true", help="Use a darker oak finish on the box base")
     parser.add_argument("--threads", type=int, default=4)
     run(parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else None))

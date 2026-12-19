@@ -1,12 +1,13 @@
 """Shared NLP configuration and independent primal-residual acceptance."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
 import casadi as ca
 import numpy as np
 
 TIMING_SEEDS = ('smooth', 'minimum_acceleration', 'ddp', 'fddp', 'csqp')
+TARGET_PROFILES = ('base', 'expand', 'spral', 'expand-spral')
 SQP_QP = {'sqp-daqp': 'daqp', 'sqp-osqp': 'osqp', 'sqp-qrqp': 'qrqp',
           'sqp-proxqp': 'proxqp'}
 NLP_BACKENDS = ('ipopt', 'snopt', *SQP_QP)
@@ -43,8 +44,13 @@ class SolverSettings:
     diagnostics_path: str | None = None
     allow_experimental: bool = False
     interval_seed: str = 'smooth'
+    target_profile: str = 'base'
 
     def __post_init__(self):
+        if self.target_profile not in TARGET_PROFILES:
+            raise ValueError(f'target_profile must be one of {TARGET_PROFILES}')
+        if self.target_profile != 'base' and self.backend != 'ipopt':
+            raise ValueError('Optional target profiles require IPOPT')
         if self.interval_seed not in TIMING_SEEDS:
             raise ValueError(f'interval_seed must be one of {TIMING_SEEDS}')
         if self.backend not in NLP_BACKENDS+EXPERIMENTAL_NLP_BACKENDS:
@@ -54,6 +60,15 @@ class SolverSettings:
         if (self.max_iterations <= 0 or not np.isfinite([self.tolerance,self.acceptance_tolerance]).all()
                 or self.tolerance <= 0 or self.acceptance_tolerance <= 0):
             raise ValueError('Positive iteration budget and finite positive tolerances required')
+
+    def for_target(self):
+        """Apply the keyframe profile on a copy. CITO retains the original options."""
+        options = dict(self.options)
+        if self.target_profile in ('expand', 'expand-spral'):
+            options['expand'] = True
+        if self.target_profile in ('spral', 'expand-spral'):
+            options['ipopt.linear_solver'] = 'spral'
+        return replace(self, options=options)
 
 
 def equality(opti, expression):

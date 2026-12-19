@@ -1,0 +1,319 @@
+{
+  "conic_settings": {
+    "backend": "clarabel",
+    "tolerance": 1e-07,
+    "max_iterations": null
+  },
+  "task": "box",
+  "scope": "frozen material geometry and object keyframe; posture re-realized for actual hardware; independent cone and torque constraints",
+  "objective_definition": "common geometry cost + common posture-reference cost - independently computed rho; not a sequence objective",
+  "common_evaluation_rho": 0.1,
+  "selected_types": [
+    "G",
+    "P",
+    "G"
+  ],
+  "selected_sequence_objective": -124.69738325238373,
+  "E": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      0.0,
+      -2.245405449496085e-18,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      -2.245405449496085e-18,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "D": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.15
+    ]
+  ],
+  "rows": [
+    {
+      "types": [
+        "P",
+        "P",
+        "P"
+      ],
+      "assignment": [
+        0,
+        1,
+        2
+      ],
+      "keyframe_index": 4,
+      "keyframe_id": "opening",
+      "source_and_object_pose_held_fixed": true,
+      "frozen_material_points_m": [
+        [
+          -0.32000000000000006,
+          -0.02,
+          0.0
+        ],
+        [
+          0.0999056476191451,
+          1.0065773437299672e-05,
+          -0.1
+        ],
+        [
+          0.39999999999999986,
+          0.02,
+          0.04000000000000003
+        ]
+      ],
+      "sequence_objective": null,
+      "sequence_not_reoptimized": true,
+      "native_geometry_passed": true,
+      "geometry_violations": [],
+      "planning_passed": false,
+      "stage": "IK_geometry_or_allocation",
+      "failure": "Condensed allocation rejected: PrimalInfeasible",
+      "physical_execution_performed": false,
+      "local_failure_not_global_infeasibility": true
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "G"
+      ],
+      "assignment": [
+        0,
+        1,
+        2
+      ],
+      "keyframe_index": 4,
+      "keyframe_id": "opening",
+      "source_and_object_pose_held_fixed": true,
+      "frozen_material_points_m": [
+        [
+          -0.32000000000000006,
+          -0.02,
+          0.0
+        ],
+        [
+          0.0999056476191451,
+          1.0065773437299672e-05,
+          -0.1
+        ],
+        [
+          0.39999999999999986,
+          0.02,
+          0.04000000000000003
+        ]
+      ],
+      "sequence_objective": null,
+      "sequence_not_reoptimized": true,
+      "native_geometry_passed": true,
+      "geometry_violations": [],
+      "margin_wall_s": 0.039140197999586235,
+      "planning_passed": true,
+      "stage": "independent_frozen_geometry_SOCP",
+      "rho": 5.639908220556123,
+      "rho_required": 0.1,
+      "solver_status": "AlmostSolved",
+      "primal_residual": 1.3500311979441904e-12,
+      "frozen_keyframe_cost": -5.635746203336083,
+      "geometry_cost": 2.5010254355239148e-08,
+      "posture_cost": 0.00416199220978492,
+      "maximum_margin_reaction_forces_N": {
+        "base_grasp": 3.0844902984347087,
+        "base_support": 29.14972125070425,
+        "moving_manipulation": 13.383883635245928
+      },
+      "maximum_margin_peak_joint_torque_Nm": 42.57439083804479,
+      "common_rho_metrics": {
+        "rho": 0.1,
+        "passed": true,
+        "peak_joint_torque_Nm": 39.84723572844811,
+        "minimum_joint_torque_margin_Nm": 8.401834722645795,
+        "peak_interface_force_N": {
+          "base_grasp": 0.6286021668667424,
+          "base_support": 18.173980495323708,
+          "moving_manipulation": 8.204957809785387
+        }
+      }
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "assignment": [
+        0,
+        1,
+        2
+      ],
+      "keyframe_index": 4,
+      "keyframe_id": "opening",
+      "source_and_object_pose_held_fixed": true,
+      "frozen_material_points_m": [
+        [
+          -0.32000000000000006,
+          -0.02,
+          0.0
+        ],
+        [
+          0.0999056476191451,
+          1.0065773437299672e-05,
+          -0.1
+        ],
+        [
+          0.39999999999999986,
+          0.02,
+          0.04000000000000003
+        ]
+      ],
+      "sequence_objective": null,
+      "sequence_not_reoptimized": true,
+      "native_geometry_passed": true,
+      "geometry_violations": [],
+      "margin_wall_s": 0.0430053139998563,
+      "planning_passed": true,
+      "stage": "independent_frozen_geometry_SOCP",
+      "rho": 0.9495797191782976,
+      "rho_required": 0.1,
+      "solver_status": "Solved",
+      "primal_residual": 1.156088558218471e-09,
+      "frozen_keyframe_cost": -0.9461526746108404,
+      "geometry_cost": 2.5010254355239148e-08,
+      "posture_cost": 0.0034270195572028705,
+      "maximum_margin_reaction_forces_N": {
+        "base_grasp": 15.260902500414552,
+        "base_support": 16.159962898011624,
+        "moving_manipulation": 5.0261861436887045
+      },
+      "maximum_margin_peak_joint_torque_Nm": 40.098369146988375,
+      "common_rho_metrics": {
+        "rho": 0.1,
+        "passed": true,
+        "peak_joint_torque_Nm": 39.88552592592664,
+        "minimum_joint_torque_margin_Nm": 8.573028461154388,
+        "peak_interface_force_N": {
+          "base_grasp": 6.929121167941121,
+          "base_support": 15.746880795541637,
+          "moving_manipulation": 4.486389007569618
+        }
+      }
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "G"
+      ],
+      "assignment": [
+        0,
+        1,
+        2
+      ],
+      "keyframe_index": 4,
+      "keyframe_id": "opening",
+      "source_and_object_pose_held_fixed": true,
+      "frozen_material_points_m": [
+        [
+          -0.32000000000000006,
+          -0.02,
+          0.0
+        ],
+        [
+          0.0999056476191451,
+          1.0065773437299672e-05,
+          -0.1
+        ],
+        [
+          0.39999999999999986,
+          0.02,
+          0.04000000000000003
+        ]
+      ],
+      "sequence_objective": null,
+      "sequence_not_reoptimized": true,
+      "native_geometry_passed": true,
+      "geometry_violations": [],
+      "margin_wall_s": 0.04814565499964374,
+      "planning_passed": true,
+      "stage": "independent_frozen_geometry_SOCP",
+      "rho": 15.15059332260038,
+      "rho_required": 0.1,
+      "solver_status": "Solved",
+      "primal_residual": 1.8160597730205286e-12,
+      "frozen_keyframe_cost": -15.149713746108286,
+      "geometry_cost": 2.5010254355239148e-08,
+      "posture_cost": 0.000879551481840122,
+      "maximum_margin_reaction_forces_N": {
+        "base_grasp": 35.5359853503818,
+        "base_support": 35.44368870577966,
+        "moving_manipulation": 32.465243287240924
+      },
+      "maximum_margin_peak_joint_torque_Nm": 47.03456555341906,
+      "common_rho_metrics": {
+        "rho": 0.1,
+        "passed": true,
+        "peak_joint_torque_Nm": 39.94752596897468,
+        "minimum_joint_torque_margin_Nm": 8.880641664603017,
+        "peak_interface_force_N": {
+          "base_grasp": 6.345770695989671,
+          "base_support": 15.49239002281287,
+          "moving_manipulation": 3.636728487639719
+        }
+      }
+    }
+  ]
+}

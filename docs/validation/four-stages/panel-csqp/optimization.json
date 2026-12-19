@@ -1,0 +1,88 @@
+{
+  "task": "panel",
+  "archive": "docs/validation/research_2026-11-24/plans",
+  "new_interval": 1,
+  "other_intervals_and_keys": "archived and revalidated",
+  "seed": "csqp",
+  "seconds": 52.54861804400025,
+  "archive_objective": 0.48204454536765146,
+  "objective": 0.4820587576660823,
+  "independent": {
+    "passed": true,
+    "residuals": {
+      "momentum": 1.1780572906072706e-08,
+      "integration": 1.496580637194711e-12,
+      "complementarity": 7.739250781183324e-12,
+      "dissipation": 9.368843662406976e-12,
+      "capability": 0.0,
+      "closure": 4.523006968959464e-12,
+      "rotation_closure": 1.6016806428157116e-11,
+      "grasp_velocity": 1.1106032760110907e-11,
+      "point_alignment": 7.398125243618224e-12,
+      "point_tangent_bounds": 0.0,
+      "limits": 0.0,
+      "endpoint_velocity": 1.0069012630639164e-24,
+      "quaternion_norm": 8.881784197001252e-16,
+      "contact_chart_singularity": 0.0
+    },
+    "configuration_update": "contact_coordinate_midpoint",
+    "configuration_defect": {
+      "maximum_translation_component_m": 0.0,
+      "maximum_rotation_component_rad": 0.0,
+      "maximum_translation_norm_m": 0.0,
+      "maximum_rotation_norm_rad": 0.0,
+      "bounds": []
+    },
+    "contact_chart": {
+      "dependent_joint_midpoint_difference_rad": 1.3215914819841856e-05,
+      "minimum_native_singular_value": 0.15538892049555375
+    },
+    "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+  },
+  "primal_residual": 1.1780576014697175e-08,
+  "interval_sha256": "af45b21404c1463d8de9f2172c2aba6c0e64914af1ac80079a97c4abab3a2ed7",
+  "continuation": {
+    "normal_gap_Ns_m": [
+      1e-08
+    ],
+    "friction_work_Nm": [
+      1e-08
+    ],
+    "velocity_m_s_or_rad_s": [
+      0.0
+    ],
+    "per_contact_force_coordinates": {
+      "edge_grip": {
+        "coordinates": "cartesian",
+        "tangent_ratio_regularization": 0.0
+      },
+      "under_left": {
+        "coordinates": "cartesian",
+        "tangent_ratio_regularization": 0.0
+      },
+      "under_right": {
+        "coordinates": "cartesian",
+        "tangent_ratio_regularization": 0.0
+      }
+    },
+    "motion_iterations": [
+      26
+    ],
+    "feasibility_initialization": {
+      "objective": "constant zero",
+      "termination": "successful primal-feasible initializer only",
+      "primal_residual": 8.098887116503306e-10,
+      "status": "Solved_To_Acceptable_Level",
+      "motion_solver_settings_unchanged": true,
+      "iterations": 2
+    },
+    "kinematic_initialization": {
+      "initializer": "IK and instantaneous contact-velocity projection",
+      "configuration_update": "contact_coordinate_midpoint",
+      "accepted_for_execution": false,
+      "dynamics_certified": false
+    },
+    "initial_seed": "csqp",
+    "direct_final_feasible_initialization": false
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "independent": {
+    "passed": true,
+    "residuals": {
+      "momentum": 1.1339990361666774e-12,
+      "integration": 7.91033905045424e-16,
+      "complementarity": 9.817227497507735e-09,
+      "dissipation": 2.173418362799788e-10,
+      "capability": 0.0,
+      "closure": 1.3655743202889425e-14,
+      "rotation_closure": 8.813047512887747e-13,
+      "grasp_velocity": 5.551115123125783e-17,
+      "point_alignment": 1.2409344146963225e-15,
+      "point_tangent_bounds": 0.0,
+      "limits": 0.0,
+      "endpoint_velocity": 3.1842314541055436e-24,
+      "quaternion_norm": 4.440892098500626e-16,
+      "contact_chart_singularity": 0.0,
+      "support_Hermite_control_gap": 5.551115123129508e-17
+    },
+    "configuration_update": "contact_coordinate_midpoint",
+    "configuration_defect": {
+      "maximum_translation_component_m": 0.0,
+      "maximum_rotation_component_rad": 0.0,
+      "maximum_translation_norm_m": 0.0,
+      "maximum_rotation_norm_rad": 0.0,
+      "bounds": []
+    },
+    "contact_chart": {
+      "dependent_joint_midpoint_difference_rad": 3.651005505789229e-05,
+      "minimum_native_singular_value": 0.15536885559808078
+    },
+    "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+  },
+  "reference_geometry": {
+    "passed": true,
+    "samples": 193,
+    "continuous_certificate": false,
+    "reference_interpolation": "object_SE3_and_conditioned_joint_Hermite_with_dense_IK",
+    "reference_id": "fc41add077dbd84d22690c8be3d6dede9465aa713922a1c8a163bf33d9c799e4",
+    "reference_mesh": {
+      "minimum_spacing_s": 0.0187500000078904,
+      "maximum_joint_acceleration_rad_s2": 0.23337014697197314,
+      "optimized_node_velocities_preserved": true
+    },
+    "released_gripper_reference": "native URDF open configuration after stationary opening dwell",
+    "projection_limit_rad": 0.02,
+    "projection_max_rad": 2.1043683546828618e-06,
+    "compliant_pad_allowance_m": 0.001,
+    "unintended_clearance_m": 0.001,
+    "violations": []
+  }
+}

@@ -91,3 +91,4 @@ footer{flex-wrap:wrap;justify-content:flex-start;font-size:14px;font-weight:600;
  footer{flex-direction:column;align-items:start;gap:12px}
 }
 .comparison{padding-bottom:17px;border-bottom:1px solid var(--line)}.comparison details{border:0;padding-bottom:3px}
+@media(max-width:760px){nav div{flex-wrap:wrap;gap:10px 14px}}

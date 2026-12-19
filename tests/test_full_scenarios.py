@@ -45,11 +45,14 @@ def test_native_contact_export_preserves_measured_time_sign_and_patch_centers():
     patch=result['frames'][0][0];np.testing.assert_allclose(patch['position_world_m'],[1,0,0]);np.testing.assert_allclose(patch['force_on_robot_world_N'],[-3,0,0]);assert patch['minimum_gap_m']==-.002
 
 
-@pytest.mark.parametrize('task_id,types',[('panel','GPP'),('box','GPG'),('assembly','GPG')])
-def test_complete_scenes_preserve_unactuated_objects_and_native_mechanics(task_id,types,tmp_path):
+@pytest.mark.parametrize('task_id,types,config',[
+    ('panel','GPP',None),('box','GPG',None),('assembly','GPG',None),
+    ('box','GPG','configs/clamshell.json'),
+])
+def test_complete_scenes_preserve_unactuated_objects_and_native_mechanics(task_id,types,config,tmp_path):
     mj=pytest.importorskip('mujoco')
     if not Path('.cache/robotiq_2f85/2f85.xml').exists():pytest.skip('Fetch pinned native gripper assets')
-    task=FullTask.load(task_id,tmp_path/'task');p=FullProblem.create(task,tmp_path/'problem',types);scene=build_scene(p,tmp_path/'scene.xml');g=Geometry(p,scene);q=np.r_[*[r.neutral() for r in p.robots],task.keyframes[-1]['object_q']];g.set_state(q);m,d=g.model,g.data;M=np.zeros((m.nv,m.nv));mj.mj_fullM(m,d,M) if mj.__version__.startswith('4.') else mj.mj_fullM(m,M,d.qM)
+    task=FullTask.load(task_id,tmp_path/'task',configuration=config);p=FullProblem.create(task,tmp_path/'problem',types);scene=build_scene(p,tmp_path/'scene.xml');g=Geometry(p,scene);q=np.r_[*[r.neutral() for r in p.robots],task.keyframes[-1]['object_q']];g.set_state(q);m,d=g.model,g.data;M=np.zeros((m.nv,m.nv));mj.mj_fullM(m,d,M) if mj.__version__.startswith('4.') else mj.mj_fullM(m,M,d.qM)
     assert m.neq==3*types.count('G') and m.nmocap==0
     from contact_transfer.full_scene import check_passive_objects
     audit=check_passive_objects(m,scene.object_roots.values(),

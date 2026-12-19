@@ -1,0 +1,5648 @@
+{
+  "selection_executed": true,
+  "selection_method": "exhaustive configured hardware-compatible P/G and fixed-through-sequence injective assignment candidates",
+  "candidate_count": 24,
+  "accepted_candidates": [
+    {
+      "types": [
+        "G",
+        "P",
+        "G"
+      ],
+      "assignment": [
+        0,
+        1,
+        2
+      ],
+      "objective": -99.92512202861518
+    }
+  ],
+  "rejections": [
+    {
+      "types": [
+        "G",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ]
+      ],
+      "reason": "IK failed at paper_interface: position/orientation target is unreachable with this seed"
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ]
+      ],
+      "reason": "IK failed at paper_interface: position/orientation target is unreachable with this seed"
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ]
+      ],
+      "reason": "IK failed at paper_interface: position/orientation target is unreachable with this seed"
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "reason": "IK failed at paper_interface: position/orientation target is unreachable with this seed"
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ]
+      ],
+      "reason": "IK failed at paper_interface: position/orientation target is unreachable with this seed"
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ]
+      ],
+      "reason": "IK failed at paper_interface: position/orientation target is unreachable with this seed"
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ]
+      ],
+      "reason": "IK failed at paper_interface: position/orientation target is unreachable with this seed"
+    },
+    {
+      "types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "reason": "IK failed at paper_interface: position/orientation target is unreachable with this seed"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "reason": "Fixed material geometry leaves target trust region"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "G"
+      ],
+      "assignments": [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    },
+    {
+      "types": [
+        "P",
+        "P",
+        "P"
+      ],
+      "assignments": [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "reason": "Point position/axis IK failed at tip"
+    }
+  ],
+  "pruned_candidates": [],
+  "transition_cost_bound_scope": "Nonnegative interval objective conditional on each realized keyframe sequence; not a global IK bound",
+  "selected_types": [
+    "G",
+    "P",
+    "G"
+  ],
+  "selected_assignment": [
+    0,
+    1,
+    2
+  ],
+  "objective": -99.92512202861518,
+  "objective_definition": "sum keyframe geometry/posture minus robustness plus sum interval motion costs; no type penalty",
+  "planning_wall_time_s": 419.8091484310007,
+  "source_refinement_enabled": true,
+  "source_certificates": [
+    {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_certificate": true,
+      "source_rho": 7.815038534566975,
+      "source_nlp_primal_residual": 3.9589766759707797e-13,
+      "source_equilibrium_scale": [
+        0.00032397542977083665,
+        0.00032397542977083665,
+        0.00032397542977083665,
+        0.05,
+        0.05,
+        0.383203125,
+        0.0073467547513395995
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          -0.0125
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0105
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.0325
+        ],
+        [
+          0.098,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.098,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.0345
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.07979859778687101,
+          -0.005,
+          -0.012957643035927023
+        ],
+        [
+          -0.08179859778687101,
+          -0.005,
+          -0.014957643035927021
+        ],
+        [
+          -0.08179859778687101,
+          -0.005,
+          -0.010957643035927021
+        ],
+        [
+          -0.07779859778687101,
+          -0.005,
+          -0.014957643035927021
+        ],
+        [
+          -0.07779859778687101,
+          -0.005,
+          -0.010957643035927021
+        ],
+        [
+          -0.08179859778687101,
+          0.005,
+          -0.014957643035927021
+        ],
+        [
+          -0.08179859778687101,
+          0.005,
+          -0.010957643035927021
+        ],
+        [
+          -0.07779859778687101,
+          0.005,
+          -0.014957643035927021
+        ],
+        [
+          -0.07779859778687101,
+          0.005,
+          -0.010957643035927021
+        ],
+        [
+          0.024988137245843676,
+          -7.109071689488475e-08,
+          -0.025
+        ],
+        [
+          0.10017691163936311,
+          0.005,
+          0.03203234385390655
+        ],
+        [
+          0.09817691163936311,
+          -0.005,
+          0.030032343853906553
+        ],
+        [
+          0.09817691163936311,
+          -0.005,
+          0.03403234385390655
+        ],
+        [
+          0.10217691163936311,
+          -0.005,
+          0.030032343853906553
+        ],
+        [
+          0.10217691163936311,
+          -0.005,
+          0.03403234385390655
+        ],
+        [
+          0.09817691163936311,
+          0.005,
+          0.030032343853906553
+        ],
+        [
+          0.09817691163936311,
+          0.005,
+          0.03403234385390655
+        ],
+        [
+          0.10217691163936311,
+          0.005,
+          0.030032343853906553
+        ],
+        [
+          0.10217691163936311,
+          0.005,
+          0.03403234385390655
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.00032397542977083665,
+        0.00032397542977083665,
+        0.00032397542977083665,
+        0.05,
+        0.05,
+        0.383203125,
+        0.0073467547513395995
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 9.756084828893563e-15,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 7.815038534566975,
+        "residual": 9.756084828893563e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 7.815038534567107,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:18891ba9337dc6f298e6aa9cd888a27ddef93e9c1bd1466d730b6dc1d0a60d4a",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_certificate": true,
+      "source_rho": 7.815038534566975,
+      "source_nlp_primal_residual": 3.9589766759707797e-13,
+      "source_equilibrium_scale": [
+        0.00032397542977083665,
+        0.00032397542977083665,
+        0.00032397542977083665,
+        0.05,
+        0.05,
+        0.383203125,
+        0.0073467547513395995
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          -0.0125
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0105
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.0325
+        ],
+        [
+          0.098,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.098,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.0345
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.07979859778687101,
+          -0.005,
+          -0.012957643035927023
+        ],
+        [
+          -0.08179859778687101,
+          -0.005,
+          -0.014957643035927021
+        ],
+        [
+          -0.08179859778687101,
+          -0.005,
+          -0.010957643035927021
+        ],
+        [
+          -0.07779859778687101,
+          -0.005,
+          -0.014957643035927021
+        ],
+        [
+          -0.07779859778687101,
+          -0.005,
+          -0.010957643035927021
+        ],
+        [
+          -0.08179859778687101,
+          0.005,
+          -0.014957643035927021
+        ],
+        [
+          -0.08179859778687101,
+          0.005,
+          -0.010957643035927021
+        ],
+        [
+          -0.07779859778687101,
+          0.005,
+          -0.014957643035927021
+        ],
+        [
+          -0.07779859778687101,
+          0.005,
+          -0.010957643035927021
+        ],
+        [
+          0.024988137245843676,
+          -7.109071689488475e-08,
+          -0.025
+        ],
+        [
+          0.10017691163936311,
+          0.005,
+          0.03203234385390655
+        ],
+        [
+          0.09817691163936311,
+          -0.005,
+          0.030032343853906553
+        ],
+        [
+          0.09817691163936311,
+          -0.005,
+          0.03403234385390655
+        ],
+        [
+          0.10217691163936311,
+          -0.005,
+          0.030032343853906553
+        ],
+        [
+          0.10217691163936311,
+          -0.005,
+          0.03403234385390655
+        ],
+        [
+          0.09817691163936311,
+          0.005,
+          0.030032343853906553
+        ],
+        [
+          0.09817691163936311,
+          0.005,
+          0.03403234385390655
+        ],
+        [
+          0.10217691163936311,
+          0.005,
+          0.030032343853906553
+        ],
+        [
+          0.10217691163936311,
+          0.005,
+          0.03403234385390655
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.00032397542977083665,
+        0.00032397542977083665,
+        0.00032397542977083665,
+        0.05,
+        0.05,
+        0.383203125,
+        0.0073467547513395995
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 9.756084828893563e-15,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 7.815038534566975,
+        "residual": 9.756084828893563e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 7.815038534567107,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:18891ba9337dc6f298e6aa9cd888a27ddef93e9c1bd1466d730b6dc1d0a60d4a",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_certificate": true,
+      "source_rho": 7.783561363586668,
+      "source_nlp_primal_residual": 9.17930836516062e-13,
+      "source_equilibrium_scale": [
+        0.0005397796578078087,
+        0.0005397796578078087,
+        0.0005397796578078087,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.007504548827264866
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          -0.0125
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0105
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.0325
+        ],
+        [
+          0.098,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.098,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.0345
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.07980088725030163,
+          -0.005,
+          -0.012958643775381242
+        ],
+        [
+          -0.08180088725030163,
+          -0.005,
+          -0.014958643775381242
+        ],
+        [
+          -0.08180088725030163,
+          -0.005,
+          -0.010958643775381242
+        ],
+        [
+          -0.07780088725030163,
+          -0.005,
+          -0.014958643775381242
+        ],
+        [
+          -0.07780088725030163,
+          -0.005,
+          -0.010958643775381242
+        ],
+        [
+          -0.08180088725030163,
+          0.005,
+          -0.014958643775381242
+        ],
+        [
+          -0.08180088725030163,
+          0.005,
+          -0.010958643775381242
+        ],
+        [
+          -0.07780088725030163,
+          0.005,
+          -0.014958643775381242
+        ],
+        [
+          -0.07780088725030163,
+          0.005,
+          -0.010958643775381242
+        ],
+        [
+          0.02498808305289885,
+          -8.682433779756705e-08,
+          -0.025
+        ],
+        [
+          0.10017691144683713,
+          0.005,
+          0.032032343781076084
+        ],
+        [
+          0.09817691144683713,
+          -0.005,
+          0.030032343781076082
+        ],
+        [
+          0.09817691144683713,
+          -0.005,
+          0.034032343781076085
+        ],
+        [
+          0.10217691144683713,
+          -0.005,
+          0.030032343781076082
+        ],
+        [
+          0.10217691144683713,
+          -0.005,
+          0.034032343781076085
+        ],
+        [
+          0.09817691144683713,
+          0.005,
+          0.030032343781076082
+        ],
+        [
+          0.09817691144683713,
+          0.005,
+          0.034032343781076085
+        ],
+        [
+          0.10217691144683713,
+          0.005,
+          0.030032343781076082
+        ],
+        [
+          0.10217691144683713,
+          0.005,
+          0.034032343781076085
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.0005397796578078087,
+        0.0005397796578078087,
+        0.0005397796578078087,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.007504548827264866
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 1.504352198367087e-14,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 7.783561363586668,
+        "residual": 1.504352198367087e-14,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 7.783561363586799,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:e3b99e9d48cc01d640e8890b0a53d1c589aeb180f3a2cdb4ab60933f783dcc03",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_certificate": true,
+      "source_rho": 7.783561363586668,
+      "source_nlp_primal_residual": 9.17930836516062e-13,
+      "source_equilibrium_scale": [
+        0.0005397796578078087,
+        0.0005397796578078087,
+        0.0005397796578078087,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.007504548827264866
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          -0.0125
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0105
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.0325
+        ],
+        [
+          0.098,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.098,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.0345
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.07980088725030163,
+          -0.005,
+          -0.012958643775381242
+        ],
+        [
+          -0.08180088725030163,
+          -0.005,
+          -0.014958643775381242
+        ],
+        [
+          -0.08180088725030163,
+          -0.005,
+          -0.010958643775381242
+        ],
+        [
+          -0.07780088725030163,
+          -0.005,
+          -0.014958643775381242
+        ],
+        [
+          -0.07780088725030163,
+          -0.005,
+          -0.010958643775381242
+        ],
+        [
+          -0.08180088725030163,
+          0.005,
+          -0.014958643775381242
+        ],
+        [
+          -0.08180088725030163,
+          0.005,
+          -0.010958643775381242
+        ],
+        [
+          -0.07780088725030163,
+          0.005,
+          -0.014958643775381242
+        ],
+        [
+          -0.07780088725030163,
+          0.005,
+          -0.010958643775381242
+        ],
+        [
+          0.02498808305289885,
+          -8.682433779756705e-08,
+          -0.025
+        ],
+        [
+          0.10017691144683713,
+          0.005,
+          0.032032343781076084
+        ],
+        [
+          0.09817691144683713,
+          -0.005,
+          0.030032343781076082
+        ],
+        [
+          0.09817691144683713,
+          -0.005,
+          0.034032343781076085
+        ],
+        [
+          0.10217691144683713,
+          -0.005,
+          0.030032343781076082
+        ],
+        [
+          0.10217691144683713,
+          -0.005,
+          0.034032343781076085
+        ],
+        [
+          0.09817691144683713,
+          0.005,
+          0.030032343781076082
+        ],
+        [
+          0.09817691144683713,
+          0.005,
+          0.034032343781076085
+        ],
+        [
+          0.10217691144683713,
+          0.005,
+          0.030032343781076082
+        ],
+        [
+          0.10217691144683713,
+          0.005,
+          0.034032343781076085
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.0005397796578078087,
+        0.0005397796578078087,
+        0.0005397796578078087,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.007504548827264866
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 1.504352198367087e-14,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 7.783561363586668,
+        "residual": 1.504352198367087e-14,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 7.783561363586799,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:e3b99e9d48cc01d640e8890b0a53d1c589aeb180f3a2cdb4ab60933f783dcc03",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_certificate": true,
+      "source_rho": 6.396713724612728,
+      "source_nlp_primal_residual": 5.0775997997903024e-12,
+      "source_equilibrium_scale": [
+        0.0022866127072858847,
+        0.0022866127072858847,
+        0.0022866127072858847,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.00575771577778679
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          -0.0125
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0105
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.0325
+        ],
+        [
+          0.098,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.098,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.0345
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.0803338967177835,
+          -0.005,
+          -0.012127826677995881
+        ],
+        [
+          -0.0823338967177835,
+          -0.005,
+          -0.014127826677995881
+        ],
+        [
+          -0.0823338967177835,
+          -0.005,
+          -0.010127826677995881
+        ],
+        [
+          -0.0783338967177835,
+          -0.005,
+          -0.014127826677995881
+        ],
+        [
+          -0.0783338967177835,
+          -0.005,
+          -0.010127826677995881
+        ],
+        [
+          -0.0823338967177835,
+          0.005,
+          -0.014127826677995881
+        ],
+        [
+          -0.0823338967177835,
+          0.005,
+          -0.010127826677995881
+        ],
+        [
+          -0.0783338967177835,
+          0.005,
+          -0.014127826677995881
+        ],
+        [
+          -0.0783338967177835,
+          0.005,
+          -0.010127826677995881
+        ],
+        [
+          0.02498666923058656,
+          1.2062654106883644e-08,
+          -0.025
+        ],
+        [
+          0.09986573944045693,
+          0.005,
+          0.03298163689715541
+        ],
+        [
+          0.09786573944045693,
+          -0.005,
+          0.03098163689715541
+        ],
+        [
+          0.09786573944045693,
+          -0.005,
+          0.03498163689715541
+        ],
+        [
+          0.10186573944045693,
+          -0.005,
+          0.03098163689715541
+        ],
+        [
+          0.10186573944045693,
+          -0.005,
+          0.03498163689715541
+        ],
+        [
+          0.09786573944045693,
+          0.005,
+          0.03098163689715541
+        ],
+        [
+          0.09786573944045693,
+          0.005,
+          0.03498163689715541
+        ],
+        [
+          0.10186573944045693,
+          0.005,
+          0.03098163689715541
+        ],
+        [
+          0.10186573944045693,
+          0.005,
+          0.03498163689715541
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.0022866127072858847,
+        0.0022866127072858847,
+        0.0022866127072858847,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.00575771577778679
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 1.0942635686461699e-13,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 6.396713724612728,
+        "residual": 1.0942635686461699e-13,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 6.3967137246128285,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:9ae3275820d4171d98b26357bab72af4e810918d78cda889afe1b69cb237eed2",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_certificate": true,
+      "source_rho": 7.901430031168954,
+      "source_nlp_primal_residual": 2.1436306505859628e-14,
+      "source_equilibrium_scale": [
+        0.003236968640687622,
+        0.004807359844385052,
+        0.003236968640687622,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.003236968640687622
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          -0.0125
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0105
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.0325
+        ],
+        [
+          0.098,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.098,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.0345
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.08043067905230482,
+          -0.005,
+          -0.012246000878988639
+        ],
+        [
+          -0.08243067905230482,
+          -0.005,
+          -0.014246000878988639
+        ],
+        [
+          -0.08243067905230482,
+          -0.005,
+          -0.010246000878988639
+        ],
+        [
+          -0.07843067905230482,
+          -0.005,
+          -0.014246000878988639
+        ],
+        [
+          -0.07843067905230482,
+          -0.005,
+          -0.010246000878988639
+        ],
+        [
+          -0.08243067905230482,
+          0.005,
+          -0.014246000878988639
+        ],
+        [
+          -0.08243067905230482,
+          0.005,
+          -0.010246000878988639
+        ],
+        [
+          -0.07843067905230482,
+          0.005,
+          -0.014246000878988639
+        ],
+        [
+          -0.07843067905230482,
+          0.005,
+          -0.010246000878988639
+        ],
+        [
+          0.024504922348237406,
+          -6.998596878738251e-05,
+          -0.025
+        ],
+        [
+          0.09984882872518762,
+          0.005,
+          0.03297659966652554
+        ],
+        [
+          0.09784882872518762,
+          -0.005,
+          0.03097659966652554
+        ],
+        [
+          0.09784882872518762,
+          -0.005,
+          0.03497659966652554
+        ],
+        [
+          0.10184882872518762,
+          -0.005,
+          0.03097659966652554
+        ],
+        [
+          0.10184882872518762,
+          -0.005,
+          0.03497659966652554
+        ],
+        [
+          0.09784882872518762,
+          0.005,
+          0.03097659966652554
+        ],
+        [
+          0.09784882872518762,
+          0.005,
+          0.03497659966652554
+        ],
+        [
+          0.10184882872518762,
+          0.005,
+          0.03097659966652554
+        ],
+        [
+          0.10184882872518762,
+          0.005,
+          0.03497659966652554
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.003236968640687622,
+        0.004807359844385052,
+        0.003236968640687622,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.003236968640687622
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 7.216449660063518e-16,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 7.901430031168954,
+        "residual": 7.216449660063518e-16,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 7.901430031169144,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:dc1fe4776fbec9bc20ace50d789da8c8282f6db03c6137134cffeb3cde56a93b",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_certificate": true,
+      "source_rho": 8.225918629761322,
+      "source_nlp_primal_residual": 1.9984014443252818e-14,
+      "source_equilibrium_scale": [
+        0.002468107435402811,
+        0.005576221049669864,
+        0.002468107435402811,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.002468107435402811
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          -0.0125
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0105
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.0325
+        ],
+        [
+          0.098,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.098,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.0345
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.08045569388182536,
+          -0.005,
+          -0.012294225643820725
+        ],
+        [
+          -0.08245569388182536,
+          -0.005,
+          -0.014294225643820725
+        ],
+        [
+          -0.08245569388182536,
+          -0.005,
+          -0.010294225643820725
+        ],
+        [
+          -0.07845569388182536,
+          -0.005,
+          -0.014294225643820725
+        ],
+        [
+          -0.07845569388182536,
+          -0.005,
+          -0.010294225643820725
+        ],
+        [
+          -0.08245569388182536,
+          0.005,
+          -0.014294225643820725
+        ],
+        [
+          -0.08245569388182536,
+          0.005,
+          -0.010294225643820725
+        ],
+        [
+          -0.07845569388182536,
+          0.005,
+          -0.014294225643820725
+        ],
+        [
+          -0.07845569388182536,
+          0.005,
+          -0.010294225643820725
+        ],
+        [
+          0.024501997998946742,
+          -4.465376783785964e-05,
+          -0.025
+        ],
+        [
+          0.09984625031898568,
+          0.005,
+          0.03297577414015945
+        ],
+        [
+          0.09784625031898568,
+          -0.005,
+          0.030975774140159455
+        ],
+        [
+          0.09784625031898568,
+          -0.005,
+          0.034975774140159455
+        ],
+        [
+          0.10184625031898568,
+          -0.005,
+          0.030975774140159455
+        ],
+        [
+          0.10184625031898568,
+          -0.005,
+          0.034975774140159455
+        ],
+        [
+          0.09784625031898568,
+          0.005,
+          0.030975774140159455
+        ],
+        [
+          0.09784625031898568,
+          0.005,
+          0.034975774140159455
+        ],
+        [
+          0.10184625031898568,
+          0.005,
+          0.030975774140159455
+        ],
+        [
+          0.10184625031898568,
+          0.005,
+          0.034975774140159455
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.002468107435402811,
+        0.005576221049669864,
+        0.002468107435402811,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.002468107435402811
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 1.1102230246251565e-15,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 8.225918629761322,
+        "residual": 1.1102230246251565e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 8.225918629761468,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:700a43171e17a65540d5f0481f414539486d0acfa65a72f31a06fbb1c07392bb",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_certificate": true,
+      "source_rho": 8.225918629761322,
+      "source_nlp_primal_residual": 1.9984014443252818e-14,
+      "source_equilibrium_scale": [
+        0.002468107435402811,
+        0.005576221049669864,
+        0.002468107435402811,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.002468107435402811
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          -0.0125
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.0105
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.0105
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0145
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.0105
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.0325
+        ],
+        [
+          0.098,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.0345
+        ],
+        [
+          0.098,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.098,
+          0.005,
+          0.0345
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.030500000000000003
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.0345
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.08045569388182536,
+          -0.005,
+          -0.012294225643820725
+        ],
+        [
+          -0.08245569388182536,
+          -0.005,
+          -0.014294225643820725
+        ],
+        [
+          -0.08245569388182536,
+          -0.005,
+          -0.010294225643820725
+        ],
+        [
+          -0.07845569388182536,
+          -0.005,
+          -0.014294225643820725
+        ],
+        [
+          -0.07845569388182536,
+          -0.005,
+          -0.010294225643820725
+        ],
+        [
+          -0.08245569388182536,
+          0.005,
+          -0.014294225643820725
+        ],
+        [
+          -0.08245569388182536,
+          0.005,
+          -0.010294225643820725
+        ],
+        [
+          -0.07845569388182536,
+          0.005,
+          -0.014294225643820725
+        ],
+        [
+          -0.07845569388182536,
+          0.005,
+          -0.010294225643820725
+        ],
+        [
+          0.024501997998946742,
+          -4.465376783785964e-05,
+          -0.025
+        ],
+        [
+          0.09984625031898568,
+          0.005,
+          0.03297577414015945
+        ],
+        [
+          0.09784625031898568,
+          -0.005,
+          0.030975774140159455
+        ],
+        [
+          0.09784625031898568,
+          -0.005,
+          0.034975774140159455
+        ],
+        [
+          0.10184625031898568,
+          -0.005,
+          0.030975774140159455
+        ],
+        [
+          0.10184625031898568,
+          -0.005,
+          0.034975774140159455
+        ],
+        [
+          0.09784625031898568,
+          0.005,
+          0.030975774140159455
+        ],
+        [
+          0.09784625031898568,
+          0.005,
+          0.034975774140159455
+        ],
+        [
+          0.10184625031898568,
+          0.005,
+          0.030975774140159455
+        ],
+        [
+          0.10184625031898568,
+          0.005,
+          0.034975774140159455
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.002468107435402811,
+        0.005576221049669864,
+        0.002468107435402811,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.002468107435402811
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 1.1102230246251565e-15,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 8.225918629761322,
+        "residual": 1.1102230246251565e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 8.225918629761468,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:700a43171e17a65540d5f0481f414539486d0acfa65a72f31a06fbb1c07392bb",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    }
+  ],
+  "target_keyframe_margins": [
+    13.81800257984402,
+    13.81800257984402,
+    13.769916237267394,
+    13.769916237267394,
+    11.522631621449927,
+    11.672434774740898,
+    11.737278973130922,
+    11.737278973130922
+  ],
+  "target_methods": [
+    {
+      "method": "coupled_target_NLP",
+      "static_torques_eliminated": true,
+      "robustness_enabled": true,
+      "optimization_vertex_count": 16,
+      "posture_reference_rule": "hardware_seed",
+      "same_rho_force_polish": {
+        "witness_applied": true,
+        "status": "AlmostSolved",
+        "rho": 13.81800257984402,
+        "primal_residual": 5.987031670429133e-07
+      }
+    },
+    {
+      "method": "coupled_target_NLP",
+      "static_torques_eliminated": true,
+      "robustness_enabled": true,
+      "optimization_vertex_count": 16,
+      "posture_reference_rule": "hardware_seed",
+      "same_rho_force_polish": {
+        "witness_applied": true,
+        "status": "AlmostSolved",
+        "rho": 13.81800257984402,
+        "primal_residual": 5.987031670429133e-07
+      },
+      "identical_keyframe_reuse": true,
+      "new_target_solver_executed": false,
+      "reuse_scope": "identical pose, transferred prior, force mode, environment and posture reference"
+    },
+    {
+      "method": "fixed_geometry_separable_target",
+      "posture_solver": "Solve_Succeeded",
+      "torque_free_rho_upper_bound": 13.769916237267394,
+      "same_rho_torque_feasibility": true,
+      "posture_global_optimality_claimed": false,
+      "posture_reference_rule": "hardware_seed",
+      "same_rho_force_polish": {
+        "witness_applied": true,
+        "status": "AlmostSolved",
+        "rho": 13.769916237267394,
+        "primal_residual": 1.0154281326890668e-07
+      }
+    },
+    {
+      "method": "fixed_geometry_separable_target",
+      "posture_solver": "Solve_Succeeded",
+      "torque_free_rho_upper_bound": 13.769916237267394,
+      "same_rho_torque_feasibility": true,
+      "posture_global_optimality_claimed": false,
+      "posture_reference_rule": "hardware_seed",
+      "same_rho_force_polish": {
+        "witness_applied": true,
+        "status": "AlmostSolved",
+        "rho": 13.769916237267394,
+        "primal_residual": 1.0154281326890668e-07
+      },
+      "identical_keyframe_reuse": true,
+      "new_target_solver_executed": false,
+      "reuse_scope": "identical pose, transferred prior, force mode, environment and posture reference"
+    },
+    {
+      "method": "fixed_geometry_separable_target",
+      "posture_solver": "Solve_Succeeded",
+      "torque_free_rho_upper_bound": 11.522631621449927,
+      "same_rho_torque_feasibility": true,
+      "posture_global_optimality_claimed": false,
+      "posture_reference_rule": "hardware_seed",
+      "same_rho_force_polish": {
+        "witness_applied": true,
+        "status": "Solved",
+        "rho": 11.522631621449927,
+        "primal_residual": 4.586677704310205e-09
+      }
+    },
+    {
+      "method": "fixed_geometry_separable_target",
+      "posture_solver": "Solve_Succeeded",
+      "torque_free_rho_upper_bound": 11.672434774740898,
+      "same_rho_torque_feasibility": true,
+      "posture_global_optimality_claimed": false,
+      "posture_reference_rule": "hardware_seed",
+      "same_rho_force_polish": {
+        "witness_applied": true,
+        "status": "Solved",
+        "rho": 11.672434774740898,
+        "primal_residual": 2.2955626732823475e-08
+      }
+    },
+    {
+      "method": "coupled_target_NLP",
+      "static_torques_eliminated": true,
+      "robustness_enabled": true,
+      "optimization_vertex_count": 16,
+      "posture_reference_rule": "hardware_seed",
+      "same_rho_force_polish": {
+        "witness_applied": true,
+        "status": "AlmostSolved",
+        "rho": 11.737278973130922,
+        "primal_residual": 1.645848257680882e-08
+      }
+    },
+    {
+      "method": "coupled_target_NLP",
+      "static_torques_eliminated": true,
+      "robustness_enabled": true,
+      "optimization_vertex_count": 16,
+      "posture_reference_rule": "hardware_seed",
+      "same_rho_force_polish": {
+        "witness_applied": true,
+        "status": "AlmostSolved",
+        "rho": 11.737278973130922,
+        "primal_residual": 1.645848257680882e-08
+      },
+      "identical_keyframe_reuse": true,
+      "new_target_solver_executed": false,
+      "reuse_scope": "identical pose, transferred prior, force mode, environment and posture reference"
+    }
+  ],
+  "actual_interval_nodes": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+  ],
+  "solver_configuration": {
+    "max_iterations": 1000,
+    "tolerance": 1e-06,
+    "acceptance_tolerance": 2e-06,
+    "backend": "ipopt",
+    "options": {
+      "expand": false,
+      "ipopt.max_cpu_time": 180.0,
+      "ipopt.mu_strategy": "adaptive",
+      "ipopt.mu_init": 1e-05,
+      "ipopt.bound_push": 1e-08,
+      "ipopt.bound_frac": 1e-08,
+      "ipopt.slack_bound_push": 1e-08,
+      "ipopt.slack_bound_frac": 1e-08,
+      "ipopt.acceptable_tol": 0.0001,
+      "ipopt.acceptable_constr_viol_tol": 1e-06,
+      "ipopt.acceptable_compl_inf_tol": 0.0001,
+      "ipopt.acceptable_dual_inf_tol": 0.001,
+      "ipopt.acceptable_obj_change_tol": 1e-06,
+      "ipopt.acceptable_iter": 8
+    },
+    "allow_experimental": false,
+    "interval_seed": "smooth"
+  },
+  "stage_cache_counts": {
+    "cached": 0,
+    "fresh": 19
+  },
+  "all_keyframes_optimized": true,
+  "all_intervals_cito_optimized": false,
+  "all_moving_object_intervals_cito_optimized": true,
+  "interval_methods": [
+    "stationary_contact_conic_QP",
+    "motion_cost",
+    "stationary_contact_conic_QP",
+    "motion_cost",
+    "motion_cost",
+    "motion_cost",
+    "stationary_contact_conic_QP"
+  ],
+  "keyframes": 8,
+  "intervals": 7,
+  "restricted_contact_candidates": true,
+  "sampled_geometry": true,
+  "continuous_certificate": false,
+  "configuration_update": [
+    "independent_midpoint",
+    "contact_coordinate_midpoint",
+    "independent_midpoint",
+    "contact_coordinate_midpoint",
+    "contact_coordinate_midpoint",
+    "contact_coordinate_midpoint",
+    "independent_midpoint"
+  ],
+  "manuscript_literal_equations_passed": false,
+  "extension": "free articulated object",
+  "full_paper_pipeline_executed": false,
+  "equation_contract": {
+    "schema_version": 1,
+    "source_certificates_complete": true,
+    "source_site_model_extension": true,
+    "single_rigid_object_domain": false,
+    "target_robustness_enabled": true,
+    "fixed_E_D": true,
+    "source_forces_transferred": false,
+    "literal_integration": [
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.006904482014270741,
+          "object_translation_m": 0.00026824581691375915,
+          "object_rotation_rad": 0.001218771290267031,
+          "object_internal_coordinates": 9.568408584784655e-05
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.008089844470532404,
+          "object_translation_m": 2.0187555372364052e-05,
+          "object_rotation_rad": 0.00025563196173018966,
+          "object_internal_coordinates": 0.006841589180161534
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.021696295435575302,
+          "object_translation_m": 3.254267322822818e-05,
+          "object_rotation_rad": 0.0005254636511620588,
+          "object_internal_coordinates": 0.006973838655696674
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.011176448358340252,
+          "object_translation_m": 1.4540810176069415e-05,
+          "object_rotation_rad": 0.00020133100383727865,
+          "object_internal_coordinates": 0.0019153362821120457
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      }
+    ],
+    "restrictions": {
+      "gripper_geometry": "fixed_surface",
+      "point_geometry": "fixed_after_first",
+      "normal_geometry": "fixed_surface",
+      "posture_reference": "hardware_seed",
+      "posture_trust_radius_rad": null,
+      "assignment": "fixed_through_sequence",
+      "point_mode": "sticking",
+      "stationary_solver": "condensed",
+      "fixture_activation_distance_m": 0.03,
+      "fixture_terminal_transitions": [],
+      "terminal_rule_reference": "contact phase names, not keyframe IDs",
+      "inactive_terminal_phase_rules": [],
+      "effective_environment_nodes": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "phase_modes": {},
+      "frozen_keyframes": []
+    },
+    "unrestricted_problem_optimality_claimed": false,
+    "interval_optimization_methods": [
+      "stationary_contact_conic_QP",
+      "motion_cost",
+      "stationary_contact_conic_QP",
+      "motion_cost",
+      "motion_cost",
+      "motion_cost",
+      "stationary_contact_conic_QP"
+    ],
+    "source_refinement_executed_or_equivalently_reused": true,
+    "transition_optimization_complete": true,
+    "full_framework_stage_execution": true,
+    "manuscript_literal_equations_passed": false,
+    "full_paper_pipeline_executed": false,
+    "learned_inference_executed": false,
+    "continuous_geometry_certificate": false
+  },
+  "source_solver_configuration": {
+    "max_iterations": 1000,
+    "tolerance": 1e-09,
+    "acceptance_tolerance": 2e-08,
+    "backend": "ipopt",
+    "options": {
+      "expand": true,
+      "ipopt.constr_viol_tol": 1e-10,
+      "ipopt.compl_inf_tol": 1e-09,
+      "ipopt.acceptable_iter": 0,
+      "ipopt.max_cpu_time": 180.0
+    },
+    "allow_experimental": false,
+    "interval_seed": "smooth"
+  }
+}
