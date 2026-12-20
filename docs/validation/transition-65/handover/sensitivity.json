@@ -1,0 +1,1334 @@
+{
+  "0.2": {
+    "mix": {
+      "ci-ddp": {
+        "objective": 0.9164695795414652,
+        "total_cpu_s": 44.822967322000004,
+        "solver_cpu_s": 42.36454811400001,
+        "plan_id": "4db5476761ddf69d63be39688547f4d3868031d6d5c292eb667b85f453864ffd",
+        "initial_max_abs_delta": 0.0,
+        "execution_sha256": "c01326e50ab26e695cdf60eb712ac76e945cfaef271da8ebecc9e7cb410cc4d5",
+        "final_error_m_rad": [
+          0.007280002674883752,
+          0.009855288725080371
+        ],
+        "external_loaded_fraction": 0.99375,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            2.1834492001610033,
+            1.8405807602610613,
+            1.556374562964676,
+            1.3439576993851816,
+            1.163632683024385,
+            2.739234178527774,
+            8.866270805857019,
+            10.173459343752015
+          ],
+          "observed_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.996,
+            1.0,
+            0.954
+          ]
+        },
+        "grip_moment_excess_Nm": 0.0,
+        "passed": true,
+        "external_effort": {
+          "names": [
+            "base",
+            "shoulder",
+            "elbow",
+            "wrist1",
+            "wrist2",
+            "wrist3"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0
+          ],
+          "maximum_Nm": [
+            1.0218766072444083,
+            9.340798562275722,
+            10.0,
+            0.7556466479643404,
+            0.44086569431496514,
+            0.34026427037817975
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            1371,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            204,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            0.038,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            2.302,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "ipopt": {
+        "objective": 0.916330101083562,
+        "total_cpu_s": 40.613658720000004,
+        "solver_cpu_s": 33.543047046,
+        "plan_id": "0f6bc2339268e6ae2f56a13dda97cb0ddc3bb25178facf06a6a2128fcc55eecc",
+        "initial_max_abs_delta": 5.052085435503257e-19,
+        "execution_sha256": "ccb1ead9d81745c1ba07355d19771b13263fd1987b2aadb3e6a861a393a1ceb2",
+        "final_error_m_rad": [
+          0.007305985154704042,
+          0.01003046868497143
+        ],
+        "external_loaded_fraction": 0.967,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            2.228752789667216,
+            1.792160363358264,
+            1.379827636572817,
+            1.0325923070727068,
+            0.8168054618525226,
+            3.1442136145248183,
+            9.234602984270945,
+            10.178849911362484
+          ],
+          "observed_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            0.888,
+            0.884,
+            1.0,
+            1.0,
+            0.964
+          ]
+        },
+        "grip_moment_excess_Nm": 0.06866385015609189,
+        "passed": false,
+        "external_effort": {
+          "names": [
+            "base",
+            "shoulder",
+            "elbow",
+            "wrist1",
+            "wrist2",
+            "wrist3"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0
+          ],
+          "maximum_Nm": [
+            1.2994947349252826,
+            9.303862126781269,
+            10.0,
+            0.7695319850927262,
+            0.45174215528308537,
+            0.3494866212254853
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            1140,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            0.038,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            1.694,
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "rby": {
+      "ci-ddp": {
+        "objective": 0.8473164473443017,
+        "total_cpu_s": 25.350519471000002,
+        "solver_cpu_s": 22.491376342,
+        "plan_id": "ae3d7b17747b40957704cca12268395cee3d7ddd09fa6a1e59f9a0d3a88830ad",
+        "initial_max_abs_delta": 0.0,
+        "execution_sha256": "d4e16e2b1060ce687aea0f85a53f4bf85647260881d336fbeb46a118708fcf5d",
+        "final_error_m_rad": [
+          0.006081207004498935,
+          0.009492922161350106
+        ],
+        "external_loaded_fraction": 0.99175,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            8.503978180996908,
+            8.558345628608881,
+            8.719707496320114,
+            8.954925950526606,
+            9.236120284130001,
+            9.525035572634817,
+            9.783976594277394,
+            9.96124279382025
+          ],
+          "observed_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.934
+          ]
+        },
+        "grip_moment_excess_Nm": 0.0,
+        "passed": true,
+        "external_effort": {
+          "names": [
+            "panda_joint1",
+            "panda_joint2",
+            "panda_joint3",
+            "panda_joint4",
+            "panda_joint5",
+            "panda_joint6",
+            "panda_joint7"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            87.0,
+            87.0,
+            87.0,
+            87.0,
+            12.0,
+            12.0,
+            12.0
+          ],
+          "maximum_Nm": [
+            3.681794189911127,
+            39.00283143661413,
+            25.807547896534587,
+            12.25303813924632,
+            1.2165111784867562,
+            3.2563651980932433,
+            0.00974186297970316
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "ipopt": {
+        "objective": 0.8473140419674838,
+        "total_cpu_s": 33.119352629999995,
+        "solver_cpu_s": 26.077412773000002,
+        "plan_id": "b149ae4249a303071cfaadb0ff62781a8d77ca87e5900e734c81f122ef61053a",
+        "initial_max_abs_delta": 0.0,
+        "execution_sha256": "a127472c06dc96fc6a3735caf569aa5499946ee8717e327507972907202f7a36",
+        "final_error_m_rad": [
+          0.006106212033201523,
+          0.009490002655174854
+        ],
+        "external_loaded_fraction": 0.9915,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            8.523605574255136,
+            8.57822482592942,
+            8.740332951732517,
+            8.97698148633931,
+            9.26045878377099,
+            9.55269398434141,
+            9.815874410633619,
+            9.997226177434761
+          ],
+          "observed_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.932
+          ]
+        },
+        "grip_moment_excess_Nm": 0.0,
+        "passed": true,
+        "external_effort": {
+          "names": [
+            "panda_joint1",
+            "panda_joint2",
+            "panda_joint3",
+            "panda_joint4",
+            "panda_joint5",
+            "panda_joint6",
+            "panda_joint7"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            87.0,
+            87.0,
+            87.0,
+            87.0,
+            12.0,
+            12.0,
+            12.0
+          ],
+          "maximum_Nm": [
+            3.6784834215260775,
+            39.01394984536588,
+            25.865158173407806,
+            12.248901387169823,
+            1.2127251107579267,
+            3.2617795895745547,
+            0.009512028715851939
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    }
+  },
+  "0.4": {
+    "mix": {
+      "ci-ddp": {
+        "objective": 0.9164695795414652,
+        "total_cpu_s": 44.822967322000004,
+        "solver_cpu_s": 42.36454811400001,
+        "plan_id": "4db5476761ddf69d63be39688547f4d3868031d6d5c292eb667b85f453864ffd",
+        "initial_max_abs_delta": 0.0,
+        "execution_sha256": "82cdc501e2343b04393e9dac47d7435457b7d45beae7e97236763f2f75ebc620",
+        "final_error_m_rad": [
+          0.007940476314679281,
+          0.011811671637121974
+        ],
+        "external_loaded_fraction": 0.98875,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            2.1834492001610033,
+            1.8405807602610613,
+            1.556374562964676,
+            1.3439576993851816,
+            1.163632683024385,
+            2.739234178527774,
+            8.866270805857019,
+            10.173459343752015
+          ],
+          "observed_fraction": [
+            0.998,
+            1.0,
+            1.0,
+            0.982,
+            0.998,
+            0.988,
+            1.0,
+            0.944
+          ]
+        },
+        "grip_moment_excess_Nm": 0.0,
+        "passed": true,
+        "external_effort": {
+          "names": [
+            "base",
+            "shoulder",
+            "elbow",
+            "wrist1",
+            "wrist2",
+            "wrist3"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0
+          ],
+          "maximum_Nm": [
+            0.9377848403271543,
+            9.336210240418268,
+            10.0,
+            0.7556466479643404,
+            0.44086569431496514,
+            0.34026427037817975
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            926,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            0.038,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            1.589,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "ipopt": {
+        "objective": 0.916330101083562,
+        "total_cpu_s": 40.613658720000004,
+        "solver_cpu_s": 33.543047046,
+        "plan_id": "0f6bc2339268e6ae2f56a13dda97cb0ddc3bb25178facf06a6a2128fcc55eecc",
+        "initial_max_abs_delta": 5.052085435503257e-19,
+        "execution_sha256": "9ffceb47824d93db2b54b6c24d5b673b5b46a650bf1b4e93c46e00cd205caf1d",
+        "final_error_m_rad": [
+          0.008109718660461436,
+          0.012188674499727197
+        ],
+        "external_loaded_fraction": 0.917,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            2.228752789667216,
+            1.792160363358264,
+            1.379827636572817,
+            1.0325923070727068,
+            0.8168054618525226,
+            3.1442136145248183,
+            9.234602984270945,
+            10.178849911362484
+          ],
+          "observed_fraction": [
+            1.0,
+            1.0,
+            0.992,
+            0.766,
+            0.63,
+            0.994,
+            1.0,
+            0.954
+          ]
+        },
+        "grip_moment_excess_Nm": 0.04116407997589899,
+        "passed": false,
+        "external_effort": {
+          "names": [
+            "base",
+            "shoulder",
+            "elbow",
+            "wrist1",
+            "wrist2",
+            "wrist3"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0
+          ],
+          "maximum_Nm": [
+            0.9966015558629167,
+            9.299664405573594,
+            10.0,
+            0.7695319850927262,
+            0.45174215528308537,
+            0.3494866212254853
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            941,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            0.038,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            1.562,
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "rby": {
+      "ci-ddp": {
+        "objective": 0.8473164473443017,
+        "total_cpu_s": 25.350519471000002,
+        "solver_cpu_s": 22.491376342,
+        "plan_id": "ae3d7b17747b40957704cca12268395cee3d7ddd09fa6a1e59f9a0d3a88830ad",
+        "initial_max_abs_delta": 0.0,
+        "execution_sha256": "e6333b14fcf2aa3a9c7225eb27aa13f3dccd49a9f10033877a57565df8778ec9",
+        "final_error_m_rad": [
+          0.0064991670055827115,
+          0.010815738261409767
+        ],
+        "external_loaded_fraction": 0.99,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            8.503978180996908,
+            8.558345628608881,
+            8.719707496320114,
+            8.954925950526606,
+            9.236120284130001,
+            9.525035572634817,
+            9.783976594277394,
+            9.96124279382025
+          ],
+          "observed_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.92
+          ]
+        },
+        "grip_moment_excess_Nm": 0.0,
+        "passed": true,
+        "external_effort": {
+          "names": [
+            "panda_joint1",
+            "panda_joint2",
+            "panda_joint3",
+            "panda_joint4",
+            "panda_joint5",
+            "panda_joint6",
+            "panda_joint7"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            87.0,
+            87.0,
+            87.0,
+            87.0,
+            12.0,
+            12.0,
+            12.0
+          ],
+          "maximum_Nm": [
+            3.681794189911127,
+            38.918925839388436,
+            25.807547896534587,
+            12.25303813924632,
+            1.2165111784867562,
+            3.2563651980932433,
+            0.00974186297970316
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "ipopt": {
+        "objective": 0.8473140419674838,
+        "total_cpu_s": 33.119352629999995,
+        "solver_cpu_s": 26.077412773000002,
+        "plan_id": "b149ae4249a303071cfaadb0ff62781a8d77ca87e5900e734c81f122ef61053a",
+        "initial_max_abs_delta": 0.0,
+        "execution_sha256": "f5a038b239258e6746de54f5809c0da4cc79f26d4f2cedd9d51627d723622495",
+        "final_error_m_rad": [
+          0.006525658491991437,
+          0.010853460515008235
+        ],
+        "external_loaded_fraction": 0.99025,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            8.523605574255136,
+            8.57822482592942,
+            8.740332951732517,
+            8.97698148633931,
+            9.26045878377099,
+            9.55269398434141,
+            9.815874410633619,
+            9.997226177434761
+          ],
+          "observed_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.922
+          ]
+        },
+        "grip_moment_excess_Nm": 0.0,
+        "passed": true,
+        "external_effort": {
+          "names": [
+            "panda_joint1",
+            "panda_joint2",
+            "panda_joint3",
+            "panda_joint4",
+            "panda_joint5",
+            "panda_joint6",
+            "panda_joint7"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            87.0,
+            87.0,
+            87.0,
+            87.0,
+            12.0,
+            12.0,
+            12.0
+          ],
+          "maximum_Nm": [
+            3.6784834215260775,
+            38.95799139037267,
+            25.865158173407806,
+            12.248901387169823,
+            1.2127251107579267,
+            3.2617795895745547,
+            0.009512028715851939
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    }
+  },
+  "0.8": {
+    "mix": {
+      "ci-ddp": {
+        "objective": 0.9164695795414652,
+        "total_cpu_s": 44.822967322000004,
+        "solver_cpu_s": 42.36454811400001,
+        "plan_id": "4db5476761ddf69d63be39688547f4d3868031d6d5c292eb667b85f453864ffd",
+        "initial_max_abs_delta": 0.0,
+        "execution_sha256": "6554acff478b227957a5609c2de66076425a3ac3da8fa53db971b903110356b3",
+        "final_error_m_rad": [
+          0.009468735052208138,
+          0.016175922057515616
+        ],
+        "external_loaded_fraction": 0.94625,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            2.1834492001610033,
+            1.8405807602610613,
+            1.556374562964676,
+            1.3439576993851816,
+            1.163632683024385,
+            2.739234178527774,
+            8.866270805857019,
+            10.173459343752015
+          ],
+          "observed_fraction": [
+            0.98,
+            0.99,
+            0.86,
+            0.87,
+            0.99,
+            0.974,
+            1.0,
+            0.906
+          ]
+        },
+        "grip_moment_excess_Nm": 0.0,
+        "passed": false,
+        "external_effort": {
+          "names": [
+            "base",
+            "shoulder",
+            "elbow",
+            "wrist1",
+            "wrist2",
+            "wrist3"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0
+          ],
+          "maximum_Nm": [
+            1.2851333894414836,
+            9.471056695503421,
+            10.0,
+            0.7742597319861488,
+            0.44086569431496514,
+            0.34026427037817975
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            902,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            0.038,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            1.158,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "ipopt": {
+        "objective": 0.916330101083562,
+        "total_cpu_s": 40.613658720000004,
+        "solver_cpu_s": 33.543047046,
+        "plan_id": "0f6bc2339268e6ae2f56a13dda97cb0ddc3bb25178facf06a6a2128fcc55eecc",
+        "initial_max_abs_delta": 5.052085435503257e-19,
+        "execution_sha256": "fbfa70465bb7e661edd3c7c183af93719cedad50a361dc6d116c50e42cc87bdc",
+        "final_error_m_rad": [
+          0.010266297762008887,
+          0.018453099220970385
+        ],
+        "external_loaded_fraction": 0.835,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            2.228752789667216,
+            1.792160363358264,
+            1.379827636572817,
+            1.0325923070727068,
+            0.8168054618525226,
+            3.1442136145248183,
+            9.234602984270945,
+            10.178849911362484
+          ],
+          "observed_fraction": [
+            0.988,
+            0.946,
+            0.948,
+            0.48,
+            0.426,
+            0.986,
+            1.0,
+            0.906
+          ]
+        },
+        "grip_moment_excess_Nm": 0.05530974710747638,
+        "passed": false,
+        "external_effort": {
+          "names": [
+            "base",
+            "shoulder",
+            "elbow",
+            "wrist1",
+            "wrist2",
+            "wrist3"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            10.0
+          ],
+          "maximum_Nm": [
+            1.6815396306300272,
+            10.0,
+            10.0,
+            2.962666580304898,
+            1.8160665323679268,
+            1.4662360690750802
+          ],
+          "at_limit_samples": [
+            0,
+            93,
+            901,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            93,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            5.208,
+            0.038,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            5.3020000000000005,
+            1.157,
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "rby": {
+      "ci-ddp": {
+        "objective": 0.8473164473443017,
+        "total_cpu_s": 25.350519471000002,
+        "solver_cpu_s": 22.491376342,
+        "plan_id": "ae3d7b17747b40957704cca12268395cee3d7ddd09fa6a1e59f9a0d3a88830ad",
+        "initial_max_abs_delta": 0.0,
+        "execution_sha256": "4d37ca5f323a9eac73711068e3d08bfcb42aa0cb93aea187923006d8e516bfdf",
+        "final_error_m_rad": [
+          0.007105900830380501,
+          0.013616466114688558
+        ],
+        "external_loaded_fraction": 0.991,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            8.503978180996908,
+            8.558345628608881,
+            8.719707496320114,
+            8.954925950526606,
+            9.236120284130001,
+            9.525035572634817,
+            9.783976594277394,
+            9.96124279382025
+          ],
+          "observed_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.928
+          ]
+        },
+        "grip_moment_excess_Nm": 0.0,
+        "passed": true,
+        "external_effort": {
+          "names": [
+            "panda_joint1",
+            "panda_joint2",
+            "panda_joint3",
+            "panda_joint4",
+            "panda_joint5",
+            "panda_joint6",
+            "panda_joint7"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            87.0,
+            87.0,
+            87.0,
+            87.0,
+            12.0,
+            12.0,
+            12.0
+          ],
+          "maximum_Nm": [
+            3.681794189911127,
+            38.918925839388436,
+            25.807547896534587,
+            12.25303813924632,
+            1.2165111784867562,
+            3.2563651980932433,
+            0.00974186297970316
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "ipopt": {
+        "objective": 0.8473140419674838,
+        "total_cpu_s": 33.119352629999995,
+        "solver_cpu_s": 26.077412773000002,
+        "plan_id": "b149ae4249a303071cfaadb0ff62781a8d77ca87e5900e734c81f122ef61053a",
+        "initial_max_abs_delta": 0.0,
+        "execution_sha256": "d86b4fa6addf61c284edc836b759f75325b3efad464126ed531fbd91647c2d84",
+        "final_error_m_rad": [
+          0.00713334434333383,
+          0.013649879304769012
+        ],
+        "external_loaded_fraction": 0.99125,
+        "fixed_mode_support": {
+          "start_s": [
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "planned_normal_N": [
+            8.523605574255136,
+            8.57822482592942,
+            8.740332951732517,
+            8.97698148633931,
+            9.26045878377099,
+            9.55269398434141,
+            9.815874410633619,
+            9.997226177434761
+          ],
+          "observed_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.93
+          ]
+        },
+        "grip_moment_excess_Nm": 0.0,
+        "passed": true,
+        "external_effort": {
+          "names": [
+            "panda_joint1",
+            "panda_joint2",
+            "panda_joint3",
+            "panda_joint4",
+            "panda_joint5",
+            "panda_joint6",
+            "panda_joint7"
+          ],
+          "samples": 8000,
+          "recorded_limit_Nm": [
+            87.0,
+            87.0,
+            87.0,
+            87.0,
+            12.0,
+            12.0,
+            12.0
+          ],
+          "maximum_Nm": [
+            3.6784834215260775,
+            38.95799139037267,
+            25.865158173407806,
+            12.248901387169823,
+            1.2127251107579267,
+            3.2617795895745547,
+            0.009512028715851939
+          ],
+          "at_limit_samples": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "at_limit_from_2s": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "last_at_limit_s": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    }
+  }
+}

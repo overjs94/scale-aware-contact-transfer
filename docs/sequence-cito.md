@@ -132,6 +132,8 @@ $$
 
 The reference stops commanding a departing support at release. This variant changes interpolation and feedback together. A separate material sensitivity changes only the two point contacts in MuJoCo from $\mu=0.9$ to the planner's $\mu=0.8$, keeping pad friction, controller law, plan and scoring law fixed. Neither variant is a new solver trial. A tighter physical cone directly affects the measured friction test. The material sensitivity cannot establish solver superiority or replace a failed primary run.
 
+The [65 mm follow-up](validation/transition-65/protocol.md#varying-point-admittance-at-fixed-plans) keeps 0.4 s as the default. Use `--admittance-time-constant-s` with the handover admittance or material profile to vary the decay and compliance on both points at once.
+
 ### Rendering
 
 The [sequence viewer](https://overjs94.github.io/Contact_contraction/evaluation/sequences/)

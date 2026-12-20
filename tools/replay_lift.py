@@ -95,7 +95,11 @@ def assess(p,trace):
                           'case_id','plan_id','timestep','actuator_modes','attachments')})
 
 
-def run(folder,out,config,control='feedforward',match_point_mu=False):
+def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittance_time_constant_s=None):
+    if admittance_time_constant_s is not None and (
+            control != 'admittance' or not np.isfinite(admittance_time_constant_s)
+            or admittance_time_constant_s <= 0):
+        raise ValueError('A positive finite time constant requires admittance control')
     out.mkdir(parents=True,exist_ok=False)
     report=json.loads((folder/'planning.json').read_text())
     if report.get('config',config)!=config:
@@ -115,7 +119,8 @@ def run(folder,out,config,control='feedforward',match_point_mu=False):
     modes=['torque' if 'wheel' in n else 'position' for n in case.rby.joint_names]
     modes+=[case.data.get('fixed_support',{}).get('control','torque')]*case.panda.n
     scene=MujocoContactScene(out/'scene.xml',names,motors,['panel','rby_urdf_base'],actuator_modes=modes)
-    controller={'feedforward':MobileController,'admittance':LiftAdmittance}[control](plan,scene)
+    options = {} if admittance_time_constant_s is None else dict(time_constant_s=admittance_time_constant_s)
+    controller={'feedforward':MobileController,'admittance':LiftAdmittance}[control](plan,scene,**options)
     if scene.model.neq or any(scene.model.body_mocapid[b]>=0 for b in scene.objects):
         raise ValueError('Expected independent passive panel and mobile base')
     bad=planned_collisions(plan,scene)
@@ -127,10 +132,14 @@ def run(folder,out,config,control='feedforward',match_point_mu=False):
         plan_id=hashlib.sha256(plan.q.tobytes()+plan.v.tobytes()+plan.reactions.tobytes()).hexdigest(),
         initial_q=controller.reference(0)[0],progress=lambda t,d:print(t,d,flush=True))
     trace.metadata.update(mobile_base_pose_prescribed=False,object_pose_prescribed=False,lift_control=control)
+    if control=='admittance':
+        trace.metadata['admittance_time_constant_s']=controller.time_constant_s
     if config.get('shared_tool'):
         trace.metadata['support_tools']=report['support_tools']
     trace.save(out/'execution.npz')
     result=assess(p,trace)
+    if control=='admittance':
+        result['admittance_time_constant_s']=controller.time_constant_s
     checks=measured_envelopes(case.data,p.source,trace)
     result.update(control=control,envelopes=checks,tracking_contact_passed=result['execution_passed'],
                   native_point_mu=case.data.get('native_point_mu',.9))
@@ -147,11 +156,14 @@ if __name__=='__main__':
     cli.add_argument('--config',type=Path,default=Path('configs/transfer-lift.json'))
     cli.add_argument('--control',choices=('feedforward','admittance'),default='feedforward')
     cli.add_argument('--shared-tool',action='store_true')
+    cli.add_argument('--admittance-time-constant-s',type=float,
+                     help='Shared point admittance time constant in seconds (default 0.4)')
     cli.add_argument('--match-point-mu',action='store_true',
                      help='Material sensitivity only, use planner friction at both point contacts')
     args=cli.parse_args()
     config=json.loads(args.config.read_text())
     if args.shared_tool:
         config['shared_tool']=True
-    ok=run(args.input,args.output,config,args.control,args.match_point_mu)
+    ok=run(args.input,args.output,config,args.control,args.match_point_mu,
+           admittance_time_constant_s=args.admittance_time_constant_s)
     raise SystemExit(0 if ok else 1)

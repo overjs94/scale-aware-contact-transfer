@@ -31,7 +31,12 @@ FRAMES=('grasp_reference','tip_left','tip')
 
 class LiftAdmittance(MobileController):
     """Measured point-force feedback on the two spherical support tools."""
-    def __init__(self,plan,scene):
+    DEFAULT_TIME_CONSTANT_S = .4
+
+    def __init__(self,plan,scene,*,time_constant_s=DEFAULT_TIME_CONSTANT_S):
+        if not np.isfinite(time_constant_s) or time_constant_s <= 0:
+            raise ValueError('Expected a positive finite admittance time constant')
+        self.time_constant_s = float(time_constant_s)
         super().__init__(plan,scene)
         self.offset=np.zeros((2,3))
         self.left=[j for j,n in enumerate(self.case.rby.joint_names) if n.startswith('left_arm_')]
@@ -74,7 +79,7 @@ class LiftAdmittance(MobileController):
         if t>=self.release:
             error[1]=0.
         dt=model.opt.timestep
-        self.offset=(self.offset+dt*.003*error)/(1.+dt/.4)
+        self.offset=(self.offset+dt*.003*error)/(1.+dt/self.time_constant_s)
         self.offset*=np.minimum(1.,.006/np.maximum(np.linalg.norm(self.offset,axis=1),1e-12))[:,None]
 
     def command(self,q,v,desired,velocity,acceleration):

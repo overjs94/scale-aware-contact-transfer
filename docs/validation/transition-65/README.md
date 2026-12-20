@@ -86,6 +86,19 @@ The [paired audit](handover/comparison.json) checks solver inputs, controller an
 
 [Frame and mesh hashes](handover/mix-trace.json) · [Original rendering run](handover/mix-ci-ddp/render-source.json). The rendering uses measured states. The external arm has a fixed mount 80 mm above the floor. The mounting bracket is omitted. A repeated execution after the case metadata update reproduced the original state, torque and contact arrays exactly. The paired audit uses that repeat.
 
+### Controller sensitivity at fixed plans
+
+We replayed each of the four optimized motions with the same two point controllers and varied their shared admittance time constant. Each cell shows external support retention over 2–6 s, final position error and the complete execution verdict. All trials used the same contact, effort and moment checks. [Audit of 12 runs](handover/sensitivity.json) · [Control law and commands](protocol.md#varying-point-admittance-at-fixed-plans)
+
+| External arm and solver | 0.2 s | 0.4 s default | 0.8 s |
+|---|---|---|---|
+| RB5 · CI-DDP | 99.375% · 7.280 mm · Pass | 98.875% · 7.940 mm · Pass | 94.625% · 9.469 mm · Fail |
+| RB5 · IPOPT | 96.700% · 7.306 mm · Fail | 91.700% · 8.110 mm · Fail | 83.500% · 10.266 mm · Fail |
+| Panda · CI-DDP | 99.175% · 6.081 mm · Pass | 99.000% · 6.499 mm · Pass | 99.100% · 7.106 mm · Pass |
+| Panda · IPOPT | 99.150% · 6.106 mm · Pass | 99.025% · 6.526 mm · Pass | 99.125% · 7.133 mm · Pass |
+
+With the CI-DDP RB5 plan, 0.2 s reduced final error from 7.940 to 7.280 mm and increased support retention from 98.875% to 99.375%. With the IPOPT RB5 plan it raised retention to 96.7% and passed the tracking check, but gripper moment excess rose to 0.0687 N·m. That trial still failed. The longer 0.8 s setting also caused the CI-DDP RB5 plan to fall below 95% retention. A shorter time constant changes both compliance and transient behavior. These exploratory replays provide no basis for changing the default across robots.
+
 ### Mobile carry beyond the fixed workspace
 
 After a separate handover the RBY1 carried the panel beyond the reach of the stationary arms, seated it on the jig and released both tools. The [36 s, nine-keyframe trial](mobile/report.json) recorded **1.3992 m** of base travel, **4.630 mm** final error and **19.62 N** on the jig. Both wheels stayed in contact throughout the carrying window. At the same fixed torso posture the targets were 1.804 and 1.766 m from the arm bases, beyond the respective URDF chain bounds of 0.810 and 0.755 m.

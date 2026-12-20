@@ -179,3 +179,47 @@ torque rating is inferred. The separate 36 s mobile trajectory uses a
 prescribed differential-drive reference with IK and optimized reactions,
 followed by native wheel/contact dynamics. It has a different controller
 and objective from the three-interval lift.
+
+### Varying point admittance at fixed plans
+
+Run the following after the paired handovers. The default 0.4 s records
+come from those runs. These additional executions use the very same NPZ
+plans. An execution failure returns a nonzero status. Retain each failure
+and its metrics in the comparison.
+
+```bash
+for task in mix rby
+do
+  for method in ci-ddp ipopt
+  do
+    f="$root/$task-$method"
+    for tau in 0.2 0.8
+    do
+      python tools/replay_lift.py --input "$f" --output "$f/t$tau" \
+        --shared-tool --match-point-mu --control admittance \
+        --admittance-time-constant-s "$tau" || echo "Review $f/t$tau"
+    done
+  done
+done
+PYTHONPATH=tools python docs/validation/transition-65/handover/audit.py \
+  "$root" "$root/sensitivity.json" --sensitivity
+```
+
+Let $e_f=f_m-f_d$ be the measured minus desired reaction **on the tool**,
+in world axes. The point correction is the backward Euler step for
+$\dot{\delta x}=0.003 e_f-\delta x/\tau_a$ with a 6 mm norm limit.
+
+$$
+\delta x_{k+1}=\Pi_{\lVert x\rVert\leq 0.006}
+\left(\frac{\delta x_k+0.003\,h\,e_{f,k}}{1+h/\tau_a}\right).
+$$
+
+The same $\tau_a$ applies to both spherical tools for the entire lift.
+The force input is disabled during the first 0.6 s and on the external
+support after release. Its offset then decays. The mobility coefficient
+stays fixed. Changing $\tau_a$ changes both decay time and static compliance
+$0.003\tau_a$ m/N. The test therefore cannot isolate bandwidth alone.
+The audit checks the original plan, initial pose and compiled model
+identifiers, point friction, control mode and measured time constant.
+Historical records without a time constant use the previous fixed value
+of 0.4 s.

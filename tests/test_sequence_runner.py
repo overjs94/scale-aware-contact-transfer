@@ -20,6 +20,24 @@ def test_invalid_controller_is_rejected_before_planning(runner, tmp_path):
     assert not (tmp_path/"unused").exists()
 
 
+@pytest.mark.parametrize("mode,seconds", [("execution", "0.8"), ("material", "nan"),
+                                          ("admittance", "0"), ("material", "-1")])
+def test_lift_time_constant_requires_active_controller(runner, tmp_path, mode, seconds):
+    with pytest.raises(SystemExit):
+        runner.parse_args(["--task", "mix", "--backend", "ipopt", "--mode", mode,
+                           "--output", str(tmp_path), "--admittance-time-constant-s", seconds])
+
+
+def test_lift_time_constant_applies_at_replay_only(runner, monkeypatch, tmp_path):
+    for name, value in (("setup", None), ("optimize_lift", {"planned": True}), ("replay_lift", True)):
+        monkeypatch.setattr(runner, name, Mock(return_value=value))
+    args = runner.parse_args(["--task", "rby", "--backend", "ipopt", "--mode", "material",
+                              "--output", str(tmp_path/"new"), "--admittance-time-constant-s", "0.8"])
+    assert runner.run(args)
+    assert "admittance_time_constant_s" not in runner.setup.call_args.args[2]
+    assert runner.replay_lift.call_args.kwargs["admittance_time_constant_s"] == .8
+
+
 @pytest.mark.parametrize("task", ["panel", "box", "assembly"])
 @pytest.mark.parametrize("backend", ["ipopt", "ci-ddp"])
 def test_solve_all_intervals_then_propagate_physics_verdict(runner, monkeypatch, tmp_path, task, backend):

@@ -102,7 +102,8 @@ def compare_decisions(first,second,n):
     return delta
 
 
-def native(folder,case,method,plan,control='feedforward',*,material=False,run_folder=None):
+def native(folder,case,method,plan,control='feedforward',*,material=False,run_folder=None,
+           admittance_time_constant_s=.4):
     mobile=case in ('mix','rby')
     replay=run_folder or folder/('material' if material else ('replay' if control=='feedforward' else control))
     result=read_json(replay/'result.json')
@@ -125,6 +126,13 @@ def native(folder,case,method,plan,control='feedforward',*,material=False,run_fo
             raise ValueError('Invalid mobile trial')
         from contact_transfer.execution import ExecutionTrace
         from contact_transfer.transfer_lift import measured_envelopes,MobileCase
+        if control=='admittance':
+            # Traces before the option was introduced used a fixed 0.4 s.
+            key='admittance_time_constant_s'
+            if (not np.isfinite(admittance_time_constant_s) or admittance_time_constant_s<=0
+                    or meta.get(key)!=result.get(key)
+                    or meta.get(key,.4)!=admittance_time_constant_s):
+                raise ValueError('Unmatched point admittance time constant')
         data=MobileCase.load().data
         mu=data['optimization']['point_mu'] if material else .9
         if result.get('native_point_mu',.9)!=mu:

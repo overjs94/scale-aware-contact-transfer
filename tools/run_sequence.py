@@ -1,6 +1,7 @@
 """Solve all intervals of a viewer task and assess its native MuJoCo execution."""
 import argparse
 import json
+import math
 from pathlib import Path
 
 from benchmark_sequence import DEFAULT_ROOT, solve_sequence
@@ -24,7 +25,12 @@ def parse_args(argv=None):
     cli.add_argument("--output", required=True, type=Path, help="New output directory")
     cli.add_argument("--shared-tool", action="store_true",
                      help="Use the canonical sphere on both lift supports, replacing the left hand")
+    cli.add_argument("--admittance-time-constant-s", type=float,
+                     help="Shared point admittance time constant for admittance or material mode")
     args = cli.parse_args(argv)
+    tau = args.admittance_time_constant_s
+    if tau is not None and (args.mode == "execution" or not math.isfinite(tau) or tau <= 0):
+        cli.error("A positive finite time constant requires admittance or material mode")
     if args.shared_tool and args.task not in SUPPORT:
         cli.error("Only handovers have an optional mobile tool")
     if args.task not in SUPPORT and args.mode != "execution":
@@ -44,9 +50,12 @@ def run(args):
         problem = setup(folder, SUPPORT[args.task], config)
         plan = optimize_lift(problem, args.backend, folder)
         if plan["planned"]:
+            override = {}
+            if args.admittance_time_constant_s is not None:
+                override["admittance_time_constant_s"] = args.admittance_time_constant_s
             return replay_lift(folder, folder / "replay", config,
                                control="feedforward" if args.mode == "execution" else "admittance",
-                               match_point_mu=args.mode == "material")
+                               match_point_mu=args.mode == "material", **override)
     else:
         settings = argparse.Namespace(task=args.task, backend=args.backend, output=folder,
                                       indices=None, policy=args.interval_policy, budget=600., root=DEFAULT_ROOT)

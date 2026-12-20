@@ -35,13 +35,13 @@ def external_effort(replay, plan, result):
                 last_at_limit_s=[float(start[h][-1]) if h.any() else None for h in hits.T])
 
 
-def loaded_support(folder, result):
+def loaded_support(folder, replay, result):
     """Resolve the 2 to 6 second retention window into its eight planning cells."""
     with np.load(folder / 'interval1.npz', allow_pickle=False) as plan:
         if not np.allclose(plan['dt'], np.full(8, .5), atol=1e-10, rtol=0):
             raise ValueError('Unexpected support grid')
         normal = plan['impulse_under_left'][:, -1] / plan['dt']
-    with np.load(folder / 'replay/execution.npz', allow_pickle=False) as trace:
+    with np.load(replay / 'execution.npz', allow_pickle=False) as trace:
         pairs = trace['contact_pair']
         support = (np.char.startswith(pairs, 'panda_tool_collision_').any(axis=1)
                    & (pairs == 'panel_collision_0').any(axis=1)
@@ -55,18 +55,23 @@ def loaded_support(folder, result):
                 observed_fraction=loaded.reshape(8, -1).mean(axis=1))
 
 
-def compare(root, case):
+def compare(root, case, tau=.4):
     rows = {}
     for solver in ('ci-ddp', 'ipopt'):
         folder = root / f'{case}-{solver}'
-        replay = folder / 'replay'
+        replay = folder / ('replay' if tau == .4 else f't{tau}')
         plan = validate_trial(folder, case, solver)
         if (not plan['config']['shared_tool'] or len(plan['support_tools']) != 2
                 or any(p['urdf_sha256'] != specification()['urdf_sha256']
                        for p in plan['support_tools'])):
             raise ValueError('Different support model')
         result, initial = native(folder, case, solver, plan, 'admittance',
-                                 material=True, run_folder=replay)
+                                 material=True, run_folder=replay, admittance_time_constant_s=tau)
+        if tau != .4:
+            original = json.loads((folder / 'replay/result.json').read_text())
+            same(original, result, ('case_id', 'plan_id', 'initial_pose_sha256',
+                 'scene_sha256', 'compiled_model_sha256', 'engine_version', 'timestep',
+                 'actuator_modes', 'control', 'native_point_mu'))
         if solver == 'ci-ddp':
             first_plan, first_result, first_state = plan, result, initial
         else:
@@ -85,7 +90,7 @@ def compare(root, case):
                             execution_sha256=result['execution_sha256'],
                             final_error_m_rad=result['keyframe_errors_m_rad'][-1],
                             external_loaded_fraction=result['loaded_contact_fractions'][-1],
-                            fixed_mode_support=loaded_support(folder, result),
+                            fixed_mode_support=loaded_support(folder, replay, result),
                             grip_moment_excess_Nm=result['envelopes']['edge_grip']['peak_moment_violation_Nm'],
                             passed=result['execution_passed'],
                             external_effort=external_effort(replay, plan, result))
@@ -96,5 +101,10 @@ if __name__ == '__main__':
     cli = ArgumentParser(description=__doc__)
     cli.add_argument('root', type=Path)
     cli.add_argument('output', type=Path)
+    cli.add_argument('--sensitivity', action='store_true')
     args = cli.parse_args()
-    write_json(args.output, {c: compare(args.root, c) for c in ('mix', 'rby')})
+    if args.sensitivity:
+        write_json(args.output, {f'{tau}': {c: compare(args.root, c, tau) for c in ('mix', 'rby')}
+                                 for tau in (.2, .4, .8)})
+    else:
+        write_json(args.output, {c: compare(args.root, c) for c in ('mix', 'rby')})

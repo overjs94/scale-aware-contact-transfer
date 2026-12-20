@@ -74,6 +74,21 @@ def test_measured_envelope_uses_tool_reaction_and_sums_contacts():
     assert not check['passed'] and check['peak_force_violation_N']==pytest.approx(1.)
 
 
+@pytest.mark.parametrize('seconds',[.2,.4,.8])
+def test_admittance_filter_decay_and_release(seconds):
+    from types import SimpleNamespace
+    from contact_transfer.transfer_lift import LiftAdmittance
+    loads=np.zeros((3,6))
+    loads[1:,5]=-1.
+    c=SimpleNamespace(offset=np.full((2,3),.001),release=6.,time_constant_s=seconds,
+                      reaction_reference=lambda t: loads)
+    LiftAdmittance.observe(c,None,SimpleNamespace(opt=SimpleNamespace(timestep=.001)),
+                           SimpleNamespace(ncon=0),6.)
+    expected=np.full((2,3),.001)
+    expected[0,2]+=.003*.001
+    np.testing.assert_allclose(c.offset,expected/(1+.001/seconds))
+
+
 def test_admittance_does_not_command_departed_point():
     from types import SimpleNamespace
     from contact_transfer.transfer_lift import LiftAdmittance
