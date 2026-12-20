@@ -34,7 +34,7 @@ def main():
     parser.add_argument('--interval-backend', choices=INTERVAL_BACKENDS, default='inherit',
                         help='Select Sec. IV independently of keyframes and initialization')
     parser.add_argument('--interval-policy', choices=INTERVAL_POLICIES, default='auto',
-                        help='transcribe sends even dwell and release to the interval backend')
+                        help='compact groups equivalent dwell cells, transcribe uses the full moving formulation')
     parser.add_argument('--target-profile',choices=TARGET_PROFILES,default='base',
                         help='Optional IPOPT profile for III-C only')
     parser.add_argument('--selection-search',choices=SEARCH_METHODS,default='bounded')

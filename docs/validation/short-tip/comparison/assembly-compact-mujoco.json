@@ -1,0 +1,393 @@
+{
+  "execution_passed": true,
+  "engine": "mujoco",
+  "duration_s": 30.381,
+  "object_tracking": {
+    "tabletop": {
+      "maximum_position_error_m": 0.0008159843949620034,
+      "final_position_error_m": 0.0008049470909755557,
+      "maximum_rotation_error_rad": 0.0029211679621624887,
+      "final_rotation_error_rad": 0.002902175527855792
+    },
+    "leg": {
+      "maximum_position_error_m": 0.0014299908435436272,
+      "final_position_error_m": 0.0014129520943028618,
+      "maximum_rotation_error_rad": 0.0029255495788947593,
+      "final_rotation_error_rad": 0.0029045659616943557
+    }
+  },
+  "task_metrics": {
+    "insertion_depth_m": 0.025001463370213414,
+    "lateral_error_m": 0.00032123199432843,
+    "two_independent_free_bodies": true,
+    "leg_release_planned": true,
+    "leg_released": true,
+    "leg_support_from_tabletop_N": [
+      1.5333253817099188e-05,
+      8.490654759255318e-06,
+      3.9239521121171577
+    ],
+    "leg_weight_N": 3.9240000000000004
+  },
+  "task_passed": true,
+  "tracking_passed": true,
+  "maintained_contact_fraction": {
+    "top_gripper": 1.0,
+    "point_support": 1.0,
+    "leg_gripper": 1.0
+  },
+  "geometric_holding_contact_fraction": {
+    "top_gripper": 1.0,
+    "point_support": 1.0,
+    "leg_gripper": 1.0
+  },
+  "required_loaded_contact_samples": {
+    "top_gripper": 28281,
+    "point_support": 28281,
+    "leg_gripper": 25401
+  },
+  "contact_retention_definition": "P: stored planned normal reaction >0.1 N; G: attached holding gripper. Zero-force handoff remains in geometric_holding_contact_fraction.",
+  "contact_retention_passed": true,
+  "jaw_force": {
+    "top_gripper": {
+      "maximum_per_jaw_N": [
+        24.09352509728169,
+        28.056763521338148
+      ],
+      "all_time_maximum_per_jaw_N": [
+        24.09352509728169,
+        28.056763521338148
+      ],
+      "force_limit_window": "entire recorded execution including preparation and release",
+      "minimum_per_jaw_N": [
+        23.368403452707426,
+        27.801123841893006
+      ],
+      "positive_reaction_fraction": [
+        1.0,
+        1.0
+      ],
+      "limit_N": 40,
+      "limit_margin_N": 11.943236478661852,
+      "passed": true
+    },
+    "leg_gripper": {
+      "maximum_per_jaw_N": [
+        28.00416284271633,
+        28.08789449515211
+      ],
+      "all_time_maximum_per_jaw_N": [
+        28.00416284271633,
+        28.08789449515211
+      ],
+      "force_limit_window": "entire recorded execution including preparation and release",
+      "minimum_per_jaw_N": [
+        27.54558532860653,
+        27.910077286943874
+      ],
+      "positive_reaction_fraction": [
+        1.0,
+        1.0
+      ],
+      "limit_N": 40,
+      "limit_margin_N": 11.91210550484789,
+      "passed": true
+    }
+  },
+  "minimum_actuator_margin_Nm": 0.0,
+  "sampled_interface_wrench_capability": {
+    "sample_dt_s": 0.05,
+    "raw_native_contacts": true,
+    "continuous_certificate": false,
+    "interfaces": {
+      "top_gripper": {
+        "samples": 566,
+        "failed_samples": 0,
+        "maximum_residual": 1.5293522448445174e-08,
+        "passed": true
+      },
+      "point_support": {
+        "samples": 566,
+        "failed_samples": 0,
+        "maximum_residual": 0.0,
+        "passed": true
+      },
+      "leg_gripper": {
+        "samples": 509,
+        "failed_samples": 0,
+        "maximum_residual": 1.3322676295501878e-15,
+        "passed": true
+      }
+    },
+    "passed": true
+  },
+  "unexpected_loaded_contact_penetrations_m": {},
+  "reference_geometry": {
+    "passed": true,
+    "samples": 1457,
+    "continuous_certificate": false,
+    "reference_interpolation": "object_SE3_and_conditioned_joint_Hermite_with_dense_IK",
+    "reference_id": "e8d947f1f967b9718dab42fc60c4040a27983da938ac9e1e0a9d66a19df6ff54",
+    "reference_mesh": {
+      "minimum_spacing_s": 0.015625,
+      "maximum_joint_acceleration_rad_s2": 1.8574033324378159,
+      "optimized_node_velocities_preserved": true
+    },
+    "released_gripper_reference": "native URDF open configuration after stationary opening dwell",
+    "projection_limit_rad": 0.02,
+    "projection_max_rad": 1.193099850693713e-06,
+    "compliant_pad_allowance_m": 0.001,
+    "unintended_clearance_m": 0.001,
+    "violations": []
+  },
+  "object_pose_prescribed": false,
+  "object_equality_constraints_used": 0,
+  "internal_gripper_equalities": 6,
+  "controller": "hybrid_feedback",
+  "arm_measured_force_feedback": true,
+  "arm_force_selection": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "joint_nullspace_impedance": {
+    "stiffness": 40.0,
+    "damping": 8.0
+  },
+  "arm_reaction_feedforward": true,
+  "measured_jaw_force_feedback": true,
+  "jaw_force_fraction": 0.7,
+  "jaw_force_target_N": {
+    "top_gripper": 28.0,
+    "leg_gripper": 28.0
+  },
+  "contacts_enabled": true,
+  "full_paper_pipeline_executed": false,
+  "effort_limit_events": [
+    {
+      "name": "arm2_right_driver_joint",
+      "effort_limit_Nm": 2.5,
+      "samples": 12,
+      "first_s": 27.501,
+      "last_s": 27.512,
+      "longest_run_ms": 12.000000000000455,
+      "peak_Nm": 2.5
+    },
+    {
+      "name": "arm2_left_driver_joint",
+      "effort_limit_Nm": 2.5,
+      "samples": 12,
+      "first_s": 27.501,
+      "last_s": 27.512,
+      "longest_run_ms": 12.000000000000455,
+      "peak_Nm": 2.5
+    }
+  ],
+  "online_allocation": null,
+  "jaw_force_target_semantics": "fixed preload",
+  "contract": {
+    "schema_version": 1,
+    "source_certificates_complete": true,
+    "source_site_model_extension": true,
+    "single_rigid_object_domain": false,
+    "target_robustness_enabled": true,
+    "fixed_E_D": true,
+    "source_forces_transferred": false,
+    "literal_integration": [
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.004660147197232289,
+          "object_translation_m": 0.0012549861051536215,
+          "object_rotation_rad": 0.00017133638070349403,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.005356194612416321,
+          "object_translation_m": 1.6609995258371166e-05,
+          "object_rotation_rad": 0.002580192185310756,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.009098043347074869,
+          "object_translation_m": 0.0020538074241130966,
+          "object_rotation_rad": 0.0001417470615550756,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.001871522163945624,
+          "object_translation_m": 0.0005673793145041656,
+          "object_rotation_rad": 5.7709102471188184e-05,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0027661870776622965,
+          "object_translation_m": 0.0007942242412249945,
+          "object_rotation_rad": 9.408883373959895e-05,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.004231513037116663,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      }
+    ],
+    "restrictions": {
+      "gripper_geometry": "fixed_surface",
+      "point_geometry": "fixed_after_first",
+      "normal_geometry": "fixed_surface",
+      "posture_reference": "hardware_seed",
+      "posture_trust_radius_rad": null,
+      "assignment": "fixed_through_sequence",
+      "point_mode": "sticking",
+      "stationary_solver": "condensed",
+      "fixture_activation_distance_m": 0.03,
+      "fixture_terminal_transitions": [],
+      "terminal_rule_reference": "contact phase names, not keyframe IDs",
+      "inactive_terminal_phase_rules": [],
+      "effective_environment_nodes": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "shoulder_0": null,
+          "shoulder_1": null,
+          "shoulder_2": null
+        },
+        {
+          "shoulder_0": null,
+          "shoulder_1": null,
+          "shoulder_2": null
+        },
+        {
+          "shoulder_0": null,
+          "shoulder_1": null,
+          "shoulder_2": null
+        },
+        {
+          "shoulder_0": null,
+          "shoulder_1": null,
+          "shoulder_2": null
+        }
+      ],
+      "phase_modes": {
+        "leg_gripper": {
+          "unload_leg": "unloaded",
+          "release_leg": "released"
+        }
+      },
+      "frozen_keyframes": [
+        "unload_leg",
+        "open_leg_gripper",
+        "assembled_and_released"
+      ]
+    },
+    "unrestricted_problem_optimality_claimed": false,
+    "interval_optimization_methods": [
+      "fixed_mode_dwell",
+      "motion_cost",
+      "motion_cost",
+      "motion_cost",
+      "motion_cost",
+      "motion_cost",
+      "fixed_mode_dwell",
+      "fixed_mode_dwell",
+      "fixed_mode_retreat"
+    ],
+    "source_refinement_executed_or_equivalently_reused": true,
+    "transition_optimization_complete": true,
+    "full_framework_stage_execution": true,
+    "manuscript_literal_equations_passed": false,
+    "full_paper_pipeline_executed": false,
+    "learned_inference_executed": false,
+    "continuous_geometry_certificate": false
+  },
+  "case_id": "8a354e3f4980e2c183ea88c73eb77cebb7f86f4a4a819510b89dfa6c1b255eab",
+  "plan_id": "32513ed61ee765c677497040a3523a00286c9f1ffdbd5c708e55efc920f5f6ee",
+  "scene_sha256": "6912604cb3dbe9eb65e0fb6b84ff234f0e91208abfad76a4088ebab22a6e443d"
+}

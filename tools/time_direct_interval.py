@@ -43,7 +43,7 @@ def run(root, task, index, output, method, batch_readout=False):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--root',type=Path,default=Path('docs/validation/research_2026-11-24/plans'))
+    parser.add_argument('--root',type=Path,default=Path('docs/validation/short-tip/plans'))
     parser.add_argument('--task', choices=('panel','assembly','box'), required=True)
     parser.add_argument('--index',type=int,required=True)
     parser.add_argument('--method',choices=('ipopt','ci-ddp'),required=True)

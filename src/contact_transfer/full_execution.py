@@ -214,6 +214,10 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
                           reference_interpolation=geometry['reference_interpolation'],
                           contacts_enabled=contacts_enabled)
     trace.metadata['controller_configuration']=dict(mode=episode.control_mode,arm_reaction_feedforward=episode.force_feedforward,jaw_force_fraction=episode.jaw_force_fraction,jaw_force_target_N={f.id:episode.jaw_force_fraction*c.closing_force_per_finger for f,c in zip(p.task_definition.features,p.hardware_capabilities) if c.kind=='G'},jaw_targets_dynamic=controller.policy.adaptive_jaw_force,planning_gripper_fraction=p.task_definition.configuration.target.gripper_force_fraction,joint_nullspace_stiffness=task_configuration(p.task_definition).execution.joint_k,joint_nullspace_damping=task_configuration(p.task_definition).execution.joint_d)
+    # Positions alone cannot distinguish equal-DOF tools of different lengths.
+    trace.metadata['arm_models'] = [
+        dict(urdf_sha256=hashlib.sha256(r.path.read_bytes()).hexdigest(),
+             base_pose=r.base_pose.tolist()) for r in p.full_robots]
     trace.metadata.update(reference_id=episode.reference_identity,reference_mesh=episode.reference_mesh_diagnostics)
     if controller.policy.online_allocation:
         from dataclasses import asdict

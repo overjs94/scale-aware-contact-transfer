@@ -18,10 +18,63 @@ from prepare_replay_render import digest, pack
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def native_clip(src, case):
+def recorded_arms(src, meta, case):
+    if 'arm_models' in meta:
+        return meta['arm_models']
+    # Traces predating embedded model identity can have a sibling full plan.
+    folder = src.parent.parent
+    if (folder/'planning').is_dir() and (folder/'result.json').exists():
+        selection = json.loads((folder/'result.json').read_text())['selection']
+        candidate = ''.join(selection['selected_types'])+'_'+''.join(map(str,selection['selected_assignment']))
+        manifest = folder/'planning'/candidate/'planning-manifest.json'
+        if digest(src.parent/'scene.xml') != meta['scene_sha256']:
+            raise ValueError("Native scene does not match the trace")
+        return json.loads(manifest.read_text())['models'][:3]
+    # A copied trace from the first short-tool run can be identified even
+    # when the caller did not copy its companion planning directory.
+    archive = ROOT/'docs/validation/short-tip/plans'/case/'full'
+    if (archive/'trace-summary.json').exists():
+        saved = json.loads((archive/'trace-summary.json').read_text())
+        if all(meta[k] == saved[k] for k in ('case_id','plan_id','scene_sha256')):
+            selected = json.loads((archive/'result.json').read_text())['selection']
+            name = ''.join(selected['selected_types'])+'_'+''.join(map(str,selected['selected_assignment']))
+            return json.loads((archive/'planning'/name/'planning-manifest.json').read_text())['models'][:3]
+    return None
+
+
+def match_arm_models(specs, models, root):
+    """Select the physical URDF, including the tool, before indexing measured joints."""
+    from scipy.spatial.transform import Rotation
+    short = './models/panda_point_65/model.json'
+    offset = 0
+    if len(models) != 3:
+        raise ValueError("Expected three recorded arms")
+    for i, spec in enumerate(specs):
+        size = len(spec['q_indices'])
+        if i < len(models):
+            model = models[i]
+            current = json.loads((root/spec['manifest']).read_text())
+            if model['urdf_sha256'] != current['urdf_sha256']:
+                if model['urdf_sha256'] != json.loads((root/short).read_text())['urdf_sha256']:
+                    raise ValueError("Unknown recorded tool. Export the full recording with its URDFs.")
+                spec.update(manifest=short, model='panda_point_65', joint_names=specs[1]['joint_names'][:7],
+                            dof=7, locked_joints={})
+                size = 7
+            transform = np.asarray(model['base_pose'])
+            spec['base_pose'] = dict(position=transform[:3,3].tolist(),
+                quaternion_xyzw=Rotation.from_matrix(transform[:3,:3]).as_quat().tolist())
+        spec['q_indices'] = list(range(offset, offset+size))
+        offset += size
+
+
+def native_clip(src, case, web_root=ROOT/'web'):
     trace = ExecutionTrace.load(src)
     meta = trace.metadata
     specs, env, _ = layout(case)
+    if case in ('box', 'panel', 'assembly'):
+        models = recorded_arms(src, meta, case)
+        if models is not None:
+            match_arm_models(specs, models, web_root)
     idx = np.arange(len(trace.time))
     states = trace_states(case, specs, meta, trace.q, trace.object_pose, idx)
     return dict(id=case + "-trace", instances=specs, environment=env,
@@ -102,7 +155,7 @@ def render(a):
     if a.trace:
         if not a.task:
             raise ValueError("--trace requires --task")
-        data, src, kind = native_clip(a.trace, a.task), a.trace, "execution"
+        data, src, kind = native_clip(a.trace, a.task, a.web_root), a.trace, "execution"
     elif a.experiment:
         data, src, kind = experiment_clip(json.loads(a.experiment.read_text())), a.experiment, "experiment"
     else:

@@ -98,3 +98,51 @@ def test_shared_trajectory_backend_for_dwell_and_retreat(slider_urdf,tmp_path):
             observations.append((timing['initial_sha256'],r.objective))
         assert observations[0][0]==observations[1][0]
         assert abs(observations[0][1]-observations[1][1])<2e-5
+
+
+def test_compact_dwell_restores_every_cell_and_preserves_release(slider_urdf, tmp_path):
+    from contact_transfer.resting_trajectory import resting_interval
+    p, q, supports = problem(slider_urdf, tmp_path)
+    n = 8
+    tool = Contact('tool', [0,0,0], [0,0,1], Capability(mu=.8, normal_max=30.),
+                   robot_index=0, frame='link2', object_frame='body', nodes=tuple(range(n-1)),
+                   maintained_steps=tuple(range(n)), sticking_steps=tuple(range(n)))
+    left = SimpleNamespace(q=q, phase='hold')
+    right = SimpleNamespace(q=q.copy(), phase='unload')
+    trials = {}
+    for mode in ('auto', 'compact'):
+        cfg = SolverSettings(interval_backend='ipopt', interval_policy=mode)
+        result, _, check = resting_interval(p, left, right, (tool,*supports), .8, n, cfg)
+        assert check['passed']
+        np.testing.assert_allclose(result.dt, np.full(n, .1), atol=1e-12)
+        np.testing.assert_allclose(result.impulses['tool'][-1], 0, atol=1e-12)
+        assert result.tau.shape == (n, p.system.nu)
+        trials[mode] = result
+    assert trials['compact'].continuation['dwell_block_sizes'] == [7, 1]
+    np.testing.assert_allclose(trials['compact'].objective, trials['auto'].objective, atol=1e-7)
+
+
+def test_compact_retry_retains_cost_units_and_backend(slider_urdf, tmp_path, monkeypatch):
+    from contact_transfer.implicit_ddp import DDPLineSearchError, ImplicitDDP
+    from contact_transfer.resting_trajectory import resting_interval
+    p, q, supports = problem(slider_urdf, tmp_path)
+    endpoint = SimpleNamespace(q=q, phase='hold')
+    cfg = SolverSettings(interval_backend='ci-ddp', interval_policy='compact', tolerance=1e-6)
+    args = (p, endpoint, endpoint, supports, .8, 8, cfg)
+    ref, _, _ = resting_interval(*args)
+    original = ImplicitDDP.__call__
+    calls = []
+
+    def fail_first(self, *values):
+        calls.append(self)
+        if len(calls) == 1:
+            raise DDPLineSearchError('test line search')
+        return original(self, *values)
+
+    monkeypatch.setattr(ImplicitDDP, '__call__', fail_first)
+    result, _, check = resting_interval(*args)
+    assert len(calls) == 2 and calls[0] is not calls[1]
+    assert result.continuation['dwell_retry']['objective_scale'] == 1/8
+    assert result.continuation['interval_backend'] == 'ci-ddp'
+    assert check['passed']
+    np.testing.assert_allclose(result.objective, ref.objective, atol=1e-5)

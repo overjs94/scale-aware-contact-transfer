@@ -39,6 +39,27 @@ def literal_integration(problem,trajectory,tolerance=2e-5):
                 not_a_continuous_certificate=True)
 
 
+def optimized_transition(result):
+    """Count fixed-mode TO only with a solver witness, never an allocated path."""
+    mode = result.objective_mode
+    if mode in {'motion_cost','stationary_contact_conic_QP','stationary_objects_release_NLP'}:
+        return True
+    if mode not in {'fixed_mode_dwell', 'fixed_mode_retreat'}:
+        return False
+    record = getattr(result, 'continuation', None) or {}
+    iterations = record.get('motion_iterations') or []
+    structure = record.get('structure') or {}
+    return bool(record.get('interval_backend') and iterations
+                and all(isinstance(i, (int, np.integer)) and i >= 0 for i in iterations)
+                and structure.get('formulation') == 'fixed_mode_to'
+                and structure.get('unresolved_cells') == {}
+                and record.get('stationary_object') is True
+                and record.get('object_coordinates_constrained_in_simulator') is False
+                and 'free_arms' in record
+                and bool(record['free_arms']) == (mode == 'fixed_mode_retreat')
+                and np.isfinite(result.objective) and 0 <= result.primal_residual <= 2e-6)
+
+
 def audit_episode(episode):
     p=episode.problem;task=p.task_definition;cfg=task.configuration
     sources=[key.source for key in episode.keyframes]
@@ -48,7 +69,7 @@ def audit_episode(episode):
     checks=[literal_integration(p,r) for r in episode.trajectories]
     intervals=[r.objective_mode for r in episode.trajectories]
     source_refined=bool(p.refine_enabled and all(s.get('source_refinement_enabled',False) for s in sources))
-    transitions_optimized=all(method in {'motion_cost','stationary_contact_conic_QP','stationary_objects_release_NLP'} for method in intervals)
+    transitions_optimized=bool(intervals) and all(optimized_transition(r) for r in episode.trajectories)
     stages=source_pass and source_refined and cfg.target.robustness_enabled and transitions_optimized and all(r.full_geometry_checked for r in episode.trajectories)
     literal=stages and rigid and not expanded and all(c['passed'] for c in checks)
     phases={k['phase'] for k in task.keyframes}

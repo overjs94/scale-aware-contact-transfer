@@ -26,7 +26,7 @@ def test_hard_terminal_riccati_matches_full_kkt():
     np.testing.assert_allclose(np.r_[step, dual], expected, atol=1e-10)
 
 
-def _small_problem(nonlocal_row=False, cse=False):
+def _small_problem(nonlocal_row=False, cse=False, backend=None):
     import casadi as ca
     from contact_transfer.implicit_ddp import ImplicitDDP
     from contact_transfer.optimization import SolverSettings
@@ -53,7 +53,8 @@ def _small_problem(nonlocal_row=False, cse=False):
         cost += u[k]**2+.1*h[k]
         ends.append(op.nx)
     op.minimize(cost)
-    solver = ImplicitDDP(common_subexpressions=cse)
+    solver = ImplicitDDP(common_subexpressions=cse) if backend is None else backend
+    solver.fields = (q, v, u, h)
     sol, residual = solver(op,q,v,u,h,{}, {},ends,SolverSettings(tolerance=1e-6))
     return solver,sol,residual
 
@@ -167,3 +168,19 @@ def test_report_compares_measured_suffix_with_last_issued_plan(tmp_path):
     np.savez(tmp_path / 'feedback-2.npz', **data)
     with pytest.raises(ValueError, match='boundary'):
         verify_suffixes(tmp_path,trajectory,updates)
+
+
+@pytest.mark.parametrize('backend', ['ci-ddp-sx', 'fatrop-ocp'])
+def test_structured_backends_preserve_original_solution(backend):
+    import casadi as ca
+    from contact_transfer.optimization import SolverSettings
+    if backend == 'fatrop-ocp' and not ca.has_nlpsol('fatrop'):
+        pytest.skip("CasADi built without FATROP")
+    _, solver = SolverSettings(interval_backend=backend).for_interval()
+    original, ref, _ = _small_problem()
+    other, trial, residual = _small_problem(backend=solver)
+    assert residual < 2e-6 and solver.backend_name == backend
+    for x, y in zip(original.fields[:4], other.fields[:4]):
+        np.testing.assert_allclose(ref.value(x), trial.value(y), atol=2e-5)
+    with pytest.raises(ValueError, match="Nonlocal"):
+        _small_problem(nonlocal_row=True, backend=solver)

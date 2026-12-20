@@ -1,5 +1,7 @@
 # Functional Contact Transfer · Coauthor guide
 
+[65 mm spherical tool study](validation/short-tip/README.md) · New task plans, native physics checks and solver comparisons. Older reports and playback retain the tool used in each experiment.
+
 [Framework](../README.md) · [PDF reports](reports/README.md) · [Validation records](validation/README.md) · [Interactive viewer](https://overjs94.github.io/Contact_contraction/)
 
 Start with the [four optimization stages](four-stage-evaluation.md) to review the method. For the paper’s performance claims, see the [full-sequence comparison](sequence-cito.md) and its [measured replays](https://overjs94.github.io/Contact_contraction/evaluation/sequences/). The PDF reports capture individual studies. The linked Markdown files explain their scope and reproduction steps.

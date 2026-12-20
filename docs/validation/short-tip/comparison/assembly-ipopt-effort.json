@@ -1,0 +1,28 @@
+{
+  "task": "assembly",
+  "plan_id": "f3b4179f6ce57326e58cc40a292e7d3e28fd816e247eb8190e66603626e6aaef",
+  "timestep": 0.001,
+  "total_steps": 30381,
+  "min_arm_margin_Nm": 8.83441968874449,
+  "limit_tolerance_Nm": 1e-08,
+  "limit_hits": [
+    {
+      "name": "arm2_right_driver_joint",
+      "effort_limit_Nm": 2.5,
+      "samples": 12,
+      "first_s": 27.501,
+      "last_s": 27.512,
+      "longest_run_ms": 12,
+      "peak_Nm": 2.5
+    },
+    {
+      "name": "arm2_left_driver_joint",
+      "effort_limit_Nm": 2.5,
+      "samples": 12,
+      "first_s": 27.501,
+      "last_s": 27.512,
+      "longest_run_ms": 12,
+      "peak_Nm": 2.5
+    }
+  ]
+}

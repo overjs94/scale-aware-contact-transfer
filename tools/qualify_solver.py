@@ -15,6 +15,7 @@ from contact_transfer.full_scene import build_scene
 from contact_transfer.full_validation import Geometry, validate_keyframe
 from contact_transfer.full_trajectory import solve_interval
 from export_full_recording import original_identity
+from contact_transfer.spherical_tool import archived_tool
 
 
 def prepare(args, work):
@@ -46,7 +47,7 @@ def prepare(args, work):
         if args.expand:
             setting.options['expand'] = True
     p = FullProblem.create(task, work/'models', types, assignment, refine_source=True,
-                           source_settings=source)
+                           source_settings=source, archived_tool=archived_tool(manifest))
     steps = manifest['steps']
     if args.stage == 'source':
         def run():
@@ -102,7 +103,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--task',choices=('panel','box','assembly'),default='panel')
     parser.add_argument('--stage',choices=('source','target','cito'),default='cito')
-    parser.add_argument('--root',type=Path,default=Path('docs/validation/research_2026-11-24/plans'))
+    parser.add_argument('--root',type=Path,default=Path('docs/validation/short-tip/plans'))
     parser.add_argument('--backend',default='ipopt')
     parser.add_argument('--index',type=int)
     parser.add_argument('--seed',choices=TIMING_SEEDS,default='smooth')

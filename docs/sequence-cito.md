@@ -1,5 +1,7 @@
 # End-to-end interval evaluation
 
+This paired benchmark used the historical 165 mm three-Panda tool. See the [65 mm study](validation/short-tip/README.md) for the current configuration. Use `--root docs/validation/research_2026-11-24/plans` with the sequence benchmark and replay commands to reproduce the historical data.
+
 Both methods completed the 24 inter-keyframe optimizations in the auto policy. Each solver passed one full MuJoCo run for each of the three Panda tasks. Both also completed the six intervals for two mixed-robot handovers. All four handovers met the initial tracking and retention criteria. None met the stricter measured-wrench gate under the original controller and material. One nominal run per case does not estimate a probability of success.
 
 [Machine-readable summary](validation/sequence-cito/summary.json) · [Per-case evidence](validation/sequence-cito) · [Full-coordinate pilot including failures](validation/sequence-cito/transcribe.json)

@@ -54,6 +54,24 @@ def capability_samples(episode,trace,scene,sample_dt=.05):
     return dict(sample_dt_s=stride*h,raw_native_contacts=True,continuous_certificate=False,interfaces=records,passed=all(s['passed'] for s in records.values()))
 
 
+def effort_limit_events(time, torque, names, effort, tolerance=1e-8):
+    """Report per-actuator hits separately from the minimum over the whole system."""
+    tau, time, limits = np.asarray(torque), np.asarray(time), np.asarray(effort)
+    if tau.shape != (len(time)-1, len(names)) or limits.shape != (len(names),):
+        raise ValueError("Effort samples must be aligned with control intervals and joint order")
+    hits = []
+    for i in np.flatnonzero((limits > 0) & np.isfinite(limits)):
+        mask = np.abs(tau[:,i]) >= limits[i]-tolerance
+        if not mask.any():
+            continue
+        runs = np.flatnonzero(np.diff(np.r_[0,mask,0])).reshape(-1,2)
+        hits.append(dict(name=names[i], effort_limit_Nm=float(limits[i]), samples=int(mask.sum()),
+                         first_s=float(time[runs[0,0]]), last_s=float(time[runs[-1,1]-1]),
+                         longest_run_ms=float(1000*np.max(time[runs[:,1]]-time[runs[:,0]])),
+                         peak_Nm=float(np.max(abs(tau[:,i])))))
+    return hits
+
+
 def assess(episode,trace,controller,scene,*,geometry):
     p=episode.problem;task=p.task_definition;obj=task.object;active=trace.time>=episode.preparation;desired=np.array([episode.object_reference_local(np.clip(t-episode.preparation,0,episode.time[-1])) for t in trace.time]);errors={}
     frames=list(obj.names) if isinstance(obj,RigidCollection) else ['base','moving'] if task.id=='box' else [obj.tree.root]
@@ -86,6 +104,8 @@ def assess(episode,trace,controller,scene,*,geometry):
             name=' / '.join(pair);unexpected[name]=max(unexpected.get(name,0.),float(max(0.,-gap)))
     capability=capability_samples(episode,trace,scene);tracking=all(e['maximum_position_error_m']<=.008 and e['maximum_rotation_error_rad']<=.06 for e in errors.values());retention=all(v is None or v>=.99 for v in contact_fractions.values());passed=tracking and retention and margin>=-1e-8 and all(v['passed'] for v in jaws.values()) and capability['passed'] and task_pass and geometry['passed'] and not unexpected
     report=dict(execution_passed=bool(passed),engine=trace.metadata['engine'],duration_s=float(trace.time[-1]),object_tracking=errors,task_metrics=task_metrics,task_passed=bool(task_pass),tracking_passed=tracking,maintained_contact_fraction=contact_fractions,geometric_holding_contact_fraction=geometric_fractions,required_loaded_contact_samples=required_samples,contact_retention_definition='P: stored planned normal reaction >0.1 N; G: attached holding gripper. Zero-force handoff remains in geometric_holding_contact_fraction.',contact_retention_passed=retention,jaw_force=jaws,minimum_actuator_margin_Nm=margin,sampled_interface_wrench_capability=capability,unexpected_loaded_contact_penetrations_m=unexpected,reference_geometry=geometry,object_pose_prescribed=False,object_equality_constraints_used=0,internal_gripper_equalities=trace.metadata['internal_gripper_equalities'],controller=episode.control_mode,arm_measured_force_feedback=episode.control_mode=='hybrid_feedback',arm_force_selection=[0.]*6 if episode.control_mode=='impedance_feedforward' else [0.,0.,0.,0.,0.,1.],joint_nullspace_impedance=dict(stiffness=task_configuration(task).execution.joint_k,damping=task_configuration(task).execution.joint_d),arm_reaction_feedforward=episode.force_feedforward,measured_jaw_force_feedback=True,jaw_force_fraction=episode.jaw_force_fraction,jaw_force_target_N={f.id:episode.jaw_force_fraction*c.closing_force_per_finger for f,c in zip(task.features,p.hardware_capabilities) if c.kind=='G'},contacts_enabled=trace.metadata['contacts_enabled'],full_paper_pipeline_executed=False)
+    report['effort_limit_events'] = effort_limit_events(
+        trace.time, trace.torque, trace.metadata['joint_names'], effort)
     report['online_allocation']=trace.metadata.get('online_allocation')
     report['jaw_force_target_semantics']='minimum preload; dynamic targets in allocation.json' if task.configuration.execution.adaptive_jaw_force else 'fixed preload'
     return report

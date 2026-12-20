@@ -147,10 +147,25 @@ def test_measured_frame_clock_and_experiment_layout(tool_modules):
 def test_mounted_point_length_comes_from_recorded_urdf(tool_modules):
     from xml.etree import ElementTree as ET
     _, render, _ = tool_modules
-    for model, length in [("research_full_panel_arm1", .165), ("mobile_panda", .065),
+    for model, length in [("research_full_panel_arm1", .165), ("panda_point_65", .065), ("mobile_panda", .065),
                           ("sequence_rb5_point", .065), ("rby1_mobile", .135)]:
         folder = ROOT / "web/models" / model
         manifest = json.loads((folder / "model.json").read_text())
         row, = render.spherical_tools(ET.parse(folder / manifest["urdf"]))
         assert row["tcp_m"] == pytest.approx(length)
         assert row["center_m"] + row["radius_m"] == pytest.approx(length)
+
+
+def test_rendering_uses_recorded_tool_and_reindexes_the_panel(tool_modules):
+    from render_recording import match_arm_models
+    from export_sequence_viewer import layout
+    specs, _, _ = layout("panel")
+    root = ROOT/"web"
+    short = json.loads((root/"models/panda_point_65/model.json").read_text())
+    arm = dict(urdf_sha256=short['urdf_sha256'], base_pose=np.eye(4).tolist())
+    match_arm_models(specs, [arm]*3, root)
+    assert [len(s['joint_names']) for s in specs[:3]] == [7,7,7]
+    assert specs[3]['q_indices'] == list(range(21,28))
+    assert all('panda_point_65' in s['manifest'] for s in specs[:3])
+    with pytest.raises(ValueError, match="Unknown recorded tool"):
+        match_arm_models(specs, [dict(arm, urdf_sha256="missing")]*3, root)

@@ -185,3 +185,19 @@ def test_source_outer_dual_distinguishes_impossible_side_force_from_bottom_suppo
     np.testing.assert_allclose(certificate['A'].T@z,0.,atol=1e-7)
     below,_=diagnostic.outer_test(obj,q,[[0,0,-.1]],[[0,0,-1]],['body'],load,[cap],.001)
     assert below['outer_feasible'] and not below['nominal_globally_infeasible_within_trust_region']
+
+
+@pytest.mark.parametrize("mode,free", [("fixed_mode_dwell", []), ("fixed_mode_retreat", [2])])
+def test_fixed_mode_optimization_needs_solver_evidence(mode, free):
+    from contact_transfer.equation_contract import optimized_transition
+    record = dict(interval_backend='ci-ddp', motion_iterations=[12], free_arms=free,
+                  stationary_object=True, object_coordinates_constrained_in_simulator=False,
+                  structure=dict(formulation='fixed_mode_to', unresolved_cells={}))
+    r = SimpleNamespace(objective_mode=mode, continuation=record, primal_residual=1e-7, objective=.2)
+    assert optimized_transition(r)
+    for field in ['motion_iterations', 'interval_backend', 'structure']:
+        r.continuation = {k: v for k, v in record.items() if k != field}
+        assert not optimized_transition(r)
+    r.continuation = record
+    r.primal_residual = 5e-6
+    assert not optimized_transition(r)

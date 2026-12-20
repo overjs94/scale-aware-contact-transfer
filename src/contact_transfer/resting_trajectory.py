@@ -4,6 +4,7 @@ Only coordinates known to be stationary are eliminated. Every cell keeps
 force witnesses, support reactions and all joint effort decisions. The same
 Bellman or NLP backend is used as on the moving-object intervals.
 """
+from dataclasses import replace
 from time import perf_counter, process_time
 from hashlib import sha256
 
@@ -11,9 +12,22 @@ import casadi as ca
 import numpy as np
 
 from .full_static import enabled
+from .implicit_ddp import DDPLineSearchError
 from .full_validation import bias_object,numeric_contact,support_patch_contains,validate_interval
 from .optimization import equality,solve
 from .trajectory import TrajectoryResult
+
+
+def dwell_blocks(contacts, steps):
+    """Partition only adjacent equal active sets. All cells have the same dt.
+
+    With a stationary configuration and fixed dt, the per-cell force, effort,
+    capability and friction constraints are identical within a block. There
+    is no force slew term. One minimizer can be copied to every such cell.
+    """
+    active = [tuple(enabled(c, k) for c in contacts) for k in range(steps)]
+    starts = [0] + [k for k in range(1, steps) if active[k] != active[k-1]]
+    return np.array(starts), np.diff(starts + [steps])
 
 
 def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=None):
@@ -30,15 +44,20 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
         raise ValueError('Resting reduction requires fixed-base scalar joints')
     cols=np.array([j for i in moving for j in range(sys.q_slices[i].start,sys.q_slices[i].stop)],int)
     m=len(cols)
+    original_steps = n
+    starts, counts = np.arange(n), np.ones(n, dtype=int)
+    if settings.interval_policy == 'compact' and not m:
+        starts, counts = dwell_blocks(cs, n)
+        n = len(starts)
     op=ca.Opti()
     # Elapsed time remains an explicit state even on a pure dwell.
     Q=op.variable(1+m,n+1)
     V=op.variable(m,n+1) if m else ca.MX.zeros(0,n+1)
     U=op.variable(sys.nu,n)
-    dt=duration/n
+    dt=duration/original_steps
     H=op.variable(n) if moving else ca.DM.ones(n)*dt
     equality(op,Q[0,0])
-    op.set_initial(Q[0,:],np.linspace(0.,duration,n+1)[None,:])
+    op.set_initial(Q[0,:], (dt*np.r_[starts,original_steps])[None,:])
     if m:
         op.subject_to(op.bounded(.9*dt,H,1.1*dt))
         op.set_initial(H,dt)
@@ -70,10 +89,12 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
     cost=0.
     for k in range(n):
         h=H[k]
-        equality(op,Q[0,k+1]-Q[0,k]-h)
-        signature=tuple(c.name for c in cs if enabled(c,k))
+        cell = int(starts[k])
+        weight = int(counts[k])
+        equality(op,Q[0,k+1]-Q[0,k]-weight*h)
+        signature=tuple(c.name for c in cs if enabled(c,cell))
         if signature not in seeds:
-            seeds[signature]=nominal_distribution(p,q,np.zeros(sys.nv),np.zeros(sys.nv),cs,k,n)
+            seeds[signature]=nominal_distribution(p,q,np.zeros(sys.nv),np.zeros(sys.nv),cs,cell,original_steps)
         u0,f0=seeds[signature]
         op.set_initial(U[:,k],u0)
         # Robot-on-object and object-on-robot impulses enter via the same
@@ -81,7 +102,7 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
         residual=h*(ca.DM(gravity)-sys.B@U[:,k])
         for c in cs:
             cap=c.capability
-            if not enabled(c,k):
+            if not enabled(c,cell):
                 impulse=ca.DM.zeros(3 if cap.kind=='P' else 6)
             elif cap.kind=='P':
                 normal=op.variable()
@@ -92,11 +113,11 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
                 f=f0[c.name]
                 op.set_initial(normal,dt*f[2])
                 op.set_initial(ratio,f[:2]/(cap.mu*f[2]) if f[2]>1e-10 else np.zeros(2))
-                cost+=h*c.tangent_ratio_regularization*ca.sumsqr(ratio)
+                cost+=weight*h*c.tangent_ratio_regularization*ca.sumsqr(ratio)
             elif hasattr(cap,'reaction_with_witness'):
                 impulse,w,r=cap.reaction_with_witness(op,scale=h,initial=dt*f0[c.name],
                     force_coordinates=c.force_coordinates or 'cartesian',return_auxiliary=True)
-                cost+=1e-6*ca.sumsqr(w)/h+h*c.tangent_ratio_regularization*ca.sumsqr(r)
+                cost+=weight*(1e-6*ca.sumsqr(w)/h+h*c.tangent_ratio_regularization*ca.sumsqr(r))
             else:
                 impulse=cap.reaction(op,scale=h,initial=dt*f0[c.name])
             impulses[c.name].append(impulse)
@@ -120,17 +141,34 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
                 if c.robot_index in moving:
                     op.subject_to(c.geometry(sys,full)[0]>=0)
         equality(op,residual)
-        cost+=h*(.1+.01*ca.sumsqr(U[:,k]/ca.DM(sys.effort)))
+        cost+=weight*h*(.1+.01*ca.sumsqr(U[:,k]/ca.DM(sys.effort)))
         ends.append(op.nx)
     op.minimize(cost)
     if timings is not None:
         initial=np.asarray(op.debug.value(op.x,op.initial()),dtype='<f8')
         timings.update(initial_sha256=sha256(initial.tobytes()).hexdigest(),nx=op.nx,ng=op.ng)
     wall,cpu=perf_counter(),process_time()
+    retry = None
     if backend is None:
         sol,primal=solve(op,cfg)
     else:
-        sol,primal=backend(op,Q,V,U,H,{},impulses,ends,cfg)
+        try:
+            sol,primal=backend(op,Q,V,U,H,{},impulses,ends,cfg)
+        except DDPLineSearchError as exc:
+            # Multiplicities can change the merit-function scale. Restart the
+            # same backend from its original seed with a single positive factor
+            # on the entire objective. Retain the unscaled cost for readout.
+            remaining = cfg.options.get('ipopt.max_cpu_time', 180.) - (process_time()-cpu)
+            if n == original_steps or custom is not None or remaining <= 0:
+                raise
+            retry = dict(reason=str(exc), objective_scale=n/original_steps,
+                         first_iterations=len(backend.history), remaining_cpu_s=remaining)
+            if timings is not None:
+                timings['dwell_retry'] = retry
+            op.minimize(cost * retry['objective_scale'])
+            cfg = replace(cfg, options={**cfg.options, 'ipopt.max_cpu_time':remaining})
+            cfg, backend = cfg.for_interval()
+            sol,primal=backend(op,Q,V,U,H,{},impulses,ends,cfg)
     if timings is not None:
         timings.update(solver_cpu_s=process_time()-cpu,solver_wall_s=perf_counter()-wall)
     if getattr(backend,'batch_readout',False):
@@ -143,6 +181,13 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
     ufull=np.asarray(sol.value(U)).reshape(U.shape).T
     dtfull=np.asarray(sol.value(H)).reshape(-1) if m else np.full(n,dt)
     P={key:np.stack([np.asarray(sol.value(z)).reshape(-1) for z in seq]) for key,seq in impulses.items()}
+    if n != original_steps:
+        # Reconstruct the actual discretization, including per-step impulses.
+        qfull = np.tile(q, (original_steps+1,1))
+        vfull = np.zeros((original_steps+1,sys.nv))
+        dtfull = np.full(original_steps,dt)
+        ufull = np.repeat(ufull, counts, axis=0)
+        P = {key: np.repeat(values, counts, axis=0) for key,values in P.items()}
     result=TrajectoryResult(qfull,vfull,ufull,dtfull,P,float(sol.value(cost)),primal,0.,0.,0.,False,())
     result.configuration_update='independent_midpoint'
     result.objective_mode='fixed_mode_retreat' if moving else 'fixed_mode_dwell'
@@ -150,6 +195,10 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
         interval_backend=cfg.backend if backend is None else getattr(backend,'backend_name',type(backend).__name__),
         structure=dict(formulation='fixed_mode_to',unresolved_cells={}),
         stationary_object=True,free_arms=moving,object_coordinates_constrained_in_simulator=False)
+    if n != original_steps:
+        result.continuation['dwell_block_sizes'] = counts.tolist()
+        if retry is not None:
+            result.continuation['dwell_retry'] = retry
     check=validate_interval(p,result,cs)
     if not check['passed']:
         raise RuntimeError('Independent stationary check failed '+str(check))

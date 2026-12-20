@@ -1,0 +1,32 @@
+{
+  "engine": "mujoco",
+  "engine_version": "4.0.0",
+  "case_id": "5ba824dc2c9d0ce0aab7526b05f4d0d4ca050691fcd313a1ceb522d9fcf00807",
+  "plan_id": "6d8b57339b3dafd6082dc225194f9404877a784a78c73adde200a5dd8db07fd7",
+  "timestep": 0.001,
+  "scene_sha256": "df0042ce70a3f0129e3ff5a3512efc23705feeebd75c98180f49ff815677bda6",
+  "compiled_model_sha256": "584338bf3c523f888f9c116e928eeef2ad385ae3756e826cfb8da0cc77591503",
+  "contacts_enabled": true,
+  "object_pose_prescribed": false,
+  "object_equality_constraints_used": 0,
+  "attachments": [],
+  "free_object_roots": 1,
+  "object_actuators": 0,
+  "external_disturbances": [],
+  "controller_configuration": {
+    "mode": "hybrid_feedback",
+    "arm_reaction_feedforward": true,
+    "jaw_force_fraction": 0.6,
+    "jaw_force_target_N": {
+      "base_grasp": 24.0,
+      "moving_manipulation": 24.0
+    },
+    "jaw_targets_dynamic": false,
+    "planning_gripper_fraction": 1.0,
+    "joint_nullspace_stiffness": 40.0,
+    "joint_nullspace_damping": 8.0
+  },
+  "samples": 20002,
+  "end_time_s": 20.001,
+  "execution_sha256": "4c54a96f1cba73fb9d9f1ad755933a1c65accc8b8fb1cd2cc3e6afb85499cb4a"
+}

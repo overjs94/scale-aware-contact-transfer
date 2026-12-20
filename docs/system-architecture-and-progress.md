@@ -77,7 +77,7 @@ G/P/P는 29개, G/P/G는 37개 관절 좌표를 기록합니다. 박스는 free 
 물체 actuator, mocap pose 명령, 물체 weld는 없습니다. Native equality는 gripper 내부
 coupling loop만 구성합니다.
 
-모든 P는 **25 mm 반지름과 같은 EE→leading-tip 변환 `[0,0,0.165] m`, 회전 I**를
+[현재 세 과제](validation/short-tip/README.md)의 P는 **25 mm 반지름과 같은 EE→leading-tip 변환 `[0,0,0.065] m`, 회전 I**를
 사용합니다. 과제별 접촉 법선에 맞추는 팔 자세와 tool mount bias를 구분했습니다.
 P의 IK는 위치 3축과 tool axis 2축이며 축 방향 roll은 자유입니다. P는 접촉 모멘트를
 전달하지 않습니다. 실제 native 관절·수동 링크·자유 root를 재생하며 gripper 개폐를

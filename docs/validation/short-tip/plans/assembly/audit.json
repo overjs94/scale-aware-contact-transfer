@@ -1,0 +1,520 @@
+{
+  "task": "assembly",
+  "candidate": "GPG_012",
+  "tool": {
+    "id": "shared_spherical_tip",
+    "urdf_sha256": "e2079713b22185e26a79ee7a1ab4a86527d8fe106dd2a74fa5968750e12f59ce",
+    "radius_m": 0.025,
+    "ee_to_tip": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.065
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "ee_to_sphere_center": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.04
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "mass_kg": 0.0642857142857143,
+    "contact_point": "leading sphere surface, local +Z",
+    "license": "Apache-2.0"
+  },
+  "keyframes": 10,
+  "intervals": [
+    {
+      "index": 0,
+      "steps": 16,
+      "method": "fixed_mode_dwell",
+      "objective": 0.21693666664605632,
+      "backend": "ci-ddp",
+      "iterations": [
+        12
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 2.3294930354134102e-07,
+      "wall_s_including_retries": 1.7874133540026378
+    },
+    {
+      "index": 1,
+      "steps": 16,
+      "method": "motion_cost",
+      "objective": 0.39303061499649283,
+      "backend": "ci-ddp",
+      "iterations": [
+        12
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 1.7838288020322057e-08,
+      "wall_s_including_retries": 19.420753576996503
+    },
+    {
+      "index": 2,
+      "steps": 16,
+      "method": "motion_cost",
+      "objective": 0.5863767979010859,
+      "backend": "ci-ddp",
+      "iterations": [
+        118
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 1.287506795621951e-07,
+      "wall_s_including_retries": 182.0705213609981
+    },
+    {
+      "index": 3,
+      "steps": 16,
+      "method": "motion_cost",
+      "objective": 0.5844524966413577,
+      "backend": "ci-ddp",
+      "iterations": [
+        31
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 9.517446105458682e-07,
+      "wall_s_including_retries": 90.55241320099594
+    },
+    {
+      "index": 4,
+      "steps": 16,
+      "method": "motion_cost",
+      "objective": 0.3885586337352028,
+      "backend": "ci-ddp",
+      "iterations": [
+        25
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 8.856454088712606e-07,
+      "wall_s_including_retries": 72.8664991159967
+    },
+    {
+      "index": 5,
+      "steps": 16,
+      "method": "motion_cost",
+      "objective": 0.4860401795227137,
+      "backend": "ci-ddp",
+      "iterations": [
+        63
+      ],
+      "structure": {
+        "formulation": "restricted_cito",
+        "unresolved_cells": {
+          "shoulder_0": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "shoulder_1": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "shoulder_2": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "residual": 1.0561902848695319e-10,
+      "wall_s_including_retries": 130.87038939700142
+    },
+    {
+      "index": 6,
+      "steps": 64,
+      "method": "fixed_mode_dwell",
+      "objective": 0.10802813077015491,
+      "backend": "ci-ddp",
+      "iterations": [
+        109
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 1.671467992681898e-08,
+      "wall_s_including_retries": 157.14095383200038
+    },
+    {
+      "index": 7,
+      "steps": 16,
+      "method": "fixed_mode_dwell",
+      "objective": 0.08651684560846772,
+      "backend": "ci-ddp",
+      "iterations": [
+        10
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 5.815802654740684e-07,
+      "wall_s_including_retries": 1.5459490780049236
+    },
+    {
+      "index": 8,
+      "steps": 16,
+      "method": "fixed_mode_retreat",
+      "objective": 0.1173536717874219,
+      "backend": "ci-ddp",
+      "iterations": [
+        14
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 5.444645758136706e-07,
+      "wall_s_including_retries": 5.611394106999796
+    }
+  ],
+  "transition_objective": 2.9672940376089536,
+  "selection_objective": -55.97452761801096,
+  "trace": {
+    "engine": "mujoco",
+    "engine_version": "4.0.0",
+    "case_id": "8a354e3f4980e2c183ea88c73eb77cebb7f86f4a4a819510b89dfa6c1b255eab",
+    "plan_id": "30f147a5d8d6d64bb7c90ae714912d6fb6ffe2963a4f6c5f09949a5fa4e35c50",
+    "timestep": 0.001,
+    "scene_sha256": "6912604cb3dbe9eb65e0fb6b84ff234f0e91208abfad76a4088ebab22a6e443d",
+    "compiled_model_sha256": "24fbdd9f6f2c90c32ffb834e59bb958e05b9ea3a82972158b793de880f030e9a",
+    "contacts_enabled": true,
+    "object_pose_prescribed": false,
+    "object_equality_constraints_used": 0,
+    "attachments": [],
+    "free_object_roots": 2,
+    "object_actuators": 0,
+    "external_disturbances": [],
+    "controller_configuration": {
+      "mode": "hybrid_feedback",
+      "arm_reaction_feedforward": true,
+      "jaw_force_fraction": 0.7,
+      "jaw_force_target_N": {
+        "top_gripper": 28.0,
+        "leg_gripper": 28.0
+      },
+      "jaw_targets_dynamic": false,
+      "planning_gripper_fraction": 1.0,
+      "joint_nullspace_stiffness": 40.0,
+      "joint_nullspace_damping": 8.0
+    },
+    "samples": 30382,
+    "end_time_s": 30.381,
+    "execution_sha256": "7934a9513abc1332cc5cc0f9cd06a3b85a29f5ba7ea1178ac08c9053a72b2c82"
+  },
+  "original_stage_verdict": false,
+  "rechecked_contract": {
+    "schema_version": 1,
+    "source_certificates_complete": true,
+    "source_site_model_extension": true,
+    "single_rigid_object_domain": false,
+    "target_robustness_enabled": true,
+    "fixed_E_D": true,
+    "source_forces_transferred": false,
+    "literal_integration": [
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.004660147197232289,
+          "object_translation_m": 0.0012549861051536215,
+          "object_rotation_rad": 0.00017133638070349403,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.005356194612416321,
+          "object_translation_m": 1.6609995258371166e-05,
+          "object_rotation_rad": 0.002580192185310756,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.009098043347074869,
+          "object_translation_m": 0.0020538074241130966,
+          "object_rotation_rad": 0.0001417470615550756,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.001871522163945624,
+          "object_translation_m": 0.0005673793145041656,
+          "object_rotation_rad": 5.7709102471188184e-05,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0027661870776622965,
+          "object_translation_m": 0.0007942242412249945,
+          "object_rotation_rad": 9.408883373959895e-05,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.004231513037116663,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      }
+    ],
+    "restrictions": {
+      "gripper_geometry": "fixed_surface",
+      "point_geometry": "fixed_after_first",
+      "normal_geometry": "fixed_surface",
+      "posture_reference": "hardware_seed",
+      "posture_trust_radius_rad": null,
+      "assignment": "fixed_through_sequence",
+      "point_mode": "sticking",
+      "stationary_solver": "condensed",
+      "fixture_activation_distance_m": 0.03,
+      "fixture_terminal_transitions": [],
+      "terminal_rule_reference": "contact phase names, not keyframe IDs",
+      "inactive_terminal_phase_rules": [],
+      "effective_environment_nodes": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "shoulder_0": null,
+          "shoulder_1": null,
+          "shoulder_2": null
+        },
+        {
+          "shoulder_0": null,
+          "shoulder_1": null,
+          "shoulder_2": null
+        },
+        {
+          "shoulder_0": null,
+          "shoulder_1": null,
+          "shoulder_2": null
+        },
+        {
+          "shoulder_0": null,
+          "shoulder_1": null,
+          "shoulder_2": null
+        }
+      ],
+      "phase_modes": {
+        "leg_gripper": {
+          "unload_leg": "unloaded",
+          "release_leg": "released"
+        }
+      },
+      "frozen_keyframes": [
+        "unload_leg",
+        "open_leg_gripper",
+        "assembled_and_released"
+      ]
+    },
+    "unrestricted_problem_optimality_claimed": false,
+    "interval_optimization_methods": [
+      "fixed_mode_dwell",
+      "motion_cost",
+      "motion_cost",
+      "motion_cost",
+      "motion_cost",
+      "motion_cost",
+      "fixed_mode_dwell",
+      "fixed_mode_dwell",
+      "fixed_mode_retreat"
+    ],
+    "source_refinement_executed_or_equivalently_reused": true,
+    "transition_optimization_complete": true,
+    "full_framework_stage_execution": true,
+    "manuscript_literal_equations_passed": false,
+    "full_paper_pipeline_executed": false,
+    "learned_inference_executed": false,
+    "continuous_geometry_certificate": false
+  },
+  "execution_passed": true,
+  "task_metrics": {
+    "insertion_depth_m": 0.025001441736163046,
+    "lateral_error_m": 0.0003190985259808956,
+    "two_independent_free_bodies": true,
+    "leg_release_planned": true,
+    "leg_released": true,
+    "leg_support_from_tabletop_N": [
+      1.6692836822067748e-05,
+      1.2023902011905279e-05,
+      3.923950206992423
+    ],
+    "leg_weight_N": 3.9240000000000004
+  },
+  "contact_retention": {
+    "top_gripper": 1.0,
+    "point_support": 1.0,
+    "leg_gripper": 1.0
+  },
+  "passed": true
+}

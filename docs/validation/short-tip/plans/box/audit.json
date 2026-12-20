@@ -1,0 +1,372 @@
+{
+  "task": "box",
+  "candidate": "GPG_012",
+  "tool": {
+    "id": "shared_spherical_tip",
+    "urdf_sha256": "e2079713b22185e26a79ee7a1ab4a86527d8fe106dd2a74fa5968750e12f59ce",
+    "radius_m": 0.025,
+    "ee_to_tip": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.065
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "ee_to_sphere_center": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.04
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "mass_kg": 0.0642857142857143,
+    "contact_point": "leading sphere surface, local +Z",
+    "license": "Apache-2.0"
+  },
+  "keyframes": 8,
+  "intervals": [
+    {
+      "index": 0,
+      "steps": 16,
+      "method": "fixed_mode_dwell",
+      "objective": 0.21705139009061503,
+      "backend": "ci-ddp",
+      "iterations": [
+        13
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 6.572636879198512e-11,
+      "wall_s_including_retries": 1.7930178480019094
+    },
+    {
+      "index": 1,
+      "steps": 16,
+      "method": "motion_cost",
+      "objective": 0.19691226549277008,
+      "backend": "ci-ddp",
+      "iterations": [
+        36
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 1.3323701114620334e-07,
+      "wall_s_including_retries": 27.777314726998156
+    },
+    {
+      "index": 2,
+      "steps": 16,
+      "method": "fixed_mode_dwell",
+      "objective": 0.1085685854403908,
+      "backend": "ci-ddp",
+      "iterations": [
+        17
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 1.635510060715717e-10,
+      "wall_s_including_retries": 2.000058634999732
+    },
+    {
+      "index": 3,
+      "steps": 16,
+      "method": "motion_cost",
+      "objective": 0.4056593428679263,
+      "backend": "ci-ddp",
+      "iterations": [
+        19
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 1.2260812010111977e-07,
+      "wall_s_including_retries": 19.8312606660038
+    },
+    {
+      "index": 4,
+      "steps": 16,
+      "method": "motion_cost",
+      "objective": 0.22981373340425024,
+      "backend": "ci-ddp",
+      "iterations": [
+        18
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 2.811790800194558e-08,
+      "wall_s_including_retries": 20.49496405699756
+    },
+    {
+      "index": 5,
+      "steps": 16,
+      "method": "motion_cost",
+      "objective": 0.2043247243430009,
+      "backend": "ci-ddp",
+      "iterations": [
+        18
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 2.834202383894535e-08,
+      "wall_s_including_retries": 21.756217702000868
+    },
+    {
+      "index": 6,
+      "steps": 16,
+      "method": "fixed_mode_dwell",
+      "objective": 0.5487620544180611,
+      "backend": "ci-ddp",
+      "iterations": [
+        25
+      ],
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "residual": 8.412248675426781e-10,
+      "wall_s_including_retries": 2.4887406140042003
+    }
+  ],
+  "transition_objective": 1.9110920960570146,
+  "selection_objective": -124.69712910477017,
+  "trace": {
+    "engine": "mujoco",
+    "engine_version": "4.0.0",
+    "case_id": "5ba824dc2c9d0ce0aab7526b05f4d0d4ca050691fcd313a1ceb522d9fcf00807",
+    "plan_id": "6d8b57339b3dafd6082dc225194f9404877a784a78c73adde200a5dd8db07fd7",
+    "timestep": 0.001,
+    "scene_sha256": "df0042ce70a3f0129e3ff5a3512efc23705feeebd75c98180f49ff815677bda6",
+    "compiled_model_sha256": "584338bf3c523f888f9c116e928eeef2ad385ae3756e826cfb8da0cc77591503",
+    "contacts_enabled": true,
+    "object_pose_prescribed": false,
+    "object_equality_constraints_used": 0,
+    "attachments": [],
+    "free_object_roots": 1,
+    "object_actuators": 0,
+    "external_disturbances": [],
+    "controller_configuration": {
+      "mode": "hybrid_feedback",
+      "arm_reaction_feedforward": true,
+      "jaw_force_fraction": 0.6,
+      "jaw_force_target_N": {
+        "base_grasp": 24.0,
+        "moving_manipulation": 24.0
+      },
+      "jaw_targets_dynamic": false,
+      "planning_gripper_fraction": 1.0,
+      "joint_nullspace_stiffness": 40.0,
+      "joint_nullspace_damping": 8.0
+    },
+    "samples": 20002,
+    "end_time_s": 20.001,
+    "execution_sha256": "4c54a96f1cba73fb9d9f1ad755933a1c65accc8b8fb1cd2cc3e6afb85499cb4a"
+  },
+  "original_stage_verdict": false,
+  "rechecked_contract": {
+    "schema_version": 1,
+    "source_certificates_complete": true,
+    "source_site_model_extension": true,
+    "single_rigid_object_domain": false,
+    "target_robustness_enabled": true,
+    "fixed_E_D": true,
+    "source_forces_transferred": false,
+    "literal_integration": [
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0022469149199708105,
+          "object_translation_m": 0.0002737573963416118,
+          "object_rotation_rad": 0.001209718027731755,
+          "object_internal_coordinates": 0.00014394248047478047
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.008649222000257195,
+          "object_translation_m": 2.1575622495518144e-05,
+          "object_rotation_rad": 0.00026218776401899416,
+          "object_internal_coordinates": 0.006845651638492045
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.024049719088768955,
+          "object_translation_m": 5.16123285011852e-05,
+          "object_rotation_rad": 0.0005177082908625123,
+          "object_internal_coordinates": 0.007015631501307129
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.015433045992697125,
+          "object_translation_m": 2.079740986708085e-05,
+          "object_rotation_rad": 0.0002084166516034962,
+          "object_internal_coordinates": 0.0019452701752902257
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_coordinate_midpoint",
+        "not_a_continuous_certificate": true
+      },
+      {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "independent_midpoint",
+        "not_a_continuous_certificate": true
+      }
+    ],
+    "restrictions": {
+      "gripper_geometry": "fixed_surface",
+      "point_geometry": "fixed_after_first",
+      "normal_geometry": "fixed_surface",
+      "posture_reference": "hardware_seed",
+      "posture_trust_radius_rad": null,
+      "assignment": "fixed_through_sequence",
+      "point_mode": "sticking",
+      "stationary_solver": "condensed",
+      "fixture_activation_distance_m": 0.03,
+      "fixture_terminal_transitions": [],
+      "terminal_rule_reference": "contact phase names, not keyframe IDs",
+      "inactive_terminal_phase_rules": [],
+      "effective_environment_nodes": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "phase_modes": {},
+      "frozen_keyframes": []
+    },
+    "unrestricted_problem_optimality_claimed": false,
+    "interval_optimization_methods": [
+      "fixed_mode_dwell",
+      "motion_cost",
+      "fixed_mode_dwell",
+      "motion_cost",
+      "motion_cost",
+      "motion_cost",
+      "fixed_mode_dwell"
+    ],
+    "source_refinement_executed_or_equivalently_reused": true,
+    "transition_optimization_complete": true,
+    "full_framework_stage_execution": true,
+    "manuscript_literal_equations_passed": false,
+    "full_paper_pipeline_executed": false,
+    "learned_inference_executed": false,
+    "continuous_geometry_certificate": false
+  },
+  "execution_passed": true,
+  "task_metrics": {
+    "final_hinge_angle_rad": 1.0480295530540589,
+    "target_hinge_angle_rad": 1.0471975511965976,
+    "hinge_error_rad": 0.0008320018574612398,
+    "floating_box": true,
+    "passive_hinge": true
+  },
+  "contact_retention": {
+    "base_grasp": 1.0,
+    "base_support": 1.0,
+    "moving_manipulation": 1.0
+  },
+  "passed": true
+}

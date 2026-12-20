@@ -25,9 +25,20 @@ def _new_ddp_cse(settings):
     return ImplicitDDP(batch_readout=True, verbose=settings.verbose, common_subexpressions=True)
 
 
-INTERVAL_FACTORIES = {'ci-ddp': _new_ddp, 'ci-ddp-cse': _new_ddp_cse}
+def _new_fatrop_ocp(settings):
+    from .fatrop_interval import FatropInterval
+    return FatropInterval()
+
+
+def _new_ddp_sx(settings):
+    from .implicit_ddp import ImplicitDDP
+    return ImplicitDDP(batch_readout=True, verbose=settings.verbose, expand_graph=True)
+
+
+INTERVAL_FACTORIES = {'ci-ddp': _new_ddp, 'ci-ddp-cse': _new_ddp_cse,
+                      'ci-ddp-sx': _new_ddp_sx, 'fatrop-ocp': _new_fatrop_ocp}
 INTERVAL_BACKENDS = ('inherit', *INTERVAL_FACTORIES, *NLP_BACKENDS)
-INTERVAL_POLICIES = ('auto', 'transcribe')
+INTERVAL_POLICIES = ('auto', 'transcribe', 'compact')
 
 
 class SolverUnavailableError(RuntimeError):

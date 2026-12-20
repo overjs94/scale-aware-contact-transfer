@@ -1,0 +1,167 @@
+{
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "casadi": "3.7.2",
+    "mujoco": "4.0.0",
+    "pin": "4.1.0"
+  },
+  "task": "box",
+  "stage": "target",
+  "index": 0,
+  "profiles": [
+    "base",
+    "bounds",
+    "expand-bounds"
+  ],
+  "rounds": 2,
+  "ipopt_cpu_limit_s": 150.0,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "trials": [
+    {
+      "passed": true,
+      "rho": 18.70862315086386,
+      "objective": -18.708533790528037,
+      "residual": 1.4210854715202004e-14,
+      "seconds": 41.21586734800076,
+      "process_seconds": 30.52799888399999,
+      "profile": "base",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "rho": 18.708623151935516,
+      "objective": -18.70853379159969,
+      "residual": 1.7763568394002505e-14,
+      "seconds": 36.457841160998214,
+      "process_seconds": 25.273589042999987,
+      "profile": "bounds",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "rho": 18.708623151286822,
+      "objective": -18.708533790950998,
+      "residual": 1.4210854715202004e-14,
+      "seconds": 36.71006220799609,
+      "process_seconds": 14.762093334000014,
+      "profile": "expand-bounds",
+      "round": 1
+    },
+    {
+      "passed": true,
+      "rho": 18.708623151935516,
+      "objective": -18.70853379159969,
+      "residual": 1.7763568394002505e-14,
+      "seconds": 68.30720329500036,
+      "process_seconds": 27.19604694100002,
+      "profile": "bounds",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "rho": 18.708623151286822,
+      "objective": -18.708533790950998,
+      "residual": 1.4210854715202004e-14,
+      "seconds": 29.4258854840009,
+      "process_seconds": 13.804320735999994,
+      "profile": "expand-bounds",
+      "round": 2
+    },
+    {
+      "passed": true,
+      "rho": 18.70862315086386,
+      "objective": -18.708533790528037,
+      "residual": 1.4210854715202004e-14,
+      "seconds": 60.543820638005855,
+      "process_seconds": 29.761346376000006,
+      "profile": "base",
+      "round": 2
+    }
+  ],
+  "summary": {
+    "task": "box",
+    "stage": "target",
+    "index": 0,
+    "metric": "rho",
+    "rounds": 2,
+    "baseline": "base",
+    "rtol": 1e-06,
+    "atol": 1e-08,
+    "profiles": {
+      "base": {
+        "attempted": 2,
+        "passed": 2,
+        "matched": true,
+        "wall_speedup": 1.0,
+        "paired_wins": 0,
+        "rho": {
+          "median": 18.70862315086386,
+          "low": 18.70862315086386,
+          "high": 18.70862315086386
+        },
+        "seconds": {
+          "median": 50.879843993003306,
+          "low": 41.21586734800076,
+          "high": 60.543820638005855
+        },
+        "process_seconds": {
+          "median": 30.14467263,
+          "low": 29.761346376000006,
+          "high": 30.52799888399999
+        },
+        "max_metric_delta": 0.0
+      },
+      "bounds": {
+        "attempted": 2,
+        "passed": 2,
+        "matched": true,
+        "wall_speedup": 0.9713133661556912,
+        "paired_wins": 1,
+        "rho": {
+          "median": 18.708623151935516,
+          "low": 18.708623151935516,
+          "high": 18.708623151935516
+        },
+        "seconds": {
+          "median": 52.38252222799929,
+          "low": 36.457841160998214,
+          "high": 68.30720329500036
+        },
+        "process_seconds": {
+          "median": 26.234817992000004,
+          "low": 25.273589042999987,
+          "high": 27.19604694100002
+        },
+        "max_metric_delta": 1.0716547649280983e-09
+      },
+      "expand-bounds": {
+        "attempted": 2,
+        "passed": 2,
+        "matched": true,
+        "wall_speedup": 1.53864413435056,
+        "paired_wins": 2,
+        "rho": {
+          "median": 18.708623151286822,
+          "low": 18.708623151286822,
+          "high": 18.708623151286822
+        },
+        "seconds": {
+          "median": 33.067973845998495,
+          "low": 29.4258854840009,
+          "high": 36.71006220799609
+        },
+        "process_seconds": {
+          "median": 14.283207035000004,
+          "low": 13.804320735999994,
+          "high": 14.762093334000014
+        },
+        "max_metric_delta": 4.2296122160223604e-10
+      }
+    }
+  }
+}

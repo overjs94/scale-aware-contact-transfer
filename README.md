@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[65 mm 공통 구형 팁 실험과 솔버 검증](docs/validation/short-tip/README.md)** · 세 과제의 새 계획, MuJoCo 결과, 재현 명령을 제공합니다. 기존 165 mm 실험은 당시 형상으로 보존했습니다.
+
 **[공저자용 보고서·수식 안내](docs/README.md)** ·
 [기술 보고서 PDF 5편](docs/reports/README.md) ·
 [과제별 실험 데이터](docs/validation/README.md)

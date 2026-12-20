@@ -151,6 +151,12 @@ def native(folder,case,method,plan,control='feedforward',*,material=False,run_fo
                 h.update(key.encode())
                 h.update(r.impulses[key].tobytes())
         archive=Path('docs/validation/research_2026-11-24/plans')/case/'full'
+        if 'input_report_sha256' in plan:
+            sources = (Path('docs/validation/short-tip/plans')/case/'full', archive)
+            archive = next((src for src in sources if (src/'result.json').is_file()
+                            and digest(src/'result.json') == plan['input_report_sha256']), None)
+            if archive is None:
+                raise ValueError('Unknown input archive for this solver run')
         selection=read_json(archive/'result.json')['selection']
         candidate=''.join(selection['selected_types'])+'_'+''.join(map(str,selection['selected_assignment']))
         for k in range(plan['keyframes']):

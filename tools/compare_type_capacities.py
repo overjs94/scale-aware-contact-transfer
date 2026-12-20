@@ -12,6 +12,7 @@ from itertools import product
 from pathlib import Path
 import numpy as np
 from export_full_recording import load_recorded_plan
+from contact_transfer.spherical_tool import archived_tool
 from contact_transfer.full_scenario import FullProblem, point_pose_ik
 from contact_transfer.contracted import numerical_pose_ik
 from contact_transfer.full_scene import build_scene
@@ -58,7 +59,7 @@ def compare(root, task_id, directory, *, settings=ConicSettings(), keyframe=None
                 Path(directory) / task_id / ("".join(kinds)),
                 kinds,
                 p.assignment,
-                conic_settings=settings,
+                conic_settings=settings, archived_tool=archived_tool({'specs': p.specs}),
             )
             q = key.q.copy()
             contacts = []
@@ -178,7 +179,7 @@ def compare(root, task_id, directory, *, settings=ConicSettings(), keyframe=None
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("--output", type=Path, default=Path("outputs/type_capacity_v1"))
-    a.add_argument("--root", type=Path, default=Path("docs/validation/research_2026-11-24/plans"))
+    a.add_argument("--root", type=Path, default=Path("docs/validation/short-tip/plans"))
     a.add_argument("--backend", choices=CONIC_BACKENDS, default="clarabel")
     a.add_argument("--tolerance", type=float, default=1e-9)
     a.add_argument(

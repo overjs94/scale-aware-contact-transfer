@@ -1,0 +1,73 @@
+{
+  "task": "box",
+  "backend": "fatrop-ocp",
+  "policy": "compact",
+  "input_report_sha256": "26da037a6a08cd66c5fb3ad1190ccf1f7aeefe5c8cc08cd0cca6b8a8e3f15faf",
+  "seed": "smooth",
+  "keyframes": 8,
+  "budget": 180.0,
+  "intervals": [
+    {
+      "index": 0,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "0fe42725827a0ca43464679cfb5d581c80222bcdf255b2edf489d3f1104c6bb5",
+      "passed": true,
+      "initial_sha256": "01414072692b0daaacca42cdae496c08e5995bbf43ab6bd749627e8f77110978",
+      "nx": 74,
+      "ng": 103,
+      "solver_cpu_s": 0.39759679899999867,
+      "solver_wall_s": 0.995784744998673,
+      "total_cpu_s": 1.485917262000001,
+      "total_wall_s": 3.7604767010052456,
+      "objective": 0.21703025751367208,
+      "method": "fixed_mode_dwell",
+      "duration_s": 2.0,
+      "primal": 1.4490333932748456e-09,
+      "candidates": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 1.4490337818529042e-09,
+          "integration": 0.0,
+          "complementarity": 3.1596810220834573e-16,
+          "dissipation": 0.0,
+          "capability": 0.0,
+          "closure": 3.3306690738754696e-16,
+          "rotation_closure": 4.562199464251213e-16,
+          "grasp_velocity": 0.0,
+          "point_alignment": 1.6038635168932137e-16,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 0.0,
+          "quaternion_norm": 0.0
+        },
+        "configuration_update": "independent_midpoint",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 0.0,
+          "minimum_native_singular_value": null
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+      },
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      }
+    }
+  ],
+  "planned": false,
+  "total_cpu_s": 1.485917262000001,
+  "total_wall_s": 3.7604767010052456
+}

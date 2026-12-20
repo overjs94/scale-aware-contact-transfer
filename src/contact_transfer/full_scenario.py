@@ -270,7 +270,7 @@ class FullProblem:
         if not hasattr(self,'_case'):self._case=SimpleNamespace(path=self.task_definition.original.path,panel=self.task_definition.object,full_robots=self.full_robots,data={'arms':list(self.specs),'simulation':{'timestep':self.task_definition.configuration.execution.physics_dt_s}})
         return self._case
     @classmethod
-    def create(cls,task,directory,types,assignment=(0,1,2),*,refine_source=True,source_settings=None,conic_settings=None):
+    def create(cls,task,directory,types,assignment=(0,1,2),*,refine_source=True,source_settings=None,conic_settings=None,archived_tool=False):
         out=Path(directory);out.mkdir(parents=True,exist_ok=True)
         if len(types)!=len(task.features) or sorted(assignment)!=list(range(len(task.arms))):raise ValueError('One tool and injective arm assignment per functional group required')
         robots=[];full=[];caps=[];frames=[];specs=[]
@@ -278,7 +278,7 @@ class FullProblem:
             if kind not in f.allowed_types:raise RuntimeError(f'{kind} has no accessible local feature at {f.id}')
             arm=task.arms[hardware];spec=dict(id=f'arm{i}',physical_arm=hardware,group_id=f.id,kind=kind,controller='torque',model='franka_panda',object_frame=f.frame,q_initial=task.seeds[hardware].tolist())
             if kind=='P':
-                r,profile=mount_point(arm,out/f'point_{i}.urdf');spec.update(point_tool_profile=profile,locked_joints={},tool_frame='tip');cap=Capability(mu=.8,normal_max=40.);frame='tip';full.append(r)
+                r,profile=mount_point(arm,out/f'point_{i}.urdf',archived=archived_tool);spec.update(point_tool_profile=profile,locked_joints={},tool_frame='tip');cap=Capability(mu=.8,normal_max=40.);frame='tip';full.append(r)
             else:
                 r,profile=compiled_gripper(task,arm,f,out/f'gripper{i}');tcp=f.surface-profile['minimum_inset_m']*f.normal if f.edge_pinch else f.tcp-.001*f.tool_rotation[:,2]
                 profile['feature_approach_clearance_m']=0. if f.edge_pinch else .001

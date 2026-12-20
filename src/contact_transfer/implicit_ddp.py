@@ -153,11 +153,20 @@ class _Solution:
             self.cache = {id(e):(e,np.asarray(v).squeeze()) for e,v in zip(items,values)}
 
 
+class DDPLineSearchError(RuntimeError):
+    """A finite Newton direction failed the merit decrease test."""
+
+
 class ImplicitDDP:
     """Interior-point constrained multiple-shooting DDP. No NLP fallback."""
     backend_name = 'ci-ddp'
     def __init__(self, *, verbose=False, feedback_filter=False, batch_readout=False,
-                 common_subexpressions=False):
+                 common_subexpressions=False, expand_graph=False):
+        self.expand_graph = expand_graph
+        if common_subexpressions and expand_graph:
+            raise ValueError('Choose one graph transformation')
+        if expand_graph:
+            self.backend_name = 'ci-ddp-sx'
         self.common_subexpressions = common_subexpressions
         if common_subexpressions:
             self.backend_name = 'ci-ddp-cse'
@@ -183,6 +192,10 @@ class ImplicitDDP:
         self.eval = ca.Function('cost_constraints', [x], [f, g])
         self.deriv = ca.Function('first', [x], [ca.gradient(f, x), J])
         self.hessian = ca.Function('second', [x, lam], [Hess])
+        if self.expand_graph:
+            self.eval = self.eval.expand()
+            self.deriv = self.deriv.expand()
+            self.hessian = self.hessian.expand()
         self.lo, self.hi = (_flat(opti.value(v)) for v in (opti.lbg, opti.ubg))
         self.seed = _flat(opti.debug.value(x, opti.initial()))
         self.x = self.seed.copy()
@@ -337,7 +350,7 @@ class ImplicitDDP:
                     break
                 alpha *= .5
             else:
-                raise RuntimeError('DDP line search failed')
+                raise DDPLineSearchError('DDP line search failed')
             entry.update(alpha=alpha, beta=beta, reg=reg)
             x, f, e, c, s = trial, ft, et, ct, st
             s = np.where(c < (-1e-6 if narrow else -1e-10), -c, s)

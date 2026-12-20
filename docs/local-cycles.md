@@ -65,9 +65,10 @@ Dimensions below are read from the mounted URDF collision sphere and fixed trans
 
 | Published setup | Mount | Center distance | Radius | TCP distance |
 |---|---|---:|---:|---:|
-| Panel, box, assembly, full three-Panda P arm | panda_link8 | 140 | 25 | 165 |
+| Panel, box, assembly, current three-Panda P arm | panda_link8 | 40 | 25 | 65 |
+| Archived three-Panda comparison | panda_link8 | 140 | 25 | 165 |
 | Mobile study Panda support | panda_link8 | 40 | 25 | 65 |
 | Mixed study RB5 support | tcp | 40 | 25 | 65 |
 | RBY1 point arm | ee_left | 120 | 15 | 135 |
 
-These profiles are distinct. The long tool is still defined in [spherical_tip.urdf](../src/contact_transfer/models/tools/spherical_tip.urdf). A shorter 3-Panda study requires a new physical tool profile including mount geometry, inertia and collision shapes, then fresh IK, type selection, joint-force optimization, transition checks and native execution. Existing recordings retain their original geometry.
+The [current tool](../src/contact_transfer/models/tools/spherical_tip.urdf) was used for the [65 mm experiments](validation/short-tip/README.md). The [historical tool](../src/contact_transfer/models/tools/spherical_tip_165.urdf) remains available for the published comparison. New native traces carry the assembled arm URDF digests. For the first 65 mm trials keep `native/scene.xml`, `full/result.json` and the adjacent planning directory with the trace. The renderer uses these to select the correct visual model. Standalone older traces without model identity fall back to the historical layout.

@@ -222,13 +222,13 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
         from .optimization import SolverSettings
         settings=SolverSettings()
     condensed=(task_configuration(problem.task_definition).transition.stationary_solver=='condensed'
-               and settings.interval_policy=='auto' and collision_margins is None
+               and settings.interval_policy in ('auto', 'compact') and collision_margins is None
                and initial_guess is None and (seed_method or settings.interval_seed)=='smooth')
     dwell=np.max(abs(left.q-right.q))<1e-8
     retreat=(left.phase in {'released','release_leg'} and
              np.max(abs(left.q[sys.object_q]-right.q[sys.object_q]))<1e-8)
     if (condensed and (dwell or retreat) and (settings.interval_backend!='inherit'
-            or interval_solver is not None)):
+            or (dwell and settings.interval_policy=='compact') or interval_solver is not None)):
         from .resting_trajectory import resting_interval
         return resting_interval(problem,left,right,contacts,duration,steps,settings,
                                 timings=timings,custom=interval_solver)

@@ -120,3 +120,13 @@ def test_repeated_panel_dwell_has_exactly_the_same_ik_branch_reference(tmp_path)
     task=FullTask.load('panel',tmp_path/'task');p=FullProblem.create(task,tmp_path/'problem','GPP')
     np.testing.assert_array_equal(p.branch_reference(0),p.branch_reference(1))
     assert np.linalg.norm(p.branch_reference(2)-p.branch_reference(1))>.01
+
+
+def test_effort_hits_use_control_cells_and_ignore_passive_joints():
+    from contact_transfer.full_assessment import effort_limit_events
+    tau = np.array([[0., 0.], [-2., 0.], [-2., 0.], [0., 0.], [2., 0.]])
+    hits = effort_limit_events([0.,.001,.002,.004,.005,.006], tau, ['driver','passive'], [2.,0.])
+    hit, = hits
+    assert hit['name'] == 'driver' and hit['samples'] == 3
+    assert hit['longest_run_ms'] == pytest.approx(3.)
+    assert hit['first_s'] == .001 and hit['last_s'] == .005

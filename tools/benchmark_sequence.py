@@ -15,7 +15,7 @@ from contact_transfer.optimization import INTERVAL_BACKENDS, INTERVAL_POLICIES
 from export_full_recording import load_recorded_plan
 
 
-DEFAULT_ROOT = Path('docs/validation/research_2026-11-24/plans')
+DEFAULT_ROOT = Path('docs/validation/short-tip/plans')
 
 
 def solve_intervals(args):
@@ -27,6 +27,7 @@ def solve_intervals(args):
     settings = replace(scenario_solver_settings(solver_cpu_seconds=args.budget),
                        interval_backend=args.backend, interval_policy=args.policy)
     summary = dict(task=args.task, backend=args.backend, policy=args.policy,
+                   input_report_sha256=hashlib.sha256((args.root/args.task/'full/result.json').read_bytes()).hexdigest(),
                    seed=settings.interval_seed, keyframes=len(keys), budget=args.budget,
                    intervals=[], planned=False)
     indices=list(range(len(keys)-1))

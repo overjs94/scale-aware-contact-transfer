@@ -5,12 +5,13 @@ to the transferred source to isolate refinement; target posture/force/torque
 are solved identically. This stationary diagnostic is not full-motion CITO.
 """
 from copy import deepcopy
+from itertools import product
 from dataclasses import replace
 from pathlib import Path
 import hashlib,json
 import numpy as np
 from scipy.spatial.transform import Rotation
-from .contacts import Capability,TaskWrench,gravity_wrench,contact_basis
+from .contacts import SurfacePatch,Capability,TaskWrench,gravity_wrench,contact_basis
 from .refinement import refine_contacts
 from .conic import fixed_wrench_margin
 from .paper_panel import planar_patch
@@ -19,7 +20,7 @@ from .robot import Robot
 from .full_scenario import FullTask,FullProblem,Feature,point_pose_ik,polish_keyframe,nearest_box
 from .full_static import fixed_geometry_keyframe,stationary_interval
 from .full_trajectory import interval_contacts
-from .full_validation import validate_keyframe,validate_interval,cross
+from .full_validation import Geometry,validate_keyframe,validate_interval,cross
 from .full_scene import build_scene
 from .full_execution import FullEpisode,run_full_episode
 from .full_assessment import assess
@@ -86,16 +87,31 @@ def make_plan(directory,robustness_enabled,*,hold_duration_s=None,object_urdf=No
     keys=tuple(dict(id=name,time=t,object_q=qo.copy(),phase='hold') for name,t in [('settled',0.),('before_push',2.5),('hold_final',duration)])
     seeds=tuple(np.array([0.,-.4,0.,-1.8,0.,1.5,0.]) for _ in arms)
     task=replace(task,features=features,keyframes=keys,arms=tuple(arms),seeds=seeds,include_fixtures=False,posture_reference_rule='hardware_seed',posture_trust_radius_rad=None)
-    p=RobustHoldProblem.create(task,out/'planning','PPP');q=[];interfaces=[]
+    p=RobustHoldProblem.create(task,out/'planning','PPP');branches=[];interfaces=[]
     for i,(r,f,spec,frame,cap) in enumerate(zip(p.robots,features,p.specs,p.frames,p.capabilities)):
-        target=qo[:3]+f.surface;fit=None
-        for seed in [spec['q_initial'],[0.,-.8,0.,-2.2,0.,2.5,0.],[.3,.2,0.,-1.6,0.,2.2,0.]]:
-            try:fit=point_pose_ik(r,frame,target,f.normal,seed);break
+        target=qo[:3]+f.surface;fits=[]
+        # Deterministic starts cover the redundant joint space identically
+        # for all arms. No fitted joint angles or task-specific branch IDs.
+        from scipy.stats import qmc
+        starts=qmc.Halton(r.n,scramble=False).random(9)[1:]
+        starts=r.lower+(.05+.90*starts)*(r.upper-r.lower)
+        for seed in [spec['q_initial'],*starts]:
+            try:fits.append(point_pose_ik(r,frame,target,f.normal,seed))
             except RuntimeError:continue
-        if fit is None:raise RuntimeError('No local point IK for '+f.id)
-        q.extend(fit);from .contacts import SurfacePatch
+        if not fits:raise RuntimeError('No local point IK for '+f.id)
+        branches.append(fits)
         interfaces.append(Interface(f.id,i,frame,'panel',SurfacePatch.fixed(f.surface,f.normal),cap,f.surface,contact_basis(f.normal)))
-    q=np.r_[q,qo];prior=dict(positions=positions,normals=normals,record=source)
+    # The first kinematically valid branch can put a forearm through the
+    # panel. Screen complete arm configurations with the same native geometry
+    # for both ablations before posture optimization.
+    oracle=Geometry(p,build_scene(p,out/'planning-scene.xml'))
+    for branch in product(*branches):
+        q=np.concatenate((*branch,qo))
+        if not oracle.discover([q]):
+            break
+    else:
+        raise RuntimeError('No collision-free support combination among point IK branches')
+    prior=dict(positions=positions,normals=normals,record=source)
     key=fixed_geometry_keyframe(p,q,interfaces,prior,(),scenario_solver_settings(),q_reference=q)
     if key is None:raise RuntimeError('Controlled fixed-geometry target did not obtain a valid certificate')
     key.source=source;key.phase='hold';key.retreat_m=0.;key.interfaces=interfaces;key.posture_reference=q[:21];key=polish_keyframe(p,key)
@@ -108,7 +124,9 @@ def make_plan(directory,robustness_enabled,*,hold_duration_s=None,object_urdf=No
     from .full_execution import reference_geometry
     geometry=reference_geometry(episode,scene)
     if not geometry['passed']:raise RuntimeError('Hold reference collision rejected '+str(geometry['violations'][:5]))
-    identity=hashlib.sha256(json.dumps(PROTOCOL,sort_keys=True).encode()+str(robustness_enabled).encode()).hexdigest()
+    source['point_tool_sha256'] = p.specs[0]['point_tool_profile']['urdf_sha256']
+    identity=hashlib.sha256(json.dumps(PROTOCOL,sort_keys=True).encode()+str(robustness_enabled).encode()
+                            +source['point_tool_sha256'].encode()+np.asarray(key.q,dtype='<f8').tobytes()).hexdigest()
     for i,k in enumerate(keyframes):save_key(out/f'key{i}.npz',k,identity)
     for i,r in enumerate(trajectories):save_interval(out/f'interval{i}.npz',r,identity)
     source.update(target_rho=key.rho,target_positions_m=positions.tolist(),target_E=p.task_load(qo).E.tolist(),target_D=p.task_load(qo).D.tolist(),independent_target=check,reference_geometry=geometry)

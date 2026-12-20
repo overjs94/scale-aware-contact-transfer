@@ -14,6 +14,7 @@ from contact_transfer.full_validation import validate_keyframe,validate_interval
 from contact_transfer.full_scene import build_scene,support_contacts
 from contact_transfer.paper_execution import CoupledEpisode
 from contact_transfer.full_view import export_full
+from contact_transfer.spherical_tool import archived_tool
 
 
 def original_identity(path):
@@ -35,7 +36,17 @@ def load_recorded_plan(root,task_id,variant='full',*,model_directory=None):
     task=FullTask.load(task_id,root/task_id/'task' if model_directory is None else Path(model_directory).parent/'task',configuration=json.loads(config.read_text()) if config.exists() else numerics.get('configuration'))
     source_settings=SolverSettings(**numerics['source_settings']) if numerics.get('source_settings') else None
     conic_settings=ConicSettings(**numerics['conic_settings']) if numerics.get('conic_settings') else None
-    p=FullProblem.create(task,candidate if model_directory is None else model_directory,selection['selected_types'],selection['selected_assignment'],refine_source=selection['source_refinement_enabled'],source_settings=source_settings,conic_settings=conic_settings);keys=[];rs=[];cs=[]
+    p=FullProblem.create(task,candidate if model_directory is None else model_directory,selection['selected_types'],selection['selected_assignment'],refine_source=selection['source_refinement_enabled'],source_settings=source_settings,conic_settings=conic_settings,archived_tool=archived_tool(numerics));keys=[];rs=[];cs=[]
+    # Replaying a different tool can preserve the entire joint vector. Check
+    # exact prepared URDFs before interpreting any of the saved contact forces.
+    if numerics.get('models'):
+        for arm, model, spec, saved in zip(p.full_robots, numerics['models'][:len(p.full_robots)],
+                                           p.specs, numerics['specs'], strict=True):
+            if hashlib.sha256(arm.path.read_bytes()).hexdigest() != model['urdf_sha256']:
+                raise ValueError("Recorded arm/tool geometry differs from the planning manifest")
+            # Preserve historical metadata in the case ID, including its license label.
+            if 'point_tool_profile' in spec:
+                spec['point_tool_profile']['license'] = saved['point_tool_profile']['license']
     if model_directory is not None and (candidate/'dense-reference.npz').exists():
         shutil.copyfile(candidate/'dense-reference.npz',p.directory/'dense-reference.npz')
     for k,goal in enumerate(task.keyframes):

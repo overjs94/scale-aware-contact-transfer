@@ -1,0 +1,52 @@
+{
+  "independent": {
+    "passed": true,
+    "residuals": {
+      "momentum": 9.988569416030657e-10,
+      "integration": 2.886579864025407e-15,
+      "complementarity": 7.05027394943578e-13,
+      "dissipation": 8.435097531822385e-13,
+      "capability": 0.0,
+      "closure": 5.890843368661081e-13,
+      "rotation_closure": 0.0,
+      "grasp_velocity": 1.4507460059853908e-12,
+      "point_alignment": 1.7682043494448578e-12,
+      "point_tangent_bounds": 0.0,
+      "limits": 0.0,
+      "endpoint_velocity": 1.3775330398826856e-18,
+      "quaternion_norm": 2.220446049250313e-16,
+      "contact_chart_singularity": 0.0
+    },
+    "configuration_update": "contact_coordinate_midpoint",
+    "configuration_defect": {
+      "maximum_translation_component_m": 0.0,
+      "maximum_rotation_component_rad": 0.0,
+      "maximum_translation_norm_m": 0.0,
+      "maximum_rotation_norm_rad": 0.0,
+      "bounds": []
+    },
+    "contact_chart": {
+      "dependent_joint_midpoint_difference_rad": 3.525050215347214e-05,
+      "minimum_native_singular_value": 0.13776629485444353
+    },
+    "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+  },
+  "reference_geometry": {
+    "passed": true,
+    "samples": 241,
+    "continuous_certificate": false,
+    "reference_interpolation": "object_SE3_and_conditioned_joint_Hermite_with_dense_IK",
+    "reference_id": "a0b9ec540d1e747b84acce8e0fdcbfe0cbf56b13d95f7638cd609ccbd9330b9c",
+    "reference_mesh": {
+      "minimum_spacing_s": 0.018750063121103944,
+      "maximum_joint_acceleration_rad_s2": 0.2359212164301492,
+      "optimized_node_velocities_preserved": true
+    },
+    "released_gripper_reference": "native URDF open configuration after stationary opening dwell",
+    "projection_limit_rad": 0.02,
+    "projection_max_rad": 1.877949422857128e-06,
+    "compliant_pad_allowance_m": 0.001,
+    "unintended_clearance_m": 0.001,
+    "violations": []
+  }
+}

@@ -91,7 +91,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", choices=("panel", "box", "assembly"), default="panel")
     parser.add_argument("--stage", choices=("source", "target", "cito"), required=True)
-    parser.add_argument("--root", type=Path, default=Path("docs/validation/research_2026-11-24/plans"))
+    parser.add_argument("--root", type=Path, default=Path("docs/validation/short-tip/plans"))
     parser.add_argument("--index", type=int)
     parser.add_argument("--cpu", type=float)
     parser.add_argument("--rounds", type=int, default=4)

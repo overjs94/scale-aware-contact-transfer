@@ -17,7 +17,7 @@ from contact_transfer.full_trajectory import solve_interval
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--root',type=Path,default=Path('docs/validation/research_2026-11-24/plans'))
+    parser.add_argument('--root',type=Path,default=Path('docs/validation/short-tip/plans'))
     parser.add_argument('--task', choices=('panel','assembly','box'), default='panel')
     parser.add_argument('--index',type=int,default=1)
     parser.add_argument('--seed',choices=TIMING_SEEDS,default='fddp')

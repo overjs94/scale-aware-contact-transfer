@@ -1,5 +1,7 @@
 # Validation records
 
+[Current three-Panda runs with the 65 mm tool](short-tip/README.md) · The five-setup comparison below retains its original geometry.
+
 [Coauthor guide](../README.md) · [PDF reports](../reports/README.md) · [Reproduction commands](../sequence-cito.md#reproduction)
 
 ## Full-sequence solver comparison

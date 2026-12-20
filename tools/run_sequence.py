@@ -5,6 +5,7 @@ from pathlib import Path
 
 from benchmark_sequence import DEFAULT_ROOT, solve_sequence
 from contact_transfer.transfer_lift import setup, optimize_lift
+from contact_transfer.optimization import INTERVAL_FACTORIES, INTERVAL_POLICIES
 from replay_sequence import replay
 from replay_lift import run as replay_lift
 
@@ -14,7 +15,9 @@ SUPPORT = {"mix": "rb5", "rby": "panda"}
 def parse_args(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--task", required=True, choices=("panel", "box", "assembly", *SUPPORT))
-    cli.add_argument("--backend", required=True, choices=("ci-ddp", "ci-ddp-cse", "ipopt"))
+    cli.add_argument("--backend", required=True, choices=(*INTERVAL_FACTORIES, "ipopt"))
+    cli.add_argument("--interval-policy", choices=INTERVAL_POLICIES, default="auto",
+                     help="compact optimizes repeated fixed-posture force cells once")
     cli.add_argument("--mode", default="execution", choices=("execution", "admittance", "material"),
                      help="execution uses the original controller. Lift-only variants add "
                           "admittance or admittance with matched point friction (material).")
@@ -22,6 +25,8 @@ def parse_args(argv=None):
     args = cli.parse_args(argv)
     if args.task not in SUPPORT and args.mode != "execution":
         cli.error("admittance and material apply only to the two handovers (mix, rby)")
+    if args.task in SUPPORT and args.interval_policy != "auto":
+        cli.error("Lift-only sequences use the auto policy")
     return args
 
 
@@ -38,7 +43,7 @@ def run(args):
                                match_point_mu=args.mode == "material")
     else:
         settings = argparse.Namespace(task=args.task, backend=args.backend, output=folder,
-                                      indices=None, policy="auto", budget=600., root=DEFAULT_ROOT)
+                                      indices=None, policy=args.interval_policy, budget=600., root=DEFAULT_ROOT)
         if solve_sequence(settings)["planned"]:
             return replay(DEFAULT_ROOT, folder, folder / "replay")
     print("Planning failed. See", folder / "planning.json")

@@ -1,0 +1,396 @@
+{
+  "task": "assembly",
+  "keyframe_state_position_rotation_sha256": [
+    "c369b8e6c86bd3afd7d7561d7b355378e30b9766917c05b843bd4cd1874924c6",
+    "c369b8e6c86bd3afd7d7561d7b355378e30b9766917c05b843bd4cd1874924c6",
+    "717816629345830e9e674dc200ee05c024ed52b501b1642110ee34e38b8211c4",
+    "6469343aa6471599cdecc6f5bc37c583d45230a813cc3467f1a272b6049628e3",
+    "186b5aafe61acec90ec21fee96c385e6da2ea6397f5e9baa8435028bb37a65b1",
+    "20e9b10b2d5dabb0ada844cd041c1d4b8b4f2617c6f55be8bbcf8d107f619205",
+    "abffd76d68b0727d7d199479623ba98277c54df1452e11121b2f35e209fe2e54",
+    "abffd76d68b0727d7d199479623ba98277c54df1452e11121b2f35e209fe2e54",
+    "abffd76d68b0727d7d199479623ba98277c54df1452e11121b2f35e209fe2e54",
+    "31e8f182580346f69d7b235501b162ee0940e73856bf07835d50c375bfd44da7"
+  ],
+  "source": "supplied contact groups",
+  "time_scope": "Wall time includes failed grids. Concurrent workloads differ. Do not infer solver speedups.",
+  "cases": {
+    "ci-ddp": {
+      "rows": [
+        {
+          "index": 0,
+          "formulation": "fixed_mode_to",
+          "mode": "fixed_mode_dwell",
+          "objective": 0.21693666664605632,
+          "nodes": 16,
+          "iterations": [
+            12
+          ],
+          "residual": 2.3294930354134102e-07,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 1.7874133540026378
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "formulation": "fixed_mode_to",
+          "mode": "motion_cost",
+          "objective": 0.39303061499649283,
+          "nodes": 16,
+          "iterations": [
+            12
+          ],
+          "residual": 1.7838288020322057e-08,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 19.420753576996503
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "formulation": "fixed_mode_to",
+          "mode": "motion_cost",
+          "objective": 0.5863767979010859,
+          "nodes": 16,
+          "iterations": [
+            118
+          ],
+          "residual": 1.287506795621951e-07,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 182.0705213609981
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "formulation": "fixed_mode_to",
+          "mode": "motion_cost",
+          "objective": 0.5844524966413577,
+          "nodes": 16,
+          "iterations": [
+            31
+          ],
+          "residual": 9.517446105458682e-07,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 90.55241320099594
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "formulation": "fixed_mode_to",
+          "mode": "motion_cost",
+          "objective": 0.3885586337352028,
+          "nodes": 16,
+          "iterations": [
+            25
+          ],
+          "residual": 8.856454088712606e-07,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 72.8664991159967
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "formulation": "restricted_cito",
+          "mode": "motion_cost",
+          "objective": 0.4860401795227137,
+          "nodes": 16,
+          "iterations": [
+            63
+          ],
+          "residual": 1.0561902848695319e-10,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 130.87038939700142
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "formulation": "fixed_mode_to",
+          "mode": "fixed_mode_dwell",
+          "objective": 0.10802813077015491,
+          "nodes": 64,
+          "iterations": [
+            109
+          ],
+          "residual": 1.671467992681898e-08,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": false,
+              "reason": "DDP line search failed",
+              "wall_time_s": 4.130219553000643
+            },
+            {
+              "nodes": 32,
+              "accepted": false,
+              "reason": "DDP iteration budget exhausted",
+              "wall_time_s": 119.79288284500217
+            },
+            {
+              "nodes": 64,
+              "accepted": true,
+              "wall_time_s": 33.217851433997566
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "formulation": "fixed_mode_to",
+          "mode": "fixed_mode_dwell",
+          "objective": 0.08651684560846772,
+          "nodes": 16,
+          "iterations": [
+            10
+          ],
+          "residual": 5.815802654740684e-07,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 1.5459490780049236
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "formulation": "fixed_mode_to",
+          "mode": "fixed_mode_retreat",
+          "objective": 0.1173536717874219,
+          "nodes": 16,
+          "iterations": [
+            14
+          ],
+          "residual": 5.444645758136706e-07,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 5.611394106999796
+            }
+          ]
+        }
+      ],
+      "transition_objective": 2.9672940376089536,
+      "execution_passed": true,
+      "metrics": {
+        "insertion_depth_m": 0.025001441736163046,
+        "lateral_error_m": 0.0003190985259808956,
+        "two_independent_free_bodies": true,
+        "leg_release_planned": true,
+        "leg_released": true,
+        "leg_support_from_tabletop_N": [
+          1.6692836822067748e-05,
+          1.2023902011905279e-05,
+          3.923950206992423
+        ],
+        "leg_weight_N": 3.9240000000000004
+      }
+    },
+    "ipopt": {
+      "rows": [
+        {
+          "index": 0,
+          "formulation": "fixed_mode_to",
+          "mode": "fixed_mode_dwell",
+          "objective": 0.2169046878935416,
+          "nodes": 16,
+          "iterations": [
+            22
+          ],
+          "residual": 2.544568694640148e-08,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 5.308887519000564
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "formulation": "fixed_mode_to",
+          "mode": "motion_cost",
+          "objective": 0.3930062828927083,
+          "nodes": 16,
+          "iterations": [
+            32
+          ],
+          "residual": 2.0294704666801167e-09,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 126.79543828100577
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "formulation": "fixed_mode_to",
+          "mode": "motion_cost",
+          "objective": 0.5863458172852429,
+          "nodes": 16,
+          "iterations": [
+            35
+          ],
+          "residual": 4.803639569450624e-10,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 233.57953144299972
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "formulation": "fixed_mode_to",
+          "mode": "motion_cost",
+          "objective": 0.5844276702720509,
+          "nodes": 16,
+          "iterations": [
+            30
+          ],
+          "residual": 6.842288957642495e-10,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 271.3767571779972
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "formulation": "fixed_mode_to",
+          "mode": "motion_cost",
+          "objective": 0.3885402690113445,
+          "nodes": 16,
+          "iterations": [
+            30
+          ],
+          "residual": 2.1305739147936542e-07,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 80.75584805700055
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "formulation": "restricted_cito",
+          "mode": "motion_cost",
+          "objective": 0.48599495524759956,
+          "nodes": 16,
+          "iterations": [
+            195
+          ],
+          "residual": 4.226755418450012e-08,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 414.5178372859955
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "formulation": "fixed_mode_to",
+          "mode": "fixed_mode_dwell",
+          "objective": 0.10791177025007005,
+          "nodes": 16,
+          "iterations": [
+            29
+          ],
+          "residual": 1.8044814474531376e-07,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 5.358136101000127
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "formulation": "fixed_mode_to",
+          "mode": "fixed_mode_dwell",
+          "objective": 0.08650305676671262,
+          "nodes": 16,
+          "iterations": [
+            19
+          ],
+          "residual": 2.78675240578119e-07,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 4.371217656000226
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "formulation": "fixed_mode_to",
+          "mode": "fixed_mode_retreat",
+          "objective": 0.11733414227615468,
+          "nodes": 16,
+          "iterations": [
+            36
+          ],
+          "residual": 2.0748107121271175e-09,
+          "attempts": [
+            {
+              "nodes": 16,
+              "accepted": true,
+              "wall_time_s": 18.627383776998613
+            }
+          ]
+        }
+      ],
+      "transition_objective": 2.9669686518954252,
+      "execution_passed": true,
+      "metrics": {
+        "insertion_depth_m": 0.025001445014599666,
+        "lateral_error_m": 0.00033222510405245536,
+        "two_independent_free_bodies": true,
+        "leg_release_planned": true,
+        "leg_released": true,
+        "leg_support_from_tabletop_N": [
+          9.105259334728929e-06,
+          1.415772828241204e-06,
+          3.923944541319566
+        ],
+        "leg_weight_N": 3.9240000000000004
+      },
+      "plan_id": "f3b4179f6ce57326e58cc40a292e7d3e28fd816e247eb8190e66603626e6aaef",
+      "execution_sha256": "f1bf52978a3563c3f475aa272c5a466faab9ade25fcc4f5bb89a6d4a84490a4d"
+    }
+  },
+  "matched_native_inputs": true
+}

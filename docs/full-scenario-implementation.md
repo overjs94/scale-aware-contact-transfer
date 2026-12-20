@@ -10,8 +10,8 @@ records the later box-handle repair and limitations of the type-selection compar
 ## Required common behavior
 
 - All P tools are compiled from `models/tools/spherical_tip.urdf`: identical
-  25 mm sphere, stem, inertia and EE-to-leading-contact-frame transform
-  `[0,0,0.165] m`, identity rotation. Task orientation is not a mount bias.
+  25 mm sphere radius, 40 mm stem, inertia and EE-to-leading-contact-frame transform
+  `[0,0,0.065] m`, identity rotation. Task orientation is not a mount bias.
 - Functional groups are supplied; source refinement is executed on actual
   surface candidates. No learned inference is invented.
 - Type and injective robot-assignment candidates must be evaluated and their

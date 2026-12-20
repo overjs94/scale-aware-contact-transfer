@@ -1,0 +1,113 @@
+{
+  "id": "panda_point_65",
+  "urdf": "robot.urdf",
+  "packages": {
+    "upstream": "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f"
+  },
+  "source_repository": "https://github.com/Gepetto/example-robot-data.git",
+  "commit": "78b6101a6387de721316b0db717351d899f97b4f",
+  "source_path": "robots/panda_description/urdf/panda.urdf",
+  "source_file_sha256": "63792d2679f22c4e41cda2c4d9d903644e628970ad0656b9eec8485113941555",
+  "urdf_sha256": "303733b25c5507160220e751b178bd1c4e4d035fcbf32efa655b2e1760edc234",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.panda",
+  "assets": [
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/collision/hand.stl",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/collision/link0.stl",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/collision/link1.stl",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/collision/link2.stl",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/collision/link3.stl",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/collision/link4.stl",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/collision/link5.stl",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/collision/link6.stl",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/collision/link7.stl",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/finger.dae",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/hand.dae",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link0.dae",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link1.dae",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link2.dae",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link3.dae",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link4.dae",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link5.dae",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link6.dae",
+    "https://raw.githubusercontent.com/Gepetto/example-robot-data/78b6101a6387de721316b0db717351d899f97b4f/robots/panda_description/meshes/visual/link7.dae"
+  ],
+  "geometry": "upstream_visual_and_collision",
+  "asset_transport": "pinned_upstream_https",
+  "modifications": [
+    "xacro expanded where applicable",
+    "mesh/texture URIs rewritten to pinned upstream package",
+    "controller tags omitted",
+    "upstream comments retained in header",
+    "Shared spherical tool with a 65 mm flange-to-leading-surface offset"
+  ],
+  "mechanics_verified": true,
+  "additional_licenses": [
+    {
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.authored"
+    }
+  ],
+  "point_tool": {
+    "id": "shared_spherical_tip",
+    "urdf_sha256": "e2079713b22185e26a79ee7a1ab4a86527d8fe106dd2a74fa5968750e12f59ce",
+    "radius_m": 0.025,
+    "ee_to_tip": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.065
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "ee_to_sphere_center": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.04
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "mass_kg": 0.0642857142857143,
+    "contact_point": "leading sphere surface, local +Z",
+    "license": "Apache-2.0",
+    "ee_frame": "panda_link8",
+    "prepared_urdf_sha256": "303733b25c5507160220e751b178bd1c4e4d035fcbf32efa655b2e1760edc234"
+  }
+}
