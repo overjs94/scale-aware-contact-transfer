@@ -50,3 +50,22 @@ def test_ground_virtual_work_and_independent_balance(carry):
     carry.drive.ground[0,0] = np.nan
     with pytest.raises(ValueError,match='Nonfinite'):
         validate_drive(carry)
+
+
+def test_nodal_admittance_and_two_releases():
+    from types import SimpleNamespace
+    from contact_transfer.transfer_lift import CarryAdmittance
+    c = object.__new__(CarryAdmittance)
+    c.centres = np.array([0.,1.,2.,3.])
+    c.plan = SimpleNamespace(reactions=np.broadcast_to(np.arange(1.,5.)[:,None,None],(4,3,6)))
+    c.release,c.mobile_release = 1.5,2.5
+    c.time_constant_s = .4
+    c.offset = np.full((2,3),.001)
+    np.testing.assert_allclose(c.reaction_reference(1.),2.)
+    np.testing.assert_allclose(c.reaction_reference(1.5)[0],2.5)
+    np.testing.assert_allclose(c.reaction_reference(1.5)[2],0.)
+    np.testing.assert_allclose(c.reaction_reference(2.5),0.)
+    for t in (1.5,2.5):
+        c.observe(None,SimpleNamespace(opt=SimpleNamespace(timestep=.001)),SimpleNamespace(ncon=0),t)
+        np.testing.assert_allclose(c.offset[1],0.)
+        assert bool(np.linalg.norm(c.offset[0])) == (t < c.mobile_release)

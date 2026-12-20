@@ -333,7 +333,8 @@ def save_mobile_plan(output,plan):
     (output/'planning.json').write_text(json.dumps(planning,indent=2,allow_nan=False)+'\n')
 
 
-def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress=None,disturbances=(),shared_tool=False):
+def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress=None,disturbances=(),shared_tool=False,
+               point_admittance=False):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     if plan is None:
         if progress:progress('optimization')
@@ -349,7 +350,12 @@ def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress
         if path.is_file() and path.resolve()!=(output/name).resolve():shutil.copyfile(path,output/name)
     (output/'case.json').write_text(json.dumps(case.data,indent=2)+'\n')
     fixtures=build_scene(case,output/'scene.xml');names=['rby_'+n for n in case.rby.joint_names]+['panda_'+n for n in case.panda.joint_names];motors=['rby_motor_'+n for n in case.rby.joint_names]+['panda_motor_'+n for n in case.panda.joint_names];modes=['torque' if 'wheel' in n else 'position' for n in case.rby.joint_names]+['torque']*case.panda.n
-    scene=MujocoContactScene(output/'scene.xml',names,motors,['panel','rby_urdf_base'],actuator_modes=modes);controller=MobileController(plan,scene)
+    scene=MujocoContactScene(output/'scene.xml',names,motors,['panel','rby_urdf_base'],actuator_modes=modes)
+    if point_admittance:
+        from .transfer_lift import CarryAdmittance
+        controller=CarryAdmittance(plan,scene)
+    else:
+        controller=MobileController(plan,scene)
     bad=planned_collisions(plan,scene)
     if bad:raise RuntimeError('Planned mesh penetration: '+json.dumps(bad))
     if progress:progress('simulation')
@@ -358,8 +364,14 @@ def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress
     trace=scene.run(controller,controller.reference,case.data['duration'],external_forces=schedule,case_id=hashlib.sha256(json.dumps(case.data,sort_keys=True).encode()).hexdigest(),plan_id=plan.plan_id(),initial_q=controller.reference(0)[0],progress=(lambda t,d:progress('simulation',time_s=t,duration_s=d)) if progress else None);trace.metadata.update(external_disturbances=schedule.to_list(),scenario='mobile_panel',fixtures=fixtures,mobile_base_pose_prescribed=False,object_pose_prescribed=False)
     if 'mobile_support_tool' in case.data:
         trace.metadata['support_tools']=[case.data[k] for k in ('mobile_support_tool','external_support_tool')]
+    trace.metadata.update(point_admittance=point_admittance,
+                          admittance_time_constant_s=getattr(controller,'time_constant_s',None))
     trace.save(output/'execution.npz')
-    report,flags=mobile_report(plan,trace);(output/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');(output/'case.json').write_text(json.dumps(case.data,indent=2)+'\n');np.savez_compressed(output/'mobile_metrics.npz',contact_flags=flags)
+    report,flags=mobile_report(plan,trace)
+    report.update(point_admittance=point_admittance,
+                  admittance_time_constant_s=trace.metadata['admittance_time_constant_s'])
+    (output/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+    np.savez_compressed(output/'mobile_metrics.npz',contact_flags=flags)
     return plan,trace,report,flags
 
 

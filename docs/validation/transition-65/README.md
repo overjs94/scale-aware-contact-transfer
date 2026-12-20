@@ -1,5 +1,7 @@
 # Transfer and execution checks with a 65 mm spherical tool
 
+[Follow-up experiments with maintained contact reserves and QDLDL recovery](../realization/README.md)
+
 [Reproduction commands and equations](protocol.md) · [Three complete Panda tasks](../short-tip/README.md) · [Coauthor guide](../../README.md)
 
 The study starts from supplied contracted contacts. It measures four distinct outcomes. A planner can find an admissible motion with a lower objective and still lose support in MuJoCo. The RB5 handover below is one such case. The records cover simulated execution with synthetic contact inputs. Learned contraction, hardware transfer and continuous collision certification remain open.

@@ -92,6 +92,32 @@ class LiftAdmittance(MobileController):
         return super().command(q,v,adjusted,velocity,acceleration)
 
 
+class CarryAdmittance(LiftAdmittance):
+    """Force feedback for nodal mobile plans with two separate release events."""
+    def __init__(self,plan,scene,*,time_constant_s=LiftAdmittance.DEFAULT_TIME_CONSTANT_S):
+        super().__init__(plan,scene,time_constant_s=time_constant_s)
+        # Unlike handover impulses, these are instantaneous forces at the knots.
+        self.centres = plan.times
+        self.mobile_release = self.case.data['release_time']
+        if len(plan.reactions) != len(plan.times):
+            raise ValueError('Carry admittance requires nodal reactions')
+
+    def reaction_reference(self,t):
+        loads = super().reaction_reference(t).copy()
+        if t >= self.release:
+            loads[2] = 0.
+        if t >= self.mobile_release:
+            loads[:2] = 0.
+        return loads
+
+    def observe(self,mj,model,data,t):
+        super().observe(mj,model,data,t)
+        if t >= self.release:
+            self.offset[1] = 0.
+        if t >= self.mobile_release:
+            self.offset[0] = 0.
+
+
 def measured_envelopes(data,source,trace):
     """Check net reactions on the tools at the contracted panel anchors.
 

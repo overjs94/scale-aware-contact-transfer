@@ -11,6 +11,8 @@ def main():
     cli.add_argument('--output', type=Path, required=True)
     cli.add_argument('--config', type=Path, default=Path('configs/mobile-carry.json'))
     cli.add_argument('--plan-only', action='store_true')
+    cli.add_argument('--point-admittance',action='store_true',
+                     help='Track knot loads with measured point-force feedback')
     cli.add_argument('--seed-only', action='store_true',
                      help='Use the original carry under the same point friction for comparison')
     args=cli.parse_args()
@@ -31,7 +33,8 @@ def main():
         return True
     def progress(stage, **data):
         print(stage,data,flush=True)
-    report=run_mobile(out,plan=plan,shared_tool=True,progress=progress)[2]
+    report=run_mobile(out,plan=plan,shared_tool=True,progress=progress,
+                      point_admittance=args.point_admittance)[2]
     print('Execution',report['execution_passed'],flush=True)
     return report['execution_passed']
 

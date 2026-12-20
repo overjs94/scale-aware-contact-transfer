@@ -1,0 +1,477 @@
+{
+  "backend": "ci-ddp",
+  "intervals": [
+    {
+      "index": 0,
+      "steps": 4,
+      "passed": true,
+      "nx": 393,
+      "ng": 663,
+      "initial_sha256": "5f4dac43df9d15ffd3a2f4a36aa4eb26b247a58a526c28b2a5158a005962f7d3",
+      "solver_wall_s": 3.4392128430044977,
+      "solver_cpu_s": 3.4245828849999995,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 7.696429952068484e-07,
+          "integration": 1.3877787807814457e-15,
+          "complementarity": 2.0207132110318391e-13,
+          "dissipation": 2.004418322589553e-12,
+          "capability": 0.0,
+          "closure": 6.996625501187737e-13,
+          "rotation_closure": 1.4640697120514226e-14,
+          "grasp_velocity": 2.3826841275432335e-12,
+          "point_alignment": 5.012145680750195e-13,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 1.6696489941431276e-18,
+          "quaternion_norm": 2.220446049250313e-16,
+          "contact_chart_singularity": 0.0,
+          "dependent_reconstruction": 0.0
+        },
+        "configuration_update": "contact_coordinate_midpoint",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 0.0001632129870359936,
+          "minimum_native_singular_value": 0.02242169538510815
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+      },
+      "objective": 0.23377931969367163,
+      "primal": 7.696429952068484e-07,
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "total_cpu_s": 4.333605149,
+      "total_wall_s": 4.362275173989474
+    },
+    {
+      "index": 1,
+      "steps": 8,
+      "passed": true,
+      "nx": 733,
+      "ng": 1295,
+      "initial_sha256": "e8d069e65fe84e50d27671e8b1bfec5c1fb67aa29762b1f7f82d7b749190162d",
+      "solver_wall_s": 7.213907203011331,
+      "solver_cpu_s": 7.211474903000001,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 5.515082834861573e-10,
+          "integration": 1.9984014443252818e-15,
+          "complementarity": 1.6977806777458755e-15,
+          "dissipation": 9.922456379830008e-17,
+          "capability": 0.0,
+          "closure": 4.440892098500626e-16,
+          "rotation_closure": 3.7346699720788666e-16,
+          "grasp_velocity": 5.2475015288282946e-17,
+          "point_alignment": 3.703320133864102e-11,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 1.0558909511028925e-20,
+          "quaternion_norm": 2.220446049250313e-16,
+          "contact_chart_singularity": 0.0,
+          "dependent_reconstruction": 0.0
+        },
+        "configuration_update": "contact_coordinate_midpoint",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 0.013278293392146229,
+          "minimum_native_singular_value": 0.020280947334714833
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+      },
+      "objective": 0.4675576445833049,
+      "primal": 5.51510115354148e-10,
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "total_cpu_s": 8.983356726,
+      "total_wall_s": 8.997861330994056
+    },
+    {
+      "index": 2,
+      "steps": 6,
+      "passed": true,
+      "nx": 563,
+      "ng": 952,
+      "initial_sha256": "4e7074ce96fc467033fbabbfd62bdd4701b84e43c3ac472a78e7d54d5160bf35",
+      "solver_wall_s": 5.787269615000696,
+      "solver_cpu_s": 5.7869498470000025,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 2.1762058978859813e-11,
+          "integration": 2.220446049250313e-16,
+          "complementarity": 5.000490318826751e-09,
+          "dissipation": 4.61220537992652e-09,
+          "capability": 0.0,
+          "closure": 2.7755575615628914e-16,
+          "rotation_closure": 3.716404638593394e-16,
+          "grasp_velocity": 2.7417575588356558e-15,
+          "point_alignment": 1.846740883442742e-13,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 2.043313281381554e-19,
+          "quaternion_norm": 0.0,
+          "contact_chart_singularity": 0.0,
+          "dependent_reconstruction": 0.0
+        },
+        "configuration_update": "contact_coordinate_midpoint",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 9.918441026823821e-09,
+          "minimum_native_singular_value": 0.08909081281409147
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+      },
+      "objective": 0.21523268008891358,
+      "primal": 2.1762058978859813e-11,
+      "structure": {
+        "formulation": "restricted_cito",
+        "unresolved_cells": {
+          "under_left": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      },
+      "total_cpu_s": 7.828685598,
+      "total_wall_s": 7.928343232997577
+    }
+  ],
+  "planned": true,
+  "source": {
+    "origin": "synthetic_mobile_handover_fixture",
+    "inference_executed": false,
+    "synthetic_input": true,
+    "source_refinement_enabled": true,
+    "source_contact_positions_optimized": true,
+    "source_group_ids": [
+      "edge_grip",
+      "under_left",
+      "under_right"
+    ],
+    "effective_source_refinement": {
+      "position_radius_m": 0.002,
+      "normal_radius": 0.0,
+      "geometry_weight": 1000.0,
+      "mu": 0.8,
+      "normal_max_N": 2.0
+    },
+    "source_object": {
+      "size": [
+        0.15,
+        0.1,
+        0.01
+      ],
+      "mass": 0.03125,
+      "com": [
+        0,
+        0,
+        0
+      ]
+    },
+    "source_to_target_scale": 4.0,
+    "source_object_rotation_world": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "source_positions_before_m": [
+      [
+        -0.075,
+        0.0,
+        0.0
+      ],
+      [
+        0.025,
+        -0.03,
+        -0.005
+      ],
+      [
+        0.025,
+        0.01,
+        -0.005
+      ]
+    ],
+    "source_positions_after_m": [
+      [
+        -0.075,
+        0.00010793912736194213,
+        0.0
+      ],
+      [
+        0.023000044466850333,
+        -0.030013225883175648,
+        -0.005
+      ],
+      [
+        0.023000028893131057,
+        0.010010725542595536,
+        -0.005
+      ]
+    ],
+    "source_normals": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "source_rho_before": 1.0512235110954413,
+    "source_rho_after": 1.1132775766474965,
+    "source_certificate": true,
+    "source_status": "positive_margin",
+    "source_validation_residual": 7.479641905838719e-11,
+    "target_positions_m": [
+      [
+        -0.3,
+        0.0004317565094477685,
+        0.0
+      ],
+      [
+        0.09200017786740133,
+        -0.12005290353270259,
+        -0.02
+      ],
+      [
+        0.09200011557252423,
+        0.040042902170382144,
+        -0.02
+      ]
+    ],
+    "target_normals": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "source_forces_transferred": false,
+    "target_mass_reused_from_source": false
+  },
+  "config": {
+    "steps": [
+      4,
+      8,
+      6
+    ],
+    "velocity_weight": 0.1,
+    "chart_reconstruction_limit_rad": 0.02,
+    "retreat_m": 0.015,
+    "tracking_reserve": {
+      "point_min_N": 2.0,
+      "gripper_moment_Nm": 0.1
+    },
+    "rb5": {
+      "model": "RB5-850E",
+      "mesh_cache": "rb5_meshes",
+      "control": "position",
+      "kp": 3000,
+      "kd": 80,
+      "base_position": [
+        0.4943,
+        0.29909,
+        0.08
+      ],
+      "tool_yaw": 0.08,
+      "seed": [
+        0,
+        -0.34,
+        0.77,
+        -0.43,
+        0.08,
+        0
+      ]
+    },
+    "shared_tool": true
+  },
+  "budget": 600.0,
+  "support": "RB5-850E",
+  "support_tools": [
+    {
+      "id": "shared_spherical_tip",
+      "urdf_sha256": "e2079713b22185e26a79ee7a1ab4a86527d8fe106dd2a74fa5968750e12f59ce",
+      "radius_m": 0.025,
+      "ee_to_tip": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.065
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "ee_to_sphere_center": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.04
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "mass_kg": 0.0642857142857143,
+      "contact_point": "leading sphere surface, local +Z",
+      "license": "Apache-2.0",
+      "ee_frame": "ee_left_tool_flange",
+      "prepared_urdf_sha256": "c9e25eeeeba5ecdb2fcb101ec007d9195bbfb170525aa92b49b9ce8aed24be9b"
+    },
+    {
+      "id": "shared_spherical_tip",
+      "urdf_sha256": "e2079713b22185e26a79ee7a1ab4a86527d8fe106dd2a74fa5968750e12f59ce",
+      "radius_m": 0.025,
+      "ee_to_tip": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.065
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "ee_to_sphere_center": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.04
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "mass_kg": 0.0642857142857143,
+      "contact_point": "leading sphere surface, local +Z",
+      "license": "Apache-2.0",
+      "ee_frame": "tcp",
+      "prepared_urdf_sha256": "6b8872d181dd425d79c5281a103206a4c71d3bd20e85b9b203acd3aa83a7a5ca"
+    }
+  ],
+  "objective": 0.9165696443658902,
+  "total_cpu_s": 21.145647473,
+  "total_wall_s": 21.288479737981106
+}

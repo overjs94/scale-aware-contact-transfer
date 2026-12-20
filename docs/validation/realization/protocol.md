@@ -76,9 +76,12 @@ The [65 mm keyframes](../short-tip/plans) fix both endpoints and interfaces. The
 ~~~bash
 python tools/run_mobile_carry.py --output "$root/drive"
 python tools/run_mobile_carry.py --seed-only --output "$root/seed"
+python tools/run_mobile_carry.py --point-admittance --output "$root/feedback"
+python tools/audit_mobile_carry.py --seed "$root/seed" --drive "$root/drive" \
+  --feedback "$root/feedback" --output "$root/mobile.json"
 ~~~
 
-Both commands use the planner's point friction coefficient of 0.8 in MuJoCo. The driving segment spans 8–24 s in a 36 s motion. The panel follows a prescribed reference in the optimizer. The base displacement $x$, torso and arm joints, their velocities and accelerations, two tool reactions and ground loads are simultaneous decisions. Pure rolling gives $q_w=-x/r$ for both wheels with this URDF axis convention. For each generalized coordinate $y$ the cubic segments satisfy
+All three runs use the planner's point friction coefficient of 0.8 in MuJoCo. The driving segment spans 8–24 s in a 36 s motion. The panel follows a prescribed reference in the optimizer. The base displacement $x$, torso and arm joints, their velocities and accelerations, two tool reactions and ground loads are simultaneous decisions. Pure rolling gives $q_w=-x/r$ for both wheels with this URDF axis convention. For each generalized coordinate $y$ the cubic segments satisfy
 
 $$
  v_{k+1}=v_k+\tfrac{h}{2}(a_k+a_{k+1}),\qquad
@@ -92,3 +95,14 @@ $$ M(q)\dot v+b(q,v)-\sum_i J_i^\top w_i-G f=S^\top\tau. $$
 The six base rows vanish. The remaining rows give actuator efforts subject to URDF and simulation limits. Two driven wheels have unilateral friction cones and two trailing chassis supports use forward sliding friction. This is a straight corridor model. The [weights](../../../configs/mobile-carry.json) penalize reference deviations, joint velocities, joint and base accelerations, normalized effort, tool loads and ground load deviation. Pinocchio reconstructs the balances separately from the symbolic NLP.
 
 In MuJoCo, the base and panel are free bodies. Wheel commands combine optimized feedforward torques with speed feedback, saturated at the assumed 40 N·m limit. The RBY1 upper body tracks position targets with inverse-dynamics compensation. The initial handover and placement retain the mobile baseline planner. The driving model does not optimize steering, discrete grasp changes, obstacle avoidance or a free panel route. The reported node residuals give no continuous collision certificate.
+
+The optional feedback controller interpolates **nodal** world-frame reactions using $3s^2-2s^3$ within each segment. The 8 s handover experiment instead interpolates cell averages. The carry feedback uses the measured force on each point tool, with no correction during initial closure. With timestep $h$, the position offset and damped inverse update are
+
+$$
+ e_{k+1}=\Pi_{\lVert e\rVert\le0.006}
+ \left(\frac{e_k+0.003h(f_{\mathrm{meas}}-f_{\mathrm{ref}})}{1+h/0.4}\right),
+ \qquad
+ q_{\mathrm{cmd}}=q_{\mathrm{ref}}+J_v^\top(J_vJ_v^\top+0.02^2 I)^{-1}e_{k+1}.
+$$
+
+At the prescribed release of each point the respective correction and desired force are zeroed. The gripper remains on its original position servo. The controller comparison varies load interpolation and point feedback together. The trace audit requires the same compiled model, initial state and case across all three runs and the same plan identifier for both optimized runs.

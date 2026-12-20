@@ -1,5 +1,7 @@
 # Validation records
 
+[Contact realization, solver recovery and mobile execution](realization/README.md) · [Reproduction protocol and equations](realization/protocol.md)
+
 [65 mm transition solvers, G/P/P recovery, disturbance tests and mobile handovers](transition-65/README.md) · [Reproduction protocol](transition-65/protocol.md)
 
 [Current three-Panda runs with the 65 mm tool](short-tip/README.md) · The five-setup comparison below retains its original geometry.

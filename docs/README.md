@@ -1,5 +1,7 @@
 # Functional Contact Transfer · Coauthor guide
 
+[65 mm contact realization and execution](validation/realization/README.md) · Tracking reserves, paired solvers and the [mobile carry formulation](validation/realization/protocol.md).
+
 [Transition solvers and 65 mm mobile tools](validation/transition-65/README.md) · Matched solver inputs, target recovery, load ablation and measured handovers.
 
 [65 mm spherical tool study](validation/short-tip/README.md) · New task plans, native physics checks and solver comparisons. Older reports and playback retain the tool used in each experiment.

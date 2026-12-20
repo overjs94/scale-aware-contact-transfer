@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[65 mm 접촉 실현과 실행 검증](docs/validation/realization/README.md)** · RBY1과 RB5·Panda의 하중 인계, 접촉력 여유, 솔버별 실행 결과와 [전신 운반 수식](docs/validation/realization/protocol.md)을 정리했습니다.
+
 **[전환 솔버 비교와 65 mm 혼합 로봇 검증](docs/validation/transition-65/README.md)** · 패널·조립의 접촉 전환, G/P/P 수치 실패 복구, 외란 시험과 RBY1·RB5 인계를 정리했습니다.
 
 **[65 mm 공통 구형 팁 실험과 솔버 검증](docs/validation/short-tip/README.md)** · 세 과제의 새 계획, MuJoCo 결과, 재현 명령을 제공합니다. 기존 165 mm 실험은 당시 형상으로 보존했습니다.
