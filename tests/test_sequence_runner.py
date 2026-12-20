@@ -1,0 +1,62 @@
+"""Check the CLI maps each web option to the correct solve and replay."""
+import importlib
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+
+
+@pytest.fixture
+def runner(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path("tools").resolve()))
+    return importlib.import_module("run_sequence")
+
+
+def test_invalid_controller_is_rejected_before_planning(runner, tmp_path):
+    with pytest.raises(SystemExit) as error:
+        runner.parse_args(["--task", "panel", "--backend", "ipopt", "--mode", "admittance",
+                           "--output", str(tmp_path/"unused")])
+    assert error.value.code == 2
+    assert not (tmp_path/"unused").exists()
+
+
+@pytest.mark.parametrize("task", ["panel", "box", "assembly"])
+@pytest.mark.parametrize("backend", ["ipopt", "ci-ddp"])
+def test_solve_all_intervals_then_propagate_physics_verdict(runner, monkeypatch, tmp_path, task, backend):
+    solve = Mock(return_value={"planned": True})
+    replay = Mock(return_value=False)
+    monkeypatch.setattr(runner, "solve_sequence", solve)
+    monkeypatch.setattr(runner, "replay", replay)
+    folder = tmp_path / task
+    args = runner.parse_args(["--task", task, "--backend", backend, "--output", str(folder)])
+    assert not runner.run(args)
+    settings = solve.call_args.args[0]
+    assert (settings.task, settings.backend, settings.policy, settings.indices) == (task, backend, "auto", None)
+    replay.assert_called_once_with(runner.DEFAULT_ROOT, folder, folder/"replay")
+    solve.return_value = {"planned": False}
+    assert not runner.run(args)
+    assert replay.call_count == 1
+
+
+@pytest.mark.parametrize(("task","support"), [("mix","rb5"), ("rby","panda")])
+@pytest.mark.parametrize(("mode","control","matched"), [
+    ("execution","feedforward",False), ("admittance","admittance",False), ("material","admittance",True),
+])
+def test_handover_material_and_controller_are_separate(runner, monkeypatch, tmp_path, task, support,
+                                                        mode, control, matched):
+    setup = Mock()
+    solve = Mock(return_value={"planned": True})
+    replay = Mock(return_value=True)
+    monkeypatch.setattr(runner, "setup", setup)
+    monkeypatch.setattr(runner, "optimize_lift", solve)
+    monkeypatch.setattr(runner, "replay_lift", replay)
+    folder = tmp_path / task
+    args = runner.parse_args(["--task", task, "--backend", "ci-ddp", "--mode", mode,
+                              "--output", str(folder)])
+    assert runner.run(args)
+    assert setup.call_args.args[1] == support
+    solve.assert_called_once_with(setup.return_value, "ci-ddp", folder)
+    replay.assert_called_once_with(folder, folder/"replay", setup.call_args.args[2],
+                                   control=control, match_point_mu=matched)
+    with pytest.raises(FileExistsError):
+        runner.run(args)

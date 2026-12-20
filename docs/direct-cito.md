@@ -4,6 +4,21 @@ The experiment replaces one moving interval in each archived three-arm plan and 
 
 The [audit summary](validation/direct-cito/summary.json) links each initial solution to a recorded execution by identity and file digest. [Per-case evidence](validation/direct-cito/) includes decision arrays, iterations, timing records, replanned suffixes, failed updates and native assessments. The CI-DDP and CI-MPC labels below refer to implementations in this repository. The default solver remains IPOPT.
 
+## CI-DDP terminology and reference
+
+Gijeong Kim, Dongyun Kang, Joon-Ha Kim and Hae-Won Park,
+[“Contact-Implicit Differential Dynamic Programming for Model Predictive Control with Relaxed Complementarity Constraints”](https://github.com/kdyun0118/kdyun0118.github.io/blob/ff115d482071b09d39512434fa5f18c82e372f24/_data/publications.yml#L215-L229),
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2022, pp. 11978–11985.
+
+The citation identifies related work on contact-implicit DDP for MPC. Our
+[experimental solver](../src/contact_transfer/implicit_ddp.py) applies
+primal-dual Newton iterations with a constrained Riccati recursion to the
+same implicit multiple-shooting graph as IPOPT. It directly updates the
+interval solution. We have not reproduced the paper's MPC implementation,
+timings or hardware results. The [full sequence comparison](sequence-cito.md)
+uses offline interval solves. Only the separate feedback study below
+replans from measured states.
+
 ## Matched timing
 
 Median CPU seconds over three fresh processes per case and configuration. Each row uses the same initial decision vector, verified by SHA-256, and the same constraints. The solver column includes solver setup, derivative construction and the IPOPT feasibility phase when used. The interval column also includes seeding, transcription, result extraction and native validation. Rendering, reference projection, MuJoCo and any feedback solves are excluded. The scripts save wall times separately. Each timed process used one fixed logical CPU, with the other replays restricted to different CPUs. Treat this as a small same-machine comparison.

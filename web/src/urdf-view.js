@@ -16,7 +16,7 @@ export function disposeModel(root) {
   root?.removeFromParent();
 }
 
-export async function loadURDFModel(manifestURL, mode = "visual") {
+export async function loadURDFModel(manifestURL, mode = "visual", visualLoader = null) {
   if (!["visual", "collision"].includes(mode)) throw Error("Unknown URDF geometry mode");
   const response = await fetch(manifestURL);
   if (!response.ok) throw Error("Could not load the URDF model manifest.");
@@ -38,6 +38,10 @@ export async function loadURDFModel(manifestURL, mode = "visual") {
   loader.parseCollision = mode === "collision";
   const meshLoader = loader.loadMeshCb;
   loader.loadMeshCb = (url, mgr, material, done) => {
+    if (mode === "visual" && visualLoader) {
+      done(visualLoader(url, material));
+      return;
+    }
     const extension = new URL(url, location.href).pathname.split(".").at(-1).toLowerCase();
     if (extension === "obj") {
       new OBJLoader(mgr).load(url, obj => {

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103639">
+  <title>Solver &amp; controller replays · Functional Contact Transfer</title>
+  <link rel="stylesheet" href="sequence.css">
+  <script type="module" src="sequence.js"></script>
+</head>
+<body>
+<header><nav class="wrap">
+  <a class="brand" href="../../"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 21 13 5 22 21Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="14" r="3" fill="#7ff2cf"/></svg>Functional Contact Transfer</a>
+  <div><a href="../">Evaluation</a><a href="../four-stages/">Four-stage study</a><a href="#method">Methods</a></div>
+</nav></header>
+<main class="wrap">
+  <p class="tag">MuJoCo &nbsp; / &nbsp; Sequence evaluation</p>
+  <h1>Solver &amp; controller replays</h1>
+  <p class="intro">Select a task to compare two interval solvers on the same keyframes. Each replay shows one recorded physics run.</p>
+  <div id="tasks" role="group" aria-label="Task"></div>
+  <section class="stage" aria-label="Trial viewer">
+    <div class="player">
+      <div id="view">
+        <canvas aria-label="Interactive 3D recording"></canvas>
+        <img id="poster" alt="" hidden>
+        <span id="status" role="status">Loading trial…</span>
+        <button id="camera" hidden>Reset view</button>
+      </div>
+      <div class="transport">
+        <button id="play" disabled>Play</button>
+        <input id="seek" type="range" min="0" max="1" step=".001" value="0" aria-label="Time in seconds" disabled>
+        <output id="clock"></output>
+      </div>
+      <div id="keys" aria-label="Jump to keyframe"></div>
+    </div>
+    <aside>
+      <div class="overline"><span id="platform"></span><span id="pass"></span></div>
+      <h2 id="name">Recorded execution</h2>
+      <label for="solver">Interval solver</label>
+      <select id="solver"><option value="ci-ddp">CI-DDP</option><option value="ipopt">IPOPT</option></select>
+      <label for="mode">Controller &amp; contact material</label>
+      <select id="mode"></select>
+      <p id="control"></p>
+      <div id="stats"></div>
+      <p id="outcome" aria-live="polite"></p>
+    </aside>
+  </section>
+  <section class="results" aria-label="Paired measurements">
+    <div>
+      <h2>Paired results</h2>
+      <p>Same task, controller and material. Select a row to load the recording.</p>
+      <div class="scroll"><table><thead><tr><th>Solver</th><th>CPU (s)</th><th>Objective</th><th id="quantity">Error</th><th>Physics</th></tr></thead><tbody id="pair"></tbody></table></div>
+      <p class="note">CPU includes transcription, initialization, solving and checks in the serial repeat. Timing varied with machine load. Compare objectives within a task. One trial per condition cannot establish a success rate.</p>
+      <div id="loads" hidden><h3>Measured load limits</h3>
+        <p>Peak excess above each planned envelope. Values use the original 1 ms physics samples.</p>
+        <table><thead><tr><th>Contact</th><th>Force (N)</th><th>Moment (N·m)</th><th>Check</th></tr></thead><tbody id="limits"></tbody></table>
+      </div>
+    </div>
+    <figure><a id="still" target="_blank" rel="noopener"><img id="preview" alt=""></a><figcaption id="caption"></figcaption></figure>
+  </section>
+  <section id="method">
+    <h2>From keyframes to contact forces</h2>
+    <p id="policy"></p><div id="intervals"></div>
+    <p>Fixed-mode trajectory optimization (TO) keeps a prescribed contact schedule. Restricted contact-implicit trajectory optimization (CITO) lets optional contacts engage or release. The solver handles the resulting constrained problem for each interval. Both solvers use the same reduction of stationary coordinates.</p>
+    <p>The spherical tip and gripper interact with free bodies through native MuJoCo contact. The 3D player interpolates recorded joint and object states at 20 Hz with extra keyframe samples. Drag to orbit and scroll to zoom. The Cycles image is a separate path-traced frame.</p>
+    <h3>Reproduce this trial</h3><p>Run from the research checkout with the simulation dependencies and model assets installed. The public page only loads recordings.</p>
+    <pre><code id="command"></code></pre>
+    <p class="links"><a id="trace">Replay data</a><a id="proof">Physics report ↗</a><a href="https://github.com/overjs94/scale-aware-contact-transfer/blob/feat/conic-contact-validation/docs/sequence-cito.md">Benchmark &amp; limitations ↗</a><a href="../four-stages/">Optimization study</a></p>
+    <h3>CI-DDP reference</h3>
+    <p>Gijeong Kim, Dongyun Kang, Joon-Ha Kim and Hae-Won Park. <a href="https://github.com/kdyun0118/kdyun0118.github.io/blob/ff115d482071b09d39512434fa5f18c82e372f24/_data/publications.yml#L215-L229">Contact-Implicit Differential Dynamic Programming for Model Predictive Control with Relaxed Complementarity Constraints</a>. IEEE/RSJ IROS 2022, pp. 11978–11985.</p>
+    <p>Here “CI-DDP” denotes our <a href="https://github.com/overjs94/scale-aware-contact-transfer/blob/feat/conic-contact-validation/src/contact_transfer/implicit_ddp.py">experimental interval solver</a>. It uses primal-dual Newton steps and a Riccati recursion on the shared multiple-shooting equations. This offline evaluation does not reproduce the authors’ MPC algorithm.</p>
+  </section>
+  <footer>URDF visual meshes converted for WebGL · <a href="mesh/manifest.json">Sources</a> · <a href="../../models/mobile_panda/LICENSE.upstream">Panda</a> · <a href="../../models/robotiq_2f85/LICENSE.upstream">Robotiq</a> · <a href="../../models/sequence_rb5_point/LICENSE.rb5">RB5</a> · <a href="../../models/rby1_mobile/LICENSE.rby1">RBY1</a> · <a href="../../models/rby1_mobile/NOTICE.rby1">Notice</a></footer>
+</main>
+</body>
+</html>

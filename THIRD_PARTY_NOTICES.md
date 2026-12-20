@@ -26,5 +26,15 @@ not change the Apache-2.0 grant on original framework code.
 - SNOPT is optional and external. Its CasADi interface does not supply a solver license.
 - CasADi, Pinocchio, MuJoCo, Clarabel, SCS, NumPy, and SciPy retain their upstream terms.
 
+The sequence player distributes converted URDF visual surfaces in
+`web/src/evaluation/sequences/mesh`. The [asset manifest](web/src/evaluation/sequences/mesh/manifest.json)
+lists original URLs, pinned revisions, source hashes and notices. The
+conversion expands triangle vertices, packs normals and compresses the
+arrays for WebGL. Retain the following files with the published player.
+
+- [Panda](web/models/mobile_panda/LICENSE.upstream) and [Robotiq](web/models/robotiq_2f85/LICENSE.upstream)
+- [RB5-850E](web/models/sequence_rb5_point/LICENSE.rb5) and [tool modifications](web/models/sequence_rb5_point/LICENSE.authored)
+- [RBY1](web/models/rby1_mobile/LICENSE.rby1) and [NOTICE](web/models/rby1_mobile/NOTICE.rby1)
+
 Visual appearance, published model limits and simulated contact capability are
 model inputs; they do not constitute manufacturer hardware capability certification.

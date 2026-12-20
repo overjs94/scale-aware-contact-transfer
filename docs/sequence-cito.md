@@ -20,11 +20,11 @@ Each pair is **IPOPT / CI-DDP**. CPU times in the main table are from the separa
 
 | Task | First pass CPU s | Serial solver-only CPU s | Serial interval wall s | Maximum change in saved arrays |
 |---|---:|---:|---:|---:|
-| Panel | 281.72 / 317.35 | 668.12 / 308.39 | 873.36 / 434.33 | fail / fail |
-| Hinged box | 407.99 / 248.97 | 752.64 / 340.84 | 933.82 / 480.92 | fail / fail |
-| Table assembly | 314.95 / 413.70 | 455.43 / 489.97 | 559.74 / 586.63 | fail / fail |
-| RBY1 + RB5-850E | 30.81 / 87.43 | 20.03 / 54.72 | 24.12 / 59.24 | fail / fail |
-| RBY1 + Panda | 23.96 / 65.66 | 16.68 / 51.09 | 21.00 / 56.95 | fail / fail |
+| Panel | 281.72 / 317.35 | 668.12 / 308.39 | 873.36 / 434.33 | 0 / 0 |
+| Hinged box | 407.99 / 248.97 | 752.64 / 340.84 | 933.82 / 480.92 | 0 / 0 |
+| Table assembly | 314.95 / 413.70 | 455.43 / 489.97 | 559.74 / 586.63 | 0 / 0 |
+| RBY1 + RB5-850E | 30.81 / 87.43 | 20.03 / 54.72 | 24.12 / 59.24 | 0 / 0 |
+| RBY1 + Panda | 23.96 / 65.66 | 16.68 / 51.09 | 21.00 / 56.95 | 0 / 0 |
 
 The first passes ran under differing CPU contention. The repeat used a pinned CPU, one numerical thread, a 600 CPU second solver limit and 1,000 iterations. For the Panda tasks solver order alternated by interval. For the lifts the first method alternated by support arm. Other workers were active on the same virtual machine. The first-pass panel ranking reverses on the serial pass. The results support numerical and physical comparisons. The timing sample is too small and variable to choose a universal default. Repeat with randomized order on an idle target host before claiming a speedup. The extra timing runs do not increase the physical trial count.
 
@@ -132,7 +132,12 @@ The reference stops commanding a departing support at release. This variant chan
 
 ### Rendering
 
-The [web viewer](../web/src/urdf-view.js) supports visual meshes and [studio lighting](../web/src/studio.js). [Cycles export](../tools/prepare_replay_render.py) has pinned Panda and Robotiq visual assets. Existing stills and published recordings have their own plan identities. This evaluation produces new measured trajectories and physics logs. It does not regenerate the public viewer, produce new Cycles frames or establish photorealistic coverage of RB5 and RBY1. Collision shapes used by the physics engine and the visual assets used for rendering are separate.
+The [sequence viewer](https://overjs94.github.io/Contact_contraction/evaluation/sequences/)
+includes URDF visual meshes for all five tasks. Each of the 18 combinations
+replays a measured MuJoCo trace. Five separate Cycles stills identify the
+particular CI-DDP run and sample used for each image. See the
+[export and controller guide](sequence-viewer.md) and
+[CI-DDP reference](direct-cito.md#ci-ddp-terminology-and-reference).
 
 ## Reproduction
 

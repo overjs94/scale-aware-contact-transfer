@@ -67,6 +67,14 @@ RBY1 + RB5-850E, RBY1 + Panda의 인양·하중 인계 기록을 담았습니다
 `--interval-backend ci-ddp` 또는 `--interval-backend ipopt`로 로봇 모델과 별개로
 전이 솔버를 지정합니다. 접촉 유지와 실제 접촉력 한계 검사는 따로 확인할 수 있습니다.
 
+[솔버·제어기별 3D 재생](https://overjs94.github.io/Contact_contraction/evaluation/sequences/)에서
+5개 과제의 MuJoCo 실행 18건과 Cycles 대표 장면을 확인할 수 있습니다.
+[로컬 실행과 렌더링](docs/sequence-viewer.md) 예시는 다음과 같습니다.
+
+```bash
+python tools/run_sequence.py --task mix --backend ci-ddp --mode material --output outputs/mix-ci-ddp-material
+```
+
 가구 조립의 첫 전체 G/P/G 계획·MuJoCo 실행이 통과했습니다. [측정 기록](web/data/full_assembly.json)과 [검증 범위](docs/full-scenario-implementation.md)를 확인할 수 있습니다. 패널·박스 전체 과제와 ablation 완료 여부는 이 ledger에 따로 기록합니다.
 
 세 목표 과제의 공통 전체 계획 runner는 `tools/run_full_scenarios.py`입니다.

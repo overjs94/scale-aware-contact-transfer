@@ -1,0 +1,49 @@
+"""Solve all intervals of a viewer task and assess its native MuJoCo execution."""
+import argparse
+import json
+from pathlib import Path
+
+from benchmark_sequence import DEFAULT_ROOT, solve_sequence
+from contact_transfer.transfer_lift import setup, optimize_lift
+from replay_sequence import replay
+from replay_lift import run as replay_lift
+
+SUPPORT = {"mix": "rb5", "rby": "panda"}
+
+
+def parse_args(argv=None):
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--task", required=True, choices=("panel", "box", "assembly", *SUPPORT))
+    cli.add_argument("--backend", required=True, choices=("ci-ddp", "ipopt"))
+    cli.add_argument("--mode", default="execution", choices=("execution", "admittance", "material"),
+                     help="execution uses the original controller. Lift-only variants add "
+                          "admittance or admittance with matched point friction (material).")
+    cli.add_argument("--output", required=True, type=Path, help="New output directory")
+    args = cli.parse_args(argv)
+    if args.task not in SUPPORT and args.mode != "execution":
+        cli.error("admittance and material apply only to the two handovers (mix, rby)")
+    return args
+
+
+def run(args):
+    folder = args.output
+    if args.task in SUPPORT:
+        config = json.loads(Path("configs/transfer-lift.json").read_text())
+        folder.mkdir(parents=True, exist_ok=False)
+        problem = setup(folder, SUPPORT[args.task], config)
+        plan = optimize_lift(problem, args.backend, folder)
+        if plan["planned"]:
+            return replay_lift(folder, folder / "replay", config,
+                               control="feedforward" if args.mode == "execution" else "admittance",
+                               match_point_mu=args.mode == "material")
+    else:
+        settings = argparse.Namespace(task=args.task, backend=args.backend, output=folder,
+                                      indices=None, policy="auto", budget=600., root=DEFAULT_ROOT)
+        if solve_sequence(settings)["planned"]:
+            return replay(DEFAULT_ROOT, folder, folder / "replay")
+    print("Planning failed. See", folder / "planning.json")
+    return False
+
+
+if __name__ == "__main__":
+    raise SystemExit(0 if run(parse_args()) else 1)

@@ -50,6 +50,10 @@ def measured_fk(robot, spec, data, index):
     values = dict(zip(names, sample[root:]))
     q = np.r_[sample[:root], [values[n] for n in robot.joint_names]]
     fk = {link: robot.fk(q, link) for link in robot.tree.links}
+    if data.get("native_sequence"):
+        # Compact clips contain the measured coordinates only. Do not report
+        # independent link-origin errors against a second copy of our own FK.
+        return fk, None
     positions = dict(zip(data["link_names"], data["positions"][index], strict=True))
     errors = []
     for link, T in fk.items():
@@ -63,11 +67,16 @@ def measured_fk(robot, spec, data, index):
 
 def visual_catalog(cache):
     entries = asset_manifest()["components"]
-    return {
+    catalog = {
         record["url"]: (cache / component / name, record["sha256"])
         for component in ("visual-panda", "robotiq_2f85")
         for name, record in entries[component]["files"].items()
     }
+    extra = Path(__file__).resolve().parents[1] / "configs/sequence-visual-assets.json"
+    if extra.exists():
+        for url, spec in json.loads(extra.read_text()).items():
+            catalog[url] = cache / spec["component"] / spec["file"], spec["sha256"]
+    return catalog
 
 
 def read_mesh(path):
@@ -95,12 +104,12 @@ def read_mesh(path):
         raise ValueError(f"Unsupported mesh type {path.suffix}")
 
 
-def pack(recording, output, *, times=None, cache=Path(".cache")):
-    root = recording.parent.parent
+def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None):
+    root = web_root or recording.parent.parent
     data = json.loads(recording.read_text())
     t = np.asarray(data["times"])
     if (
-        not data.get("full_task_recording")
+        not (data.get("full_task_recording") or data.get("native_sequence"))
         or len(t) != len(data["q"])
         or not np.isfinite(t).all()
         or np.any(np.diff(t) <= 0)
@@ -152,7 +161,7 @@ def pack(recording, output, *, times=None, cache=Path(".cache")):
         for index in indices:
             fk, error = measured_fk(robot, spec, data, index)
             frames.append(fk)
-            worst = max(worst, error)
+            worst = max(worst, error) if error is not None else None
         for link in ET.parse(urdf).findall("link"):
             name = link.get("name")
             for v in link.findall("visual"):
@@ -209,6 +218,9 @@ def pack(recording, output, *, times=None, cache=Path(".cache")):
         sources=sources,
         max_link_origin_error_m=worst,
     )
+    if data.get("native_sequence"):
+        info.update(execution_sha256=data["provenance"]["execution_sha256"],
+                    native_indices=[data["native_indices"][i] for i in indices])
     scene = dict(info=info, meshes=meshes, visuals=visuals)
     output.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(output, scene=json.dumps(scene, allow_nan=False), **arrays)
@@ -223,8 +235,10 @@ if __name__ == "__main__":
         "--times", type=float, nargs="+", help="Seconds, nearest measured sample. Default: keyframes"
     )
     cli.add_argument("--cache", type=Path, default=Path(".cache"))
+    cli.add_argument("--web-root", type=Path, help="URDF manifest root for sequence clips")
     cli.add_argument("--fetch", action="store_true", help="Fetch pinned visual assets if absent")
     args = cli.parse_args()
     if args.fetch:
         fetch_native_assets(args.cache, components=["visual-panda", "robotiq_2f85"])
-    print(json.dumps(pack(args.recording, args.output, times=args.times, cache=args.cache), indent=2))
+    print(json.dumps(pack(args.recording, args.output, times=args.times, cache=args.cache,
+                          web_root=args.web_root), indent=2))
