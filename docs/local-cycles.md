@@ -1,5 +1,10 @@
 # Local and headless rendering of measured contact transfer
 
+For a handover with the shared 65 mm tools, pass `--shared-tool` to
+`tools/run_sequence.py`. Keep the two prepared URDFs, native scene and execution
+trace together. The [handover protocol](validation/transition-65/protocol.md)
+includes an example. The left hand replacement changes the measured joint count.
+
 Use Blender Cycles after recording an execution. The renderer does not run in the control callback, modify a plan or advance physics. Use the same commands on a workstation or on a headless compute node. These examples assume a checkout of this branch, the repository root as the working directory and a new output path for each job.
 
 ## Installation

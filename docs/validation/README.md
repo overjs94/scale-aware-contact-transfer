@@ -1,5 +1,7 @@
 # Validation records
 
+[65 mm transition solvers, G/P/P recovery, disturbance tests and mobile handovers](transition-65/README.md) · [Reproduction protocol](transition-65/protocol.md)
+
 [Current three-Panda runs with the 65 mm tool](short-tip/README.md) · The five-setup comparison below retains its original geometry.
 
 [Coauthor guide](../README.md) · [PDF reports](../reports/README.md) · [Reproduction commands](../sequence-cito.md#reproduction)

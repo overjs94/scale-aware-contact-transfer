@@ -1,0 +1,191 @@
+{
+  "index": 2,
+  "types": [
+    "G",
+    "P",
+    "P"
+  ],
+  "assignment": [
+    0,
+    1,
+    2
+  ],
+  "task": "panel",
+  "previous_sha256": "d6475bdffb1975c537980af689d9cc40870940997bc3e64f086d03ac0b33044b",
+  "trials": [
+    {
+      "profile": "base",
+      "passed": false,
+      "error": "NLP rejected [ipopt]: Error_In_Step_Computation",
+      "cpu_s": 19.969602686
+    },
+    {
+      "profile": "expand",
+      "passed": false,
+      "error": "NLP rejected [ipopt]: Error_In_Step_Computation",
+      "cpu_s": 9.051613407999998
+    },
+    {
+      "profile": "spral",
+      "passed": false,
+      "error": "NLP rejected [ipopt]: Error_In_Step_Computation",
+      "cpu_s": 95.417354821
+    },
+    {
+      "profile": "expand-spral",
+      "passed": true,
+      "rho": 8.081943023584719,
+      "objective": -8.080653488309682,
+      "primal": 4.020321853204223e-10,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "equilibrium": 1.787103798278622e-10,
+          "capability": 0.0,
+          "torque": 0.0,
+          "closure": 3.885780586188048e-16,
+          "rotation_closure": 7.886675995311489e-16,
+          "rho_margin": 0.0
+        },
+        "frozen_conic": {
+          "rho": 8.081945384547383,
+          "certificate": true,
+          "residual": 5.48605161299065e-09,
+          "status": "Solved",
+          "maximum_margin_status": "Solved",
+          "fixed_rho_feasibility": false,
+          "solver_attempts": [
+            {
+              "status": "Solved",
+              "witness_regularization": 0.0,
+              "backend": "clarabel",
+              "solver_tolerance": 1e-09,
+              "iterations": 18,
+              "wall_time_s": 0.6145247209933586
+            }
+          ]
+        },
+        "independent": "native Pinocchio, NumPy and frozen Clarabel"
+      },
+      "violations": [],
+      "provenance": {
+        "method": "coupled_target_NLP",
+        "static_torques_eliminated": true,
+        "robustness_enabled": true,
+        "optimization_vertex_count": 64,
+        "posture_reference_rule": "sequential_ik_branch",
+        "same_rho_force_polish": {
+          "witness_applied": true,
+          "status": "Solved",
+          "rho": 8.081943023584719,
+          "primal_residual": 9.06657859900406e-09
+        }
+      },
+      "cpu_s": 78.67861282499999
+    },
+    {
+      "profile": "bounds",
+      "passed": true,
+      "rho": 8.081945382318786,
+      "objective": -8.080691243208559,
+      "primal": 1.0658141036401503e-14,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "equilibrium": 3.566924533515703e-12,
+          "capability": 3.028520456638262e-08,
+          "torque": 0.0,
+          "closure": 2.360023489047311e-16,
+          "rotation_closure": 5.550229488850841e-16,
+          "rho_margin": 0.0
+        },
+        "frozen_conic": {
+          "rho": 8.081945384433812,
+          "certificate": true,
+          "residual": 3.771836531996087e-08,
+          "status": "Solved",
+          "maximum_margin_status": "Solved",
+          "fixed_rho_feasibility": false,
+          "solver_attempts": [
+            {
+              "status": "Solved",
+              "witness_regularization": 0.0,
+              "backend": "clarabel",
+              "solver_tolerance": 1e-09,
+              "iterations": 19,
+              "wall_time_s": 1.0478077580046374
+            }
+          ]
+        },
+        "independent": "native Pinocchio, NumPy and frozen Clarabel"
+      },
+      "violations": [],
+      "provenance": {
+        "method": "coupled_target_NLP",
+        "static_torques_eliminated": true,
+        "robustness_enabled": true,
+        "optimization_vertex_count": 64,
+        "posture_reference_rule": "sequential_ik_branch",
+        "same_rho_force_polish": {
+          "witness_applied": true,
+          "status": "AlmostSolved",
+          "rho": 8.081945382318786,
+          "primal_residual": 4.2040571912593805e-08
+        }
+      },
+      "cpu_s": 103.62566516200002
+    },
+    {
+      "profile": "expand-bounds",
+      "passed": true,
+      "rho": 8.081945382381212,
+      "objective": -8.080691243271813,
+      "primal": 1.4210854715202004e-14,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "equilibrium": 2.5366375666635577e-12,
+          "capability": 9.672356071632748e-08,
+          "torque": 0.0,
+          "closure": 3.3306690738754696e-16,
+          "rotation_closure": 5.97872317138722e-16,
+          "rho_margin": 0.0
+        },
+        "frozen_conic": {
+          "rho": 8.081945384253178,
+          "certificate": true,
+          "residual": 5.7618620985522284e-09,
+          "status": "Solved",
+          "maximum_margin_status": "Solved",
+          "fixed_rho_feasibility": false,
+          "solver_attempts": [
+            {
+              "status": "Solved",
+              "witness_regularization": 0.0,
+              "backend": "clarabel",
+              "solver_tolerance": 1e-09,
+              "iterations": 19,
+              "wall_time_s": 0.6957195569993928
+            }
+          ]
+        },
+        "independent": "native Pinocchio, NumPy and frozen Clarabel"
+      },
+      "violations": [],
+      "provenance": {
+        "method": "coupled_target_NLP",
+        "static_torques_eliminated": true,
+        "robustness_enabled": true,
+        "optimization_vertex_count": 64,
+        "posture_reference_rule": "sequential_ik_branch",
+        "same_rho_force_polish": {
+          "witness_applied": true,
+          "status": "AlmostSolved",
+          "rho": 8.081945382381212,
+          "primal_residual": 9.672356071632748e-08
+        }
+      },
+      "cpu_s": 47.23478845300002
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "common": {
+    "task": "assembly",
+    "seed": "smooth",
+    "policy": "transcribe",
+    "budget": 300.0,
+    "input_report_sha256": "a4b7d54d2c1b9c581255d9ef83d13deecf4a7b311bfca7c54b045e632ad08962",
+    "keyframes": 10,
+    "index": 5,
+    "steps": 16,
+    "nx": 2502,
+    "ng": 4002,
+    "initial_sha256": "cd7151de03060044f3c13f4abf6441e5d6fcd3bdc6783aed92a12cb1a965b483",
+    "endpoints_sha256": "3019581a40dd40ad12183f046d6f714b2b2a2ef3a40e9433595c6095aeb0a6ec"
+  },
+  "successful_formulation": {
+    "method": "motion_cost",
+    "candidates": [
+      "top_gripper",
+      "point_support",
+      "leg_gripper",
+      "shoulder_0",
+      "shoulder_1",
+      "shoulder_2"
+    ],
+    "structure": {
+      "formulation": "restricted_cito",
+      "unresolved_cells": {
+        "shoulder_0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shoulder_1": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shoulder_2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    }
+  },
+  "trials": [
+    {
+      "start": "hold",
+      "end": "hold",
+      "passed": true,
+      "solver_wall_s": 275.0571654289961,
+      "solver_cpu_s": 59.894208976,
+      "total_cpu_s": 67.54028098,
+      "total_wall_s": 317.6058973449981,
+      "objective": 0.4860401795227137,
+      "duration_s": 4.500000014854432,
+      "primal": 1.0561902848695319e-10,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 1.1842749003676545e-12,
+          "integration": 9.992007221626409e-16,
+          "complementarity": 6.042954672902978e-09,
+          "dissipation": 3.285585447852047e-10,
+          "capability": 0.0,
+          "closure": 5.440092820663267e-14,
+          "rotation_closure": 2.715272973667952e-13,
+          "grasp_velocity": 5.094264853705566e-13,
+          "point_alignment": 5.788828655999829e-15,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 1.1367236876224589e-20,
+          "quaternion_norm": 8.881784197001252e-16,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_coordinate_midpoint",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 9.634079821685404e-06,
+          "minimum_native_singular_value": 0.10012413773866703
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+      },
+      "interval_sha256": "145eec78208017f733d782a7b890da775d239900e901c415c42e6a3ef222a681",
+      "iterations": [
+        63
+      ],
+      "trial": "a1-ci-ddp",
+      "backend": "ci-ddp",
+      "execution_passed": null
+    },
+    {
+      "start": "hold",
+      "end": "hold",
+      "passed": true,
+      "solver_wall_s": 329.6266789349902,
+      "solver_cpu_s": 136.11639875499998,
+      "total_cpu_s": 142.952944679,
+      "total_wall_s": 343.36588858498726,
+      "objective": 0.48599495524759956,
+      "duration_s": 4.500000325127631,
+      "primal": 4.226755418450012e-08,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 4.226755418450012e-08,
+          "integration": 2.220446049250313e-16,
+          "complementarity": 7.786064603394541e-09,
+          "dissipation": 4.964809909858409e-10,
+          "capability": 0.0,
+          "closure": 3.1086244689504383e-15,
+          "rotation_closure": 9.967986460547055e-15,
+          "grasp_velocity": 1.734723475976807e-17,
+          "point_alignment": 3.8616488581589394e-16,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 4.097547879808178e-27,
+          "quaternion_norm": 2.220446049250313e-16,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_coordinate_midpoint",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 9.642879480686872e-06,
+          "minimum_native_singular_value": 0.10012748950155785
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+      },
+      "interval_sha256": "57a808b5713f7eb79da2f3134503355062d894b1c897f960b692a9881ca69fd5",
+      "iterations": [
+        195
+      ],
+      "trial": "a1-ipopt",
+      "backend": "ipopt",
+      "execution_passed": null
+    },
+    {
+      "start": "hold",
+      "end": "hold",
+      "passed": true,
+      "solver_wall_s": 352.1269008569943,
+      "solver_cpu_s": 51.638416108,
+      "total_cpu_s": 60.112850088,
+      "total_wall_s": 404.9739109689981,
+      "objective": 0.48603997307107166,
+      "duration_s": 4.500000014854088,
+      "primal": 3.9843822685625696e-13,
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 4.026154409864091e-13,
+          "integration": 1.3322676295501878e-15,
+          "complementarity": 6.063647108051047e-09,
+          "dissipation": 3.246217249570927e-10,
+          "capability": 0.0,
+          "closure": 2.1538326677728037e-14,
+          "rotation_closure": 8.693119510225379e-14,
+          "grasp_velocity": 1.234793517435051e-13,
+          "point_alignment": 3.1551764008374378e-15,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 3.462228164726724e-17,
+          "quaternion_norm": 1.3322676295501878e-15,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_coordinate_midpoint",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 9.631795891751338e-06,
+          "minimum_native_singular_value": 0.1001249621230892
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms"
+      },
+      "interval_sha256": "e9d12be8da3e233dbdf004f3a9175131bdcc8a51b1ce3458be373813dfc3a597",
+      "iterations": [
+        51
+      ],
+      "trial": "a1-pdip-qdldl",
+      "backend": "pdip-qdldl",
+      "execution_passed": true,
+      "scope": {
+        "fresh_indices": [
+          5
+        ],
+        "archived_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "input_report_sha256": "a4b7d54d2c1b9c581255d9ef83d13deecf4a7b311bfca7c54b045e632ad08962",
+        "full_reoptimization": false
+      },
+      "task_metrics": {
+        "insertion_depth_m": 0.02500146336526478,
+        "lateral_error_m": 0.0003202432349389219,
+        "two_independent_free_bodies": true,
+        "leg_release_planned": true,
+        "leg_released": true,
+        "leg_support_from_tabletop_N": [
+          1.3695103909160847e-05,
+          8.622922073988742e-06,
+          3.9239516295708095
+        ],
+        "leg_weight_N": 3.9240000000000004
+      },
+      "plan_id": "9e131eca5fb556cab267aeea0582c58a2ae504ff5b7fb259b6ec163bba1609e7"
+    }
+  ]
+}

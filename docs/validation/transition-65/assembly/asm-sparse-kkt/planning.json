@@ -1,0 +1,28 @@
+{
+  "task": "assembly",
+  "backend": "sparse-kkt",
+  "policy": "transcribe",
+  "input_report_sha256": "a4b7d54d2c1b9c581255d9ef83d13deecf4a7b311bfca7c54b045e632ad08962",
+  "seed": "smooth",
+  "keyframes": 10,
+  "budget": 300.0,
+  "intervals": [
+    {
+      "index": 5,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "3019581a40dd40ad12183f046d6f714b2b2a2ef3a40e9433595c6095aeb0a6ec",
+      "passed": false,
+      "nx": 2502,
+      "ng": 4002,
+      "initial_sha256": "cd7151de03060044f3c13f4abf6441e5d6fcd3bdc6783aed92a12cb1a965b483",
+      "total_cpu_s": 373.302821864,
+      "total_wall_s": 777.7994735009997,
+      "error": "RuntimeError: DDP CPU budget exhausted"
+    }
+  ],
+  "planned": false,
+  "total_cpu_s": 373.302821864,
+  "total_wall_s": 777.7994735009997
+}

@@ -1,0 +1,295 @@
+{
+  "protocol": {
+    "version": 2,
+    "source_to_target_scale": 4.0,
+    "source_mass_kg": 0.03125,
+    "target_mass_kg": 2.0,
+    "source_position_radius_m": 0.0325,
+    "geometry_weight": 1000.0,
+    "target_initial_sites_m": [
+      [
+        -0.17,
+        -0.035,
+        -0.02
+      ],
+      [
+        0.0,
+        0.035,
+        -0.02
+      ],
+      [
+        0.17,
+        -0.035,
+        -0.02
+      ]
+    ],
+    "source_patch_half_size_m": 0.0325,
+    "mu": 0.8,
+    "target_normal_limit_N": 40.0,
+    "force_application_point_body_m": [
+      0.0,
+      0.18,
+      0.02
+    ],
+    "target_force_box_scales_N": [
+      2.56,
+      2.56,
+      8.0
+    ],
+    "force_direction_world": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "force_levels_N": [
+      0.0,
+      -4.0,
+      4.0,
+      -8.0,
+      8.0,
+      -12.0,
+      12.0
+    ],
+    "force_sign_convention": "positive downward, negative upward; both tested before selecting a demonstration",
+    "pulse_start_s": 4.0,
+    "pulse_duration_s": 1.0,
+    "hold_duration_s": 5.0,
+    "physics_dt_s": 0.001,
+    "target_contact_geometry_adjustment": false,
+    "target_posture_and_forces_reoptimized": true,
+    "arm_control": "impedance_feedforward",
+    "object_actuators": 0,
+    "object_welds": 0,
+    "pass_position_error_m": 0.008,
+    "pass_rotation_error_rad": 0.06,
+    "pass_contact_fraction": 0.99,
+    "source_normals_fixed": true,
+    "source_and_target_task_basis_fixed_before_trials": true,
+    "statistical_success_rate_claimed": false
+  },
+  "source": {
+    "robustness_enabled": true,
+    "optimization_vertex_count": 8,
+    "independent_common_polytope_vertex_count": 8,
+    "source_rho_before": 0.37681079893371355,
+    "source_rho_after": 0.5978473847640582,
+    "source_independent_residual": 5.420559393922711e-11,
+    "source_positions_before_m": [
+      [
+        -0.0425,
+        -0.00875,
+        -0.005
+      ],
+      [
+        0.0,
+        0.00875,
+        -0.005
+      ],
+      [
+        0.0425,
+        -0.00875,
+        -0.005
+      ]
+    ],
+    "source_positions_after_m": [
+      [
+        -0.042525190247699116,
+        -0.01553727296444731,
+        -0.005
+      ],
+      [
+        4.570112832918867e-16,
+        0.010858444880283272,
+        -0.005
+      ],
+      [
+        0.04252519024770558,
+        -0.01553727296444734,
+        -0.005
+      ]
+    ],
+    "source_objective": -0.5012664271115026,
+    "source_primal_residual": 5.551115123125783e-17,
+    "source_E": [
+      [
+        0.0,
+        -0.005,
+        0.045
+      ],
+      [
+        0.005,
+        0.0,
+        -0.0
+      ],
+      [
+        -0.045,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "source_D": [
+      [
+        0.04,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.04,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.125
+      ]
+    ],
+    "source_forces_transferred": false,
+    "network_inference_executed": false,
+    "synthetic_input": true,
+    "source_com_object_m": [
+      0.0,
+      0.0,
+      0.050125
+    ],
+    "target_com_object_m": [
+      0.0,
+      0.0,
+      0.2005
+    ],
+    "target_urdf_sha256": "be9bc5e788fc8c54b7d599f9e3331f4042751629dfa14dead4bc2f0d8f5581ca",
+    "point_tool_sha256": "e2079713b22185e26a79ee7a1ab4a86527d8fe106dd2a74fa5968750e12f59ce",
+    "target_rho": 0.5978473846295568,
+    "target_positions_m": [
+      [
+        -0.17010076099079646,
+        -0.06214909185778924,
+        -0.02
+      ],
+      [
+        1.8280451331675466e-15,
+        0.04343377952113309,
+        -0.02
+      ],
+      [
+        0.17010076099082233,
+        -0.06214909185778936,
+        -0.02
+      ]
+    ],
+    "target_E": [
+      [
+        0.0,
+        -0.02,
+        0.18
+      ],
+      [
+        0.02,
+        0.0,
+        0.0
+      ],
+      [
+        -0.18,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "target_D": [
+      [
+        2.56,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        2.56,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        8.0
+      ]
+    ],
+    "independent_target": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 7.817746450200502e-11,
+        "capability": 9.821218283079247e-10,
+        "torque": 0.0,
+        "closure": 2.0539125955565396e-15,
+        "rotation_closure": 0.0,
+        "rho_margin": 0.0
+      },
+      "frozen_conic": {
+        "rho": 0.5978473846597866,
+        "certificate": true,
+        "residual": 1.713194974772847e-08,
+        "status": "AlmostSolved",
+        "maximum_margin_status": "AlmostSolved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "AlmostSolved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 17,
+            "wall_time_s": 0.009557465004036203
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "reference_geometry": {
+      "passed": true,
+      "samples": 657,
+      "continuous_certificate": false,
+      "reference_interpolation": "object_SE3_and_conditioned_joint_Hermite_with_dense_IK",
+      "reference_id": "56f07c1aa85718fc7e001acd459be63adaf71596fe41b9112cb9f77fee6e57aa",
+      "reference_mesh": {
+        "minimum_spacing_s": 0.01953125,
+        "maximum_joint_acceleration_rad_s2": 2.858411919857821e-12,
+        "optimized_node_velocities_preserved": true
+      },
+      "released_gripper_reference": "native URDF open configuration after stationary opening dwell",
+      "projection_limit_rad": 0.02,
+      "projection_max_rad": 0.0,
+      "compliant_pad_allowance_m": 0.001,
+      "unintended_clearance_m": 0.001,
+      "violations": []
+    }
+  },
+  "full_paper_pipeline_executed": false,
+  "stationary_diagnostic": true
+}
