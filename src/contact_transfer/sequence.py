@@ -8,6 +8,18 @@ import math
 SEARCH_METHODS = ("exhaustive", "bounded", "best_bound")
 
 
+def rejection_details(error):
+    """Keep local solver failures distinct from physical feasibility claims."""
+    from .optimization import NLPRejectedError
+    exc = error
+    while exc is not None:
+        if isinstance(exc, NLPRejectedError):
+            return dict(reason=str(error), classification='solver_rejected',
+                        backend=exc.backend, status=exc.status, feasibility='undetermined')
+        exc = exc.__cause__
+    return dict(reason=str(error), classification='candidate_rejected')
+
+
 @dataclass
 class SequenceCandidate:
     types: tuple
@@ -110,7 +122,7 @@ def choose_sequence(
                         assignments=assignments,
                         interval=k,
                         stage="transition",
-                        reason=str(error),
+                        **rejection_details(error),
                     )
                 )
                 return
@@ -153,7 +165,7 @@ def choose_sequence(
                     assignments=assignments,
                     keyframe=k,
                     stage="keyframe",
-                    reason=str(error),
+                    **rejection_details(error),
                 )
             )
             continue
@@ -173,7 +185,7 @@ def choose_sequence(
     for item in sorted(queued, key=lambda row: (row[0], row[1])):
         evaluate(item)
     if best is None:
-        raise RuntimeError(f"no feasible sequence among {len(failures)} attempted candidates")
+        raise RuntimeError(f"no accepted sequence among {len(failures)} attempted candidates")
     return SequenceSearchResult(best, candidates, failures, pruned)
 
 

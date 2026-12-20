@@ -144,7 +144,10 @@ def setup(directory, support, config):
     if not all(np.isfinite(config[k]) and config[k]>0 for k in
                ('velocity_weight','chart_reconstruction_limit_rad','retreat_m')):
         raise ValueError('Positive finite lift settings required')
-    case=MobileCase.load()
+    shared=config.get('shared_tool',False)
+    if not isinstance(shared,bool):
+        raise ValueError('shared_tool must be boolean')
+    case=MobileCase.load(shared_tool_directory=directory if shared else None)
     d=case.data
     source=refine_source_and_transfer(case.path.parent/d['source_file'],enabled=d['source_refinement'])
     indices=[source['source_group_ids'].index(k) for k in GROUPS]
@@ -179,6 +182,10 @@ def setup(directory, support, config):
         d['tool_rotations'][2]=Rotation.from_euler('z',cfg['tool_yaw']).as_quat().tolist()
     elif support!='panda':
         raise ValueError('Unknown support arm')
+    if shared and support=='rb5':
+        from .spherical_tool import mount
+        case.panda, d['external_support_tool']=mount(
+            case.panda,directory/'external-support.urdf',ee_frame='tcp')
     arms.append(case.panda)
     robot_indices=[[case.rby.joint_names.index(n) for n in r.joint_names] for r in arms[:2]]
     sys=MechanicalSystem([r.symbolic() for r in arms],case.panel.symbolic())
@@ -279,6 +286,8 @@ def optimize_lift(p,backend,folder,budget=600.):
     times=[x['time'] for x in p.case.data['keyframes'][:4]]
     report=dict(backend=backend,intervals=[],planned=False,source=p.source,config=p.config,budget=budget,
                 support=p.case.data.get('fixed_support',{}).get('model','Panda'))
+    if p.config.get('shared_tool'):
+        report['support_tools']=[p.case.data[k] for k in ('mobile_support_tool','external_support_tool')]
     sys=p.system
     for k,(q0,q1,n) in enumerate(zip(keys,keys[1:],p.config['steps'])):
         print('Start',k,flush=True)

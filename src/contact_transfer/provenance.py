@@ -62,7 +62,14 @@ def planning_manifest(problem, settings, steps):
     objects = task.object.bodies.values() if hasattr(task.object, 'bodies') else [task.object]
     package = Path(__file__).parent
     libraries = {}
-    for name in ('numpy', 'scipy', 'casadi', 'pin', 'clarabel', 'scs', 'mujoco', 'crocoddyl', 'mim-solvers'):
+    if getattr(settings, 'interval_backend', None) == 'ci-ddp-aligator':
+        import os
+        from .optimization import SolverUnavailableError
+        path = os.environ.get('CT_ALIGATOR_LIBRARY')
+        if not path or not Path(path).is_file():
+            raise SolverUnavailableError('Set CT_ALIGATOR_LIBRARY to the compiled Aligator bridge')
+        libraries['aligator_bridge_sha256'] = file_digest(path)
+    for name in ('numpy', 'scipy', 'casadi', 'pin', 'clarabel', 'scs', 'mujoco', 'crocoddyl', 'mim-solvers','qdldl'):
         try:
             libraries[name] = version(name)
         except PackageNotFoundError:

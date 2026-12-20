@@ -103,6 +103,9 @@ def run(folder,out,config,control='feedforward',match_point_mu=False):
     support={'Panda':'panda',config['rb5']['model']:'rb5'}[report['support']]
     p=setup(out,support,config)
     case=p.case
+    if config.get('shared_tool') and report.get('support_tools') != [
+            case.data[k] for k in ('mobile_support_tool','external_support_tool')]:
+        raise ValueError('Changed mobile or external support URDF')
     plan=assemble(p,folder,report)
     if match_point_mu:
         case.data['native_point_mu']=case.data['optimization']['point_mu']
@@ -124,6 +127,8 @@ def run(folder,out,config,control='feedforward',match_point_mu=False):
         plan_id=hashlib.sha256(plan.q.tobytes()+plan.v.tobytes()+plan.reactions.tobytes()).hexdigest(),
         initial_q=controller.reference(0)[0],progress=lambda t,d:print(t,d,flush=True))
     trace.metadata.update(mobile_base_pose_prescribed=False,object_pose_prescribed=False,lift_control=control)
+    if config.get('shared_tool'):
+        trace.metadata['support_tools']=report['support_tools']
     trace.save(out/'execution.npz')
     result=assess(p,trace)
     checks=measured_envelopes(case.data,p.source,trace)
@@ -141,8 +146,12 @@ if __name__=='__main__':
     cli.add_argument('--output',type=Path,required=True)
     cli.add_argument('--config',type=Path,default=Path('configs/transfer-lift.json'))
     cli.add_argument('--control',choices=('feedforward','admittance'),default='feedforward')
+    cli.add_argument('--shared-tool',action='store_true')
     cli.add_argument('--match-point-mu',action='store_true',
                      help='Material sensitivity only, use planner friction at both point contacts')
     args=cli.parse_args()
-    ok=run(args.input,args.output,json.loads(args.config.read_text()),args.control,args.match_point_mu)
+    config=json.loads(args.config.read_text())
+    if args.shared_tool:
+        config['shared_tool']=True
+    ok=run(args.input,args.output,config,args.control,args.match_point_mu)
     raise SystemExit(0 if ok else 1)

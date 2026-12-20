@@ -40,19 +40,31 @@ class MobileCase:
     arm_indices: np.ndarray
 
     @classmethod
-    def load(cls,path=None):
+    def load(cls,path=None,*,shared_tool_directory=None):
         path=Path(path or str(files('contact_transfer').joinpath('scenarios/mobile_panel/case.json'))).resolve();d=json.loads(path.read_text())
         if d['id']!='mobile_panel' or d['units']!='SI' or not 30<=d['duration']<=60:raise ValueError('Invalid mobile panel case')
         def asset(n):
             p=(path.parent/n).resolve()
             if not p.is_relative_to(path.parent):raise ValueError('Assets must be local')
             return p
-        r=Robot(asset(d['rby_urdf']));ready=r.neutral()
+        r=Robot(asset(d['rby_urdf']))
+        if shared_tool_directory is not None:
+            from .spherical_tool import mount
+            r, profile=mount(r,Path(shared_tool_directory)/'mobile-support.urdf',
+                             ee_frame='ee_left',replace_hand_mount='contact_left_mount',
+                             link_names={'tool':'contact_left','tip':'tip_left'})
+            d['mobile_support_tool']=profile
+            d['rby_urdf']=r.path.name
+        ready=r.neutral()
         for i,n in enumerate(r.joint_names):
             if n.startswith('torso_'):ready[i]=d['torso'][int(n[-1])]
         locked={n:ready[i] for i,n in enumerate(r.joint_names) if not ('_arm_' in n)}
         ik=Robot(r.path,locked_joints=locked);indices=np.array([r.joint_names.index(n) for n in ik.joint_names])
         T=np.eye(4);T[:3,3]=d['panda_base'];T[:3,:3]=Rotation.from_euler('z',d['panda_yaw']).as_matrix();panda=Robot(asset(d['panda_urdf']),base_pose=T)
+        if shared_tool_directory is not None:
+            panda, d['external_support_tool']=mount(
+                panda,Path(shared_tool_directory)/'external-support.urdf')
+            d['panda_urdf']=panda.path.name
         mobile=ET.parse(r.path).find('mobile')
         if mobile.get('type')!='differential':raise ValueError('RBY1-A requires differential drive')
         times=np.array([k['time'] for k in d['keyframes']]);
@@ -284,17 +296,20 @@ class MobileController:
         return np.r_[cmd,np.clip(tp,-rp.effort,rp.effort)]
 
 
-def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress=None,disturbances=()):
+def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress=None,disturbances=(),shared_tool=False):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     if plan is None:
         if progress:progress('optimization')
-        plan=plan_mobile(MobileCase.load(case_path))
+        plan=plan_mobile(MobileCase.load(case_path,shared_tool_directory=output if shared_tool else None))
+    elif shared_tool and 'mobile_support_tool' not in plan.case.data:
+        raise ValueError('Cannot change the mounted tool on an existing plan')
     case=plan.case
     np.savez_compressed(output/'plan.npz',time=plan.times,q=plan.q,v=plan.v,a=plan.a,reactions=plan.reactions,torque=plan.torque)
     (output/'planning.json').write_text(json.dumps(dict(source=plan.source,workspace=plan.workspace,residual=plan.residual),indent=2)+'\n')
     asset_names={case.data['rby_urdf'],case.data['panda_urdf'],case.data['source_file'],'rby1.urdf','panel.urdf','jig.urdf','panda.srdf','provenance.json','collision_assets.json','franka_panda_provenance.json','LICENSE.authored','LICENSE.panda','LICENSE.rby1','NOTICE.rby1'}
+    prepared={r.path.name:r.path for r in (case.rby,case.panda)}
     for name in asset_names:
-        path=case.path.parent/name
+        path=prepared.get(name,case.path.parent/name)
         if path.is_file() and path.resolve()!=(output/name).resolve():shutil.copyfile(path,output/name)
     (output/'case.json').write_text(json.dumps(case.data,indent=2)+'\n')
     fixtures=build_scene(case,output/'scene.xml');names=['rby_'+n for n in case.rby.joint_names]+['panda_'+n for n in case.panda.joint_names];motors=['rby_motor_'+n for n in case.rby.joint_names]+['panda_motor_'+n for n in case.panda.joint_names];modes=['torque' if 'wheel' in n else 'position' for n in case.rby.joint_names]+['torque']*case.panda.n
@@ -305,6 +320,8 @@ def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress
     from .perturbations import WrenchSchedule
     schedule=WrenchSchedule(disturbances)
     trace=scene.run(controller,controller.reference,case.data['duration'],external_forces=schedule,case_id=hashlib.sha256(json.dumps(case.data,sort_keys=True).encode()).hexdigest(),plan_id=hashlib.sha256(plan.q.tobytes()+plan.reactions.tobytes()).hexdigest(),initial_q=controller.reference(0)[0],progress=(lambda t,d:progress('simulation',time_s=t,duration_s=d)) if progress else None);trace.metadata.update(external_disturbances=schedule.to_list(),scenario='mobile_panel',fixtures=fixtures,mobile_base_pose_prescribed=False,object_pose_prescribed=False)
+    if 'mobile_support_tool' in case.data:
+        trace.metadata['support_tools']=[case.data[k] for k in ('mobile_support_tool','external_support_tool')]
     trace.save(output/'execution.npz');np.savez_compressed(output/'plan.npz',time=plan.times,q=plan.q,v=plan.v,a=plan.a,reactions=plan.reactions,torque=plan.torque)
     report,flags=mobile_report(plan,trace);(output/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');(output/'case.json').write_text(json.dumps(case.data,indent=2)+'\n');np.savez_compressed(output/'mobile_metrics.npz',contact_flags=flags)
     return plan,trace,report,flags

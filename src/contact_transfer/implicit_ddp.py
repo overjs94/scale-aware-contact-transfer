@@ -160,6 +160,7 @@ class DDPLineSearchError(RuntimeError):
 class ImplicitDDP:
     """Interior-point constrained multiple-shooting DDP. No NLP fallback."""
     backend_name = 'ci-ddp'
+    direction = staticmethod(backward_forward)
     def __init__(self, *, verbose=False, feedback_filter=False, batch_readout=False,
                  common_subexpressions=False, expand_graph=False):
         self.expand_graph = expand_graph
@@ -320,13 +321,17 @@ class ImplicitDDP:
             gradient = dual + A.T @ ((z*rp-rc)/s)
             while True:
                 try:
-                    step, dy = backward_forward(self.states, self.controls, rows, W, gradient,
+                    step, dy = self.direction(self.states, self.controls, rows, W, gradient,
                                                 E, e, start=start, reg=reg)
                     break
                 except np.linalg.LinAlgError:
                     reg = max(1e-9, reg*10)
                     if reg > 1e6:
                         raise RuntimeError('DDP curvature correction failed')
+            # The clock and measured restart state are hard equalities. Even
+            # tiny proximal steps in these coordinates can upset the merit
+            # test near active lower bounds. Keep them exact at every trial.
+            step[fixed] = target-x[fixed]
             ds = -rp-A @ step
             dz = -(rc+z*ds)/s
             alpha = 1/max(1., -np.min(ds/s, initial=0)/.995)

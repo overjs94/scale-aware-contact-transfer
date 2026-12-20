@@ -385,7 +385,17 @@ class FullProblem:
         if previous is not None and len(interfaces)==len(self.task_definition.features):
             from .full_static import fixed_geometry_keyframe
             certificate=fixed_geometry_keyframe(self,seed,interfaces,prior,environment,target_settings,q_reference=reference,robot_configuration_bounds=bounds)
-        if certificate is None:certificate=realize_system_keyframe(self.system,seed,qo,interfaces,self.task_load(qo),environment=environment,rho_min=policy.rho_min,q_reference=reference,robot_configuration_bounds=bounds,position_radius=policy.position_radius_m,normal_radius=policy.normal_radius,characteristic_length=policy.characteristic_length_m,posture_weight=policy.posture_weight,settings=target_settings,robustness_enabled=policy.robustness_enabled)
+        if certificate is None:
+            from .optimization import coupled_target_attempt
+            def realize(profile):
+                return realize_system_keyframe(
+                    self.system, seed, qo, interfaces, self.task_load(qo), environment=environment,
+                    rho_min=policy.rho_min, q_reference=reference, robot_configuration_bounds=bounds,
+                    position_radius=policy.position_radius_m, normal_radius=policy.normal_radius,
+                    characteristic_length=policy.characteristic_length_m,
+                    posture_weight=policy.posture_weight, settings=profile,
+                    robustness_enabled=policy.robustness_enabled)
+            certificate = coupled_target_attempt(target_settings, realize)
         # Keep a stable group order, including unloaded/released zero reactions.
         M=len(self.task_definition.features);old=certificate.reactions;reactions=np.zeros((len(old),M,6));positions=np.array([f.surface for f in self.task_definition.features]);rotations=np.array([contact_basis(f.normal) for f in self.task_definition.features]);apertures=[getattr(c,'aperture_required',None) for c in self.capabilities]
         for i,s in enumerate(interfaces):j=next(j for j,f in enumerate(self.task_definition.features) if f.id==s.group_id);reactions[:,j]=old[:,i];positions[j]=certificate.positions[i];rotations[j]=certificate.rotations[i]

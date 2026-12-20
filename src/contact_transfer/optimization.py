@@ -7,7 +7,8 @@ import casadi as ca
 import numpy as np
 
 TIMING_SEEDS = ('smooth', 'minimum_acceleration', 'ddp', 'fddp', 'csqp')
-TARGET_PROFILES = ('base', 'expand', 'spral', 'expand-spral', 'bounds', 'expand-bounds')
+TARGET_PROFILES = ('base', 'expand', 'spral', 'expand-spral', 'bounds', 'expand-bounds',
+                   'monotone', 'expand-monotone', 'retry-monotone')
 SQP_QP = {'sqp-daqp': 'daqp', 'sqp-osqp': 'osqp', 'sqp-qrqp': 'qrqp',
           'sqp-proxqp': 'proxqp'}
 NLP_BACKENDS = ('ipopt', 'snopt', 'sleqp', *SQP_QP)
@@ -35,7 +36,24 @@ def _new_ddp_sx(settings):
     return ImplicitDDP(batch_readout=True, verbose=settings.verbose, expand_graph=True)
 
 
+def _new_aligator(settings):
+    from .proximal_lq import AligatorDDP
+    return AligatorDDP(batch_readout=True, verbose=settings.verbose)
+
+
+def _new_sparse(settings):
+    from .proximal_lq import SparseNewton
+    return SparseNewton(batch_readout=True, verbose=settings.verbose)
+
+
+def _new_ldl(settings):
+    from .proximal_lq import InertiaNewton
+    return InertiaNewton(batch_readout=True, verbose=settings.verbose)
+
+
 INTERVAL_FACTORIES = {'ci-ddp': _new_ddp, 'ci-ddp-cse': _new_ddp_cse,
+                      'ci-ddp-aligator': _new_aligator, 'sparse-kkt': _new_sparse,
+                      'pdip-qdldl': _new_ldl,
                       'ci-ddp-sx': _new_ddp_sx, 'fatrop-ocp': _new_fatrop_ocp}
 INTERVAL_BACKENDS = ('inherit', *INTERVAL_FACTORIES, *NLP_BACKENDS)
 INTERVAL_POLICIES = ('auto', 'transcribe', 'compact')
@@ -112,13 +130,49 @@ class SolverSettings:
     def for_target(self):
         """Apply the keyframe profile on a copy. CITO retains the original options."""
         options = dict(self.options)
-        if self.target_profile in ('expand', 'expand-spral', 'expand-bounds'):
+        if self.target_profile == 'retry-monotone':
+            options['ipopt.mu_strategy'] = 'adaptive'
+        if self.target_profile in ('expand', 'expand-spral', 'expand-bounds', 'expand-monotone'):
             options['expand'] = True
+        if self.target_profile in ('monotone', 'expand-monotone'):
+            options['ipopt.mu_strategy'] = 'monotone'
         if self.target_profile in ('bounds', 'expand-bounds'):
             options.update(simple_bound_options())
         if self.target_profile in ('spral', 'expand-spral'):
             options['ipopt.linear_solver'] = 'spral'
         return replace(self, options=options)
+
+
+def coupled_target_attempt(settings, realize):
+    """Retry a failed IPOPT step once from the identical original seed."""
+    from pathlib import Path
+    from time import process_time
+
+    if settings.target_profile != 'retry-monotone':
+        return realize(settings)
+    start = process_time()
+    try:
+        return realize(settings)
+    except NLPRejectedError as error:
+        if error.backend != 'ipopt' or error.status != 'Error_In_Step_Computation':
+            raise
+        options = dict(settings.options)
+        if 'ipopt.max_cpu_time' in options:
+            options['ipopt.max_cpu_time'] -= process_time()-start
+            if options['ipopt.max_cpu_time'] <= 0:
+                raise
+        path = settings.diagnostics_path
+        if path:
+            path = str(Path(path).with_suffix('.retry.json'))
+        retry = replace(settings, target_profile='monotone', options=options,
+                        diagnostics_path=path).for_target()
+        key = realize(retry)
+        key.target_provenance = dict(getattr(key, 'target_provenance', {}),
+                                     method='coupled_target_NLP',
+                                     first_attempt_status=error.status,
+                                     retry_profile=retry.target_profile,
+                                     restart='original_seed')
+        return key
 
 
 def simple_bound_options():

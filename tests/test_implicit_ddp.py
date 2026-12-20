@@ -3,10 +3,19 @@ import numpy as np
 import pytest
 from scipy import sparse
 
-from contact_transfer.implicit_ddp import backward_forward
+def _direction(backend):
+    import os
+    from contact_transfer.optimization import SolverSettings
+    if backend == 'ci-ddp-aligator' and not os.environ.get('CT_ALIGATOR_LIBRARY'):
+        pytest.skip('Optional Aligator bridge not configured')
+    if backend == 'pdip-qdldl':
+        pytest.importorskip('qdldl')
+    return SolverSettings(interval_backend=backend).for_interval()[1]
 
 
-def test_hard_terminal_riccati_matches_full_kkt():
+@pytest.mark.parametrize('backend', ['ci-ddp', 'sparse-kkt', 'ci-ddp-aligator', 'pdip-qdldl'])
+def test_hard_terminal_riccati_matches_full_kkt(backend):
+    from contact_transfer.proximal_lq import DUAL_SHIFT
     rng = np.random.default_rng(861)
     states = np.arange(10).reshape(5, 2)
     controls = np.arange(10, 14).reshape(4, 1)
@@ -19,10 +28,11 @@ def test_hard_terminal_riccati_matches_full_kkt():
         W[np.ix_(idx, idx)] += h.T @ h
         E[2+2*i:4+2*i, idx] = [[1, 1, .5, -1, 0], [0, 1, 1, 0, -1]]
     b = rng.standard_normal(26)
-    expected = np.linalg.solve(np.block([[W, E.T], [E, np.zeros((12, 12))]]), -b)
+    shift = 0 if backend == 'ci-ddp' else DUAL_SHIFT
+    expected = np.linalg.solve(np.block([[W, E.T], [E, -shift*np.eye(12)]]), -b)
     rows = np.split(np.arange(12), [4, 6, 8])
-    step, dual = backward_forward(states, controls, rows, sparse.csr_matrix(W),
-                                  b[:14], sparse.csr_matrix(E), b[14:])
+    step, dual = _direction(backend).direction(states, controls, rows, sparse.csr_matrix(W),
+                                  b[:14], sparse.csr_matrix(E), b[14:], start=0, reg=0.)
     np.testing.assert_allclose(np.r_[step, dual], expected, atol=1e-10)
 
 
@@ -65,6 +75,29 @@ def test_cse_preserves_decision_and_independent_residual():
     assert max(ra, rb) < 1e-6
     for x, y in zip(a.fields[:4], b.fields[:4]):
         np.testing.assert_allclose(sa.value(x), sb.value(y), atol=1e-7)
+
+
+@pytest.mark.parametrize('backend', ['sparse-kkt', 'ci-ddp-aligator', 'pdip-qdldl'])
+def test_proximal_kernel_solves_full_problem_and_measured_restart(backend):
+    a, sa, ra = _small_problem()
+    b, sb, rb = _small_problem(backend=_direction(backend))
+    assert b.backend_name == backend and max(ra, rb) < 1e-6
+    for x, y in zip(a.fields[:4], b.fields[:4]):
+        np.testing.assert_allclose(sa.value(x), sb.value(y), atol=1e-6)
+    q, v, u, h = b.fields[:4]
+    measured = [sb.value(q)[2]+.015, sb.value(v)[2]-.02]
+    updated, residual = b.solve(2, measured)
+    assert residual < 1e-6
+    np.testing.assert_allclose(updated.value(u)[:2], sb.value(u)[:2], atol=1e-12)
+    np.testing.assert_allclose(updated.value(h), sb.value(h), atol=1e-8)
+    assert updated.value(q)[-1] == pytest.approx(1.)
+
+
+def test_unavailable_aligator_never_substitutes_solver(monkeypatch):
+    from contact_transfer.optimization import SolverSettings, SolverUnavailableError
+    monkeypatch.delenv('CT_ALIGATOR_LIBRARY', raising=False)
+    with pytest.raises(SolverUnavailableError):
+        SolverSettings(interval_backend='ci-ddp-aligator').for_interval()
 
 
 @pytest.mark.parametrize("filtered",[False,True])

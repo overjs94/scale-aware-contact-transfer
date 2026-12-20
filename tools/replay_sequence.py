@@ -1,4 +1,4 @@
-"""Verify and execute only complete, freshly optimized sequences."""
+"""Verify and execute complete sequences or explicitly marked interval substitutions."""
 import argparse
 import hashlib
 import json
@@ -15,15 +15,21 @@ from benchmark_sequence import DEFAULT_ROOT
 from export_full_recording import load_recorded_plan
 
 
-def replay(root, folder, out):
+def replay(root, folder, out, *, substitute=False):
     plan=json.loads((folder/'planning.json').read_text())
-    if not plan['planned']:
+    if not substitute and not plan['planned']:
         raise ValueError('Cannot execute a partial solve')
+    archive=hashlib.sha256((root/plan['task']/'full/result.json').read_bytes()).hexdigest()
+    if archive != plan['input_report_sha256']:
+        raise ValueError('Archive does not match benchmark')
     out.mkdir(parents=True,exist_ok=False)
-    p, keys, _, _, _=load_recorded_plan(root,plan['task'],model_directory=out/'models')
+    p, keys, old, old_contacts, _=load_recorded_plan(root,plan['task'],model_directory=out/'models')
     (p.directory/'dense-reference.npz').unlink(missing_ok=True)
-    results,contacts,structure=[],[],[]
-    if [r['index'] for r in plan['intervals']] != list(range(len(keys)-1)):
+    results,contacts=list(old),list(old_contacts)
+    indices=[r['index'] for r in plan['intervals']]
+    all_indices=list(range(len(keys)-1))
+    if (not indices or indices != sorted(set(indices).intersection(all_indices))
+            or (not substitute and indices!=all_indices)):
         raise ValueError('Missing or duplicate interval')
     for row in plan['intervals']:
         k=row['index']
@@ -31,21 +37,29 @@ def replay(root, folder, out):
         digest=hashlib.sha256(endpoints.astype('<f8').tobytes()).hexdigest()
         r=load_interval(folder/f'interval{k}.npz',digest)
         cs=interval_contacts(p,k,keys[k],len(r.dt))
+        if plan['policy']=='transcribe' and (
+                r.continuation.get('initial_seed') != plan['seed']
+                or r.continuation.get('interval_backend') != plan['backend']):
+            raise ValueError(f'Unverified optimizer or initialization in {k}')
         if (not row['passed'] or row['endpoints_sha256']!=digest or row['objective']!=r.objective
+                or not np.isfinite(r.q).all()
                 or np.max(abs(r.q[[0,-1]]-endpoints))>2e-5 or not validate_interval(p,r,cs)['passed']):
             raise ValueError(f'Rejected interval {k}')
         if (r.continuation.get('interval_backend',plan['backend'])!=plan['backend']
                 or len(r.dt)!=row['steps']):
             raise ValueError(f'Backend or grid mismatch in {k}')
-        structure.append(r.continuation.get('structure',interval_structure(cs,len(r.dt))))
-        contacts.append(cs)
-        results.append(r)
+        contacts[k],results[k]=cs,r
+    structure=[r.continuation.get('structure',interval_structure(cs,len(r.dt)))
+               for r,cs in zip(results,contacts)]
+    scope=dict(fresh_indices=indices,archived_indices=sorted(set(all_indices)-set(indices)),
+               input_report_sha256=archive,full_reoptimization=indices==all_indices)
     episode=FullEpisode(p,keys,results,contacts)
     write_json(out/'input.json',dict(task=plan['task'],backend=plan['backend'],case_id=episode.identity()[0],
-               plan_id=episode.identity()[1],structure=structure))
+               plan_id=episode.identity()[1],structure=structure,scope=scope))
     trace,controller,scene,geometry=run_full_episode(episode,out/'native',
         progress=lambda t,d: print(f'{t:.1f}/{d:.1f}',flush=True))
     report=assess(episode,trace,controller,scene,geometry=geometry)
+    report['scope']=scope
     report['passive_objects']={name:trace.metadata[name] for name in
         ('object_equality_constraints_used','object_actuators','free_object_roots',
          'object_pose_prescribed','attachments','external_disturbances')}
@@ -64,5 +78,7 @@ if __name__=='__main__':
     parser.add_argument('--root',type=Path,default=DEFAULT_ROOT)
     parser.add_argument('--input',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--substitute',action='store_true',
+                        help='Replace only the listed intervals of the revalidated archive')
     args=parser.parse_args()
-    raise SystemExit(0 if replay(args.root,args.input,args.output) else 1)
+    raise SystemExit(0 if replay(args.root,args.input,args.output,substitute=args.substitute) else 1)

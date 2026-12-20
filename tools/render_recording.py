@@ -67,17 +67,53 @@ def match_arm_models(specs, models, root):
         offset += size
 
 
+def measured_support_models(src, specs, meta):
+    """Bind the rendered links and measured joint layout to both prepared URDFs."""
+    from contact_transfer.robot import Robot
+    from contact_transfer.spherical_tool import specification
+
+    paths = [src.parent / name for name in ('mobile-support.urdf','external-support.urdf')]
+    if 'support_tools' not in meta and not any(p.exists() for p in paths):
+        return {}
+    if digest(src.parent/'scene.xml') != meta['scene_sha256']:
+        raise ValueError('Changed mobile scene')
+    profiles = meta.get('support_tools')
+    if profiles is None:
+        # Earlier native runs carry the hashes in adjacent planning records.
+        case = src.parent/'case.json'
+        if case.exists():
+            saved = json.loads(case.read_text())
+            profiles = [saved[k] for k in ('mobile_support_tool','external_support_tool')]
+        else:
+            profiles = json.loads((src.parent.parent/'planning.json').read_text())['support_tools']
+    models = {}
+    offset = 0
+    for spec, path, profile in zip(specs[:2], paths, profiles, strict=True):
+        if (profile['urdf_sha256'] != specification()['urdf_sha256']
+                or digest(path) != profile['prepared_urdf_sha256']):
+            raise ValueError('Unrecognized or modified support tool model')
+        robot = Robot(path)
+        size = robot.n + (7 if spec['floating_base'] else 0)
+        spec.update(joint_names=list(robot.joint_names), dof=robot.n,
+                    q_indices=list(range(offset,offset+size)), locked_joints={})
+        offset += size
+        models[spec['id']] = (path, profile['prepared_urdf_sha256'])
+    specs[2]['q_indices'] = list(range(offset,offset+7))
+    return models
+
+
 def native_clip(src, case, web_root=ROOT/'web'):
     trace = ExecutionTrace.load(src)
     meta = trace.metadata
     specs, env, _ = layout(case)
+    prepared = measured_support_models(src, specs, meta) if case in ('mix','rby') else {}
     if case in ('box', 'panel', 'assembly'):
         models = recorded_arms(src, meta, case)
         if models is not None:
             match_arm_models(specs, models, web_root)
     idx = np.arange(len(trace.time))
     states = trace_states(case, specs, meta, trace.q, trace.object_pose, idx)
-    return dict(id=case + "-trace", instances=specs, environment=env,
+    return dict(id=case + "-trace", instances=specs, environment=env, _prepared=prepared,
                 q=states, times=trace.time, _coordinates_only=True,
                 provenance=dict(plan_id=meta["plan_id"], engine=meta["engine"],
                                 case_id=meta["case_id"], engine_version=meta["engine_version"]))
@@ -170,6 +206,7 @@ def render(a):
     if a.output.exists():
         raise FileExistsError("Select a new output directory to preserve previous renders")
     stage, arrays = pack(src, None, web_root=a.web_root, library=True, data=data,
+                         prepared=data['_prepared'] if a.trace else None,
                          times=np.asarray(data["times"])[np.unique(indices)])
     info = stage["info"]
     info.update(input_kind=kind, provenance=data.get("provenance", {}))

@@ -138,7 +138,7 @@ def read_mesh(path):
 
 
 def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None,
-         library=False, data=None, mesh_cache=None):
+         library=False, data=None, mesh_cache=None, prepared=None):
     root = web_root or recording.parent.parent
     data = data or json.loads(recording.read_text())
     t = np.asarray(data["times"])
@@ -184,9 +184,12 @@ def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None,
     for spec in data["instances"]:
         manifest = checked_path(root, spec["manifest"])
         meta = json.loads(manifest.read_text())
-        urdf = checked_path(manifest.parent, meta["urdf"])
+        if prepared and spec["id"] in prepared:
+            urdf, expected = prepared[spec["id"]]
+        else:
+            urdf, expected = checked_path(manifest.parent, meta["urdf"]), meta["urdf_sha256"]
         urdfs[spec["id"]] = digest(urdf)
-        if urdfs[spec["id"]] != meta["urdf_sha256"]:
+        if urdfs[spec["id"]] != expected:
             raise ValueError("URDF source hash mismatch")
         robot = Robot(
             urdf,
@@ -218,8 +221,10 @@ def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None,
                     world=[(f[name] @ T).tolist() for f in frames],
                 )
                 if shape.tag == "mesh":
-                    prefix, path = shape.get("filename").removeprefix("package://").split("/", 1)
-                    url = meta["packages"][prefix].rstrip("/") + "/" + path
+                    url = shape.get("filename")
+                    if not url.startswith("https://"):
+                        prefix, path = url.removeprefix("package://").split("/", 1)
+                        url = meta["packages"][prefix].rstrip("/") + "/" + path
                     attrs.update(
                         meshes=geometry(url),
                         scale=list(map(float, shape.get("scale", "1 1 1").split())),

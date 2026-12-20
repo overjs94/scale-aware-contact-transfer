@@ -10,10 +10,24 @@ from contact_transfer.trajectory import interval_structure
 
 
 @pytest.mark.parametrize('support',['rb5','panda'])
-def test_locked_torso_arm_reduction_preserves_dynamics_and_contact_jacobians(tmp_path,support):
+@pytest.mark.parametrize('shared',[False,True])
+def test_locked_torso_arm_reduction_preserves_dynamics_and_contact_jacobians(tmp_path,support,shared):
     config=json.loads(Path('configs/transfer-lift.json').read_text())
+    if shared:
+        config['shared_tool']=True
     problem=setup(tmp_path,support,config)
     case=problem.case
+    if shared:
+        from contact_transfer.spherical_tool import specification
+        for robot,frame,profile in [(case.rby,'tip_left','mobile_support_tool'),
+                                    (case.panda,'tip','external_support_tool')]:
+            info=case.data[profile]
+            assert info['urdf_sha256']==specification()['urdf_sha256']
+            neutral=robot.neutral()
+            rel=np.linalg.inv(robot.fk(neutral,info['ee_frame']))@robot.fk(neutral,frame)
+            np.testing.assert_allclose(rel,specification()['ee_to_tip'],atol=1e-12)
+        assert 'ee_finger_l1' not in case.rby.tree.links
+        assert 'ee_finger_r1' in case.rby.tree.links
     keys=lift_keys(problem)
     q=case.ready.copy()
     v=np.zeros_like(q)

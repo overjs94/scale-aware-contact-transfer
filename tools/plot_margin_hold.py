@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Time-aligned scientific plots, including recovered and failed explorations."""
 import json
+import argparse
 from pathlib import Path
 import shutil
 import numpy as np
@@ -9,7 +10,11 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 if __name__=='__main__':
-    data=json.loads(Path('docs/margin-hold-results.json').read_text())
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--input',type=Path,default=Path('docs/margin-hold-results.json'))
+    parser.add_argument('--plot-only',type=Path,help='Save the primary plot without updating web assets')
+    args=parser.parse_args()
+    data=json.loads(args.input.read_text())
     case=data['primary_comparison']['case'];rows=[r for r in data['trials'] if r['case']==case]
     plt.rcParams.update({'svg.fonttype':'none','font.size':10})
     fig,axes=plt.subplots(2,2,figsize=(11,6.7),layout='constrained')
@@ -30,7 +35,13 @@ if __name__=='__main__':
         ax.axvspan(a['force_end_s'],t[-1],color='#ccdfed',alpha=.2)
         ax.set_xlabel('Native execution time (s)');ax.grid(alpha=.2);ax.set_xlim(0,t[-1])
     on=next(r for r in rows if r['robustness_enabled'])
-    fig.suptitle(f"Matched load at {100*on['initial_certificate']['load_to_margin_ratio']:.1f}% of the ON static margin\nSame controller; load removal and recovery are recorded",fontsize=12)
+    off=next(r for r in rows if not r['robustness_enabled'])
+    fig.suptitle(f"Matched load at {100*on['initial_certificate']['load_to_margin_ratio']:.1f}% of the ON static margin "
+                 f"and {100*off['initial_certificate']['load_to_margin_ratio']:.1f}% of the OFF static margin",fontsize=12)
+    if args.plot_only:
+        fig.savefig(args.plot_only,dpi=160)
+        plt.close(fig)
+        raise SystemExit(0)
     out=Path('docs/images');out.mkdir(exist_ok=True);fig.savefig(out/'margin-hold-response.svg');fig.savefig(out/'margin-hold-response.png',dpi=160);plt.close(fig)
     fig,axes=plt.subplots(1,2,figsize=(11,4),layout='constrained')
     for name,records in [('Flat panel',data['flat_panel_exploratory_trials']),('Tall payload',data['tall_payload_exploratory_trials'])]:

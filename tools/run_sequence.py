@@ -22,7 +22,11 @@ def parse_args(argv=None):
                      help="execution uses the original controller. Lift-only variants add "
                           "admittance or admittance with matched point friction (material).")
     cli.add_argument("--output", required=True, type=Path, help="New output directory")
+    cli.add_argument("--shared-tool", action="store_true",
+                     help="Use the canonical sphere on both lift supports, replacing the left hand")
     args = cli.parse_args(argv)
+    if args.shared_tool and args.task not in SUPPORT:
+        cli.error("Only handovers have an optional mobile tool")
     if args.task not in SUPPORT and args.mode != "execution":
         cli.error("admittance and material apply only to the two handovers (mix, rby)")
     if args.task in SUPPORT and args.interval_policy != "auto":
@@ -34,6 +38,8 @@ def run(args):
     folder = args.output
     if args.task in SUPPORT:
         config = json.loads(Path("configs/transfer-lift.json").read_text())
+        if args.shared_tool:
+            config["shared_tool"] = True
         folder.mkdir(parents=True, exist_ok=False)
         problem = setup(folder, SUPPORT[args.task], config)
         plan = optimize_lift(problem, args.backend, folder)

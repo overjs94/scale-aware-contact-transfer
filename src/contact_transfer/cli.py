@@ -9,7 +9,7 @@ import numpy as np
 
 from .embodiments import catalog, load
 from .robot import Robot
-from .optimization import INTERVAL_BACKENDS, INTERVAL_POLICIES
+from .optimization import INTERVAL_BACKENDS, INTERVAL_POLICIES, TARGET_PROFILES
 
 
 def _robot(model, fixed=False):
@@ -37,6 +37,7 @@ def main(argv=None):
     run.add_argument('--solver',choices=['ipopt','snopt'],default='ipopt')
     run.add_argument('--interval-backend', choices=INTERVAL_BACKENDS, default='inherit')
     run.add_argument('--interval-policy', choices=INTERVAL_POLICIES, default='auto')
+    run.add_argument('--target-profile', choices=TARGET_PROFILES, default='base')
     run.add_argument('--conic-solver',choices=['clarabel','scs'],default='clarabel')
     run.add_argument('--steps',type=int,default=16)
     run.add_argument('--max-steps',type=int,default=64)
@@ -84,6 +85,7 @@ def main(argv=None):
         results=run_task(args.task,args.output/args.task,variants=args.variants,steps=args.steps,max_steps=args.max_steps,
                          settings=replace(scenario_solver_settings(args.iterations,backend=args.solver),
                                           interval_backend=args.interval_backend,
+                                          target_profile=args.target_profile,
                                           interval_policy=args.interval_policy),configuration=overrides,
                          conic_settings=ConicSettings(backend=args.conic_solver))
         print(json.dumps({name:r['execution_passed'] for name,r in results.items()},indent=2))

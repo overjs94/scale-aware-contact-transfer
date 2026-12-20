@@ -15,7 +15,7 @@ from .optimization import SolverSettings,SolverUnavailableError,backend_availabl
 from .provenance import planning_manifest,stage_identity,content_identity,model_manifest
 from .configuration import task_configuration
 from .conic_backends import ConicSettings
-from .sequence import choose_sequence,injective_assignments
+from .sequence import choose_sequence,injective_assignments,rejection_details
 
 
 ABLATIONS=('full','no_source_refinement','fixed_contact_types','no_target_robustness','fixed_path','no_arm_force_feedforward','contact_disabled','external_push')
@@ -259,11 +259,11 @@ class FullPlanner:
         def key(k,types,assignment,previous):
             try:return self.keyframe(k,types,assignment,previous)
             except (RuntimeError,ValueError) as error:
-                self.ledger.append(dict(types=types,assignment=assignment,keyframe=k,accepted=False,reason=str(error)));write_json(self.directory/'candidate-ledger.json',self.ledger);raise RuntimeError(str(error)) from error
+                self.ledger.append(dict(types=types,assignment=assignment,keyframe=k,accepted=False,**rejection_details(error)));write_json(self.directory/'candidate-ledger.json',self.ledger);raise RuntimeError(str(error)) from error
         def transition(k,left,right,types,assignments):
             try:return self.transition(k,left,right,types,assignments)
             except (RuntimeError,ValueError) as error:
-                self.ledger.append(dict(types=types,assignment=assignments[0],interval=k,accepted=False,reason=str(error)));write_json(self.directory/'candidate-ledger.json',self.ledger);raise RuntimeError(str(error)) from error
+                self.ledger.append(dict(types=types,assignment=assignments[0],interval=k,accepted=False,**rejection_details(error)));write_json(self.directory/'candidate-ledger.json',self.ledger);raise RuntimeError(str(error)) from error
         try:result=choose_sequence(allowed,sequences,key,transition,transition_cost_lower_bound=0.,search=search)
         finally:write_json(self.directory/'stage-timings.json',self.timings)
         p=self.problem(result.best.types,result.best.assignments[0])
