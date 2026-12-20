@@ -1,5 +1,6 @@
 # Package conventions
 
+- Use `main` as the baseline for new development and the default pull request target.
 - Read docs/conventions.md before modifying mechanics or contact constraints.
 - Maintain angular-first ordering and mixed Jacobian power duality.
 - URDF is authoritative for embodiment mechanics; do not add robot-specific

@@ -342,5 +342,5 @@ public 저장소의 `verify_site.py`와 GitHub Actions Pages 배포 후 `check_l
 
 - [Robotiq 3-arm 첫 lift](https://overjs94.github.io/Contact_contraction/?model=panda_robotiq_lift)
 - [Robotiq 단독 그리퍼 시험](https://overjs94.github.io/Contact_contraction/?model=robotiq_2f85)
-- [개발 저장소](https://github.com/overjs94/scale-aware-contact-transfer/tree/feat/conic-contact-validation)
+- [보고서 기준 소스](https://github.com/overjs94/scale-aware-contact-transfer/tree/5ad60156c9d6df32fc3bbb793b5f28a9dae6d1ea)
 - [공개 뷰어 저장소](https://github.com/overjs94/Contact_contraction)

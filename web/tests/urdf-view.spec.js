@@ -78,9 +78,15 @@ test("mesh origin, scale and joint rotation compose in URDF order", async ({ pag
 
 test("missing mesh rejects the model and mode switching preserves playback", async ({ page }) => {
   await page.waitForFunction(() => document.querySelector("#geometry-status").dataset.state === "ready");
+  await expect(page.locator(".cycles-view")).toBeVisible();
   await page.locator("#play").click();
-  await page.locator("#timeline").evaluate(el => { el.value = "0.5"; });
-  await page.locator("#timeline").dispatchEvent("input");
+  await expect(page.locator("#play")).toHaveAttribute("aria-label", "Pause");
+  // A range edit and its input event share one browser task, before the next animation frame.
+  await page.locator("#timeline").evaluate(el => {
+    el.value = "0.5";
+    el.dispatchEvent(new Event("input", {bubbles:true}));
+  });
+  await expect(page.locator("#play")).toHaveAttribute("aria-label", "Play");
   await page.locator("#geometry-mode").selectOption("collision");
   await expect(page.locator("#geometry-status")).toHaveAttribute("data-state", "ready");
   await expect(page.locator("#timeline")).toHaveValue("0.5");

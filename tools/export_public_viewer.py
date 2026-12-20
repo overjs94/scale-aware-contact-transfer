@@ -7,7 +7,6 @@ import shutil
 import subprocess
 
 ROOT=Path(__file__).resolve().parents[1]
-PUBLIC_REPO='https://github.com/overjs94/Contact_contraction'
 
 
 def export(destination):
@@ -17,15 +16,7 @@ def export(destination):
     target=destination/'site'
     target.mkdir(parents=True,exist_ok=True)
     shutil.copytree(source,target,dirs_exist_ok=True)
-    html=(target/'index.html').read_text()
-    for file,anchor in [('paper-viewer-terminology.md','scope'),('models.md','models-and-licenses')]:
-        html=html.replace('https://github.com/overjs94/scale-aware-contact-transfer/blob/feat/conic-contact-validation/docs/'+file,PUBLIC_REPO+'#'+anchor)
-    for audit in ['draft_v12_code_check.md','manuscript-equation-audit.md']:
-        html=html.replace('https://github.com/overjs94/scale-aware-contact-transfer/blob/main/docs/'+audit,PUBLIC_REPO+'#scope')
-    html=html.replace('https://github.com/overjs94/scale-aware-contact-transfer/blob/main/docs/models.md',PUBLIC_REPO+'#models-and-licenses')
-    html=html.replace('https://github.com/overjs94/scale-aware-contact-transfer',PUBLIC_REPO)
-    html=html.replace('논문·코드 대조 ↗','사용 안내 ↗')
-    (target/'index.html').write_text(html)
+    # Publish the source links as built. Anonymous review uses export_review_viewer.py.
     reports=target/'reports';reports.mkdir(exist_ok=True)
     for source,name in [(ROOT/'docs/images/full-scenario-flow.svg','full-scenario-flow.svg'),(ROOT/'docs/full-scenario-results.json','full-scenario-results.json'),(ROOT/'docs/algorithm-comparison-results.json','algorithm-comparison-results.json'),(ROOT/'docs/images/source-robustness-comparison.svg','source-robustness-comparison.svg'),(ROOT/'docs/images/type-counterfactual-comparison.svg','type-counterfactual-comparison.svg')]:
         if source.is_file():shutil.copyfile(source,reports/name)

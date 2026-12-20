@@ -1,13 +1,8 @@
 # Anonymous supplementary viewer
 
-Published review snapshot:
-
-https://contact-transfer-review-c7f2a.engagingchina4.chatgpt.site
-
-This is separate from the existing public GitHub Pages viewer. The research
-repository remains private; its root redistribution notice is unchanged.
-This document belongs in the private repository and must not be copied into the
-review bundle.
+The framework and GitHub Pages viewer are public. Distribute the separate
+review URL through the submission system. Keep that address out of the public
+README, viewer and documentation. Exclude this document from the review bundle.
 
 The original version 1 snapshot contains 37 recordings (21 complete-task conditions, 14 matched
 source-robustness conditions, two executed forced-type comparisons), the assembly
@@ -40,11 +35,9 @@ Removing explicit identifiers cannot remove indirect linkage to already-public
 matching experiments. Review data use consistently pseudonymized fingerprints;
 the fresh review-integrity manifest hashes the actual distributed files.
 
-For colleague collaboration during anonymous review, invite a repository
-collaborator and use branches/pull requests. Private forks depend on repository
-and account policy. Public visibility permits GitHub forks and pull requests;
-MIT is a separate decision granting broader original-code reuse, modification,
-and redistribution rights. No license change is needed merely to collaborate.
+Use the public framework’s `main` branch as the base for pull requests.
+The [license](../LICENSE) and [third-party notices](../THIRD_PARTY_NOTICES.md)
+describe the terms for the code and bundled assets.
 
 The margin-loading update adds 18 native recordings: 12 tall-payload trials,
 two flat-panel explorations and four compact-payload explorations. The review

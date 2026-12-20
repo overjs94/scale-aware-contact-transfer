@@ -1,5 +1,11 @@
 # Scale-aware contact transfer
 
+[최신 프레임워크 코드](https://github.com/overjs94/scale-aware-contact-transfer/tree/main) ·
+[시뮬레이션 홈페이지](https://overjs94.github.io/Contact_contraction/) ·
+[솔버와 제어기 비교](https://overjs94.github.io/Contact_contraction/evaluation/sequences/)
+
+현재 개발 기준은 `main`입니다. 새 작업은 최신 `main`에서 시작하고 PR의 대상도 `main`으로 지정합니다.
+
 **[Blender Cycles 로컬·서버 실행](docs/local-cycles.md)** ·
 [148개 기록 갤러리](https://overjs94.github.io/Contact_contraction/evaluation/gallery/) ·
 [오픈소스 솔버 연구와 실측 비교](docs/open-solver-plan.md)
@@ -296,10 +302,10 @@ target torque balance, CITO impulse balance, MuJoCo 제어 추종을 포함합�
 .devcontainer 또는 Dockerfile로 같은 Linux 환경을 구성할 수 있습니다.
 GitHub Actions는 설치·테스트·CLI 예제를 실행합니다.
 
-저장소: [overjs94/scale-aware-contact-transfer](https://github.com/overjs94/scale-aware-contact-transfer) (private).
+[공개 소스 저장소](https://github.com/overjs94/scale-aware-contact-transfer/tree/main)에서 코드와 실험 설정을 받을 수 있습니다.
 
 ~~~bash
-git clone https://github.com/overjs94/scale-aware-contact-transfer.git
+git clone --branch main https://github.com/overjs94/scale-aware-contact-transfer.git
 cd scale-aware-contact-transfer
 ~~~
 
@@ -358,7 +364,7 @@ URDF origin·mesh scale·material과 floating-base pose를 적용하며, mesh �
 과거 기록으로 유지합니다. SNOPT 비교 경로는 제공하지만 plugin/설치/라이선스가
 있는 환경에서의 실행 검증은 아직 수행하지 않았습니다.
 
-최신 작업 브랜치 `4446273`의 공통 프레임워크·시나리오 제한·solver 구성과 재현 검토는
+당시 검토한 커밋 [`4446273`](https://github.com/overjs94/scale-aware-contact-transfer/commit/4446273)의 공통 프레임워크·시나리오 제한·solver 구성과 재현 검토는
 [2026-11-23 framework/solver review](docs/framework-solver-review-2026-11-23.md)에 정리했습니다.
 이 문서는 수정 전 검토입니다. Source 입력 누락 cache의 schema 2 수정과 후속 구조 변경은
 [framework 배포 문서](docs/framework-deployment.md)에 설명합니다.
@@ -425,8 +431,9 @@ See [experiment scope and validation](docs/three_arm_experiment.md).
 The free public viewer is live at
 [Contact Transfer Lab](https://overjs94.github.io/Contact_contraction/), published
 from [overjs94/Contact_contraction](https://github.com/overjs94/Contact_contraction).
-This source repository stays private. Only the built web UI, recorded examples,
-URDF manifests and required licenses are exported:
+The [framework on main](https://github.com/overjs94/scale-aware-contact-transfer/tree/main)
+contains the Python backend and viewer sources. The Pages repository serves
+the built UI, recordings, URDF manifests and licenses. To rebuild the static site, run
 
 ```sh
 npm --prefix web run build

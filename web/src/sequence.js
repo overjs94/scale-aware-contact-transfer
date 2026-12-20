@@ -3,7 +3,7 @@ import { cyclesView } from "./cycles.js";
 
 const el = id => document.getElementById(id);
 const taskBar = el("tasks"), solver = el("solver"), mode = el("mode"), play = el("play"), seek = el("seek");
-const source = "https://github.com/overjs94/scale-aware-contact-transfer/blob/feat/conic-contact-validation/docs/validation/sequence-cito/";
+const source = "https://github.com/overjs94/scale-aware-contact-transfer/blob/main/docs/validation/sequence-cito/";
 const names = {"ci-ddp":"CI-DDP", ipopt:"IPOPT"};
 const variants = {execution:"Feedforward · μ 0.9", admittance:"Admittance · μ 0.9", material:"Admittance · μ 0.8"};
 const label = s => s.replaceAll("_"," ");

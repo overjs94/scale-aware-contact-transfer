@@ -2,7 +2,7 @@ name: Prepare public viewer
 
 on:
   push:
-    branches: [main, feat/conic-contact-validation]
+    branches: [main]
     paths:
       - 'web/**'
       - 'tools/export_public_viewer.py'
