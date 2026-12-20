@@ -1,0 +1,140 @@
+{
+  "GPP_012": {
+    "candidate": {
+      "types": [
+        "G",
+        "P",
+        "P"
+      ],
+      "assignment": [
+        0,
+        1,
+        2
+      ],
+      "keyframe_costs": [
+        -8.08069135070662,
+        -8.08069135070662,
+        -8.080688699657578,
+        -8.248736663833872,
+        -8.24873266791101,
+        -9.966272020652712,
+        -5.442451814706604,
+        -5.4436994219636015,
+        -5.44369942196367
+      ],
+      "transition_costs": [
+        0.2130443335369917,
+        0.4800624098714118,
+        0.4799458237492151,
+        0.5700571298363232,
+        0.3841030915216577,
+        0.31435075480325775,
+        0.08387568716963119,
+        0.3970124399629116
+      ],
+      "objective": -64.11321174165089
+    },
+    "selected_by_search": true,
+    "case_id": "696181f1b18569813d0aa35626fa8ec3bb91c7ced5141e7b2bc81ea30fe32abf",
+    "plan_id": "36a582b493a00b27f443be0d5d34827ed104604d47f976ab7f19324bee4b7d04",
+    "execution_sha256": "a2bf0ed3a4e7918cf3ca608a92c625b2a46e671d695e19f3e8637c754150657b",
+    "engine": "4.0.0",
+    "timestep": 0.001,
+    "compiled_model_sha256": "32513b571e98c38da08ca51f1740373e64156d485d7026f03000ef8f5d373f66",
+    "controller": {
+      "mode": "hybrid_feedback",
+      "arm_reaction_feedforward": true,
+      "jaw_force_fraction": 0.45,
+      "jaw_force_target_N": {
+        "edge_grip": 18.0
+      },
+      "jaw_targets_dynamic": false,
+      "planning_gripper_fraction": 1.0,
+      "joint_nullspace_stiffness": 40.0,
+      "joint_nullspace_damping": 8.0
+    },
+    "minimum_rho": 5.4436994219636015,
+    "passed": true,
+    "metrics": {
+      "placed_on_jig": true,
+      "jig_support_final_N": [
+        -6.35672723333405e-16,
+        9.40558762483491e-15,
+        19.619999999999973
+      ],
+      "object_weight_N": 19.62,
+      "all_tools_released": true,
+      "robot_release_planned": true,
+      "final_position_error_m": 0.0006676825688181102,
+      "final_rotation_error_rad": 0.0007854503792526891
+    }
+  },
+  "PPP_012": {
+    "candidate": {
+      "types": [
+        "P",
+        "P",
+        "P"
+      ],
+      "assignment": [
+        0,
+        1,
+        2
+      ],
+      "keyframe_costs": [
+        -1.7965680037295673,
+        -1.7965680037295673,
+        -1.7965671470216424,
+        -3.1743139197409738,
+        -3.1743142499771144,
+        -5.442291021007316,
+        -5.442291021009095,
+        -5.443699421963626,
+        -5.443699421963652
+      ],
+      "transition_costs": [
+        0.2125877208798204,
+        0.4786862646490449,
+        0.478142629604841,
+        0.5697151341519515,
+        0.38399037451048695,
+        0.3147488774963759,
+        0.08398743226855189,
+        0.39739732494793745
+      ],
+      "objective": -30.59105645163354
+    },
+    "selected_by_search": false,
+    "case_id": "ea8ea262600a9e863c16d39736c91bb716e823f216b694a4ce6936a6c5bcf1e6",
+    "plan_id": "da5a289871254c60bd104d8961fd4c5a7555fbc68edd7852d3c6585762ca4551",
+    "execution_sha256": "b54115e75697b3700bdd6486187fa6b3cca1a88168fa791135c397a8d91ee9c7",
+    "engine": "4.0.0",
+    "timestep": 0.001,
+    "compiled_model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+    "controller": {
+      "mode": "hybrid_feedback",
+      "arm_reaction_feedforward": true,
+      "jaw_force_fraction": 0.45,
+      "jaw_force_target_N": {},
+      "jaw_targets_dynamic": false,
+      "planning_gripper_fraction": 1.0,
+      "joint_nullspace_stiffness": 40.0,
+      "joint_nullspace_damping": 8.0
+    },
+    "minimum_rho": 1.7979814097542999,
+    "passed": true,
+    "metrics": {
+      "placed_on_jig": true,
+      "jig_support_final_N": [
+        6.411923901368814e-17,
+        -8.673072382628584e-16,
+        19.619999999999926
+      ],
+      "object_weight_N": 19.62,
+      "all_tools_released": true,
+      "robot_release_planned": true,
+      "final_position_error_m": 0.0004072241456042473,
+      "final_rotation_error_rad": 0.002050867995182219
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "execution_passed": true,
+  "engine": "mujoco",
+  "duration_s": 30.581,
+  "object_tracking": {
+    "panel": {
+      "maximum_position_error_m": 0.005286343763116053,
+      "final_position_error_m": 0.0005291583058944085,
+      "maximum_rotation_error_rad": 0.018031393264887247,
+      "final_rotation_error_rad": 0.0025714789780379907
+    }
+  },
+  "task_metrics": {
+    "placed_on_jig": true,
+    "jig_support_final_N": [
+      -2.031767683417651e-15,
+      -1.4867975743607426e-16,
+      19.619999999999976
+    ],
+    "object_weight_N": 19.62,
+    "all_tools_released": true,
+    "robot_release_planned": true,
+    "final_position_error_m": 0.0005291583058944085,
+    "final_rotation_error_rad": 0.0025714789780379907
+  },
+  "task_passed": true,
+  "tracking_passed": true,
+  "maintained_contact_fraction": {
+    "edge_grip": 0.9940562673358869,
+    "under_left": 0.9985769465338483,
+    "under_right": 0.9984244765196179
+  },
+  "geometric_holding_contact_fraction": {
+    "edge_grip": 0.9863324745644295,
+    "under_left": 0.9831448408366447,
+    "under_right": 0.952272826514126
+  },
+  "required_loaded_contact_samples": {
+    "edge_grip": 22713,
+    "under_left": 19676,
+    "under_right": 19676
+  },
+  "contact_retention_definition": "P: stored planned normal reaction >0.1 N; G: attached holding gripper. Zero-force handoff remains in geometric_holding_contact_fraction.",
+  "contact_retention_passed": true,
+  "jaw_force": {},
+  "minimum_actuator_margin_Nm": 8.86925856266447,
+  "sampled_interface_wrench_capability": {
+    "sample_dt_s": 0.05,
+    "raw_native_contacts": true,
+    "continuous_certificate": false,
+    "interfaces": {
+      "edge_grip": {
+        "samples": 459,
+        "failed_samples": 0,
+        "maximum_residual": 1.7763568394002505e-15,
+        "passed": true
+      },
+      "under_left": {
+        "samples": 459,
+        "failed_samples": 0,
+        "maximum_residual": 6.938893903907228e-18,
+        "passed": true
+      },
+      "under_right": {
+        "samples": 459,
+        "failed_samples": 0,
+        "maximum_residual": 0.0,
+        "passed": true
+      }
+    },
+    "passed": true
+  },
+  "unexpected_loaded_contact_penetrations_m": {},
+  "reference_geometry": {
+    "passed": true,
+    "samples": 1457,
+    "continuous_certificate": false,
+    "reference_interpolation": "object_SE3_and_conditioned_joint_Hermite_with_dense_IK",
+    "reference_id": "874ed714390bd3951d1f01642013f5d91ad3363893dc2f346a5421a079774864",
+    "reference_mesh": {
+      "minimum_spacing_s": 0.01666666666666572,
+      "maximum_joint_acceleration_rad_s2": 0.3731329328101042,
+      "optimized_node_velocities_preserved": true
+    },
+    "released_gripper_reference": "native URDF open configuration after stationary opening dwell",
+    "projection_limit_rad": 0.02,
+    "projection_max_rad": 1.8773730519061615e-06,
+    "compliant_pad_allowance_m": 0.001,
+    "unintended_clearance_m": 0.001,
+    "violations": []
+  },
+  "object_pose_prescribed": false,
+  "object_equality_constraints_used": 0,
+  "internal_gripper_equalities": 0,
+  "controller": "hybrid_feedback",
+  "arm_measured_force_feedback": true,
+  "arm_force_selection": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "joint_nullspace_impedance": {
+    "stiffness": 40.0,
+    "damping": 8.0
+  },
+  "arm_reaction_feedforward": true,
+  "measured_jaw_force_feedback": true,
+  "jaw_force_fraction": 0.45,
+  "jaw_force_target_N": {},
+  "contacts_enabled": true,
+  "full_paper_pipeline_executed": false,
+  "effort_limit_events": [],
+  "online_allocation": null,
+  "jaw_force_target_semantics": "fixed preload",
+  "scope": {
+    "fresh_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "archived_indices": [],
+    "input_report_sha256": "f6ae6ac7e742bfc63bf41e35982c091f145d92ae6889d0694a94cdfcc3536f8b",
+    "full_reoptimization": true
+  },
+  "passive_objects": {
+    "object_equality_constraints_used": 0,
+    "object_actuators": 0,
+    "free_object_roots": 1,
+    "object_pose_prescribed": false,
+    "attachments": [],
+    "external_disturbances": []
+  },
+  "native": {
+    "scene_sha256": "51bc3531e424cea2bb4e8858b33294b650889ac69bb0a6ae0a1fa5e1130e6abc",
+    "compiled_model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+    "timestep": 0.001,
+    "controller_configuration": {
+      "mode": "hybrid_feedback",
+      "arm_reaction_feedforward": true,
+      "jaw_force_fraction": 0.45,
+      "jaw_force_target_N": {},
+      "jaw_targets_dynamic": false,
+      "planning_gripper_fraction": 1.0,
+      "joint_nullspace_stiffness": 40.0,
+      "joint_nullspace_damping": 8.0
+    },
+    "engine_version": "4.0.0",
+    "plan_id": "7a20b71fb98b634394f413e53b4b0b7ee54216d2daf053db46ec162aa41b45d6",
+    "case_id": "b267bc4fcfc3699a1d207259f9f52bd3187dc4939cade4d429fb99ff2c8c6771",
+    "contacts_enabled": true,
+    "initial_pose_sha256": "ec0e474d8c4c171105ba627a14041087e5245368873b4ada7523f7d0d7363f2e"
+  }
+}

@@ -36,6 +36,7 @@ done
 PYTHONPATH=tools python docs/validation/transition-65/handover/audit.py \
   "$root/reserve" "$root/handovers.json" --extra pdip-qdldl
 python tools/repeat_handovers.py --root "$root/reserve" --output "$root/repeat" --rounds 2
+python tools/repeat_handovers.py --root "$root/reserve" --output "$root/repeat3" --rounds 2 --methods ipopt ci-ddp pdip-qdldl
 ~~~
 
 Pin the repeat command to a single available core when comparing CPU time. The two rounds use reversed solver order. Each run builds a fresh problem, checks common seeds and objectives and compares every stored decision array with the executed reference. Only fresh MuJoCo runs count toward physical results.
@@ -50,9 +51,13 @@ python tools/run_full_scenarios.py --tasks panel --variants full \
   --steps 16 --max-steps 16 --solver-cpu-seconds 600 \
   --selection-search exhaustive --target-profile retry-monotone \
   --interval-backend ci-ddp --output "$root/rerank"
+python tools/replay_candidate.py --root "$root/rerank" --task panel \
+  --candidate PPP_012 --output "$root/alternative"
 ~~~
 
 The retry changes the barrier strategy only after a numerical target failure. Use the candidate ledger to distinguish kinematic rejection, numerical failure and complete feasible candidates. The original reranking used a frozen copy of the package from commit [90d481e](https://github.com/overjs94/scale-aware-contact-transfer/tree/90d481ef8930b40794e7bfde27cf44357a6dbff3) while separate development continued. Cache identifiers vary with the package version.
+
+The second command accepts only a unique, fully evaluated assignment in the search report. It checks the stored keyframe and interval costs, endpoint continuity, tool hashes and independent physical gates before building a fresh dense reference. To replay the released data, use `--root docs/validation/realization/rerank`. The alternative is kept separate from the winner and from the compact timing study, which can choose a different force split during stationary intervals.
 
 ## Full interval comparison
 
@@ -74,14 +79,14 @@ The [65 mm keyframes](../short-tip/plans) fix both endpoints and interfaces. The
 ## Coupled mobile carry
 
 ~~~bash
-python tools/run_mobile_carry.py --output "$root/drive"
-python tools/run_mobile_carry.py --seed-only --output "$root/seed"
+python tools/run_mobile_carry.py --no-point-admittance --output "$root/drive"
+python tools/run_mobile_carry.py --seed-only --no-point-admittance --output "$root/seed"
 python tools/run_mobile_carry.py --point-admittance --output "$root/feedback"
 python tools/audit_mobile_carry.py --seed "$root/seed" --drive "$root/drive" \
   --feedback "$root/feedback" --output "$root/mobile.json"
 ~~~
 
-All three runs use the planner's point friction coefficient of 0.8 in MuJoCo. The driving segment spans 8–24 s in a 36 s motion. The panel follows a prescribed reference in the optimizer. The base displacement $x$, torso and arm joints, their velocities and accelerations, two tool reactions and ground loads are simultaneous decisions. Pure rolling gives $q_w=-x/r$ for both wheels with this URDF axis convention. For each generalized coordinate $y$ the cubic segments satisfy
+The new carry runner enables point admittance by default. The existing mobile baseline API keeps its original defaults. All three runs use the planner's point friction coefficient of 0.8 in MuJoCo. The driving segment spans 8–24 s in a 36 s motion. The panel follows a prescribed reference in the optimizer. The base displacement $x$, torso and arm joints, their velocities and accelerations, two tool reactions and ground loads are simultaneous decisions. Pure rolling gives $q_w=-x/r$ for both wheels with this URDF axis convention. For each generalized coordinate $y$ the cubic segments satisfy
 
 $$
  v_{k+1}=v_k+\tfrac{h}{2}(a_k+a_{k+1}),\qquad

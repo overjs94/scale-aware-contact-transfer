@@ -21,8 +21,19 @@ def original_identity(path):
     with np.load(path,allow_pickle=False) as a:return json.loads(str(a['metadata_json']))['identity']
 
 
-def load_recorded_plan(root,task_id,variant='full',*,model_directory=None):
+def load_recorded_plan(root,task_id,variant='full',*,model_directory=None,accepted_candidate=None):
     root=Path(root);folder=root/task_id/variant;report=json.loads((folder/'result.json').read_text());selection=report['selection'];config=folder/'resolved-task-configuration.json'
+    if accepted_candidate is not None:
+        if variant!='full' or model_directory is None or (folder/'plan-origin.json').exists():
+            raise ValueError('A candidate replay requires a full search and a separate output directory')
+        matches=[item for item in selection['accepted_candidates']
+                 if ''.join(item['types'])+'_'+''.join(map(str,item['assignment']))==accepted_candidate]
+        if len(matches)!=1:
+            raise ValueError('Expected one accepted assignment in the search record')
+        selected=matches[0]
+        selection=dict(selection,selected_types=selected['types'],selected_assignment=selected['assignment'])
+        report=dict(candidate=selected,selected_by_search=all(
+            selection[k]==report['selection'][k] for k in ('selected_types','selected_assignment')))
     if not config.exists():config=root/task_id/'resolved-task-configuration.json'
     planning=folder/'planning' if (folder/'planning').exists() else root/task_id/'full/planning'
     candidate=planning/(''.join(selection['selected_types'])+'_'+''.join(map(str,selection['selected_assignment'])))
@@ -55,10 +66,18 @@ def load_recorded_plan(root,task_id,variant='full',*,model_directory=None):
         keys.append(key)
     for k,(left,right) in enumerate(zip(keys[:-1],keys[1:])):
         path=candidate/f'interval{k}.npz';r=load_interval(path,original_identity(path));contacts=interval_contacts(p,k,left,len(r.dt))
+        if accepted_candidate is not None:
+            if (not np.allclose(r.q[[0,-1]],np.stack([left.q,right.q]),rtol=0,atol=2e-5)
+                    or selected['transition_costs'][k]!=r.objective):
+                raise ValueError('Candidate trajectory differs from the ranked solution')
         if not validate_interval(p,r,contacts)['passed']:raise RuntimeError(f'Current independent interval gate rejected {k}')
         if variant=='fixed_path':
             steps=len(r.dt);duration=float(r.dt.sum());contacts=interval_contacts(p,k,left,steps);r=initial_interval(p,k,left,right,steps,duration,contacts)
         rs.append(r);cs.append(contacts)
+    if accepted_candidate is not None:
+        if (selected['keyframe_costs']!=[k.objective for k in keys]
+                or len(rs)!=len(selected['transition_costs'])):
+            raise ValueError('Candidate keys differ from the ranked solution')
     return p,tuple(keys),tuple(rs),tuple(cs),report
 
 

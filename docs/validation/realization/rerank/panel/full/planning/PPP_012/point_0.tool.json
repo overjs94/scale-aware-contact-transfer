@@ -1,0 +1,62 @@
+{
+  "id": "shared_spherical_tip",
+  "urdf_sha256": "e2079713b22185e26a79ee7a1ab4a86527d8fe106dd2a74fa5968750e12f59ce",
+  "radius_m": 0.025,
+  "ee_to_tip": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.065
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "ee_to_sphere_center": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.04
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "mass_kg": 0.0642857142857143,
+  "contact_point": "leading sphere surface, local +Z",
+  "license": "Apache-2.0",
+  "ee_frame": "panda_link8",
+  "prepared_urdf_sha256": "303733b25c5507160220e751b178bd1c4e4d035fcbf32efa655b2e1760edc234"
+}

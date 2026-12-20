@@ -1,0 +1,140 @@
+{
+  "panel": {
+    "ipopt": {
+      "objective": 2.919226134971173,
+      "total_cpu_s": 541.210346094,
+      "solver_cpu_s": 460.0942147960001,
+      "total_wall_s": 675.2260162339953,
+      "intervals": 8,
+      "plan_id": "7a20b71fb98b634394f413e53b4b0b7ee54216d2daf053db46ec162aa41b45d6",
+      "execution_sha256": "af545c49dec94ed85bbd0bab0b0361f8f9810895cc0d7b847aeab94085b39e2c",
+      "max_initial_delta": 0.0,
+      "task_metrics": {
+        "placed_on_jig": true,
+        "jig_support_final_N": [
+          -2.031767683417651e-15,
+          -1.4867975743607426e-16,
+          19.619999999999976
+        ],
+        "object_weight_N": 19.62,
+        "all_tools_released": true,
+        "robot_release_planned": true,
+        "final_position_error_m": 0.0005291583058944085,
+        "final_rotation_error_rad": 0.0025714789780379907
+      },
+      "passed": true
+    },
+    "ci-ddp": {
+      "objective": 2.9192505037973984,
+      "total_cpu_s": 295.1410415229998,
+      "solver_cpu_s": 233.32757643999997,
+      "total_wall_s": 340.5783582340082,
+      "intervals": 8,
+      "plan_id": "83eaa49b164d21061e9e68ba1bb67d15e7fad470915595c7471a5f9ffb405b90",
+      "execution_sha256": "c4f655eadc24498d2d1746b92042df96d16e87e720d3ae8398a0e5ea3878dc73",
+      "max_initial_delta": 0.0,
+      "task_metrics": {
+        "placed_on_jig": true,
+        "jig_support_final_N": [
+          1.561344534945294e-15,
+          -3.977120981071046e-16,
+          19.619999999999965
+        ],
+        "object_weight_N": 19.62,
+        "all_tools_released": true,
+        "robot_release_planned": true,
+        "final_position_error_m": 0.00042051799802839986,
+        "final_rotation_error_rad": 0.0021640116918406104
+      },
+      "passed": true
+    }
+  },
+  "box": {
+    "ipopt": {
+      "objective": 1.9109211635343402,
+      "total_cpu_s": 900.502969165,
+      "solver_cpu_s": 740.0439745360002,
+      "total_wall_s": 1105.4471175259969,
+      "intervals": 7,
+      "plan_id": "43e06df79ecdfe4ff17210c441878e7d83de08f4f0fafb4e22fb5ece45b34af0",
+      "execution_sha256": "dac298769c285ea7d019202b53f7ad86c9261a5eb8ec2550f1ec9e266f3c30ae",
+      "max_initial_delta": 0.0,
+      "task_metrics": {
+        "final_hinge_angle_rad": 1.047949536508752,
+        "target_hinge_angle_rad": 1.0471975511965976,
+        "hinge_error_rad": 0.0007519853121544795,
+        "floating_box": true,
+        "passive_hinge": true
+      },
+      "passed": true
+    },
+    "ci-ddp": {
+      "objective": 1.9110266464533427,
+      "total_cpu_s": 394.331187281,
+      "solver_cpu_s": 285.12490123000015,
+      "total_wall_s": 497.2478473009687,
+      "intervals": 7,
+      "plan_id": "6908486904ae10fd522a87e2400689dde6c3c13906c3038f9ee0c40d5930d6c3",
+      "execution_sha256": "4e0615e2169c1708b7cfda7e76e476826bb98e216205c1cef1ee7481700df87e",
+      "max_initial_delta": 0.0,
+      "task_metrics": {
+        "final_hinge_angle_rad": 1.0479911219544689,
+        "target_hinge_angle_rad": 1.0471975511965976,
+        "hinge_error_rad": 0.0007935707578712314,
+        "floating_box": true,
+        "passive_hinge": true
+      },
+      "passed": true
+    }
+  },
+  "assembly": {
+    "ipopt": {
+      "objective": 2.9669342611704383,
+      "total_cpu_s": 327.80151963,
+      "solver_cpu_s": 287.46641573299996,
+      "total_wall_s": 1152.236463987996,
+      "intervals": 9,
+      "plan_id": "23b7754ff453ca6878b4eabd8b7c4ea37862e2a57ab833b1b03a1143ba255fe6",
+      "execution_sha256": "26fb083c83f95ce839a348d8b1e3eb002eb28d520d49465655187a25409101df",
+      "max_initial_delta": 0.0,
+      "task_metrics": {
+        "insertion_depth_m": 0.025001445786457285,
+        "lateral_error_m": 0.00033396914614049135,
+        "two_independent_free_bodies": true,
+        "leg_release_planned": true,
+        "leg_released": true,
+        "leg_support_from_tabletop_N": [
+          6.33802099827893e-06,
+          2.070940687181136e-06,
+          3.9239475179144385
+        ],
+        "leg_weight_N": 3.9240000000000004
+      },
+      "passed": true
+    },
+    "ci-ddp": {
+      "objective": 2.9670842823421744,
+      "total_cpu_s": 281.721391078,
+      "solver_cpu_s": 236.539765397,
+      "total_wall_s": 998.7047452490078,
+      "intervals": 9,
+      "plan_id": "32513ed61ee765c677497040a3523a00286c9f1ffdbd5c708e55efc920f5f6ee",
+      "execution_sha256": "c02d5a3477347edd15a5ee80a18a3b5f77fa117f82e65df031b49cb5aeec93a7",
+      "max_initial_delta": 0.0,
+      "task_metrics": {
+        "insertion_depth_m": 0.025001463370213414,
+        "lateral_error_m": 0.00032123199432843,
+        "two_independent_free_bodies": true,
+        "leg_release_planned": true,
+        "leg_released": true,
+        "leg_support_from_tabletop_N": [
+          1.5333253817099188e-05,
+          8.490654759255318e-06,
+          3.9239521121171577
+        ],
+        "leg_weight_N": 3.9240000000000004
+      },
+      "passed": true
+    }
+  }
+}

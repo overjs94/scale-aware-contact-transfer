@@ -1,5 +1,5 @@
 """Optimize the driving segment and execute the complete panel transfer."""
-from argparse import ArgumentParser
+from argparse import ArgumentParser, BooleanOptionalAction
 import json
 from pathlib import Path
 from contact_transfer.mobile_panel import MobileCase, plan_mobile, run_mobile, save_mobile_plan
@@ -11,8 +11,8 @@ def main():
     cli.add_argument('--output', type=Path, required=True)
     cli.add_argument('--config', type=Path, default=Path('configs/mobile-carry.json'))
     cli.add_argument('--plan-only', action='store_true')
-    cli.add_argument('--point-admittance',action='store_true',
-                     help='Track knot loads with measured point-force feedback')
+    cli.add_argument('--point-admittance',action=BooleanOptionalAction,default=True,
+                     help='Track knot loads with measured point-force feedback (default on)')
     cli.add_argument('--seed-only', action='store_true',
                      help='Use the original carry under the same point friction for comparison')
     args=cli.parse_args()

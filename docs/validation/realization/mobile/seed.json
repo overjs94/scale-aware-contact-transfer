@@ -1,0 +1,306 @@
+{
+  "scenario": "mobile_panel",
+  "duration_seconds": 36.0,
+  "keyframes": 9,
+  "keyframe_errors": [
+    {
+      "id": "shared_support",
+      "time": 0,
+      "translation_m": 5.551115123125783e-17,
+      "rotation_rad": 0.0
+    },
+    {
+      "id": "grasp_settled",
+      "time": 2,
+      "translation_m": 0.005741898613236519,
+      "rotation_rad": 0.0022002494848312876
+    },
+    {
+      "id": "handover",
+      "time": 6,
+      "translation_m": 0.005837009899075164,
+      "rotation_rad": 0.0016424704144888628
+    },
+    {
+      "id": "depart",
+      "time": 8,
+      "translation_m": 0.006513729285409138,
+      "rotation_rad": 0.0094203766616041
+    },
+    {
+      "id": "outside_fixed_workspace",
+      "time": 18,
+      "translation_m": 0.0051879140686427495,
+      "rotation_rad": 0.009517730064828814
+    },
+    {
+      "id": "arrive",
+      "time": 24,
+      "translation_m": 0.005433994720879354,
+      "rotation_rad": 0.009297083180633702
+    },
+    {
+      "id": "seat",
+      "time": 28,
+      "translation_m": 0.004634339394164248,
+      "rotation_rad": 0.0009435409332564116
+    },
+    {
+      "id": "load_transfer",
+      "time": 31,
+      "translation_m": 0.004626029708274709,
+      "rotation_rad": 0.0009299951064519318
+    },
+    {
+      "id": "released",
+      "time": 36,
+      "translation_m": 0.004625613677119179,
+      "rotation_rad": 0.0009301882310281256
+    }
+  ],
+  "source": {
+    "origin": "synthetic_mobile_handover_fixture",
+    "inference_executed": false,
+    "synthetic_input": true,
+    "source_refinement_enabled": true,
+    "source_contact_positions_optimized": true,
+    "source_group_ids": [
+      "edge_grip",
+      "under_left",
+      "under_right"
+    ],
+    "effective_source_refinement": {
+      "position_radius_m": 0.002,
+      "normal_radius": 0.0,
+      "geometry_weight": 1000.0,
+      "mu": 0.8,
+      "normal_max_N": 2.0
+    },
+    "source_object": {
+      "size": [
+        0.15,
+        0.1,
+        0.01
+      ],
+      "mass": 0.03125,
+      "com": [
+        0,
+        0,
+        0
+      ]
+    },
+    "source_to_target_scale": 4.0,
+    "source_object_rotation_world": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "source_positions_before_m": [
+      [
+        -0.075,
+        0.0,
+        0.0
+      ],
+      [
+        0.025,
+        -0.03,
+        -0.005
+      ],
+      [
+        0.025,
+        0.01,
+        -0.005
+      ]
+    ],
+    "source_positions_after_m": [
+      [
+        -0.075,
+        0.00010793912736194213,
+        0.0
+      ],
+      [
+        0.023000044466850333,
+        -0.030013225883175648,
+        -0.005
+      ],
+      [
+        0.023000028893131057,
+        0.010010725542595536,
+        -0.005
+      ]
+    ],
+    "source_normals": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "source_rho_before": 1.0512235110954413,
+    "source_rho_after": 1.1132775766474965,
+    "source_certificate": true,
+    "source_status": "positive_margin",
+    "source_validation_residual": 7.479641905838719e-11,
+    "target_positions_m": [
+      [
+        -0.3,
+        0.0004317565094477685,
+        0.0
+      ],
+      [
+        0.09200017786740133,
+        -0.12005290353270259,
+        -0.02
+      ],
+      [
+        0.09200011557252423,
+        0.040042902170382144,
+        -0.02
+      ]
+    ],
+    "target_normals": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "source_forces_transferred": false,
+    "target_mass_reused_from_source": false
+  },
+  "workspace_comparison": {
+    "tip_right": {
+      "fixed_base_target_distance_m": 1.8038502326189898,
+      "URDF_chain_radius_bound_m": 0.8104056080178097,
+      "provably_outside_fixed_base": true,
+      "comparison_scope": "same_fixed_torso_ready_posture"
+    },
+    "tip_left": {
+      "fixed_base_target_distance_m": 1.7661998032947066,
+      "URDF_chain_radius_bound_m": 0.7554056080178096,
+      "provably_outside_fixed_base": true,
+      "comparison_scope": "same_fixed_torso_ready_posture"
+    },
+    "panda": {
+      "fixed_base_target_distance_m": 1.2962738908394469,
+      "URDF_chain_radius_bound_m": 1.0512623327153459,
+      "provably_outside_fixed_base": true,
+      "comparison_scope": "counterfactual_Panda_keeps_same_panel_anchor"
+    }
+  },
+  "base_travel_m": 1.3991976343702215,
+  "base_final_position": [
+    1.3991976343702215,
+    -8.27745581417337e-05,
+    0.0011602120061777019
+  ],
+  "maximum_base_roll_pitch_rad": 0.005244763165584976,
+  "wheel_ground_contact_fraction": [
+    1.0,
+    1.0
+  ],
+  "wheel_odometry_final_m": 1.3994160309385277,
+  "wheel_odometry_error_m": 0.000218396568306245,
+  "force_checks": [
+    {
+      "tool": "rby_gripper",
+      "maximum_force_violation_N": 0.0,
+      "maximum_moment_violation_Nm": 0.004541670615353155,
+      "contact_fraction": 1.0
+    },
+    {
+      "tool": "rby_support",
+      "maximum_force_violation_N": 0.0,
+      "maximum_moment_violation_Nm": 0.0,
+      "contact_fraction": 1.0
+    },
+    {
+      "tool": "panda_support",
+      "maximum_force_violation_N": 0.0,
+      "maximum_moment_violation_Nm": 0.0,
+      "contact_fraction": 1.0
+    }
+  ],
+  "force_envelopes_passed": true,
+  "tracking_passed": true,
+  "fixture_supported": true,
+  "jig_support_final_N": 19.619999999999997,
+  "all_tools_released": true,
+  "carrying_contact_fraction": [
+    1.0,
+    1.0
+  ],
+  "unexpected_penetrations_m": {},
+  "minimum_torque_margin_Nm": 6.606392809885051,
+  "actuator_limits_passed": true,
+  "control_settings": {
+    "position_kp": 4000.0,
+    "position_kd": 100.0,
+    "wheel_kv": 30.0,
+    "wheel_effort": 40.0,
+    "base_kp": 0.8,
+    "heading_kp": 2.0,
+    "base_speed_max": 0.3,
+    "yaw_speed_max": 0.4,
+    "pad_closed": -0.003,
+    "pad_open": 0.025,
+    "pad_kp": 8000.0,
+    "pad_kd": 30.0
+  },
+  "validation_tolerances": {
+    "translation_m": 0.015,
+    "rotation_rad": 0.08,
+    "force_N": 0.1,
+    "moment_Nm": 0.01,
+    "unexpected_penetration_m": 0.002
+  },
+  "planner_scope": "supplied straight base/SE3 path; coupled nominal arm/object inertial wrench allocation",
+  "ground_reactions_optimized": false,
+  "primal_residual": 3.552713678800501e-15,
+  "full_geometry_certified": false,
+  "mobile_base_pose_prescribed": false,
+  "object_pose_prescribed": false,
+  "equality_constraints_used": 0,
+  "network_inference_executed": false,
+  "hardware_transmission_executed": false,
+  "limitations": [
+    "supplied initial grasp, straight corridor, SE3 path and handover schedule",
+    "synthetic source and grasp capability; assumed inner servos and 40 Nm wheel bound",
+    "official chassis support meshes skid at low friction; passive caster rolling not modeled",
+    "convex hulls of official arm OBJ and chassis pieces; native hand visual geometry has no collision model; no continuous geometry certificate",
+    "mechanical parent/grandparent self-collision exclusions"
+  ],
+  "execution_passed": true
+}
