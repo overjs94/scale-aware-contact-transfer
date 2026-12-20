@@ -1,2 +1,5 @@
 # Preserve imported licenses byte-for-byte, including upstream whitespace.
 **/LICENSE.upstream -whitespace
+
+# Preserve PDF stream lengths and cross-reference offsets across platforms.
+docs/reports/*.pdf binary

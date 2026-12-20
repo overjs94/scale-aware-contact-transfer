@@ -1,5 +1,12 @@
 # Scale-aware contact transfer
 
+**[공저자용 보고서·수식 안내](docs/README.md)** ·
+[기술 보고서 PDF 5편](docs/reports/README.md) ·
+[과제별 실험 데이터](docs/validation/README.md)
+
+논문 결과를 검토할 때는 [전체 시퀀스 비교 PDF](docs/reports/contact-transfer-sequence-cito.pdf)와
+[실측 결과 및 실패 조건](docs/sequence-cito.md)을 함께 확인해 주세요.
+
 [최신 프레임워크 코드](https://github.com/overjs94/scale-aware-contact-transfer/tree/main) ·
 [시뮬레이션 홈페이지](https://overjs94.github.io/Contact_contraction/) ·
 [솔버와 제어기 비교](https://overjs94.github.io/Contact_contraction/evaluation/sequences/)

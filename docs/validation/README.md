@@ -1,0 +1,29 @@
+# Validation records
+
+[Coauthor guide](../README.md) · [PDF reports](../reports/README.md) · [Reproduction commands](../sequence-cito.md#reproduction)
+
+## Full-sequence solver comparison
+
+[Summary across five setups](sequence-cito/summary.json) · [Playback settings](../sequence-viewer.md) · [Measured outcomes](../sequence-cito.md#measured-outcomes)
+
+| Task | IPOPT records | CI-DDP records | Recorded motion |
+|---|---|---|---|
+| Three Panda arms · panel | [panel](sequence-cito/panel/ipopt/) | [panel](sequence-cito/panel/ci-ddp/) | [Placement](https://overjs94.github.io/Contact_contraction/evaluation/sequences/?task=panel) |
+| Three Panda arms · free hinged box | [box](sequence-cito/box/ipopt/) | [box](sequence-cito/box/ci-ddp/) | [Opening](https://overjs94.github.io/Contact_contraction/evaluation/sequences/?task=box) |
+| Three Panda arms · table | [assembly](sequence-cito/assembly/ipopt/) | [assembly](sequence-cito/assembly/ci-ddp/) | [Insertion](https://overjs94.github.io/Contact_contraction/evaluation/sequences/?task=assembly) |
+| RBY1 and RB5-850E | [mix](sequence-cito/mix/ipopt/) | [mix](sequence-cito/mix/ci-ddp/) | [Docked lift](https://overjs94.github.io/Contact_contraction/evaluation/sequences/?task=mix) |
+| RBY1 and Panda | [rby](sequence-cito/rby/ipopt/) | [rby](sequence-cito/rby/ci-ddp/) | [Docked lift](https://overjs94.github.io/Contact_contraction/evaluation/sequences/?task=rby) |
+
+In each folder, `planning.json` records the optimized intervals. The `interval*.npz` files hold numerical solutions. Use `timing.json` for the separate timing pass and `execution.json` for the nominal physics assessment. The RBY1 folders also contain `admittance.json` and `material.json` for changes to the controller and contact material. Check the execution verdict and measured limits even when the optimizer converged.
+
+## Other studies
+
+| Evidence | Research question |
+|---|---|
+| [Four-stage comparisons](four-stages/) · [method](../four-stage-evaluation.md) | How did refinement, tool choice and timing affect the solution? |
+| [Source, ablation and disturbance results](research_2026-11-24/study-results.json) · [analysis](../research-study-results-2026-11-24.md) | Which trials passed or failed under external loads? |
+| [Controller results](controller_2026-11-24/summary.json) · [equations](../controller-allocation-2026-11-24.md) | Did the measured contact forces stay within the planned limits? |
+| [Direct intervals](direct-cito/summary.json) · [method](../direct-cito.md) | What changed when the solver optimized a single transition? |
+| [Source and target profiles](solver-open/) · [mixed-arm comparison](solver-open/mix/comparison.json) · [analysis](../open-solver-plan.md) | Which numerical options improved time while preserving solution quality? |
+
+Each study has its own initialization, geometry and acceptance checks. Compare runs within the same protocol. Keep rejected trials in the denominator when reporting execution outcomes.
