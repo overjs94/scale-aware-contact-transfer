@@ -62,6 +62,11 @@ Source/target/CITO, 저수준 제어, MuJoCo/CRISP, Robotiq 기구·렌더링, �
 [키프레임 사이의 CITO 직접 비교](docs/direct-cito.md)에서 IPOPT, 자체 구현한 제약식 기반 DDP,
 MuJoCo 측정 상태로 재계획하는 MPC의 수식·검증 범위·재현 명령을 확인할 수 있습니다.
 
+[전체 키프레임 구간 비교](docs/sequence-cito.md)에는 패널·박스·가구 조립의 24개 구간과
+RBY1 + RB5-850E, RBY1 + Panda의 인양·하중 인계 기록을 담았습니다.
+`--interval-backend ci-ddp` 또는 `--interval-backend ipopt`로 로봇 모델과 별개로
+전이 솔버를 지정합니다. 접촉 유지와 실제 접촉력 한계 검사는 따로 확인할 수 있습니다.
+
 가구 조립의 첫 전체 G/P/G 계획·MuJoCo 실행이 통과했습니다. [측정 기록](web/data/full_assembly.json)과 [검증 범위](docs/full-scenario-implementation.md)를 확인할 수 있습니다. 패널·박스 전체 과제와 ablation 완료 여부는 이 ledger에 따로 기록합니다.
 
 세 목표 과제의 공통 전체 계획 runner는 `tools/run_full_scenarios.py`입니다.

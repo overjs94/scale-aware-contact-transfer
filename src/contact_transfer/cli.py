@@ -1,6 +1,7 @@
 """Portable CLI for model inspection, function export, and executable demos."""
 
 import argparse
+from dataclasses import replace
 import json
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import numpy as np
 
 from .embodiments import catalog, load
 from .robot import Robot
+from .optimization import INTERVAL_BACKENDS, INTERVAL_POLICIES
 
 
 def _robot(model, fixed=False):
@@ -33,6 +35,8 @@ def main(argv=None):
     run.add_argument('--configuration',type=Path)
     run.add_argument('--output',type=Path,default=Path('outputs/framework'))
     run.add_argument('--solver',choices=['ipopt','snopt'],default='ipopt')
+    run.add_argument('--interval-backend', choices=INTERVAL_BACKENDS, default='inherit')
+    run.add_argument('--interval-policy', choices=INTERVAL_POLICIES, default='auto')
     run.add_argument('--conic-solver',choices=['clarabel','scs'],default='clarabel')
     run.add_argument('--steps',type=int,default=16)
     run.add_argument('--max-steps',type=int,default=64)
@@ -78,7 +82,9 @@ def main(argv=None):
         overrides={} if args.configuration is None else json.loads(args.configuration.read_text())
         if args.source_failure_policy is not None:overrides.setdefault('source',{})['failure_policy']=args.source_failure_policy
         results=run_task(args.task,args.output/args.task,variants=args.variants,steps=args.steps,max_steps=args.max_steps,
-                         settings=scenario_solver_settings(args.iterations,backend=args.solver),configuration=overrides,
+                         settings=replace(scenario_solver_settings(args.iterations,backend=args.solver),
+                                          interval_backend=args.interval_backend,
+                                          interval_policy=args.interval_policy),configuration=overrides,
                          conic_settings=ConicSettings(backend=args.conic_solver))
         print(json.dumps({name:r['execution_passed'] for name,r in results.items()},indent=2))
         if 'full' in results and not results['full']['execution_passed']:raise SystemExit(1)

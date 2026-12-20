@@ -1,0 +1,318 @@
+"""Three-arm load transfer with a wheeled RBY1 and an independent support.
+
+During the docked lift only, torso and base are nominally at rest. The two
+arm subtrees then decouple exactly in the planner. The native model has one
+free chassis, a common torso, wheels and fingers. No body weld is used.
+"""
+from dataclasses import replace
+from time import perf_counter, process_time
+from types import SimpleNamespace
+import xml.etree.ElementTree as ET
+
+import numpy as np
+from scipy.optimize import least_squares
+from scipy.spatial.transform import Rotation
+
+from .contacts import Capability,contact_basis
+from .contracted import pose_matrix
+from .full_pipeline import scenario_solver_settings
+from .full_recording import write_json,save_interval
+from .full_validation import validate_interval,numeric_contact
+from .mobile_panel import MobileCase,MobileController,targets,object_reference
+from .robot import Robot
+from .source_transfer import refine_source_and_transfer
+from .system import MechanicalSystem
+from .trajectory import Contact,TrajectoryResult,solve_cito
+
+
+GROUPS=('edge_grip','under_right','under_left')
+FRAMES=('grasp_reference','tip_left','tip')
+
+
+class LiftAdmittance(MobileController):
+    """Measured point-force feedback on the two spherical support tools."""
+    def __init__(self,plan,scene):
+        super().__init__(plan,scene)
+        self.offset=np.zeros((2,3))
+        self.left=[j for j,n in enumerate(self.case.rby.joint_names) if n.startswith('left_arm_')]
+        self.tools=[scene.model.geom(name).id for name in
+                    ('rby_contact_left_collision_0','panda_tool_collision_0')]
+        self.panel=scene.model.geom('panel_collision_0').id
+        self.release=self.case.data['fixed_release']
+        # Interpolate reaction averages at cell centres. Do not command
+        # support past the release boundary.
+        centres=(plan.times[1:]+plan.times[:-1])/2
+        centres[np.searchsorted(centres,self.release)]=self.release
+        self.centres=centres
+
+    def reaction_reference(self,t):
+        i=int(np.searchsorted(self.centres,t))
+        if i==0 or i==len(self.centres):
+            return self.plan.reactions[0 if i==0 else -1]
+        a=(t-self.centres[i-1])/(self.centres[i]-self.centres[i-1])
+        a=a*a*(3-2*a)
+        return (1-a)*self.plan.reactions[i-1]+a*self.plan.reactions[i]
+
+    def observe(self,mj,model,data,t):
+        # Reaction on the tool, world axes. The reference uses J_tool - J_panel.
+        measured=np.zeros_like(self.offset)
+        for k in range(data.ncon):
+            c=data.contact[k]
+            if self.panel not in (c.geom1,c.geom2):
+                continue
+            tool=c.geom1 if c.geom2==self.panel else c.geom2
+            if tool not in self.tools:
+                continue
+            local=np.zeros(6)
+            mj.mj_contactForce(model,data,k,local)
+            measured[self.tools.index(tool)]+=(1 if tool==c.geom2 else -1)*(
+                c.frame.reshape(3,3).T@local[:3])
+        desired=self.reaction_reference(t)[1:,3:]
+        error=measured-desired
+        if t<.6:
+            error[:]=0.
+        if t>=self.release:
+            error[1]=0.
+        dt=model.opt.timestep
+        self.offset=(self.offset+dt*.003*error)/(1.+dt/.4)
+        self.offset*=np.minimum(1.,.006/np.maximum(np.linalg.norm(self.offset,axis=1),1e-12))[:,None]
+
+    def command(self,q,v,desired,velocity,acceleration):
+        adjusted=desired.copy()
+        R=self.scene.data.xmat[self.base_body].reshape(3,3)
+        left=R@self.case.rby.jacobian(q[:self.n],'tip_left')[3:,self.left]
+        fixed=self.case.panda.jacobian(q[self.n:],'tip')[3:]
+        for idx,J,dx in zip((self.left,slice(self.n,None)),(left,fixed),self.offset):
+            adjusted[idx]+=J.T@np.linalg.solve(J@J.T+.02**2*np.eye(3),dx)
+        return super().command(q,v,adjusted,velocity,acceleration)
+
+
+def measured_envelopes(data,source,trace):
+    """Check net reactions on the tools at the contracted panel anchors.
+
+    Use mobile_report's loaded windows and numerical acceptance bands.
+    The wrench stored by MuJoCo acts on the second geometry.
+    """
+    cfg=data['optimization']
+    poses=trace.object_pose[:,0]
+    basis=Rotation.from_quat(poses[:,3:]).as_matrix()
+    pairs=trace.contact_pair
+    panel=pairs=='panel_collision_0'
+    checks={}
+    for i,prefix in enumerate(('rby_pad_','rby_contact_left_collision_','panda_tool_collision_')):
+        gid=GROUPS[i]
+        anchor=source['source_group_ids'].index(gid)
+        position=source['target_positions_m'][anchor]
+        axes=basis@contact_basis(source['target_normals'][anchor])
+        origin=poses[:,:3]+basis@position
+        mask=panel.any(axis=1)&np.char.startswith(pairs,prefix).any(axis=1)
+        t=np.rint(trace.contact_time[mask]/trace.metadata['timestep']).astype(int)
+        w=trace.contact_wrench[mask]*np.where(panel[mask,0],1.,-1.)[:,None]
+        w[:,:3]+=np.cross(trace.contact_position[mask]-origin[t],w[:,3:])
+        net=np.zeros((len(poses),6))
+        np.add.at(net,t,w)
+        active=(trace.time>=2.)&(trace.time<(data['fixed_release'] if i==2 else data['seat_time']))
+        local=np.transpose(axes[active],(0,2,1))
+        force=np.einsum('nij,nj->ni',local,net[active,3:])
+        moment=np.einsum('nij,nj->ni',local,net[active,:3])
+        if i==0:
+            f=float(np.max(abs(force)-cfg['gripper_force_bounds']))
+            m=float(np.max(abs(moment)-cfg['gripper_moment_bounds']))
+        else:
+            n=force[:,2]
+            f=float(max(np.max(-n),np.max(n-cfg['point_normal_max']),
+                        np.max(np.linalg.norm(force[:,:2],axis=1)-cfg['point_mu']*n)))
+            m=0.
+        worst=np.max(abs(moment),axis=1) if i==0 else np.linalg.norm(force[:,:2],axis=1)-cfg['point_mu']*n
+        checks[gid]=dict(peak_force_violation_N=max(0.,f),peak_moment_violation_Nm=max(0.,m),
+                         peak_moment_or_friction_time_s=float(trace.time[active][np.argmax(worst)]),
+                         peak_normal_N=float(np.max(force[:,2])),passed=f<.1 and m<.01)
+    return checks
+
+
+class BoxWrench(Capability):
+    def check(self,wrench):
+        if self.kind!='G' or not np.array_equal(self.H,np.eye(6)):
+            raise ValueError('Only the mobile six-axis box is supported')
+        err=max(0.,float(np.max(abs(wrench)-self.bounds)))
+        return dict(feasible=err<=1e-7,primal_residual=err)
+
+
+def setup(directory, support, config):
+    if len(config['steps'])!=3 or any(type(k)!=int or k<2 for k in config['steps']):
+        raise ValueError('Three positive lift grids of at least two cells required')
+    if not all(np.isfinite(config[k]) and config[k]>0 for k in
+               ('velocity_weight','chart_reconstruction_limit_rad','retreat_m')):
+        raise ValueError('Positive finite lift settings required')
+    case=MobileCase.load()
+    d=case.data
+    source=refine_source_and_transfer(case.path.parent/d['source_file'],enabled=d['source_refinement'])
+    indices=[source['source_group_ids'].index(k) for k in GROUPS]
+    points=np.array(source['target_positions_m'])[indices]
+    normals=np.array(source['target_normals'])[indices]
+    # The gripper TCP is angled relative to the material normal. Place a
+    # massless planning frame at the same point with contact-aligned axes.
+    tree=ET.parse(case.rby.path)
+    Rtool=Rotation.from_quat(d['tool_rotations'][0]).as_matrix()
+    offset=Rtool.T@contact_basis(normals[0])@np.diag([1.,-1.,-1.])
+    ET.SubElement(tree.getroot(),'link',name=FRAMES[0])
+    j=ET.SubElement(tree.getroot(),'joint',name='grasp_mount',type='fixed')
+    ET.SubElement(j,'parent',link='tip_right')
+    ET.SubElement(j,'child',link=FRAMES[0])
+    ET.SubElement(j,'origin',rpy=' '.join(map(str,Rotation.from_matrix(offset).as_euler('xyz'))))
+    path=directory/'planning-rby.urdf'
+    tree.write(path)
+    arms=[]
+    for side in ('right','left'):
+        locked={name:float(x) for name,x in zip(case.rby.joint_names,case.ready)
+                if not name.startswith(side+'_arm_')}
+        arms.append(Robot(path,locked_joints=locked))
+    if support=='rb5':
+        cfg=config[support]
+        if cfg['control']!='position' or not all(np.isfinite(cfg[g]) and cfg[g]>0 for g in ('kp','kd')):
+            raise ValueError('Expected a position-controlled support with positive gains')
+        T=np.eye(4)
+        T[:3,3]=cfg['base_position']
+        case.panda=Robot(case.path.parent.parent/'panel_fixture'/'rb5_point.urdf',base_pose=T)
+        d['fixed_support']=cfg
+        d['panda_seed']=cfg['seed']
+        d['tool_rotations'][2]=Rotation.from_euler('z',cfg['tool_yaw']).as_quat().tolist()
+    elif support!='panda':
+        raise ValueError('Unknown support arm')
+    arms.append(case.panda)
+    robot_indices=[[case.rby.joint_names.index(n) for n in r.joint_names] for r in arms[:2]]
+    sys=MechanicalSystem([r.symbolic() for r in arms],case.panel.symbolic())
+    task=SimpleNamespace(id='shared_lift',object=case.panel)
+    return SimpleNamespace(case=case,source=source,points=points,normals=normals,
+        system=sys,robots=arms,task_definition=task,indices=robot_indices,config=config)
+
+
+def lift_contacts(p,k,n):
+    cfg=p.case.data['optimization']
+    caps=[BoxWrench('G',H=np.eye(6),bounds=cfg['gripper_moment_bounds']+cfg['gripper_force_bounds'])]
+    caps+=[Capability('P',mu=cfg['point_mu'],normal_max=cfg['point_normal_max'])]*2
+    contacts=[]
+    for i,cap in enumerate(caps):
+        # The departing support can continue exerting a force if contact
+        # persists. Only unilateral contact physics determines when it stops.
+        held=tuple(range(n)) if i!=2 or k<2 else ()
+        contacts.append(Contact(GROUPS[i],p.points[i],p.normals[i],cap,robot_index=i,
+              frame=FRAMES[i],object_frame='panel',attached_steps=held if i==0 else (),
+              maintained_steps=held if i else (),sticking_steps=held if i else (),
+              project_to_surface=i>0,align_normal=i>0,
+              force_coordinates="scaled_tangent" if i else None,
+              tangent_ratio_regularization=1e-6 if i else 0.,
+              tangent_bounds=(np.full(2,-.03),np.full(2,.03)) if i else None))
+    return contacts
+
+
+def lift_keys(p):
+    case=p.case
+    seed=case.ready.copy()
+    seed[case.arm_indices]=case.data['rby_seed']
+    seeds=[seed[j] for j in p.indices]+[np.array(case.data['panda_seed'])]
+    keys=[]
+    for i,key in enumerate(case.data['keyframes'][:4]):
+        qo=object_reference(case,key['time'])[0]
+        To=pose_matrix(qo)
+        poses=targets(case,key['time'],p.source)
+        poses[0][:3,:3]=To[:3,:3]@contact_basis(p.normals[0])@np.diag([1.,-1.,-1.])
+        if i==3:
+            poses[2][:3,3]=To[:3,3]+To[:3,:3]@p.points[2]-[0,0,p.config['retreat_m']]
+        for j,(r,frame,T) in enumerate(zip(p.robots,FRAMES,poses)):
+            def error(q):
+                pose=r.fk(q,frame)
+                rotation=Rotation.from_matrix(T[:3,:3].T@pose[:3,:3]).as_rotvec()
+                return np.r_[pose[:3,3]-T[:3,3],rotation if j==0 else rotation[:2]]
+            if max(abs(error(seeds[j])))<1e-12:
+                continue
+            q=least_squares(lambda x: np.r_[error(x),1e-5*(x-seeds[j])],
+                            seeds[j],bounds=(r.lower,r.upper),max_nfev=200,
+                            ftol=1e-13,xtol=1e-13,gtol=1e-13).x
+            for _ in range(12):
+                if max(abs(error(q)))<1e-12:
+                    break
+                J=r.jacobian(q,frame)
+                step=np.linalg.lstsq(np.vstack((J[3:],J[:3 if j==0 else 2])),-error(q),rcond=1e-9)[0]
+                q=np.clip(q+step,r.lower,r.upper)
+            if max(abs(error(q)))>1e-10:
+                raise RuntimeError(f'IK closure {j} at {i}: {error(q)}')
+            seeds[j]=q
+        keys.append(np.concatenate([*seeds,qo]))
+    return keys
+
+
+def initial(p,k,left,right,steps,h,contacts):
+    sys=p.system
+    t=np.linspace(0.,1.,steps+1)
+    Q=left+np.outer(t**2*(3-2*t),right-left)
+    V=np.zeros((steps+1,sys.nv))
+    V[1:-1,:sys.object_v.start]=np.gradient(Q[:,:sys.object_q.start],h,axis=0)[1:-1]
+    V[1:-1,sys.object_v.start+5]=np.gradient(Q[:,sys.object_q.start+2],h)[1:-1]
+    U=[]
+    impulses={c.name:[] for c in contacts}
+    for q in Q[:-1]:
+        qo=q[sys.object_q]
+        gravity=p.case.panel.gravity(qo)
+        maps=[numeric_contact(p,c,q)[1] for c in contacts]
+        # Least squares equilibrium in the panel axes, vertical loads only.
+        cols=np.stack([J[2,sys.object_v] for J in maps[1:]],axis=1)
+        grip=maps[0][:,sys.object_v].T
+        inv=np.linalg.inv(grip)
+        f=np.zeros(2)
+        active=1 if k==2 else 2
+        f[:active]=np.linalg.lstsq((inv@cols)[:3,:active],(inv@gravity)[:3],rcond=None)[0]
+        f=np.maximum(f,0)
+        w=[inv@(gravity-cols@f),np.r_[0.,0.,f[0]],np.r_[0.,0.,f[1]]]
+        tau=np.concatenate([r.gravity(q[s]) for r,s in zip(p.robots,sys.q_slices)])
+        for c,J,force in zip(contacts,maps,w):
+            impulses[c.name].append(h*force)
+            tau-=J[:,:sys.nu].T@force
+        U.append(tau)
+    return TrajectoryResult(Q,V,np.array(U),np.full(steps,h),
+             {key:np.array(a) for key,a in impulses.items()},0.,0.,0.,0.,0.,False,())
+
+
+def optimize_lift(p,backend,folder,budget=600.):
+    settings=replace(scenario_solver_settings(solver_cpu_seconds=budget),interval_backend=backend)
+    keys=lift_keys(p)
+    times=[x['time'] for x in p.case.data['keyframes'][:4]]
+    report=dict(backend=backend,intervals=[],planned=False,source=p.source,config=p.config,budget=budget,
+                support=p.case.data.get('fixed_support',{}).get('model','Panda'))
+    sys=p.system
+    for k,(q0,q1,n) in enumerate(zip(keys,keys[1:],p.config['steps'])):
+        print('Start',k,flush=True)
+        cpu,wall=process_time(),perf_counter()
+        h=(times[k+1]-times[k])/n
+        contacts=lift_contacts(p,k,n)
+        row=dict(index=k,steps=n,passed=False)
+        report['intervals'].append(row)
+        try:
+            seed=initial(p,k,q0,q1,n,h,contacts)
+            result=solve_cito(sys,q0,q1,contacts,steps=n,duration=h*n,dt_bounds=(.01,1.),
+                initial=seed,desired_object_poses=[pose_matrix(q[sys.object_q]) for q in seed.q],
+                Kp=np.eye(3)*500,kR=50.,Q_tau=np.diag(.01/sys.effort**2),duration_weight=.1,
+                Q_v=np.eye(sys.nv)*p.config["velocity_weight"],configuration_update='contact_coordinate_midpoint',
+                chart_reconstruction_limit=p.config['chart_reconstruction_limit_rad'],
+                eliminate_endpoint_redundancy=True,exact_sticking_velocity=True,
+                friction_speed_model='huber_norm',kinematic_tolerance=1e-5,relaxations=(1e-8,),
+                friction_relaxations=(1e-8,),velocity_relaxations=(0.,),settings=settings,timings=row)
+            check=validate_interval(p,result,contacts)
+            row['independent']=check
+            if not check['passed'] or np.max(abs(result.q[[0,-1]]-[q0,q1]))>2e-5:
+                raise RuntimeError('Independent interval validation failed')
+            save_interval(folder/f'interval{k}.npz',result,row['initial_sha256'])
+            row.update(objective=result.objective,primal=result.primal_residual,passed=True,
+                       structure=result.continuation['structure'])
+        except Exception as exc:
+            row['error']=f'{type(exc).__name__}: {exc}'
+        row.update(total_cpu_s=process_time()-cpu,total_wall_s=perf_counter()-wall)
+        print(k,row['passed'],row.get('objective'),row.get('error','')[:170],flush=True)
+        write_json(folder/'planning.json',report)
+    report['planned']=len(report['intervals'])==3 and all(r['passed'] for r in report['intervals'])
+    if report['planned']:
+        report['objective']=sum(r['objective'] for r in report['intervals'])
+    report['total_cpu_s']=sum(r['total_cpu_s'] for r in report['intervals'])
+    report['total_wall_s']=sum(r['total_wall_s'] for r in report['intervals'])
+    write_json(folder/'planning.json',report)
+    return report

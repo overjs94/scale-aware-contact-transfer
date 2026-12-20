@@ -75,3 +75,26 @@ def test_full_execution_identity_tracks_physics_and_material_points_not_observer
     p.specs[0]['allowed_object_geoms']=['body_collision_0'];assert FullEpisode.identity(episode)==before
     episode.keyframes[0].positions[0,0]=.001;changed=FullEpisode.identity(episode);assert changed[0]==before[0] and changed[1]!=before[1]
     p.robots[0].base_pose[0,3]+=.01;assert FullEpisode.identity(episode)[0]!=changed[0]
+
+
+def test_shared_trajectory_backend_for_dwell_and_retreat(slider_urdf,tmp_path):
+    from dataclasses import replace
+    from contact_transfer.full_pipeline import scenario_solver_settings
+    from contact_transfer.resting_trajectory import resting_interval
+    p,q,supports=problem(slider_urdf,tmp_path)
+    for retreat in (False,True):
+        end=q.copy()
+        if retreat:
+            end[2]+=.04
+        left,right=SimpleNamespace(q=q),SimpleNamespace(q=end)
+        observations=[]
+        for name in ('ipopt','ci-ddp'):
+            settings=replace(scenario_solver_settings(),interval_backend=name)
+            timing={}
+            r,_,check=resting_interval(p,left,right,supports,1.,4,settings,timings=timing)
+            assert check['passed'] and r.continuation['interval_backend']==name
+            assert check['residuals']['momentum']<1e-6
+            np.testing.assert_allclose(r.q[-1],end,atol=1e-7)
+            observations.append((timing['initial_sha256'],r.objective))
+        assert observations[0][0]==observations[1][0]
+        assert abs(observations[0][1]-observations[1][1])<2e-5

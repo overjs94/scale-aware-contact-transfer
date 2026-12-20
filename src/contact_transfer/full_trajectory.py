@@ -218,10 +218,23 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
     from .full_static import stationary_interval,released_arm_interval
     sys=problem.system;duration=problem.task_definition.keyframes[k+1]['time']-problem.task_definition.keyframes[k]['time'];contacts=interval_contacts(problem,k,left,steps)
     if configuration_update is None:configuration_update=task_configuration(problem.task_definition).transition.configuration_update
-    condensed=task_configuration(problem.task_definition).transition.stationary_solver=='condensed'
-    if condensed and np.max(abs(left.q-right.q))<1e-8:
+    if settings is None:
+        from .optimization import SolverSettings
+        settings=SolverSettings()
+    condensed=(task_configuration(problem.task_definition).transition.stationary_solver=='condensed'
+               and settings.interval_policy=='auto' and collision_margins is None
+               and initial_guess is None and (seed_method or settings.interval_seed)=='smooth')
+    dwell=np.max(abs(left.q-right.q))<1e-8
+    retreat=(left.phase in {'released','release_leg'} and
+             np.max(abs(left.q[sys.object_q]-right.q[sys.object_q]))<1e-8)
+    if (condensed and (dwell or retreat) and (settings.interval_backend!='inherit'
+            or interval_solver is not None)):
+        from .resting_trajectory import resting_interval
+        return resting_interval(problem,left,right,contacts,duration,steps,settings,
+                                timings=timings,custom=interval_solver)
+    if condensed and dwell:
         return stationary_interval(problem,left,right,contacts,duration,steps)
-    if condensed and left.phase in {'released','release_leg'} and np.max(abs(left.q[sys.object_q]-right.q[sys.object_q]))<1e-8:
+    if condensed and retreat:
         return released_arm_interval(problem,left,right,contacts,duration,steps,settings)
     if seed_method is None:
         seed_method = settings.interval_seed if settings is not None else 'smooth'
@@ -233,7 +246,8 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
     # fresh successful NLP and all independent gates below remain mandatory.
     failure_path=problem.directory/f'interval{k}-unaccepted.npz';kinematic_report=None;loaded_seed=False
     if initial_guess is not None:initial=initial_guess
-    elif seed_method == 'smooth' and failure_path.exists():
+    elif (seed_method == 'smooth' and settings.interval_backend=='inherit'
+            and interval_solver is None and failure_path.exists()):
         with np.load(failure_path,allow_pickle=False) as a:
             if a['q'].shape==initial.q.shape and a['v'].shape==initial.v.shape and np.isfinite(a['q']).all() and np.isfinite(a['v']).all():
                 initial.q=a['q'].copy();initial.v=a['v'].copy();initial.tau=a['tau'].copy();initial.dt=np.clip(a['dt'].copy(),.9*duration/steps,1.1*duration/steps);initial.q[[0,-1]]=np.array([left.q,right.q]);initial.v[[0,-1]]=0.;loaded_seed=True

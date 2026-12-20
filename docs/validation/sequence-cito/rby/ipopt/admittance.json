@@ -1,0 +1,120 @@
+{
+  "execution_passed": false,
+  "keyframe_errors_m_rad": [
+    [
+      5.551115123125783e-17,
+      0.0
+    ],
+    [
+      0.005782757558062361,
+      0.00629242195049071
+    ],
+    [
+      0.005811352868211298,
+      0.008746120902703002
+    ],
+    [
+      0.006260526024100218,
+      0.010590803251182989
+    ]
+  ],
+  "loaded_contact_fractions": [
+    1.0,
+    1.0,
+    1.0,
+    0.99225
+  ],
+  "after_handover_fractions": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "fixed_support_released": true,
+  "unexpected_penetrations_m": {},
+  "min_effort_margin": 6.699739250916316,
+  "support_peak_Nm": [
+    4.079388608799298,
+    38.77634493076049,
+    26.02432390609882,
+    12.456710750647327,
+    1.2582982590599696,
+    3.3118318203375345,
+    0.010826541046062751
+  ],
+  "base_tilt_rad": 0.005221783400012336,
+  "duration_s": 8.0,
+  "initial_pose_sha256": "5feb26745e02f35186ec1087b34ea0d4be915f198a2520d10877753fa70317e0",
+  "engine_version": "4.0.0",
+  "scene_sha256": "a9767b83024b1c7243a9d5c2dad82c4b5f819624f662f97164f908a09e25ac34",
+  "compiled_model_sha256": "1c20654c8e5adf415265791222b9b64ec76d0492cc011eda5f66cc7d04d9f25d",
+  "case_id": "e96e8288c22c605b92376aae22aa7c34c1f36991d86dbbab8019db40902189cb",
+  "plan_id": "40348612a53418356eb75db2d0c98011bf38c6eb04ecdc585799a9cbcb85a973",
+  "timestep": 0.001,
+  "actuator_modes": [
+    "torque",
+    "torque",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "torque",
+    "torque",
+    "torque",
+    "torque",
+    "torque",
+    "torque",
+    "torque"
+  ],
+  "attachments": [],
+  "control": "admittance",
+  "envelopes": {
+    "edge_grip": {
+      "peak_force_violation_N": 0.0,
+      "peak_moment_violation_Nm": 0.0,
+      "peak_moment_or_friction_time_s": 5.97,
+      "peak_normal_N": 5.364088760316877,
+      "passed": true
+    },
+    "under_right": {
+      "peak_force_violation_N": 0.0,
+      "peak_moment_violation_Nm": 0.0,
+      "peak_moment_or_friction_time_s": 5.752,
+      "peak_normal_N": 16.815665907883076,
+      "passed": true
+    },
+    "under_left": {
+      "peak_force_violation_N": 0.2667433938608825,
+      "peak_moment_violation_Nm": 0.0,
+      "peak_moment_or_friction_time_s": 5.964,
+      "peak_normal_N": 10.091631630687239,
+      "passed": false
+    }
+  },
+  "tracking_contact_passed": true,
+  "native_point_mu": 0.9,
+  "execution_sha256": "e71d89b3d20004b7d985226ef054f9b9e6bfef845f435ebcb964de28747fc10a"
+}

@@ -14,7 +14,9 @@ from contact_transfer.pipeline import source_prior, scale_prior
 
 
 def main():
-    q0 = np.array([0., -.4, 0., -1.8, 0., 1.4, .7])
+    # Both tools support from below. Positive normal reactions on the arms
+    # must point down so the opposite forces support the object's weight.
+    q0 = np.array([0., -.4, 0., -1., 0., .6+np.pi, .7])
     left_base, right_base = np.eye(4), np.eye(4)
     left_base[1, 3], right_base[1, 3] = -.3, .3
     robots = [load("franka_panda", base_pose=T) for T in (left_base, right_base)]
@@ -32,7 +34,7 @@ def main():
     source_task = TaskWrench(gravity_wrench(.25, np.zeros(3)), E, D)
     source = source_prior([SurfacePatch.fixed(p, n) for p, n in zip(source_points, normals)],
                           source_task, [Capability(normal_max=40) for _ in robots],
-                          group_ids=("left_support", "right_support"))
+                          group_ids=("left_support", "right_support"),failure_policy='error')
     transferred = scale_prior(source, scale)
     target_patches = [SurfacePatch.fixed(p, n) for p, n in
                       zip(transferred["positions"], transferred["normals"])]

@@ -12,6 +12,16 @@ SQP_QP = {'sqp-daqp': 'daqp', 'sqp-osqp': 'osqp', 'sqp-qrqp': 'qrqp',
           'sqp-proxqp': 'proxqp'}
 NLP_BACKENDS = ('ipopt', 'snopt', *SQP_QP)
 EXPERIMENTAL_NLP_BACKENDS = ('fatrop',)
+def _new_ddp(settings):
+    from .implicit_ddp import ImplicitDDP
+    return ImplicitDDP(batch_readout=True,verbose=settings.verbose)
+
+
+# One factory per structured solver. The solver receives the already
+# transcribed graph, including joint ordering and the full contact schedule.
+INTERVAL_FACTORIES = {'ci-ddp': _new_ddp}
+INTERVAL_BACKENDS = ('inherit', *INTERVAL_FACTORIES, *NLP_BACKENDS)
+INTERVAL_POLICIES = ('auto', 'transcribe')
 
 
 class SolverUnavailableError(RuntimeError):
@@ -45,8 +55,14 @@ class SolverSettings:
     allow_experimental: bool = False
     interval_seed: str = 'smooth'
     target_profile: str = 'base'
+    interval_backend: str = 'inherit'
+    interval_policy: str = 'auto'
 
     def __post_init__(self):
+        if self.interval_backend not in INTERVAL_BACKENDS:
+            raise ValueError(f'interval_backend must be one of {INTERVAL_BACKENDS}')
+        if self.interval_policy not in INTERVAL_POLICIES:
+            raise ValueError(f'interval_policy must be one of {INTERVAL_POLICIES}')
         if self.target_profile not in TARGET_PROFILES:
             raise ValueError(f'target_profile must be one of {TARGET_PROFILES}')
         if self.target_profile != 'base' and self.backend != 'ipopt':
@@ -60,6 +76,21 @@ class SolverSettings:
         if (self.max_iterations <= 0 or not np.isfinite([self.tolerance,self.acceptance_tolerance]).all()
                 or self.tolerance <= 0 or self.acceptance_tolerance <= 0):
             raise ValueError('Positive iteration budget and finite positive tolerances required')
+
+    def for_interval(self, custom=None):
+        """Return the numerical profile and a fresh structured solver per interval."""
+        name = self.interval_backend
+        if custom is not None:
+            if name != 'inherit':
+                raise ValueError('Specify a solver instance or interval_backend, not both')
+            return self, custom
+        if name in INTERVAL_FACTORIES:
+            return self, INTERVAL_FACTORIES[name](self)
+        if name in ('inherit', self.backend):
+            return self, None
+        # Backend-specific plugin options must never leak to a different NLP.
+        return replace(self, backend=name, target_profile='base',
+                       options={'expand': self.options.get('expand',False)}), None
 
     def for_target(self):
         """Apply the keyframe profile on a copy. CITO retains the original options."""

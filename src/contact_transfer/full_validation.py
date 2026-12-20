@@ -162,6 +162,11 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step):
                 else:A=A[3:];scale=np.ones(3)
                 minimum_chart_sigma=min(minimum_chart_sigma,float(np.linalg.svd((scale[:,None]*A)[:,chart['dependent']],compute_uv=False)[-1]))
             res['contact_chart_singularity']=max(0.,1e-7-minimum_chart_sigma)
+            limit=r.continuation.get('chart_reconstruction_limit')
+            if limit is not None:
+                if not np.isfinite(limit) or limit<=0:
+                    raise ValueError('Invalid chart reconstruction limit')
+                res['dependent_reconstruction']=max(0.,reconstruction-limit)
         if r.configuration_update=='grasp_consistent_midpoint':
             roots=obj.q_slices if isinstance(obj,RigidCollection) else {obj.tree.root:slice(0,7)}
             for name,sl in roots.items():

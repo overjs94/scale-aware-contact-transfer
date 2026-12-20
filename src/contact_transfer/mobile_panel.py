@@ -181,7 +181,11 @@ def workspace_comparison(case,Q,source):
 def build_scene(case,destination):
     d=case.data;root=ET.Element('mujoco',model='mobile_RBY1_Panda_panel');ET.SubElement(root,'compiler',angle='radian',inertiafromgeom='false',fusestatic='false');ET.SubElement(root,'option',timestep=str(d['timestep']),gravity='0 0 -9.81',integrator='implicitfast',cone='elliptic',impratio='100',iterations='80',tolerance='1e-9')
     world=ET.SubElement(root,'worldbody');assets=ET.SubElement(root,'asset');act=ET.SubElement(root,'actuator');contact=ET.SubElement(root,'contact')
-    for robot,prefix,cache in [(case.floating,'rby_',Path('.cache/rby1')),(case.panda,'panda_',Path('.cache/panda_meshes'))]:
+    support = d.get('fixed_support',{})
+    component=support.get('mesh_cache','panda_meshes')
+    if not component or Path(component).name!=component or component in ('.','..'):
+        raise ValueError('Expected a local mesh component name')
+    for robot,prefix,cache in [(case.floating,'rby_',Path('.cache/rby1')),(case.panda,'panda_',Path('.cache')/component)]:
         meshes={p.name:p.resolve() for p in cache.iterdir() if p.suffix in {'.obj','.stl'}};geoms=append_urdf_robot(world,act,robot,prefix,mesh_files=meshes,assets=assets,robot_collisions=True)
         for joint in robot.tree.joints:ET.SubElement(contact,'exclude',body1=prefix+('urdf_'+joint.parent if joint.parent==robot.tree.root else joint.parent),body2=prefix+joint.child)
         if prefix=='rby_':
@@ -191,15 +195,28 @@ def build_scene(case,destination):
                 if grand is not None:ET.SubElement(contact,'exclude',body1=prefix+('urdf_'+grand if grand==robot.tree.root else grand),body2=prefix+child)
         for geom in geoms:
             if 'pad_negative_collision' in geom or 'pad_positive_collision' in geom or geom in ['rby_contact_left_collision_0','panda_tool_collision_0']:
-                ispad='pad_' in geom;ET.SubElement(contact,'pair',geom1=geom,geom2='panel_collision_0',condim='4' if ispad else '3',friction=_text([.9,.9,.008 if ispad else 0,0,0]),solref='.008 1',solimp='.95 .99 .001')
+                ispad='pad_' in geom
+                mu=.9 if ispad else d.get('native_point_mu',.9)
+                if not np.isfinite(mu) or mu<=0:
+                    raise ValueError('Positive finite point friction required')
+                ET.SubElement(contact,'pair',geom1=geom,geom2='panel_collision_0',condim='4' if ispad else '3',friction=_text([mu,mu,.008 if ispad else 0,0,0]),solref='.008 1',solimp='.95 .99 .001')
             if prefix=='rby_' and ('base_collision_' in geom):ET.SubElement(contact,'pair',geom1=geom,geom2='floor',condim='3',friction='.015 .015 0 0 0',solref='.008 1')
-        if prefix=='panda_':
+        if prefix=='panda_' and not support:
             for pair in ET.parse(case.path.parent/'panda.srdf').findall('disable_collisions'):
                 a,b=pair.get('link1'),pair.get('link2')
                 if a in robot.tree.links and b in robot.tree.links:ET.SubElement(contact,'exclude',body1=prefix+('urdf_'+a if a==robot.tree.root else a),body2=prefix+('urdf_'+b if b==robot.tree.root else b))
     # Replace RBY actuators with explicit inner position servos, preserving wheel motors.
     cfg=d['control']
     for motor in list(act):
+        if motor.get('name').startswith('panda_') and support.get('control')=='position':
+            j=case.panda.joint_names.index(motor.get('joint')[6:])
+            attrs=dict(motor.attrib)
+            act.remove(motor)
+            attrs.update(kp=str(support['kp']),kv=str(support['kd']),
+                         ctrlrange=_text([case.panda.lower[j],case.panda.upper[j]]),
+                         forcelimited='true',forcerange=_text([-case.panda.effort[j],case.panda.effort[j]]))
+            ET.SubElement(act,'position',**attrs)
+            continue
         if not motor.get('name').startswith('rby_'):continue
         name=motor.get('joint')[4:]
         if name in ['right_wheel','left_wheel']:continue
@@ -241,17 +258,28 @@ class MobileController:
         self.t=t;q,v,a=[self.spline(t,j) for j in [0,1,2]];cfg=self.case.data['control'];opened=smooth((t-self.case.data['release_time'])/self.case.data['release_seconds'])
         for name in ['pad_negative_joint','pad_positive_joint']:q[self.case.rby.joint_names.index(name)]=cfg['pad_closed']*smooth(t/.6)+(cfg['pad_open']-cfg['pad_closed'])*opened
         return q,v,a
+    def reaction_reference(self,t):
+        k=int(np.clip(np.searchsorted(self.plan.times,t)-1,0,len(self.plan.times)-1))
+        return self.plan.reactions[k]
     def command(self,q,v,desired,velocity,acceleration):
-        case=self.case;d=case.data;cfg=d['control'];mjdata=self.scene.data;n=self.n;k=int(np.clip(np.searchsorted(self.plan.times,self.t)-1,0,len(self.plan.times)-1));quat=mjdata.xquat[self.base_body][[1,2,3,0]];R=Rotation.from_quat(quat).as_matrix();pos=mjdata.xpos[self.base_body];bvel=mjdata.qvel[self.base_vadr:self.base_vadr+6]
+        case=self.case;d=case.data;cfg=d['control'];mjdata=self.scene.data;n=self.n;loads=self.reaction_reference(self.t);quat=mjdata.xquat[self.base_body][[1,2,3,0]];R=Rotation.from_quat(quat).as_matrix();pos=mjdata.xpos[self.base_body];bvel=mjdata.qvel[self.base_vadr:self.base_vadr+6]
         qf=np.r_[pos,quat,q[:n]];vf=np.r_[bvel[3:],R.T@bvel[:3],v[:n]];af=np.r_[np.zeros(3),R.T@base_acceleration(case,self.t)-np.cross(bvel[3:],R.T@bvel[:3]),acceleration[:n]];tau=case.floating.inverse_dynamics(qf,vf,af)
         for i,frame in enumerate(['tip_right','tip_left']):
-            T=case.floating.fk(qf,frame);w=self.plan.reactions[k,i];tau-=case.floating.jacobian(qf,frame).T@np.r_[T[:3,:3].T@w[:3],w[3:]]
+            T=case.floating.fk(qf,frame);w=loads[i];tau-=case.floating.jacobian(qf,frame).T@np.r_[T[:3,:3].T@w[:3],w[3:]]
         ff=tau[6:];cmd=desired[:n]+(ff+cfg['position_kd']*velocity[:n])/cfg['position_kp'];cmd=np.clip(cmd,case.rby.lower,case.rby.upper)
         for name in ['pad_negative_joint','pad_positive_joint']:cmd[case.rby.joint_names.index(name)]=desired[case.rby.joint_names.index(name)]
         b,bd=base_reference(case,self.t);yaw=Rotation.from_quat(quat).as_euler('xyz')[2];forward=np.clip(bd[0]+cfg['base_kp']*(b[0]-pos[0]),-cfg['base_speed_max'],cfg['base_speed_max']);omega=np.clip(-cfg['heading_kp']*yaw-1.5*pos[1],-cfg['yaw_speed_max'],cfg['yaw_speed_max']);track,radius=self.track,self.radius
         for name,wanted in [('right_wheel',-(forward+omega*track/2)/radius),('left_wheel',-(forward-omega*track/2)/radius)]:
             j=case.rby.joint_names.index(name);cmd[j]=np.clip(cfg['wheel_kv']*(wanted-v[j]),-cfg['wheel_effort'],cfg['wheel_effort'])
-        rp=case.panda;qp,vp=q[n:],v[n:];feedback=900*(desired[n:]-qp)+60*(velocity[n:]-vp);tp=rp.inverse_dynamics(qp,vp,acceleration[n:]+feedback);T=rp.fk(qp,'tip');J=rp.jacobian(qp,'tip');w=self.plan.reactions[k,2];tp-=J.T@np.r_[T[:3,:3].T@w[:3],w[3:]]
+        rp=case.panda;qp,vp=q[n:],v[n:];T=rp.fk(qp,'tip');J=rp.jacobian(qp,'tip');w=loads[2]
+        reaction=J.T@np.r_[T[:3,:3].T@w[:3],w[3:]]
+        support=d.get('fixed_support',{})
+        if support.get('control')=='position':
+            feedforward=rp.inverse_dynamics(qp,vp,acceleration[n:])-reaction
+            target=desired[n:]+(feedforward+support['kd']*velocity[n:])/support['kp']
+            return np.r_[cmd,np.clip(target,rp.lower,rp.upper)]
+        feedback=900*(desired[n:]-qp)+60*(velocity[n:]-vp)
+        tp=rp.inverse_dynamics(qp,vp,acceleration[n:]+feedback)-reaction
         Td=rp.fk(desired[n:],'tip');Jd=rp.jacobian(desired[n:],'tip');tw=J@vp;twd=Jd@velocity[n:];moment=40*Rotation.from_matrix(T[:3,:3].T@Td[:3,:3]).as_rotvec()+2*(T[:3,:3].T@Td[:3,:3]@twd[:3]-tw[:3]);force=3000*(Td[:3,3]-T[:3,3])+40*(twd[3:]-tw[3:]);tp+=J.T@np.r_[moment,force]
         return np.r_[cmd,np.clip(tp,-rp.effort,rp.effort)]
 

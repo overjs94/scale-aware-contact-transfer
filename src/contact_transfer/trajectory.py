@@ -192,6 +192,26 @@ def constrained_object_roots(system,contacts,step):
     return result
 
 
+def interval_structure(contacts, steps, *, exact_sticking_velocity=True):
+    """Inspect all cells, including environment candidates, before selecting TO.
+
+    A known grasp schedule or a maintained sticking point needs no mode
+    decision. An optional unilateral impulse or unresolved slip still does.
+    """
+    unknown = {}
+    for contact in contacts:
+        if contact.capability.kind != 'P':
+            continue
+        active = set(range(steps)) if contact.nodes is None else set(contact.nodes)
+        active.difference_update(contact.released_steps)
+        unresolved = sorted(active.difference(contact.sticking_steps)
+                            if exact_sticking_velocity else active)
+        if unresolved:
+            unknown[contact.name] = unresolved
+    return dict(formulation='restricted_cito' if unknown else 'fixed_mode_to',
+                unresolved_cells=unknown)
+
+
 def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                dt_bounds=(.01, .2), desired_object_poses=None, fixed_dt=True,
                relaxations=(1e-3, 1e-5, 1e-8), acceptance=2e-5,
@@ -201,6 +221,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                objective_mode='motion_cost',
                configuration_update='independent_se3',
                configuration_defect_bounds=(.0002,.0005),
+               chart_reconstruction_limit=None,
                witness_regularization=0.,
                exact_sticking_velocity=False,
                contact_force_coordinates='cartesian',
@@ -217,6 +238,11 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                interval_solver=None,
                timings=None,
                settings=None):
+    settings, interval_solver = (settings or SolverSettings()).for_interval(interval_solver)
+    if chart_reconstruction_limit is not None and (
+            configuration_update!='contact_coordinate_midpoint'
+            or not np.isfinite(chart_reconstruction_limit) or chart_reconstruction_limit<=0):
+        raise ValueError('A positive reconstruction limit requires contact coordinates')
     if steps < 2 or duration <= 0 or not relaxations or min(relaxations) < 0 or kinematic_tolerance <= 0:
         raise ValueError("invalid transcription or continuation")
     if fixed_dt and not dt_bounds[0] <= duration/steps <= dt_bounds[1]:
@@ -517,6 +543,12 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
             skipped={system.q_slices[c.robot_index].start+j for c in contacts if c.name in charts and chart_active(c,l) for j in charts[c.name]['dependent']}
             indices=[i for i in range(system.nq) if i not in skipped]
             equality(opti,Q[indices,l+1]-integrated[indices])
+            if skipped and chart_reconstruction_limit is not None:
+                # Exact closure is also satisfied on distant IK branches.
+                # Keep dependent joints local to the integrated prediction.
+                dep=sorted(skipped)
+                err=Q[dep,l+1]-integrated[dep]
+                opti.subject_to(opti.bounded(-chart_reconstruction_limit,err,chart_reconstruction_limit))
         elif constrained_roots:
             # Constrained-configuration midpoint variant: preserve the contact
             # manifold and full instantaneous momentum/no-slip equations, with
@@ -633,6 +665,12 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     result.apertures={name:np.asarray(sol.value(a)).reshape(-1) for name,a in apertures.items()}
     result.continuation=dict(normal_gap_Ns_m=tuple(relaxations),friction_work_Nm=friction_relaxations,velocity_m_s_or_rad_s=velocity_relaxations,per_contact_force_coordinates={c.name:dict(coordinates=c.force_coordinates or contact_force_coordinates,tangent_ratio_regularization=c.tangent_ratio_regularization) for c in contacts})
     result.continuation['motion_iterations'] = iterations
+    if chart_reconstruction_limit is not None:
+        result.continuation['chart_reconstruction_limit']=chart_reconstruction_limit
+    result.continuation['structure'] = interval_structure(
+        contacts,steps,exact_sticking_velocity=exact_sticking_velocity)
+    result.continuation['interval_backend'] = (settings.backend if interval_solver is None
+        else getattr(interval_solver, 'backend_name', type(interval_solver).__name__))
     if feasibility_record is not None:
         result.continuation['feasibility_initialization'] = feasibility_record
     result.grasp_velocity_model=grasp_velocity_model

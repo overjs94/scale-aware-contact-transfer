@@ -155,6 +155,7 @@ class _Solution:
 
 class ImplicitDDP:
     """Interior-point constrained multiple-shooting DDP. No NLP fallback."""
+    backend_name = 'ci-ddp'
     def __init__(self, *, verbose=False, feedback_filter=False, batch_readout=False):
         self.verbose = verbose
         self.feedback_filter = feedback_filter
