@@ -7,8 +7,9 @@ The [audit summary](validation/direct-cito/summary.json) links each initial solu
 ## CI-DDP terminology and reference
 
 Gijeong Kim, Dongyun Kang, Joon-Ha Kim and Hae-Won Park,
-[“Contact-Implicit Differential Dynamic Programming for Model Predictive Control with Relaxed Complementarity Constraints”](https://github.com/kdyun0118/kdyun0118.github.io/blob/ff115d482071b09d39512434fa5f18c82e372f24/_data/publications.yml#L215-L229),
+[“Contact-Implicit Differential Dynamic Programming for Model Predictive Control with Relaxed Complementarity Constraints”](https://doi.org/10.1109/IROS47612.2022.9981476),
 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2022, pp. 11978–11985.
+[BibTeX](../web/src/evaluation/sequences/kim2022.bib) · [Author listing](https://github.com/kdyun0118/kdyun0118.github.io/blob/ff115d482071b09d39512434fa5f18c82e372f24/_data/publications.yml#L215-L229)
 
 The citation identifies related work on contact-implicit DDP for MPC. Our
 [experimental solver](../src/contact_transfer/implicit_ddp.py) applies
