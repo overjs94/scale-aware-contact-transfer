@@ -22,7 +22,7 @@ if __name__=='__main__':
     axes[0,0].plot(t,np.linalg.norm(a['force_world_N'],axis=1),color='#526377',lw=2,label='Same applied force')
     axes[0,0].set_ylabel('External force magnitude (N)')
     for row in rows:
-        a=row['response'];t=np.array(a['time_s']);label='Refinement ON' if row['robustness_enabled'] else 'Refinement OFF';color='#148576' if row['robustness_enabled'] else '#ca733d'
+        a=row['response'];t=np.array(a['time_s']);label='Source robustness ON' if row['robustness_enabled'] else 'Source robustness OFF';color='#148576' if row['robustness_enabled'] else '#ca733d'
         axes[0,1].plot(t,np.rad2deg(a['rotation_error_rad']),color=color,label=label,lw=2)
         axes[1,0].plot(t,a['height_m'],color=color,label=label,lw=2)
         axes[1,1].step(t,a['supporting_contacts'],where='post',color=color,label=label,lw=1.5)

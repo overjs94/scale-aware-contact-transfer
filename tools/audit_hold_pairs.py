@@ -13,6 +13,11 @@ from contact_transfer.perturbations import WrenchSchedule
 from contact_transfer.spherical_tool import specification
 
 
+def recorded_schedule(pulses):
+    """Compare against the JSON representation saved with a native trace."""
+    return json.loads(json.dumps(WrenchSchedule(pulses).to_list(), allow_nan=False))
+
+
 def audit(root, cases):
     rows = []
     pairs = {}
@@ -35,7 +40,7 @@ def audit(root, cases):
                     or row['execution_passed'] != report['execution_passed']
                     or row['native_case_id'] != m['case_id'] or row['native_plan_id'] != m['plan_id']
                     or row['controller_configuration'] != m['controller_configuration']
-                    or m['external_disturbances'] != WrenchSchedule(pulses).to_list()
+                    or m['external_disturbances'] != recorded_schedule(pulses)
                     or m['object_equality_constraints_used'] or m['object_pose_prescribed']
                     or m['attachments'] or m['object_actuators'] or not m['contacts_enabled']):
                 raise ValueError(f'Trial metadata mismatch for {case}/{mode}')

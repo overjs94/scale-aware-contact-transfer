@@ -19,6 +19,24 @@ def test_sustained_load_has_smooth_edges_exact_plateau_and_correct_impulse():
         WrenchHold('panel',0.,1.,(0,0,1),ramp_duration_s=.6)
 
 
+def test_schedule_matches_serialized_vectors_without_losing_wrench_or_ramps():
+    import json
+    from runpy import run_path
+    from contact_transfer.perturbations import WrenchSchedule
+
+    schedule = run_path('tools/audit_hold_pairs.py')['recorded_schedule']
+    pulses = disturbances('panel', 'common_up1')
+    saved = json.loads(json.dumps(WrenchSchedule(pulses).to_list()))
+    assert schedule(pulses) == saved
+    assert schedule(disturbances('panel', 'slow_up4')) != saved
+    for field in ('force_world_N', 'point_body_m', 'moment_world_Nm'):
+        changed = json.loads(json.dumps(saved))
+        changed[0][field][0] += .001
+        assert schedule(pulses) != changed
+    saved[0]['ramp_duration_s'] += .001
+    assert schedule(pulses) != saved
+
+
 def certificate(rho):
     r=[0.,.18,.02]
     return dict(target_E=np.vstack([cross(r),np.eye(3)]).tolist(),
