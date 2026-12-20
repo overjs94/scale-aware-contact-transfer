@@ -201,7 +201,17 @@ def setup(directory, support, config):
 
 def lift_contacts(p,k,n):
     cfg=p.case.data['optimization']
-    caps=[BoxWrench('G',H=np.eye(6),bounds=cfg['gripper_moment_bounds']+cfg['gripper_force_bounds'])]
+    # Tighten the planning set only. measured_envelopes uses the original
+    # physical limits, independently of the requested tracking reserves.
+    reserve=p.config.get('tracking_reserve', {})
+    if set(reserve)-{'point_min_N','gripper_moment_Nm'}:
+        raise ValueError('Unknown tracking reserve')
+    minimum=reserve.get('point_min_N',0.)
+    moment=reserve.get('gripper_moment_Nm',0.)
+    bounds=np.asarray(cfg['gripper_moment_bounds'])-moment
+    if not np.isfinite(moment) or moment<0 or np.any(bounds<=0):
+        raise ValueError('Invalid gripper moment reserve')
+    caps=[BoxWrench('G',H=np.eye(6),bounds=bounds.tolist()+cfg['gripper_force_bounds'])]
     caps+=[Capability('P',mu=cfg['point_mu'],normal_max=cfg['point_normal_max'])]*2
     contacts=[]
     for i,cap in enumerate(caps):
@@ -211,6 +221,7 @@ def lift_contacts(p,k,n):
         contacts.append(Contact(GROUPS[i],p.points[i],p.normals[i],cap,robot_index=i,
               frame=FRAMES[i],object_frame='panel',attached_steps=held if i==0 else (),
               maintained_steps=held if i else (),sticking_steps=held if i else (),
+              maintained_normal_min_N=minimum if i else 0.,
               project_to_surface=i>0,align_normal=i>0,
               force_coordinates="scaled_tangent" if i else None,
               tangent_ratio_regularization=1e-6 if i else 0.,

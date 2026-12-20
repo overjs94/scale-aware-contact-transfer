@@ -25,7 +25,8 @@ def dwell_blocks(contacts, steps):
     capability and friction constraints are identical within a block. There
     is no force slew term. One minimizer can be copied to every such cell.
     """
-    active = [tuple(enabled(c, k) for c in contacts) for k in range(steps)]
+    active = [tuple((enabled(c, k), c.maintained_normal_min_N if k in c.maintained_steps else 0.)
+                    for c in contacts) for k in range(steps)]
     starts = [0] + [k for k in range(1, steps) if active[k] != active[k-1]]
     return np.array(starts), np.diff(starts + [steps])
 
@@ -107,7 +108,8 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
             elif cap.kind=='P':
                 normal=op.variable()
                 ratio=op.variable(2)
-                op.subject_to(op.bounded(0.,normal,h*cap.normal_max))
+                minimum = c.maintained_normal_min_N if cell in c.maintained_steps else 0.
+                op.subject_to(op.bounded(h*minimum,normal,h*cap.normal_max))
                 op.subject_to(ca.sumsqr(ratio)<=1.)
                 impulse=ca.vertcat(cap.mu*normal*ratio,normal)
                 f=f0[c.name]

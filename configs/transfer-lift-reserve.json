@@ -1,0 +1,17 @@
+{
+  "steps": [4, 8, 6],
+  "velocity_weight": 0.1,
+  "chart_reconstruction_limit_rad": 0.02,
+  "retreat_m": 0.015,
+  "tracking_reserve": {"point_min_N": 2.0, "gripper_moment_Nm": 0.1},
+  "rb5": {
+    "model": "RB5-850E",
+    "mesh_cache": "rb5_meshes",
+    "control": "position",
+    "kp": 3000,
+    "kd": 80,
+    "base_position": [0.4943, 0.29909, 0.080],
+    "tool_yaw": 0.08,
+    "seed": [0, -0.34, 0.77, -0.43, 0.08, 0]
+  }
+}

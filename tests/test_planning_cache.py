@@ -87,6 +87,9 @@ def test_live_planner_rejects_inputs_changed_after_problem_construction(point_pr
     source.write_text(source.read_text()+'\n')
     with pytest.raises(ValueError,match='Planning inputs changed'):
         planner.keyframe(0,p.types,p.assignment,None)
+    with pytest.raises(ValueError,match='Planning inputs changed'):
+        planner.search(forced_types=p.types, forced_assignment=p.assignment)
+    assert planner.ledger == []
 
 
 def test_inspectable_manifest_serializes_nested_configuration(point_problem,tmp_path):

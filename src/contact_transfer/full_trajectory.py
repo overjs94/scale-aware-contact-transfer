@@ -228,6 +228,7 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
     retreat=(left.phase in {'released','release_leg'} and
              np.max(abs(left.q[sys.object_q]-right.q[sys.object_q]))<1e-8)
     if (condensed and (dwell or retreat) and (settings.interval_backend!='inherit'
+            or any(c.maintained_normal_min_N for c in contacts)
             or (dwell and settings.interval_policy=='compact') or interval_solver is not None)):
         from .resting_trajectory import resting_interval
         return resting_interval(problem,left,right,contacts,duration,steps,settings,

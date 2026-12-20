@@ -41,8 +41,15 @@ class Contact:
     plane_bounds: object = None
     force_coordinates: str | None = None
     tangent_ratio_regularization: float = 0.
+    maintained_normal_min_N: float = 0.
 
     def __post_init__(self):
+        minimum = self.maintained_normal_min_N
+        if (not np.isfinite(minimum) or minimum < 0 or
+                (minimum and (self.capability.kind != 'P' or minimum >= self.capability.normal_max))):
+            raise ValueError('Invalid maintained normal force reserve')
+        if minimum and self.nodes is not None and not set(self.maintained_steps).issubset(self.nodes):
+            raise ValueError('Required point force outside the active contact grid')
         if self.force_coordinates not in {None,'cartesian','scaled_tangent'} or not np.isfinite(self.tangent_ratio_regularization) or self.tangent_ratio_regularization<0:raise ValueError('Invalid contact force coordinates or ratio regularization')
         self.point_object = np.asarray(self.point_object, float).reshape(3)
         self.normal = np.asarray(self.normal, float).reshape(3)
@@ -424,7 +431,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     objective+=h*contact.tangent_ratio_regularization*ca.sumsqr(ratio)
                 else:P = opti.variable(3) if active else ca.DM.zeros(3)
                 if active:
-                    opti.subject_to(opti.bounded(0, P[2], h*cap.normal_max))
+                    # Only known load-bearing contacts receive a lower bound.
+                    # Unresolved CITO cells must still admit separation with P=0.
+                    lower = h*contact.maintained_normal_min_N if l in contact.maintained_steps else 0.
+                    opti.subject_to(opti.bounded(lower, P[2], h*cap.normal_max))
                     if coordinates=='cartesian':opti.subject_to(ca.sumsqr(P[:2]) <= (cap.mu*P[2])**2)
                     # An explicitly maintained zero gap already satisfies
                     # complementarity. Avoid a redundant near-active product
@@ -671,6 +681,9 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         contacts,steps,exact_sticking_velocity=exact_sticking_velocity)
     result.continuation['interval_backend'] = (settings.backend if interval_solver is None
         else getattr(interval_solver, 'backend_name', type(interval_solver).__name__))
+    if getattr(interval_solver,'kkt_recovery',False):
+        result.continuation['kkt_recovery_steps'] = sum(
+            entry.get('kkt_recovery',False) for entry in interval_solver.history)
     if feasibility_record is not None:
         result.continuation['feasibility_initialization'] = feasibility_record
     result.grasp_velocity_model=grasp_velocity_model

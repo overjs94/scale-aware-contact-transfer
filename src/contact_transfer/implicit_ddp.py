@@ -160,6 +160,7 @@ class DDPLineSearchError(RuntimeError):
 class ImplicitDDP:
     """Interior-point constrained multiple-shooting DDP. No NLP fallback."""
     backend_name = 'ci-ddp'
+    kkt_recovery = False
     direction = staticmethod(backward_forward)
     def __init__(self, *, verbose=False, feedback_filter=False, batch_readout=False,
                  common_subexpressions=False, expand_graph=False):
@@ -335,6 +336,7 @@ class ImplicitDDP:
             ds = -rp-A @ step
             dz = -(rc+z*ds)/s
             alpha = 1/max(1., -np.min(ds/s, initial=0)/.995)
+            fraction = alpha
             beta = 1/max(1., -np.min(dz/z, initial=0)/.995)
             penalty = max(1., 1.1*_norm(y+dy), 1.1*_norm(z+dz))
             feas = np.abs(e).sum()+np.abs(rp).sum()
@@ -355,7 +357,36 @@ class ImplicitDDP:
                     break
                 alpha *= .5
             else:
-                raise DDPLineSearchError('DDP line search failed')
+                # Near feasibility, the L1 merit can reject useful multiplier
+                # corrections. Try the same direction with a KKT residual test.
+                # Require feasibility before AND after, with no new tolerance.
+                tol = self.settings.tolerance
+                if not self.kkt_recovery or max(primal,_norm(rp)) > tol:
+                    raise DDPLineSearchError('DDP line search failed')
+                alpha = min(fraction,beta)
+                for _ in range(12):
+                    trial, st = x+alpha*step, s+alpha*ds
+                    ft, et, ct = evaluate(trial)
+                    st = np.where(ct < (-1e-6 if narrow else -1e-10), -ct, st)
+                    if (np.isfinite(ft) and _norm(et) <= tol and _norm(ct+st) <= tol
+                            and ct.max(initial=0) <= tol and np.all(st > 0)):
+                        zt = z+alpha*dz
+                        yt = y+alpha*dy
+                        lt = np.zeros_like(lam)
+                        lt[eq] = yt[:len(eq)]
+                        np.add.at(lt,bounds,signs*zt)
+                        gt, jt = self.deriv(trial)
+                        dt = _flat(gt)+jt.sparse().T @ lt
+                        dt[fixed] += yt[len(eq):]
+                        dt[~active] = 0.
+                        if (np.all(zt > 0) and _norm(dt) <= (1.-.1*alpha)*_norm(dual)
+                                and _norm(st*zt) <= max(tol,complementarity)):
+                            beta = alpha
+                            entry['kkt_recovery'] = True
+                            break
+                    alpha *= .5
+                else:
+                    raise DDPLineSearchError('DDP line search failed')
             entry.update(alpha=alpha, beta=beta, reg=reg)
             x, f, e, c, s = trial, ft, et, ct, st
             s = np.where(c < (-1e-6 if narrow else -1e-10), -c, s)

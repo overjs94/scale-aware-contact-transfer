@@ -1,7 +1,9 @@
 """Rebuild the paired lift summary from native executions. Run from repo root."""
 from argparse import ArgumentParser
 import json
+from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
@@ -55,9 +57,10 @@ def loaded_support(folder, replay, result):
                 observed_fraction=loaded.reshape(8, -1).mean(axis=1))
 
 
-def compare(root, case, tau=.4):
+def compare(root, case, tau=.4, extra=()):
     rows = {}
-    for solver in ('ci-ddp', 'ipopt'):
+    from replay_lift import assemble, setup
+    for solver in ('ci-ddp', 'ipopt', *extra):
         folder = root / f'{case}-{solver}'
         replay = folder / ('replay' if tau == .4 else f't{tau}')
         plan = validate_trial(folder, case, solver)
@@ -67,6 +70,12 @@ def compare(root, case, tau=.4):
             raise ValueError('Different support model')
         result, initial = native(folder, case, solver, plan, 'admittance',
                                  material=True, run_folder=replay, admittance_time_constant_s=tau)
+        with TemporaryDirectory() as tmp:
+            p = setup(Path(tmp),'rb5' if case=='mix' else 'panda',plan['config'])
+            command = assemble(p,folder,plan)
+            identifier = sha256(command.q.tobytes()+command.v.tobytes()+command.reactions.tobytes())
+            if identifier.hexdigest() != result['plan_id']:
+                raise ValueError('Trace does not match the optimized handover')
         if tau != .4:
             original = json.loads((folder / 'replay/result.json').read_text())
             same(original, result, ('case_id', 'plan_id', 'initial_pose_sha256',
@@ -102,9 +111,10 @@ if __name__ == '__main__':
     cli.add_argument('root', type=Path)
     cli.add_argument('output', type=Path)
     cli.add_argument('--sensitivity', action='store_true')
+    cli.add_argument('--extra', nargs='*', default=())
     args = cli.parse_args()
     if args.sensitivity:
-        write_json(args.output, {f'{tau}': {c: compare(args.root, c, tau) for c in ('mix', 'rby')}
+        write_json(args.output, {f'{tau}': {c: compare(args.root, c, tau, args.extra) for c in ('mix', 'rby')}
                                  for tau in (.2, .4, .8)})
     else:
-        write_json(args.output, {c: compare(args.root, c) for c in ('mix', 'rby')})
+        write_json(args.output, {c: compare(args.root, c, extra=args.extra) for c in ('mix', 'rby')})

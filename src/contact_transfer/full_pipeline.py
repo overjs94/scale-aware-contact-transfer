@@ -21,6 +21,10 @@ from .sequence import choose_sequence,injective_assignments,rejection_details
 ABLATIONS=('full','no_source_refinement','fixed_contact_types','no_target_robustness','fixed_path','no_arm_force_feedforward','contact_disabled','external_push')
 
 
+class PlanningInputsChanged(ValueError):
+    """Abort a mixed-version study without scoring it as a rejected candidate."""
+
+
 def scenario_solver_settings(max_iterations=1000,verbose=False,solver_cpu_seconds=180.,backend='ipopt'):
     # Separate objective/KKT convergence from physical primal feasibility.
     # Degenerate contact witnesses can have nonunique dual multipliers; an
@@ -72,7 +76,7 @@ class FullPlanner:
     def current_identity(self,p):
         identity=self.identities[(p.types,p.assignment)]
         if fingerprint(p,self.settings,self.steps)!=identity:
-            raise ValueError('Planning inputs changed during this planner lifetime; reload the task and construct a new FullPlanner')
+            raise PlanningInputsChanged('Planning inputs changed during this planner lifetime; reload the task and construct a new FullPlanner')
         return identity
     def problem(self,types,assignment):
         index=(tuple(types),tuple(assignment))
@@ -258,14 +262,20 @@ class FullPlanner:
         sequences=[tuple(a for _ in self.task.keyframes) for a in assignments]
         def key(k,types,assignment,previous):
             try:return self.keyframe(k,types,assignment,previous)
+            except PlanningInputsChanged:
+                raise
             except (RuntimeError,ValueError) as error:
                 self.ledger.append(dict(types=types,assignment=assignment,keyframe=k,accepted=False,**rejection_details(error)));write_json(self.directory/'candidate-ledger.json',self.ledger);raise RuntimeError(str(error)) from error
         def transition(k,left,right,types,assignments):
             try:return self.transition(k,left,right,types,assignments)
+            except PlanningInputsChanged:
+                raise
             except (RuntimeError,ValueError) as error:
                 self.ledger.append(dict(types=types,assignment=assignments[0],interval=k,accepted=False,**rejection_details(error)));write_json(self.directory/'candidate-ledger.json',self.ledger);raise RuntimeError(str(error)) from error
         try:result=choose_sequence(allowed,sequences,key,transition,transition_cost_lower_bound=0.,search=search)
         finally:write_json(self.directory/'stage-timings.json',self.timings)
+        for problem in self.problems.values():
+            self.current_identity(problem)
         p=self.problem(result.best.types,result.best.assignments[0])
         contacts=tuple(interval_contacts(p,k,left,len(r.dt)) for k,(left,r) in enumerate(zip(result.best.keyframes,result.best.transitions)))
         episode=FullEpisode(p,result.best.keyframes,result.best.transitions,contacts)
@@ -364,6 +374,8 @@ def run_task(task_id,directory,*,variants=ABLATIONS,steps=16,max_steps=64,settin
             contract=audit_episode(episode);report.update(equation_contract=contract,full_framework_pipeline_certified=contract['full_framework_stage_execution'] and bool(report['execution_passed']),full_paper_pipeline_executed=variant=='full' and contract['full_paper_pipeline_executed'])
             report['external_disturbance_certificate']=load_certificate
             recordings.append((episode,trace,report,scene,variant))
+        except PlanningInputsChanged:
+            raise
         except (RuntimeError,ValueError) as error:report=dict(variant=variant,execution_passed=False,full_variant_pipeline_executed=False,failure=str(error))
         report['trial_wall_time_s']=perf_counter()-start;report['new_physical_trial_executed']='engine' in report;write_json(folder/'result.json',report)
         # Independent controlled trials may run in separate Python workers.

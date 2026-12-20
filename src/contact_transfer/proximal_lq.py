@@ -44,6 +44,7 @@ class InertiaNewton(SparseNewton):
     The outer barrier iterations, line search and NLP remain our own.
     """
     backend_name = 'pdip-qdldl'
+    kkt_recovery = True
 
     def __init__(self, *, batch_readout=True, verbose=False):
         super().__init__(batch_readout=batch_readout, verbose=verbose)

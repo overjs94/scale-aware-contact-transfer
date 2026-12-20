@@ -26,6 +26,8 @@ from .urdf import origin
 from .urdf_scene import append_urdf_robot
 from .contact_simulation import MujocoContactScene
 
+SKID_MU = .015
+
 
 @dataclass
 class MobileCase:
@@ -134,6 +136,21 @@ class MobilePlan:
     residual: float
     source: dict
     workspace: dict
+    drive: object = None
+
+    def plan_id(self):
+        digest = hashlib.sha256(self.q.tobytes()+self.reactions.tobytes())
+        if self.drive is not None:
+            digest.update(b'carry-v1')
+            for array in (self.times,self.v,self.a,self.torque,self.drive.times,self.drive.x,
+                          self.drive.speed,self.drive.acceleration,self.drive.ground):
+                digest.update(np.asarray(array,dtype='<f8').tobytes())
+        return digest.hexdigest()
+
+    def drive_reference(self, t):
+        if self.drive is None or not self.drive.active(t):
+            return (*base_reference(self.case,t),base_acceleration(self.case,t))
+        return tuple(np.array([float(self.drive.curve(t,j)),0.,0.]) for j in range(3))
 
 
 def plan_mobile(case,settings=None):
@@ -151,7 +168,7 @@ def plan_mobile(case,settings=None):
         Q.append(np.r_[q,pseed])
     Q=np.array(Q);V=np.gradient(Q,times,axis=0,edge_order=2);A=np.gradient(V,times,axis=0,edge_order=2);n=case.rby.n
     if np.any(abs(V[:,:n])>case.rby.velocity) or np.any(abs(V[:,n:])>case.panda.velocity):raise RuntimeError('Mobile reference exceeds URDF velocity')
-    cfg=d['optimization'];caps=[Capability('G',H=np.eye(6),bounds=cfg['gripper_moment_bounds']+cfg['gripper_force_bounds']),Capability('P',mu=cfg['point_mu'],normal_max=40),Capability('P',mu=cfg['point_mu'],normal_max=40)]
+    cfg=d['optimization'];caps=[Capability('G',H=np.eye(6),bounds=cfg['gripper_moment_bounds']+cfg['gripper_force_bounds'])]+[Capability('P',mu=cfg['point_mu'],normal_max=cfg['point_normal_max']) for _ in range(2)]
     gids=['edge_grip','under_right','under_left'];points=[source['target_positions_m'][source['source_group_ids'].index(g)] for g in gids];normals=[source['target_normals'][source['source_group_ids'].index(g)] for g in gids]
     opt=ca.Opti();L=[];Tau=[];cost=0.;mass=float(case.panel.model.inertias[1].mass)
     for k,t in enumerate(times):
@@ -212,7 +229,10 @@ def build_scene(case,destination):
                 if not np.isfinite(mu) or mu<=0:
                     raise ValueError('Positive finite point friction required')
                 ET.SubElement(contact,'pair',geom1=geom,geom2='panel_collision_0',condim='4' if ispad else '3',friction=_text([mu,mu,.008 if ispad else 0,0,0]),solref='.008 1',solimp='.95 .99 .001')
-            if prefix=='rby_' and ('base_collision_' in geom):ET.SubElement(contact,'pair',geom1=geom,geom2='floor',condim='3',friction='.015 .015 0 0 0',solref='.008 1')
+            if prefix=='rby_' and ('base_collision_' in geom):
+                mu = format(SKID_MU,'.12g').replace('0.', '.', 1) if 0 < SKID_MU < 1 else str(SKID_MU)
+                ET.SubElement(contact,'pair',geom1=geom,geom2='floor',condim='3',
+                              friction=f'{mu} {mu} 0 0 0',solref='.008 1')
         if prefix=='panda_' and not support:
             for pair in ET.parse(case.path.parent/'panda.srdf').findall('disable_collisions'):
                 a,b=pair.get('link1'),pair.get('link2')
@@ -252,7 +272,7 @@ def planned_collisions(plan,scene):
     mj,m,data=scene.mj,scene.model,scene.data;controller=MobileController(plan,scene);bad={}
     for t in plan.times:
         data.qpos[scene.qadr]=controller.reference(float(t))[0]
-        b,_=base_reference(plan.case,t)
+        b,_,_=plan.drive_reference(t)
         for body,pose in zip(scene.objects,[object_reference(plan.case,t)[0],np.r_[b[:2],0.,0.,0.,0.,1.]]):
             adr=m.jnt_qposadr[m.body_jntadr[body]];data.qpos[adr:adr+7]=np.r_[pose[:3],pose[6],pose[3:6]]
         mj.mj_forward(m,data)
@@ -275,14 +295,19 @@ class MobileController:
         return self.plan.reactions[k]
     def command(self,q,v,desired,velocity,acceleration):
         case=self.case;d=case.data;cfg=d['control'];mjdata=self.scene.data;n=self.n;loads=self.reaction_reference(self.t);quat=mjdata.xquat[self.base_body][[1,2,3,0]];R=Rotation.from_quat(quat).as_matrix();pos=mjdata.xpos[self.base_body];bvel=mjdata.qvel[self.base_vadr:self.base_vadr+6]
-        qf=np.r_[pos,quat,q[:n]];vf=np.r_[bvel[3:],R.T@bvel[:3],v[:n]];af=np.r_[np.zeros(3),R.T@base_acceleration(case,self.t)-np.cross(bvel[3:],R.T@bvel[:3]),acceleration[:n]];tau=case.floating.inverse_dynamics(qf,vf,af)
+        b,bd,bdd=self.plan.drive_reference(self.t)
+        qf=np.r_[pos,quat,q[:n]];vf=np.r_[bvel[3:],R.T@bvel[:3],v[:n]];af=np.r_[np.zeros(3),R.T@bdd-np.cross(bvel[3:],R.T@bvel[:3]),acceleration[:n]];tau=case.floating.inverse_dynamics(qf,vf,af)
         for i,frame in enumerate(['tip_right','tip_left']):
             T=case.floating.fk(qf,frame);w=loads[i];tau-=case.floating.jacobian(qf,frame).T@np.r_[T[:3,:3].T@w[:3],w[3:]]
         ff=tau[6:];cmd=desired[:n]+(ff+cfg['position_kd']*velocity[:n])/cfg['position_kp'];cmd=np.clip(cmd,case.rby.lower,case.rby.upper)
         for name in ['pad_negative_joint','pad_positive_joint']:cmd[case.rby.joint_names.index(name)]=desired[case.rby.joint_names.index(name)]
-        b,bd=base_reference(case,self.t);yaw=Rotation.from_quat(quat).as_euler('xyz')[2];forward=np.clip(bd[0]+cfg['base_kp']*(b[0]-pos[0]),-cfg['base_speed_max'],cfg['base_speed_max']);omega=np.clip(-cfg['heading_kp']*yaw-1.5*pos[1],-cfg['yaw_speed_max'],cfg['yaw_speed_max']);track,radius=self.track,self.radius
+        yaw=Rotation.from_quat(quat).as_euler('xyz')[2];forward=np.clip(bd[0]+cfg['base_kp']*(b[0]-pos[0]),-cfg['base_speed_max'],cfg['base_speed_max']);omega=np.clip(-cfg['heading_kp']*yaw-1.5*pos[1],-cfg['yaw_speed_max'],cfg['yaw_speed_max']);track,radius=self.track,self.radius
         for name,wanted in [('right_wheel',-(forward+omega*track/2)/radius),('left_wheel',-(forward-omega*track/2)/radius)]:
-            j=case.rby.joint_names.index(name);cmd[j]=np.clip(cfg['wheel_kv']*(wanted-v[j]),-cfg['wheel_effort'],cfg['wheel_effort'])
+            j=case.rby.joint_names.index(name)
+            drive=self.plan.drive
+            wheel_ff=(np.interp(self.t,self.plan.times,self.plan.torque[:,j])
+                      if drive is not None and drive.times[0]<self.t<drive.times[-1] else 0.)
+            cmd[j]=np.clip(wheel_ff+cfg['wheel_kv']*(wanted-v[j]),-cfg['wheel_effort'],cfg['wheel_effort'])
         rp=case.panda;qp,vp=q[n:],v[n:];T=rp.fk(qp,'tip');J=rp.jacobian(qp,'tip');w=loads[2]
         reaction=J.T@np.r_[T[:3,:3].T@w[:3],w[3:]]
         support=d.get('fixed_support',{})
@@ -296,6 +321,18 @@ class MobileController:
         return np.r_[cmd,np.clip(tp,-rp.effort,rp.effort)]
 
 
+def save_mobile_plan(output,plan):
+    np.savez_compressed(output/'plan.npz',time=plan.times,q=plan.q,v=plan.v,a=plan.a,reactions=plan.reactions,torque=plan.torque)
+    planning=dict(source=plan.source,workspace=plan.workspace,residual=plan.residual)
+    if plan.drive is not None:
+        from .mobile_carry import validate_drive
+        plan.drive.audit.update(validate_drive(plan))
+        plan.drive.save(output/'drive.npz')
+        planning['whole_body']=plan.drive.audit
+        planning['plan_id']=plan.plan_id()
+    (output/'planning.json').write_text(json.dumps(planning,indent=2,allow_nan=False)+'\n')
+
+
 def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress=None,disturbances=(),shared_tool=False):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     if plan is None:
@@ -304,8 +341,7 @@ def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress
     elif shared_tool and 'mobile_support_tool' not in plan.case.data:
         raise ValueError('Cannot change the mounted tool on an existing plan')
     case=plan.case
-    np.savez_compressed(output/'plan.npz',time=plan.times,q=plan.q,v=plan.v,a=plan.a,reactions=plan.reactions,torque=plan.torque)
-    (output/'planning.json').write_text(json.dumps(dict(source=plan.source,workspace=plan.workspace,residual=plan.residual),indent=2)+'\n')
+    save_mobile_plan(output,plan)
     asset_names={case.data['rby_urdf'],case.data['panda_urdf'],case.data['source_file'],'rby1.urdf','panel.urdf','jig.urdf','panda.srdf','provenance.json','collision_assets.json','franka_panda_provenance.json','LICENSE.authored','LICENSE.panda','LICENSE.rby1','NOTICE.rby1'}
     prepared={r.path.name:r.path for r in (case.rby,case.panda)}
     for name in asset_names:
@@ -319,10 +355,10 @@ def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress
     if progress:progress('simulation')
     from .perturbations import WrenchSchedule
     schedule=WrenchSchedule(disturbances)
-    trace=scene.run(controller,controller.reference,case.data['duration'],external_forces=schedule,case_id=hashlib.sha256(json.dumps(case.data,sort_keys=True).encode()).hexdigest(),plan_id=hashlib.sha256(plan.q.tobytes()+plan.reactions.tobytes()).hexdigest(),initial_q=controller.reference(0)[0],progress=(lambda t,d:progress('simulation',time_s=t,duration_s=d)) if progress else None);trace.metadata.update(external_disturbances=schedule.to_list(),scenario='mobile_panel',fixtures=fixtures,mobile_base_pose_prescribed=False,object_pose_prescribed=False)
+    trace=scene.run(controller,controller.reference,case.data['duration'],external_forces=schedule,case_id=hashlib.sha256(json.dumps(case.data,sort_keys=True).encode()).hexdigest(),plan_id=plan.plan_id(),initial_q=controller.reference(0)[0],progress=(lambda t,d:progress('simulation',time_s=t,duration_s=d)) if progress else None);trace.metadata.update(external_disturbances=schedule.to_list(),scenario='mobile_panel',fixtures=fixtures,mobile_base_pose_prescribed=False,object_pose_prescribed=False)
     if 'mobile_support_tool' in case.data:
         trace.metadata['support_tools']=[case.data[k] for k in ('mobile_support_tool','external_support_tool')]
-    trace.save(output/'execution.npz');np.savez_compressed(output/'plan.npz',time=plan.times,q=plan.q,v=plan.v,a=plan.a,reactions=plan.reactions,torque=plan.torque)
+    trace.save(output/'execution.npz')
     report,flags=mobile_report(plan,trace);(output/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');(output/'case.json').write_text(json.dumps(case.data,indent=2)+'\n');np.savez_compressed(output/'mobile_metrics.npz',contact_flags=flags)
     return plan,trace,report,flags
 
@@ -366,10 +402,17 @@ def mobile_report(plan,trace):
         local=np.c_[np.einsum('nji,nj->ni',Rc,world[:,i,:3]),np.einsum('nji,nj->ni',Rc,world[:,i,3:])][active];f=local[:,3:]
         if i==0:
             violation=max(0.,float(np.max(abs(f)-d['optimization']['gripper_force_bounds'])));moment=max(0.,float(np.max(abs(local[:,:3])-d['optimization']['gripper_moment_bounds'])))
-        else:violation=max(0.,float(np.max(-f[:,2])),float(np.max(f[:,2]-40)),float(np.max(np.linalg.norm(f[:,:2],axis=1)-d['optimization']['point_mu']*f[:,2])));moment=0.
+        else:violation=max(0.,float(np.max(-f[:,2])),float(np.max(f[:,2]-d['optimization']['point_normal_max'])),float(np.max(np.linalg.norm(f[:,:2],axis=1)-d['optimization']['point_mu']*f[:,2])));moment=0.
         force_checks.append(dict(tool=['rby_gripper','rby_support','panda_support'][i],maximum_force_violation_N=violation,maximum_moment_violation_Nm=moment,contact_fraction=float(flags[active,i].mean())))
     wheel_indices=[plan.case.rby.joint_names.index(n) for n in ['right_wheel','left_wheel']];track,radius=map(float,ET.parse(plan.case.rby.path).find('mobile').get('params').split());odometry=-radius*np.mean(trace.q[:,wheel_indices]-trace.q[0,wheel_indices],axis=1)
     rotational=[i for i,n in enumerate(plan.case.rby.joint_names) if plan.case.rby.tree.by_name[n].kind!='prismatic']+list(range(plan.case.rby.n,len(limits)))
     report=dict(scenario='mobile_panel',duration_seconds=float(trace.time[-1]),keyframes=len(errors),keyframe_errors=errors,source=plan.source,workspace_comparison=workspace_comparison(plan.case,plan.q,plan.source),base_travel_m=float(base[-1,0]-base[0,0]),base_final_position=base[-1,:3].tolist(),maximum_base_roll_pitch_rad=float(np.max(abs(tilt))),wheel_ground_contact_fraction=wheel_flags[carry].mean(axis=0).tolist(),wheel_odometry_final_m=float(odometry[-1]),wheel_odometry_error_m=float(abs(odometry[-1]-(base[-1,0]-base[0,0]))),force_checks=force_checks,force_envelopes_passed=all(c['maximum_force_violation_N']<.1 and c['maximum_moment_violation_Nm']<.01 for c in force_checks),tracking_passed=tracking,fixture_supported=supported>18.5,jig_support_final_N=supported,all_tools_released=released,carrying_contact_fraction=flags[carry,:2].mean(axis=0).tolist(),unexpected_penetrations_m=bad,minimum_torque_margin_Nm=float(np.min(limits[rotational]-abs(trace.torque[:,rotational]))),actuator_limits_passed=bool(np.all(abs(trace.torque)<=limits+1e-6)),control_settings=d['control'],validation_tolerances=dict(translation_m=.015,rotation_rad=.08,force_N=.1,moment_Nm=.01,unexpected_penetration_m=.002),planner_scope='supplied straight base/SE3 path; coupled nominal arm/object inertial wrench allocation',ground_reactions_optimized=False,primal_residual=plan.residual,full_geometry_certified=False,mobile_base_pose_prescribed=False,object_pose_prescribed=False,equality_constraints_used=0,network_inference_executed=False,hardware_transmission_executed=False,limitations=['supplied initial grasp, straight corridor, SE3 path and handover schedule','synthetic source and grasp capability; assumed inner servos and 40 Nm wheel bound','official chassis support meshes skid at low friction; passive caster rolling not modeled','convex hulls of official arm OBJ and chassis pieces; native hand visual geometry has no collision model; no continuous geometry certificate','mechanical parent/grandparent self-collision exclusions'])
     report['execution_passed']=bool(tracking and released and supported>18.5 and np.all(flags[carry,:2].mean(axis=0)>.95) and not bad and report['maximum_base_roll_pitch_rad']<.08 and report['base_travel_m']>.9*d['base_distance'] and report['force_envelopes_passed'] and report['actuator_limits_passed'] and report['minimum_torque_margin_Nm']>=-1e-6 and np.min(wheel_flags[carry].mean(axis=0))>.95)
+    if plan.drive is not None:
+        drive=plan.drive
+        mask=(trace.time>=drive.times[0])&(trace.time<=drive.times[-1])
+        report.update(planner_scope='coupled longitudinal drive, torso, arms, tool and ground reactions during carry only',
+                      plan_id=plan.plan_id(),native_point_mu=d.get('native_point_mu',.9),
+                      ground_reactions_optimized=True, whole_body=drive.audit,
+                      max_drive_error_m=float(max(abs(base[mask,0]-drive.curve(trace.time[mask])))))
     return report,flags

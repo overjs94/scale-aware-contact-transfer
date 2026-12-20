@@ -119,6 +119,8 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step):
             P=r.impulses[c.name][k];_,J,_,_=numeric_contact(problem,c,q);gap,Jn,closure,rotation=numeric_contact(problem,c,qn);relative=Jn@vn;impulse+=J.T@P
             if c.capability.kind=='P':
                 res['complementarity']=max(res['complementarity'],abs(P[2]*gap),-gap);res['dissipation']=max(res['dissipation'],abs(P[:2]@relative[:2]+c.capability.mu*P[2]*np.linalg.norm(relative[:2])));res['capability']=max(res['capability'],-P[2]/h,P[2]/h-c.capability.normal_max,(np.linalg.norm(P[:2])-c.capability.mu*P[2])/h)
+                if k in c.maintained_steps:
+                    res['capability']=max(res['capability'],c.maintained_normal_min_N-P[2]/h)
                 if (c.nodes is not None and k not in c.nodes) or k in c.released_steps:res['capability']=max(res['capability'],np.max(abs(P))/h)
                 if c.robot_index is not None:
                     if k in c.maintained_steps or k in c.sticking_steps:

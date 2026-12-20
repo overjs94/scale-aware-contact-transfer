@@ -37,7 +37,7 @@ def digest(path):
         return h.hexdigest()
 
 
-def validate_trial(folder,case,method):
+def validate_trial(folder,case,method,*,policy='auto'):
     trial=read_json(folder/'planning.json')
     rows=trial['intervals']
     if (trial['backend']!=method or not trial['planned'] or
@@ -46,7 +46,7 @@ def validate_trial(folder,case,method):
     if case in ('mix','rby'):
         if trial['support']!=('RB5-850E' if case=='mix' else 'Panda'):
             raise ValueError('Wrong support')
-    elif trial['task']!=case or trial['policy']!='auto' or trial['seed']!='smooth':
+    elif trial['task']!=case or trial['policy']!=policy or trial['seed']!='smooth':
         raise ValueError('Wrong case, policy or seed')
     for row in rows:
         k=row['index']
@@ -177,6 +177,36 @@ def native(folder,case,method,plan,control='feedforward',*,material=False,run_fo
     return result,initial
 
 
+def audit_compact(root, case):
+    """Require both complete solves, the same problem and two passive replays."""
+    rows = {}
+    for method in METHODS:
+        folder = root / case / method
+        plan = validate_trial(folder,case,method,policy='compact')
+        result, state = native(folder,case,method,plan)
+        scope = result['scope']
+        same(plan,scope,('input_report_sha256',))
+        if (not scope['full_reoptimization'] or scope['archived_indices'] or
+                scope['fresh_indices'] != list(range(CASES[case]))):
+            raise ValueError('Substitution in full sequence')
+        if method == METHODS[0]:
+            reference, initial, trace = plan, state, result['native']
+        else:
+            check_pair(reference,plan)
+            same(reference,plan,('input_report_sha256','budget'))
+            same(trace,result['native'],('case_id','scene_sha256','compiled_model_sha256',
+                                        'timestep','engine_version','controller_configuration'))
+            if not np.allclose(initial,state,rtol=0,atol=2e-5):
+                raise ValueError('Unmatched initial states')
+        rows[method] = dict(objective=plan['objective'],total_cpu_s=plan['total_cpu_s'],
+                            solver_cpu_s=plan['solver_cpu_s'],total_wall_s=plan['total_wall_s'],
+                            intervals=len(plan['intervals']),plan_id=result['native']['plan_id'],
+                            execution_sha256=result['execution_sha256'],
+                            max_initial_delta=float(np.max(abs(initial-state))),
+                            task_metrics=result['task_metrics'],passed=result['execution_passed'])
+    return rows
+
+
 def audit(root,case,out):
     mobile=case in ('mix','rby')
     stats,inputs,plans,repeats,states,materials={},{},[],[],[],[]
@@ -254,7 +284,17 @@ if __name__=='__main__':
     cli.add_argument('--root',type=Path,default=Path('outputs/sequences'))
     cli.add_argument('--output',type=Path,required=True)
     cli.add_argument('--cases',choices=CASES,nargs='+',default=list(CASES))
+    cli.add_argument('--compact',action='store_true',
+                     help='Audit complete paired compact Panda runs without timing repeats')
     args=cli.parse_args()
+    if args.compact:
+        if any(c in ('rby','mix') for c in args.cases):
+            cli.error('Use --cases panel box assembly with --compact')
+        report={case:audit_compact(args.root,case) for case in args.cases}
+        write_json(args.output/'summary.json',report)
+        for case,data in report.items():
+            print(case,*[(m,data[m]['total_cpu_s'],data[m]['passed']) for m in METHODS])
+        raise SystemExit(0)
     report={case:audit(args.root,case,args.output) for case in args.cases}
     write_json(args.output/'summary.json',report)
     for case,data in report.items():
