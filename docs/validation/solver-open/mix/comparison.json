@@ -1,0 +1,67 @@
+{
+  "max_initial_pose_difference": 2.550251913107569e-18,
+  "trials": [
+    {
+      "backend": "ci-ddp",
+      "passed": true,
+      "objective": 0.9195458210373677,
+      "cpu_s": 47.701891743000004,
+      "wall_s": 58.481213812985516,
+      "solver_cpu_s": 44.27854286899999,
+      "intervals": [
+        {
+          "formulation": "fixed_mode_to",
+          "method": "motion_cost",
+          "index": 0,
+          "total_cpu_s": 4.489261979,
+          "objective": 0.23419259578280757
+        },
+        {
+          "formulation": "fixed_mode_to",
+          "method": "motion_cost",
+          "index": 1,
+          "total_cpu_s": 6.724171773,
+          "objective": 0.46946606595270707
+        },
+        {
+          "formulation": "restricted_cito",
+          "method": "motion_cost",
+          "index": 2,
+          "total_cpu_s": 36.488457991000004,
+          "objective": 0.215887159301853
+        }
+      ]
+    },
+    {
+      "backend": "ci-ddp-cse",
+      "passed": true,
+      "objective": 0.91954582103736,
+      "cpu_s": 106.968231801,
+      "wall_s": 131.08204713299347,
+      "solver_cpu_s": 98.622835571,
+      "intervals": [
+        {
+          "formulation": "fixed_mode_to",
+          "method": "motion_cost",
+          "index": 0,
+          "total_cpu_s": 8.203174322,
+          "objective": 0.23419259578280757
+        },
+        {
+          "formulation": "fixed_mode_to",
+          "method": "motion_cost",
+          "index": 1,
+          "total_cpu_s": 14.496231650999999,
+          "objective": 0.46946606595272666
+        },
+        {
+          "formulation": "restricted_cito",
+          "method": "motion_cost",
+          "index": 2,
+          "total_cpu_s": 84.268825828,
+          "objective": 0.21588715930182578
+        }
+      ]
+    }
+  ]
+}

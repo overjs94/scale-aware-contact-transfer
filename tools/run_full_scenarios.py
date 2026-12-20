@@ -7,6 +7,7 @@ from contact_transfer.full_pipeline import ABLATIONS,run_task,scenario_solver_se
 from contact_transfer.optimization import (NLP_BACKENDS, TIMING_SEEDS, TARGET_PROFILES,
                                            INTERVAL_BACKENDS, INTERVAL_POLICIES)
 from contact_transfer.sequence import SEARCH_METHODS
+from contact_transfer.optimization import simple_bound_options
 from contact_transfer.conic_backends import CONIC_BACKENDS,ConicSettings
 
 
@@ -25,6 +26,8 @@ def main():
     parser.add_argument('--verbose',action='store_true')
     parser.add_argument('--solver',choices=NLP_BACKENDS,default='ipopt')
     parser.add_argument('--source-solver',choices=NLP_BACKENDS,help='Defaults to --solver')
+    parser.add_argument('--source-bounds',action='store_true',
+                        help='Extract single-variable bounds for source IPOPT only')
     parser.add_argument('--source-expand',action=argparse.BooleanOptionalAction,
                         help='Expand only the source graph to SX (default on for IPOPT)')
     parser.add_argument('--interval-seed',choices=TIMING_SEEDS,default='smooth')
@@ -42,6 +45,10 @@ def main():
                        interval_backend=args.interval_backend,interval_policy=args.interval_policy)
     source = source_solver_settings(backend=args.source_solver or args.solver,
                                     expand=args.source_expand)
+    if args.source_bounds:
+        if source.backend != 'ipopt':
+            parser.error('--source-bounds requires source IPOPT')
+        source.options.update(simple_bound_options())
     for task in args.tasks:
         result=run_task(task,args.output/task,variants=args.variants,selection_search=args.selection_search,steps=args.steps,max_steps=args.max_steps,settings=settings,web_directory=args.web,keyframe_archive=args.keyframe_archive,interval_archive=args.interval_archive,configuration=args.configuration,source_settings=source,conic_settings=ConicSettings(backend=args.conic_solver));passed=passed and all(r['execution_passed'] for v,r in result.items() if v=='full');print(task,{v:r['execution_passed'] for v,r in result.items()},flush=True)
     return 0 if passed else 1

@@ -1,4 +1,5 @@
 import { createPlayer, verified } from "./sequence-scene.js";
+import { cyclesView } from "./cycles.js";
 
 const el = id => document.getElementById(id);
 const taskBar = el("tasks"), solver = el("solver"), mode = el("mode"), play = el("play"), seek = el("seek");
@@ -10,6 +11,12 @@ const verdict = ok => ok ? "Pass" : "Fail";
 const mark = ok => ok ? "pass" : "fail";
 const time = s => s.toFixed(2) + " s";
 let trials, task, player, generation = 0, frame, position = 0, clip;
+const cycles = cyclesView(el("view"), "../../cycles/", shot => {
+  if (clip?.id === el("view").querySelector(".cycles-view").dataset.recording) {
+    go(shot.time_s, true);
+    pause();
+  }
+});
 
 function button(text, onClick) {
   const b = document.createElement("button");
@@ -99,7 +106,8 @@ function pause() {
   play.textContent = position >= +seek.max ? "Replay" : "Play";
 }
 
-function go(t) {
+function go(t, photo=false) {
+  if (!photo) cycles.interactive();
   position = Math.min(t, +seek.max);
   player.show(position);
   seek.value = position;
@@ -110,6 +118,7 @@ function go(t) {
 
 play.onclick = () => {
   if (frame) return pause();
+  if (cycles.visible) go(0);
   if (position >= +seek.max) go(0);
   play.textContent = "Pause";
   const start = performance.now() - 1000 * position;
@@ -125,6 +134,8 @@ el("camera").onclick = () => player.reset();
 solver.onchange = mode.onchange = () => select(task,solver.value,mode.value);
 
 async function select(key, backend, variant) {
+  const showStill = !task || task !== key || cycles.visible;
+  cycles.load(null);
   const seq = ++generation;
   const current = () => generation === seq;
   const initialTime = task === key ? position : 0;
@@ -150,11 +161,13 @@ async function select(key, backend, variant) {
   canvas.style.visibility = "hidden";
   canvas.removeAttribute("data-run");
   results(study,run,lift);
+  let verifiedClip;
   try {
     const bytes = await verified(el("trace").href,run.clip_sha256);
     if (!current()) return;
     const data = JSON.parse(new TextDecoder().decode(bytes));
     if (data.id !== run.id || data.provenance.plan_id !== run.plan_id) throw Error("Plan identity mismatch");
+    verifiedClip = data;
     player ??= createPlayer(canvas);
     await player.load(key,data,current);
     if (!current()) return;
@@ -181,8 +194,13 @@ async function select(key, backend, variant) {
     canvas.dataset.run = run.id;
     el("poster").hidden = true;
     el("status").textContent = "3D · MuJoCo " + data.provenance.engine;
+    cycles.load(data,showStill,run.clip_sha256);
   } catch (error) {
     if (!current()) return;
+    if (verifiedClip) {
+      clip = null;
+      cycles.load(verifiedClip,true,run.clip_sha256);
+    }
     el("status").textContent = "3D unavailable · see data below";
     console.error(error);
   }

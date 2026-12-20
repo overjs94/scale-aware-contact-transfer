@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#103639">
+  <title>Cycles gallery · Functional Contact Transfer</title>
+  <link rel="stylesheet" href="../sequences/sequence.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+<header><nav class="wrap">
+  <a class="brand" href="../../">Functional Contact Transfer</a>
+  <div><a href="../">Evaluation</a><a href="../sequences/">Solver &amp; controller replays</a><a href="../../robustness-comparison.html?study=current">Disturbances</a></div>
+</nav></header>
+<main class="wrap">
+  <p class="tag">Rendering &nbsp; / &nbsp; Blender Cycles</p>
+  <h1>Replay gallery</h1>
+  <p>Each still uses the selected recording’s pose. Open a scene to inspect contact, scrub the timeline or play the motion in WebGL with lighting baked from the Cycles studio.</p>
+  <details class="offline">
+    <summary>Render a simulation or experiment on your workstation or server</summary>
+    <div>
+      <video controls playsinline preload="none" poster="../../cycles/mix-demo/mix-trace-4000.jpg" aria-label="Low-rate Cycles render of a measured RBY1 and RB5 lift" src="../../cycles/mix-demo/replay.mp4"></video>
+      <section>
+        <h2>RBY1 and RB5-850E</h2>
+        <p>This 2 fps preview uses 17 measured poses from an eight-second MuJoCo lift with admittance control and matched friction. The offline renderer also accepts time-synchronized joint and object measurements. It defaults to 1080p at 24 fps.</p>
+        <p><a href="https://github.com/overjs94/scale-aware-contact-transfer/blob/feat/conic-contact-validation/docs/local-cycles.md">Rendering guide ↗</a> · <a href="../../cycles/mix-demo/mix-trace.json">Frame record</a> · <a href="https://github.com/overjs94/scale-aware-contact-transfer/blob/feat/conic-contact-validation/docs/open-solver-plan.md">Solver study ↗</a></p>
+      </section>
+    </div>
+  </details>
+  <div class="filter"><div id="tabs" role="group" aria-label="Recording category"></div>
+    <input type="search" id="search" aria-label="Search recordings" placeholder="Find a task, robot or solver"></div>
+  <p class="count" id="count" role="status">Reading frame metadata…</p>
+  <section id="cards" aria-label="Rendered recordings"></section>
+  <footer>Path-traced stills use Blender Cycles. Interactive playback uses WebGL and the <a href="../../cycles/studio/studio.json">baked Cycles studio</a>. Each frame record includes its source hash and time. The Cartesian point demonstration has no exterior meshes. Single-arm previews and diagnostic runs have their own validation scope.</footer>
+</main>
+</body>
+</html>

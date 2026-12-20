@@ -26,13 +26,14 @@ def compare(args):
     configs = []
     with TemporaryDirectory() as tmp:
         for profile in profiles:
-            expand = profile in ("expand", "expand-spral")
+            expand = profile in ("expand", "expand-spral", "expand-bounds")
+            bounds = profile in ("bounds", "expand-bounds")
             spral = profile in ("spral", "expand-spral")
             seed = profile if profile in TIMING_SEEDS else "smooth"
             if args.stage != "cito" and seed != "smooth":
                 raise ValueError("Shooting seeds apply to CITO only")
             options = argparse.Namespace(
-                **vars(args), backend="ipopt", expand=expand, spral=spral, seed=seed
+                **vars(args), backend="ipopt", expand=expand, spral=spral, bounds=bounds, seed=seed
             )
             configs.append(options)
             stages.append(prepare(options, Path(tmp) / profile))
@@ -98,7 +99,8 @@ if __name__ == "__main__":
         "--profiles",
         nargs="+",
         required=True,
-        choices=("base", "expand", "spral", "expand-spral", *TIMING_SEEDS[1:]),
+        choices=("base", "expand", "spral", "expand-spral", "bounds", "expand-bounds",
+                 *TIMING_SEEDS[1:]),
     )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

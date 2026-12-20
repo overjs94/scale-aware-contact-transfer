@@ -8,7 +8,7 @@ from time import perf_counter, process_time
 import numpy as np
 
 from contact_transfer.full_pipeline import FullPlanner, scenario_solver_settings, source_solver_settings
-from contact_transfer.optimization import TIMING_SEEDS
+from contact_transfer.optimization import TIMING_SEEDS, simple_bound_options
 from contact_transfer.full_recording import load_key
 from contact_transfer.full_scenario import FullTask, FullProblem, polish_keyframe
 from contact_transfer.full_scene import build_scene
@@ -29,6 +29,10 @@ def prepare(args, work):
     source = source_solver_settings(backend=backend, expand=False)
     settings = scenario_solver_settings(backend=args.backend, solver_cpu_seconds=args.cpu)
     setting = source if args.stage == 'source' else settings
+    if getattr(args, 'bounds', False):
+        if args.backend != 'ipopt':
+            raise ValueError('Bound extraction profile requires IPOPT')
+        setting.options.update(simple_bound_options())
     if args.stage == 'source' and args.backend == 'ipopt':
         source.options['ipopt.max_cpu_time'] = args.cpu
     if args.stage == 'target' and args.backend == 'ipopt':
@@ -73,7 +77,7 @@ def prepare(args, work):
                 key = polish_keyframe(p,key,env)
                 if not validate_keyframe(p,key,env)['passed'] or geometry.discover([key.q]):
                     raise ValueError('Keyframe mechanics or geometry rejected')
-                return dict(rho=key.rho, residual=key.primal_residual)
+                return dict(rho=key.rho, objective=key.objective, residual=key.primal_residual)
         else:
             k = args.index
             left, right = endpoint(k), endpoint(k+1)
@@ -106,6 +110,7 @@ def main():
     parser.add_argument('--cpu',type=float)
     parser.add_argument('--spral',action='store_true')
     parser.add_argument('--expand',action='store_true')
+    parser.add_argument('--bounds',action='store_true')
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
     if args.spral and args.backend != 'ipopt':
@@ -128,13 +133,15 @@ def main():
                 result = dict(passed=True, **run())
             except (RuntimeError, ValueError) as exc:
                 result = dict(passed=False,error=str(exc)[:450])
+                if isinstance(exc.__cause__, RuntimeError):
+                    result["backend_error"] = str(exc.__cause__).strip()[-650:]
             result['seconds'] = perf_counter()-start
             result["process_seconds"] = process_time()-cpu_start
             results.append(result)
             args.output.parent.mkdir(parents=True,exist_ok=True)
             args.output.write_text(json.dumps(dict(
                 task=args.task,stage=args.stage,index=args.index,backend=args.backend,
-                expand=args.expand,spral=args.spral,seed=args.seed,
+                expand=args.expand,spral=args.spral,bounds=args.bounds,seed=args.seed,
                 ipopt_cpu_limit_s=args.cpu if args.backend == "ipopt" else None,trials=results),
                 indent=2,allow_nan=False,default=lambda x:x.item())+'\n')
             if not result['passed']:

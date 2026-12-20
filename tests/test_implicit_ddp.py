@@ -26,7 +26,7 @@ def test_hard_terminal_riccati_matches_full_kkt():
     np.testing.assert_allclose(np.r_[step, dual], expected, atol=1e-10)
 
 
-def _small_problem(nonlocal_row=False):
+def _small_problem(nonlocal_row=False, cse=False):
     import casadi as ca
     from contact_transfer.implicit_ddp import ImplicitDDP
     from contact_transfer.optimization import SolverSettings
@@ -53,9 +53,17 @@ def _small_problem(nonlocal_row=False):
         cost += u[k]**2+.1*h[k]
         ends.append(op.nx)
     op.minimize(cost)
-    solver = ImplicitDDP()
+    solver = ImplicitDDP(common_subexpressions=cse)
     sol, residual = solver(op,q,v,u,h,{}, {},ends,SolverSettings(tolerance=1e-6))
     return solver,sol,residual
+
+
+def test_cse_preserves_decision_and_independent_residual():
+    a, sa, ra = _small_problem()
+    b, sb, rb = _small_problem(cse=True)
+    assert max(ra, rb) < 1e-6
+    for x, y in zip(a.fields[:4], b.fields[:4]):
+        np.testing.assert_allclose(sa.value(x), sb.value(y), atol=1e-7)
 
 
 @pytest.mark.parametrize("filtered",[False,True])

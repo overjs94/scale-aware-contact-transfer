@@ -1,0 +1,343 @@
+{
+  "format": "measured-xyz-xyzw-v1",
+  "id": "box-format-example",
+  "description": "Synthetic log format example sampled from web/src/evaluation/sequences/data/box-ci-ddp-execution.json. No hardware data.",
+  "instances": [
+    {
+      "id": "arm0",
+      "role": "contact_arm",
+      "manifest": "./models/research_full_box_arm0/model.json",
+      "joint_names": [
+        "panda_joint1",
+        "panda_joint2",
+        "panda_joint3",
+        "panda_joint4",
+        "panda_joint5",
+        "panda_joint6",
+        "panda_joint7",
+        "right_driver_joint",
+        "right_spring_link_joint",
+        "left_driver_joint",
+        "left_spring_link_joint",
+        "right_coupler_joint",
+        "right_follower_joint",
+        "left_coupler_joint",
+        "left_follower_joint"
+      ],
+      "dof": 15,
+      "floating_base": false,
+      "q_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "base_pose": {
+        "position": [
+          -0.55,
+          -0.45,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.3361864815817844,
+          0.9417954393612555
+        ]
+      }
+    },
+    {
+      "id": "arm1",
+      "role": "contact_arm",
+      "manifest": "./models/research_full_box_arm1/model.json",
+      "joint_names": [
+        "panda_joint1",
+        "panda_joint2",
+        "panda_joint3",
+        "panda_joint4",
+        "panda_joint5",
+        "panda_joint6",
+        "panda_joint7"
+      ],
+      "dof": 7,
+      "floating_base": false,
+      "q_indices": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "base_pose": {
+        "position": [
+          0.45,
+          -0.55,
+          0.0
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.9036696825326339,
+          0.4282302007931816
+        ]
+      }
+    },
+    {
+      "id": "arm2",
+      "role": "contact_arm",
+      "manifest": "./models/research_full_box_arm2/model.json",
+      "joint_names": [
+        "panda_joint1",
+        "panda_joint2",
+        "panda_joint3",
+        "panda_joint4",
+        "panda_joint5",
+        "panda_joint6",
+        "panda_joint7",
+        "right_driver_joint",
+        "right_spring_link_joint",
+        "left_driver_joint",
+        "left_spring_link_joint",
+        "right_coupler_joint",
+        "right_follower_joint",
+        "left_coupler_joint",
+        "left_follower_joint"
+      ],
+      "dof": 15,
+      "floating_base": false,
+      "q_indices": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "base_pose": {
+        "position": [
+          0.1,
+          0.5,
+          0.4
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.767751730118527,
+          -0.6407474392457674
+        ]
+      }
+    },
+    {
+      "id": "object",
+      "role": "free_articulated_object",
+      "manifest": "./models/research_full_box_object/model.json",
+      "joint_names": [
+        "articulation"
+      ],
+      "dof": 1,
+      "floating_base": true,
+      "q_indices": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ]
+    }
+  ],
+  "environment": [
+    {
+      "type": "box",
+      "position": [
+        0.1,
+        0.5,
+        0.2
+      ],
+      "size": [
+        0.3,
+        0.3,
+        0.4
+      ],
+      "quaternion_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "color": "#687888"
+    }
+  ],
+  "times": [
+    0.0,
+    10.05,
+    20.001
+  ],
+  "q": [
+    [
+      0.272322737,
+      -0.376223374,
+      0.588057225,
+      -2.280217907,
+      -1.402515257,
+      1.702151585,
+      -0.398688015,
+      0.440567229,
+      0.439725536,
+      0.440567229,
+      0.439725536,
+      0.0,
+      -0.422228554,
+      0.0,
+      -0.422228554,
+      -2.258188164,
+      -1.752715116,
+      1.758385514,
+      -1.617976744,
+      -1.377267708,
+      1.395218775,
+      0.189804186,
+      0.15272213,
+      -0.144523653,
+      0.12207841,
+      -2.200786106,
+      0.019840921,
+      2.057241941,
+      -0.700987743,
+      0.440567229,
+      0.439725536,
+      0.440567229,
+      0.439725536,
+      0.0,
+      -0.422228554,
+      0.0,
+      -0.422228554,
+      0.0,
+      0.0,
+      0.55,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.320017052,
+      -0.402063097,
+      0.508225652,
+      -2.154942734,
+      -1.312903012,
+      1.722939035,
+      -0.572582595,
+      0.445860959,
+      0.447827717,
+      0.445832799,
+      0.447685692,
+      0.006462581,
+      -0.447069343,
+      0.006514994,
+      -0.447641156,
+      -2.263338076,
+      -1.737822492,
+      1.726325903,
+      -1.552797848,
+      -1.316579915,
+      1.416592318,
+      0.190578033,
+      0.098439928,
+      -0.139988464,
+      -0.10628267,
+      -1.707413287,
+      0.397640321,
+      1.492678873,
+      -0.955404319,
+      0.445832239,
+      0.447911006,
+      0.445801439,
+      0.447646911,
+      0.006591239,
+      -0.447265299,
+      0.006477068,
+      -0.447477425,
+      0.000603549,
+      1.0018e-05,
+      0.573528556,
+      -0.000124433,
+      0.043341214,
+      7.1511e-05,
+      0.999060318,
+      0.511167677
+    ],
+    [
+      0.325461238,
+      -0.40056425,
+      0.503663604,
+      -2.153433924,
+      -1.314055684,
+      1.720690441,
+      -0.573039003,
+      0.445855622,
+      0.447696959,
+      0.445829226,
+      0.447801057,
+      0.006274119,
+      -0.446630932,
+      0.006691023,
+      -0.448037195,
+      -2.264084947,
+      -1.735670451,
+      1.727974641,
+      -1.552084117,
+      -1.318478873,
+      1.414589317,
+      0.190932924,
+      -0.865933564,
+      0.558209617,
+      0.731369179,
+      -0.691156757,
+      0.703053282,
+      0.888168132,
+      -0.72356386,
+      0.445844372,
+      0.447777304,
+      0.44583397,
+      0.447702793,
+      0.006455917,
+      -0.447127766,
+      0.006469517,
+      -0.447405492,
+      0.00074146,
+      1.5863e-05,
+      0.573668507,
+      2.1092e-05,
+      0.043773823,
+      4.7912e-05,
+      0.999041465,
+      1.04970483
+    ]
+  ]
+}

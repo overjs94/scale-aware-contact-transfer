@@ -65,10 +65,7 @@ export function createPlayer(canvas) {
   sun.position.set(3,-2,5);
   rim.position.set(-2,3,2);
   scene.add(sun, rim, new THREE.HemisphereLight(0xffffff, 0xcbd8d8, .45));
-  const gl = renderer.getContext();
-  const debug = gl.getExtension("WEBGL_debug_renderer_info");
-  const software = !!debug && /swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
-  const studio = createStudio(scene, renderer, sun, rim, software);
+  const studio = createStudio(scene, renderer, sun, rim, false, "../../", () => draw());
   studio.set("studio");
   let task, group, models, times;
   let updating = false;
@@ -116,8 +113,7 @@ export function createPlayer(canvas) {
         group.add(robot);
       });
       for (const fixture of clip.environment) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...fixture.size),
-          new THREE.MeshStandardMaterial({color:fixture.color, roughness:.47, metalness:.25}));
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...fixture.size),studio.fixture());
         mesh.position.fromArray(fixture.position);
         mesh.quaternion.fromArray(fixture.quaternion_xyzw);
         mesh.castShadow = mesh.receiveShadow = true;

@@ -77,6 +77,28 @@ def layout(case):
     return specs, ref.get("environment", []), keys
 
 
+def trace_states(case, specs, meta, q, obj, idx):
+    """Map measured joint and body arrays to the URDF order for both renderers."""
+    mobile = case in ("mix", "rby")
+    joints = [("panda" if s["id"] == "rb5" else s["id"]) + "_" + name
+              for s in specs[:2 if mobile else 3] for name in s["joint_names"]]
+    if joints != meta["joint_names"] or meta["attachments"] or meta["object_pose_prescribed"]:
+        raise ValueError("The recorded joint layout or native contact model has changed")
+    expected = {"panel":["object_urdf_panel"],"assembly":["tabletop_urdf_tabletop","leg_urdf_leg"],
+                "box":["object_urdf_base","object_moving"]}
+    if meta["object_names"] != expected.get(case, ["panel","rby_urdf_base"]):
+        raise ValueError("Wrong native body ordering")
+    if mobile:
+        states = np.c_[obj[:,1], q, obj[:,0]]
+    elif case == "box":
+        states = np.c_[q, obj[:,0], np.asarray(meta["articulated_state"]["q"])[idx]]
+    else:
+        states = np.c_[q, obj.reshape(len(idx),-1)]
+    if not np.isfinite(states).all() or [i for s in specs for i in s["q_indices"]] != list(range(states.shape[1])):
+        raise ValueError("Incomplete display state")
+    return states
+
+
 def export_run(base, case, solver, mode, specs, env, keys):
     mobile = case in ("mix", "rby")
     trial = EVIDENCE / case / solver
@@ -99,10 +121,6 @@ def export_run(base, case, solver, mode, specs, env, keys):
         meta = json.loads(str(trace["metadata_json"]))
         if any(meta[k] != proof[k] for k in ("case_id","plan_id","compiled_model_sha256")):
             raise ValueError(f"Unmatched experiment {file}")
-        joints = [("panda" if s["id"] == "rb5" else s["id"]) + "_" + name
-                  for s in specs[:2 if mobile else 3] for name in s["joint_names"]]
-        if joints != meta["joint_names"] or meta["attachments"] or meta["object_pose_prescribed"]:
-            raise ValueError("The recorded joint layout or native contact model has changed")
         ts = trace["time"]
         key_times = np.cumsum([0. if mobile else 2.] + [i["duration_s"] for i in plan["intervals"]])
         if len(key_times) != len(keys) or abs(key_times[-1] + (0 if mobile else 1) - ts[-1]) > .002:
@@ -110,19 +128,7 @@ def export_run(base, case, solver, mode, specs, env, keys):
         dt = meta["timestep"]
         idx = np.unique(np.r_[np.arange(0,len(ts),round(.05/dt)), len(ts)-1,
                               np.rint(key_times/dt).astype(int)])
-        q, obj = trace["q"][idx], trace["object_pose"][idx]
-        expected = {"panel":["object_urdf_panel"],"assembly":["tabletop_urdf_tabletop","leg_urdf_leg"],
-                    "box":["object_urdf_base","object_moving"]}
-        if meta["object_names"] != expected.get(case, ["panel","rby_urdf_base"]):
-            raise ValueError("Wrong native body ordering")
-        if mobile:
-            states = np.c_[obj[:,1], q, obj[:,0]]
-        elif case == "box":
-            states = np.c_[q, obj[:,0], np.asarray(meta["articulated_state"]["q"])[idx]]
-        else:
-            states = np.c_[q, obj.reshape(len(idx),-1)]
-        if not np.isfinite(states).all() or [i for s in specs for i in s["q_indices"]] != list(range(states.shape[1])):
-            raise ValueError("Incomplete display state")
+        states = trace_states(case, specs, meta, trace["q"][idx], trace["object_pose"][idx], idx)
     uid = f"{case}-{solver}-{mode}"
     clip = dict(id=uid, native_sequence=True, instances=specs, environment=env,
                 q=states.round(9).tolist(), times=ts[idx].tolist(), native_indices=idx.tolist(),

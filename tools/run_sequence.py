@@ -14,7 +14,7 @@ SUPPORT = {"mix": "rb5", "rby": "panda"}
 def parse_args(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--task", required=True, choices=("panel", "box", "assembly", *SUPPORT))
-    cli.add_argument("--backend", required=True, choices=("ci-ddp", "ipopt"))
+    cli.add_argument("--backend", required=True, choices=("ci-ddp", "ci-ddp-cse", "ipopt"))
     cli.add_argument("--mode", default="execution", choices=("execution", "admittance", "material"),
                      help="execution uses the original controller. Lift-only variants add "
                           "admittance or admittance with matched point friction (material).")

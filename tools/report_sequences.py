@@ -102,9 +102,9 @@ def compare_decisions(first,second,n):
     return delta
 
 
-def native(folder,case,method,plan,control='feedforward',*,material=False):
+def native(folder,case,method,plan,control='feedforward',*,material=False,run_folder=None):
     mobile=case in ('mix','rby')
-    replay=folder/('material' if material else ('replay' if control=='feedforward' else control))
+    replay=run_folder or folder/('material' if material else ('replay' if control=='feedforward' else control))
     result=read_json(replay/'result.json')
     f=(replay if mobile else replay/'native')/'execution.npz'
     with np.load(f,allow_pickle=False) as trace:

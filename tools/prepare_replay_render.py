@@ -29,11 +29,39 @@ def checked_path(root, relative):
 def pose(value):
     T = np.eye(4)
     T[:3, 3] = value["position"]
-    q = np.array(value["quaternion_xyzw"], float)
+    q = np.array(value.get("quaternion_xyzw", [0, 0, 0, 1]), float)
     if not np.isclose(q @ q, 1.0, atol=1e-6):
         raise ValueError("Invalid base quaternion")
     T[:3, :3] = Rotation.from_quat(q).as_matrix()
     return T
+
+
+def spherical_tools(root):
+    """Read fixed sphere mount geometry, including the optional extension link."""
+    joints = {j.find("child").get("link"): j for j in root.findall("joint[@type='fixed']")}
+    result = []
+    for link in root.findall("link"):
+        sphere = link.find("collision/geometry/sphere")
+        if sphere is None:
+            continue
+        name = link.get("name")
+        for tip, edge in joints.items():
+            if not tip.startswith("tip") or edge.find("parent").get("link") != name or name not in joints:
+                continue
+            mount = joints[name]
+            R, p = origin(mount)
+            parent = mount.find("parent").get("link")
+            if parent == "extension" and parent in joints:
+                ext = joints[parent]
+                A, b = origin(ext)
+                R, p = A @ R, A @ p + b
+                parent = ext.find("parent").get("link")
+            _, v = origin(edge)
+            _, c = origin(link.find("collision"))
+            result.append(dict(mount=parent, tip=tip, radius_m=float(sphere.get("radius")),
+                               center_m=float(np.linalg.norm(p + R @ c)),
+                               tcp_m=float(np.linalg.norm(p + R @ v))))
+    return result
 
 
 def measured_fk(robot, spec, data, index):
@@ -50,14 +78,14 @@ def measured_fk(robot, spec, data, index):
     values = dict(zip(names, sample[root:]))
     q = np.r_[sample[:root], [values[n] for n in robot.joint_names]]
     fk = {link: robot.fk(q, link) for link in robot.tree.links}
-    if data.get("native_sequence"):
+    if data.get("native_sequence") or data.get("_coordinates_only"):
         # Compact clips contain the measured coordinates only. Do not report
         # independent link-origin errors against a second copy of our own FK.
         return fk, None
     positions = dict(zip(data["link_names"], data["positions"][index], strict=True))
     errors = []
     for link, T in fk.items():
-        key = spec["id"] + "_" + link
+        key = (spec["id"] + "_" if spec["id"] else "") + link
         errors.append(np.linalg.norm(T[:3, 3] - positions[key]))
     error = float(max(errors))
     if not np.isfinite(error) or error > 1e-5:
@@ -65,7 +93,7 @@ def measured_fk(robot, spec, data, index):
     return fk, error
 
 
-def visual_catalog(cache):
+def visual_catalog(cache, *, library=False):
     entries = asset_manifest()["components"]
     catalog = {
         record["url"]: (cache / component / name, record["sha256"])
@@ -76,11 +104,14 @@ def visual_catalog(cache):
     if extra.exists():
         for url, spec in json.loads(extra.read_text()).items():
             catalog[url] = cache / spec["component"] / spec["file"], spec["sha256"]
+    if library:
+        for url, spec in json.loads(extra.with_name("library-visual-assets.json").read_text()).items():
+            catalog[url] = cache / spec["component"] / spec["file"], spec["sha256"]
     return catalog
 
 
 def read_mesh(path):
-    if path.suffix == ".dae":
+    if path.suffix.lower() == ".dae":
         import collada
 
         model = collada.Collada(str(path))
@@ -90,12 +121,14 @@ def read_mesh(path):
             for p in geom.primitives():
                 if isinstance(p, collada.lineset.BoundLineSet):
                     continue
+                if isinstance(p, collada.polylist.BoundPolylist):
+                    p = p.triangleset()
                 if not isinstance(p, collada.triangleset.BoundTriangleSet):
                     raise ValueError(f"Unsupported surface in {path.name}")
                 color = p.material.effect.diffuse[:3] if p.material else None
                 normals = None if p.normal is None else p.normal[p.normal_index].reshape(-1, 3)
                 yield p.vertex, p.vertex_index, normals, color
-    elif path.suffix == ".stl":
+    elif path.suffix.lower() == ".stl":
         import trimesh
 
         mesh = trimesh.load_mesh(path, process=True)
@@ -104,12 +137,13 @@ def read_mesh(path):
         raise ValueError(f"Unsupported mesh type {path.suffix}")
 
 
-def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None):
+def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None,
+         library=False, data=None, mesh_cache=None):
     root = web_root or recording.parent.parent
-    data = json.loads(recording.read_text())
+    data = data or json.loads(recording.read_text())
     t = np.asarray(data["times"])
     if (
-        not (data.get("full_task_recording") or data.get("native_sequence"))
+        not (library or data.get("full_task_recording") or data.get("native_sequence"))
         or len(t) != len(data["q"])
         or not np.isfinite(t).all()
         or np.any(np.diff(t) <= 0)
@@ -119,7 +153,7 @@ def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None):
     if not len(targets) or any(not t[0] <= x <= t[-1] for x in targets):
         raise ValueError("Requested frame outside measured time range")
     indices = list(dict.fromkeys(int(np.argmin(abs(t - x))) for x in targets))
-    catalog = visual_catalog(cache)
+    catalog = visual_catalog(cache, library=library)
     arrays, meshes, visuals, urdfs, sources = {}, {}, [], {}, {}
     worst = 0.0
 
@@ -132,7 +166,9 @@ def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None):
             raise ValueError(f"Visual asset hash mismatch: {path}")
         sources[url] = expected
         components = []
-        for vertices, faces, normals, rgb in read_mesh(path):
+        if mesh_cache is not None and expected not in mesh_cache:
+            mesh_cache[expected] = list(read_mesh(path))
+        for vertices, faces, normals, rgb in (read_mesh(path) if mesh_cache is None else mesh_cache[expected]):
             key = "mesh" + str(len(meshes))
             arrays[key + "_v"] = np.asarray(vertices, dtype=np.float32)
             arrays[key + "_f"] = np.asarray(faces, dtype=np.int32)
@@ -144,6 +180,7 @@ def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None):
             raise ValueError(f"Empty visual mesh {path}")
         return components
 
+    tools = {}
     for spec in data["instances"]:
         manifest = checked_path(root, spec["manifest"])
         meta = json.loads(manifest.read_text())
@@ -162,7 +199,10 @@ def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None):
             fk, error = measured_fk(robot, spec, data, index)
             frames.append(fk)
             worst = max(worst, error) if error is not None else None
-        for link in ET.parse(urdf).findall("link"):
+        root_xml = ET.parse(urdf)
+        if profile := spherical_tools(root_xml):
+            tools[spec["id"]] = profile
+        for link in root_xml.findall("link"):
             name = link.get("name")
             for v in link.findall("visual"):
                 T = np.eye(4)
@@ -172,7 +212,7 @@ def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None):
                 attrs = dict(
                     id=spec["id"],
                     link=name,
-                    role=spec["role"],
+                    role=spec.get("role", "arm"),
                     kind=shape.tag,
                     material=material.get("name", "") if material is not None else "",
                     world=[(f[name] @ T).tolist() for f in frames],
@@ -193,7 +233,24 @@ def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None):
                 else:
                     raise ValueError(f"Unsupported URDF visual {shape.tag}")
                 visuals.append(attrs)
-    for item in data.get("environment", []):
+    if library and data.get("object"):
+        obj = data["object"]
+        poses = []
+        for i in indices:
+            point = data["positions"][i][obj["index"]]
+            quat = obj["poses"][i][3:] if "poses" in obj else data["q"][i][-4:]
+            poses.append(pose(dict(position=point, quaternion_xyzw=quat)).tolist())
+        visuals.append(dict(id="object", role="free_furniture", link="object", kind="box",
+                            material="wood", size=obj["size"], world=poses))
+    if library and data["id"] == "dual_cito":
+        # The Cartesian point model has no URDF. Show only its recorded sites.
+        for side in ("left", "right"):
+            tip = data["link_names"].index(side+"_link2")
+            visuals.append(dict(id=side, role="point", link="site", kind="sphere", material="tool",
+                                radius=.014, world=[pose(dict(position=data["positions"][i][tip])).tolist()
+                                                   for i in indices]))
+    embedded = any(s.get("role") in ("static_jig", "articulated_object") for s in data["instances"])
+    for item in ([] if embedded else data.get("environment", [])):
         if item["type"] != "box":
             raise ValueError("Unknown fixture shape")
         visuals.append(
@@ -210,11 +267,12 @@ def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None):
     info = dict(
         recording_id=data["id"],
         recording_sha256=digest(recording),
-        plan_id=data["provenance"]["plan_id"],
+        plan_id=data.get("provenance", {}).get("plan_id"),
         times=t[indices].tolist(),
         indices=indices,
         visual_source="URDF visual + recorded fixtures",
         urdfs=urdfs,
+        spherical_tools=tools,
         sources=sources,
         max_link_origin_error_m=worst,
     )
@@ -222,6 +280,8 @@ def pack(recording, output, *, times=None, cache=Path(".cache"), web_root=None):
         info.update(execution_sha256=data["provenance"]["execution_sha256"],
                     native_indices=[data["native_indices"][i] for i in indices])
     scene = dict(info=info, meshes=meshes, visuals=visuals)
+    if output is None:
+        return scene, arrays
     output.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(output, scene=json.dumps(scene, allow_nan=False), **arrays)
     return info

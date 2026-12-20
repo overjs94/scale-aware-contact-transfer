@@ -156,7 +156,11 @@ class _Solution:
 class ImplicitDDP:
     """Interior-point constrained multiple-shooting DDP. No NLP fallback."""
     backend_name = 'ci-ddp'
-    def __init__(self, *, verbose=False, feedback_filter=False, batch_readout=False):
+    def __init__(self, *, verbose=False, feedback_filter=False, batch_readout=False,
+                 common_subexpressions=False):
+        self.common_subexpressions = common_subexpressions
+        if common_subexpressions:
+            self.backend_name = 'ci-ddp-cse'
         self.verbose = verbose
         self.feedback_filter = feedback_filter
         self.batch_readout = batch_readout
@@ -168,6 +172,10 @@ class ImplicitDDP:
         self.settings = settings
         x = opti.x
         f, g = ca.substitute([opti.f, opti.g], [opti.p], [ca.DM(opti.value(opti.p))])
+        if self.common_subexpressions:
+            # Share repeated FK, dynamics and contact evaluations before AD.
+            # Neither variables nor residual rows are re-ordered or condensed.
+            f, g = ca.cse([f, g])
         lam = ca.MX.sym('lam', opti.ng)
         J = ca.jacobian(g, x)
         Hess = ca.hessian(f+ca.dot(lam, g), x)[0]
@@ -242,9 +250,9 @@ class ImplicitDDP:
         # step on an initially flat time variable. Balance its gradient with
         # the multiplier on the lower time bound, keeping the primal seed.
         gf, J0 = self.deriv(x)
-        J0 = J0.sparse().tocsc()
+        initial_jacobian = J0.sparse().tocsc()
         for d in (() if start else durations):
-            indices = J0[:, d].nonzero()[0]
+            indices = initial_jacobian[:, d].nonzero()[0]
             location = np.flatnonzero(np.isin(low, indices) & np.isfinite(hi[low]))
             if len(location) == 1:
                 z[len(up)+location[0]] = max(.01, float(gf[d]))
@@ -253,8 +261,11 @@ class ImplicitDDP:
         acceptable = 0
         previous = np.inf
         for it in range(self.settings.max_iterations+1):
-            grad, J = self.deriv(x)
-            J = J.sparse().tocsr()
+            if it == 0:
+                grad, J = gf, initial_jacobian.tocsr()
+            else:
+                grad, J = self.deriv(x)
+                J = J.sparse().tocsr()
             E = sparse.vstack([J[eq], fixed_jac], format='csr')
             A = J[bounds].multiply(signs[:, None]).tocsr()
             lam = np.zeros(len(self.lo))

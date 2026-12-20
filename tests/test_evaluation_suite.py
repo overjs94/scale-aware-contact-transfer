@@ -104,3 +104,53 @@ def test_publication_matches_trials_and_verified_stills(tool_modules):
     assert len(evidence["panel"]) == 4
     assert evidence["timings"][-1]["profiles"]["fddp"]["wall_speedup"] is None
     assert all(len(evidence["gallery"][t]) == 2 for t in ("panel", "box", "assembly"))
+
+
+def test_target_bounds_and_objective_guard(tool_modules):
+    summary, _, _ = tool_modules
+    from contact_transfer.optimization import SolverSettings
+    cfg = SolverSettings(target_profile="expand-bounds", interval_backend="ci-ddp-cse")
+    opts = cfg.for_target().options
+    assert opts["expand"] and opts["detect_simple_bounds"]
+    assert opts["ipopt.fixed_variable_treatment"] == "make_constraint"
+    profile, solver = cfg.for_interval()
+    assert not profile.options and solver.backend_name == "ci-ddp-cse"
+    data = json.loads((ROOT / "docs/validation/solver-open/panel-target.json").read_text())
+    assert summary.summarize(data)["profiles"]["bounds"]["matched"]
+    next(r for r in data["trials"] if r["profile"] == "bounds")["objective"] += .2
+    assert summary.summarize(data)["profiles"]["bounds"]["wall_speedup"] is None
+
+
+def test_measured_frame_clock_and_experiment_layout(tool_modules):
+    from render_recording import experiment_clip, schedule
+    t = [0, .12, .4]
+    np.testing.assert_array_equal(schedule(t, 10, None), [0, 1, 1, 2, 2])
+    np.testing.assert_array_equal(schedule(t, 10, .21), [1])
+    for times in ([1, 1], [1, 0], [float("nan")], []):
+        with pytest.raises(ValueError):
+            schedule(times, 1, None)
+    with pytest.raises(ValueError):
+        schedule(t, 1, .41)
+    d = json.loads((ROOT / "examples/measured_box.json").read_text())
+    assert len(experiment_clip(d)["q"]) == 3
+    d["instances"][0]["q_indices"][0] = 1
+    with pytest.raises(ValueError, match="assigned"):
+        experiment_clip(d)
+    d["instances"][0]["q_indices"][0] = 0
+    obj = next(s for s in d["instances"] if s["floating_base"])
+    for col in obj["q_indices"][3:7]:
+        d["q"][0][col] = 0
+    with pytest.raises(ValueError, match="unit xyzw"):
+        experiment_clip(d)
+
+
+def test_mounted_point_length_comes_from_recorded_urdf(tool_modules):
+    from xml.etree import ElementTree as ET
+    _, render, _ = tool_modules
+    for model, length in [("research_full_panel_arm1", .165), ("mobile_panda", .065),
+                          ("sequence_rb5_point", .065), ("rby1_mobile", .135)]:
+        folder = ROOT / "web/models" / model
+        manifest = json.loads((folder / "model.json").read_text())
+        row, = render.spherical_tools(ET.parse(folder / manifest["urdf"]))
+        assert row["tcp_m"] == pytest.approx(length)
+        assert row["center_m"] + row["radius_m"] == pytest.approx(length)

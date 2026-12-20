@@ -1,5 +1,13 @@
 # Scale-aware contact transfer
 
+**[Blender Cycles 로컬·서버 실행](docs/local-cycles.md)** ·
+[148개 기록 갤러리](https://overjs94.github.io/Contact_contraction/evaluation/gallery/) ·
+[오픈소스 솔버 연구와 실측 비교](docs/open-solver-plan.md)
+
+`tools/render_recording.py`는 시뮬레이션의 execution.npz, 뷰어 JSON 또는 동기화된 실험 로그를
+읽어 같은 URDF 시각 형상과 스튜디오로 JPEG 및 MP4를 생성합니다. 실험용 예제는
+시뮬레이션 기록으로 만들었습니다. 실기와 GPU 검증은 남아 있습니다.
+
 **[네 단계의 수식과 재현 방법](docs/four-stage-evaluation.md)** ·
 [접촉 유형과 솔버 비교](https://overjs94.github.io/Contact_contraction/evaluation/four-stages/) ·
 [상하부 깊이가 같은 박스 3D 재생](https://overjs94.github.io/Contact_contraction/?model=clamshell)

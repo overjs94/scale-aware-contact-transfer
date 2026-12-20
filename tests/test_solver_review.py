@@ -50,7 +50,7 @@ def test_batched_equality_retains_order_and_rejects_constant_and_nonfinite_rows(
     assert opt.ng == 3
 
 
-@pytest.mark.parametrize('name',SQP_QP)
+@pytest.mark.parametrize('name', [*SQP_QP, "sleqp"])
 def test_sqp_real_plugin_and_original_constraint_residual(name):
     if not backend_available(name):
         pytest.skip('Optional QP plugin unavailable')

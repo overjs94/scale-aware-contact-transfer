@@ -50,6 +50,12 @@ def summarize(data, *, rtol=1e-6, atol=1e-8):
         record["matched"] = all(
             isclose(r[key], base[i][key], rel_tol=rtol, abs_tol=atol)
             and (
+                data["stage"] != "target"
+                or ("objective" not in r and "objective" not in base[i])
+                or ("objective" in r and "objective" in base[i] and
+                    isclose(r["objective"], base[i]["objective"], rel_tol=rtol, abs_tol=atol))
+            )
+            and (
                 data["stage"] != "cito"
                 or (r["steps"], r["contacts"]) == (base[i]["steps"], base[i]["contacts"])
             )

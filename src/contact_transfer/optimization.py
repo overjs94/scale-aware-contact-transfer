@@ -7,19 +7,25 @@ import casadi as ca
 import numpy as np
 
 TIMING_SEEDS = ('smooth', 'minimum_acceleration', 'ddp', 'fddp', 'csqp')
-TARGET_PROFILES = ('base', 'expand', 'spral', 'expand-spral')
+TARGET_PROFILES = ('base', 'expand', 'spral', 'expand-spral', 'bounds', 'expand-bounds')
 SQP_QP = {'sqp-daqp': 'daqp', 'sqp-osqp': 'osqp', 'sqp-qrqp': 'qrqp',
           'sqp-proxqp': 'proxqp'}
-NLP_BACKENDS = ('ipopt', 'snopt', *SQP_QP)
+NLP_BACKENDS = ('ipopt', 'snopt', 'sleqp', *SQP_QP)
 EXPERIMENTAL_NLP_BACKENDS = ('fatrop',)
+
+
+# Each factory receives the same transcription and contact schedule.
 def _new_ddp(settings):
     from .implicit_ddp import ImplicitDDP
     return ImplicitDDP(batch_readout=True,verbose=settings.verbose)
 
 
-# One factory per structured solver. The solver receives the already
-# transcribed graph, including joint ordering and the full contact schedule.
-INTERVAL_FACTORIES = {'ci-ddp': _new_ddp}
+def _new_ddp_cse(settings):
+    from .implicit_ddp import ImplicitDDP
+    return ImplicitDDP(batch_readout=True, verbose=settings.verbose, common_subexpressions=True)
+
+
+INTERVAL_FACTORIES = {'ci-ddp': _new_ddp, 'ci-ddp-cse': _new_ddp_cse}
 INTERVAL_BACKENDS = ('inherit', *INTERVAL_FACTORIES, *NLP_BACKENDS)
 INTERVAL_POLICIES = ('auto', 'transcribe')
 
@@ -95,11 +101,18 @@ class SolverSettings:
     def for_target(self):
         """Apply the keyframe profile on a copy. CITO retains the original options."""
         options = dict(self.options)
-        if self.target_profile in ('expand', 'expand-spral'):
+        if self.target_profile in ('expand', 'expand-spral', 'expand-bounds'):
             options['expand'] = True
+        if self.target_profile in ('bounds', 'expand-bounds'):
+            options.update(simple_bound_options())
         if self.target_profile in ('spral', 'expand-spral'):
             options['ipopt.linear_solver'] = 'spral'
         return replace(self, options=options)
+
+
+def simple_bound_options():
+    # Preserve equality multipliers for variables fixed by coincident bounds.
+    return {'detect_simple_bounds': True, 'ipopt.fixed_variable_treatment': 'make_constraint'}
 
 
 def equality(opti, expression):
@@ -162,6 +175,11 @@ def solve(opti, settings=None):
         "ipopt.acceptable_tol": settings.tolerance*10,
         "ipopt.bound_relax_factor": 0,
     } if settings.backend == "ipopt" else {
+        "expand": False, "print_time": settings.verbose,
+        "max_iter": settings.max_iterations, "print_level": 3 if settings.verbose else 0,
+        "sleqp": dict(feas_tol=settings.tolerance, stat_tol=settings.tolerance,
+                      slack_tol=settings.tolerance),
+    } if settings.backend == "sleqp" else {
         'expand': True, 'print_time': settings.verbose, 'structure_detection': 'none',
         'fatrop': {'tol': settings.tolerance, 'max_iter': settings.max_iterations,
                    'print_level': 1 if settings.verbose else 0},
@@ -178,7 +196,7 @@ def solve(opti, settings=None):
             options[key] = {**options[key], **value}
         else:
             options[key] = value
-    if settings.backend in SQP_QP and options['qpsol'] != SQP_QP[settings.backend]:
+    if 'qpsol' in options and (settings.backend not in SQP_QP or options['qpsol'] != SQP_QP[settings.backend]):
         raise ValueError('QP plugin must match the chosen SQP backend')
     opti.solver('sqpmethod' if settings.backend in SQP_QP else settings.backend, options)
     try:

@@ -9,7 +9,7 @@ export function disposeModel(root) {
     for (const material of (Array.isArray(node.material) ? node.material : [node.material])) {
       if (!material) continue;
       materials.add(material);
-      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+      for (const value of Object.values(material)) if (value?.isTexture && !value.userData.sharedStudio) textures.add(value);
     }
   });
   geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); textures.forEach(t => t.dispose());

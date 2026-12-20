@@ -1,0 +1,19 @@
+{
+  "task": "panel",
+  "stage": "target",
+  "index": 0,
+  "backend": "sleqp",
+  "expand": false,
+  "spral": false,
+  "bounds": false,
+  "seed": "smooth",
+  "ipopt_cpu_limit_s": null,
+  "trials": [
+    {
+      "passed": false,
+      "error": "NLP rejected [sleqp]: solver raised before returning a status",
+      "seconds": 140.98189681599615,
+      "process_seconds": 111.281598907
+    }
+  ]
+}

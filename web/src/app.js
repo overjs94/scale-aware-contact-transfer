@@ -1,4 +1,5 @@
 import { createStudio } from "./studio.js";
+import { cyclesView } from "./cycles.js";
 import { initializeExperiment } from "./experiment.js";
 import { categories, libraryEntry, recordingScope } from "./library.js";
 import { englishRecording } from './presentation-en.js';
@@ -51,12 +52,22 @@ const contactColors=[0x25bfa3,0xf4a340,0xa788f5];
 const contactNames={base_grasp:'Base grasp',base_support:'Base support',moving_manipulation:'Lid grasp',edge_grip:'Panel-edge grasp',under_left:'Left panel support',under_right:'Right panel support',top_gripper:'Tabletop grasp',point_support:'Tabletop support',leg_gripper:'Leg grasp',support_0:'Left support',support_1:'Center support',support_2:'Right support'};
 
 const studio=createStudio(scene,renderer,sun,rim,canvasFallback);
+function pauseReplay() {
+  playing=false;
+  $("play").textContent="▶";
+  $("play").setAttribute("aria-label","Play");
+}
+const cycles = cyclesView($("viewport"), "./cycles/", shot => {
+  pauseReplay();
+  frameFloat=shot.index;
+  updateFrame();
+}, embeddedComparison);
 studio.set("studio");
 const robotGroup = new THREE.Group(); scene.add(robotGroup);
 const up = new THREE.Vector3(0, 1, 0);
 let center = new THREE.Vector3(0, 0, .4), extent = 1.;
 
-$("scene-style").onchange=()=>studio.set($("scene-style").value,grid);
+$("scene-style").onchange=()=>{cycles.interactive();studio.set($("scene-style").value,grid);};
 
 function resize() {
   const box = $("viewport").getBoundingClientRect();
@@ -103,7 +114,8 @@ function buildGeometry(data) {
   $('contraction-state').replaceChildren();if(data.contact_contraction){const c=data.contact_contraction;$('contraction-state').append(c.source_model_extension?` · ${c.physical_source_site_count} physical source sites → ${c.contracted_contact_count} supplied functional groups → 3 arms · declared extension · `:c.input_type==='supplied_contracted_contacts'?` · Supplied ${c.contracted_contact_count} contracted contacts → 3 arms · `:` · ${c.dense_sample_count} samples → ${c.contracted_contact_count} anchors → 3 arms · `);for(const [i,g] of c.groups.entries()){const label=document.createElement('span');label.style.color='#'+contactColors[i%contactColors.length].toString(16).padStart(6,'0');label.textContent=` ${g.group_id}@${g.link_id} → ${c.assignment.find(a=>a.group_id===g.group_id).arm_id} `;$('contraction-state').append(label);}}
   for (const item of (data.instances?.some(i=>["static_jig","articulated_object"].includes(i.role)) ? [] : data.environment) || []) {
     if (item.type !== "box") continue;
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...item.size), new THREE.MeshStandardMaterial({color:item.color, transparent:true, opacity:.6}));
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...item.size), studio.fixture());
+    mesh.castShadow=mesh.receiveShadow=true;
     mesh.position.fromArray(item.position); if(item.quaternion_xyzw) mesh.quaternion.fromArray(item.quaternion_xyzw); robotGroup.add(mesh);
   }
   const points = data.positions[0].map(p => new THREE.Vector3(...p));
@@ -125,8 +137,8 @@ function buildGeometry(data) {
     robotGroup.add(mesh); geometry.push({ mesh, a: i });
   });
   if (data.object) {
-    objectMesh = new THREE.Mesh(new THREE.BoxGeometry(...data.object.size),
-      new THREE.MeshStandardMaterial({ color: 0xf1ba79, metalness: .15, roughness: .45, transparent: true, opacity: .8 }));
+    objectMesh = new THREE.Mesh(new THREE.BoxGeometry(...data.object.size),studio.furniture());
+    objectMesh.castShadow=objectMesh.receiveShadow=true;
     robotGroup.add(objectMesh);
     const outline = new THREE.LineSegments(new THREE.EdgesGeometry(objectMesh.geometry), new THREE.LineBasicMaterial({ color: 0xffd9aa }));
     objectMesh.add(outline);
@@ -363,7 +375,7 @@ function buildLibrary(models) {
     $("model-list").append(panel);
   }
 }
-function showData(original) {
+function showData(original, sourceHash=null) {
   const data=englishRecording(original);
   $("toast").classList.remove("visible");
   if (dataset?.id === "dual_cito" && data.id !== "dual_cito") $("geometry-mode").value = "visual";
@@ -404,6 +416,7 @@ function showData(original) {
     const button = document.createElement("button"); button.className = "keyframe-choice";
     button.textContent = keyframe.id + " · " + keyframe.time.toFixed(1) + " s";
     button.onclick = () => {
+      cycles.interactive();
       playing = false; $("play").textContent = "▶"; $("play").setAttribute("aria-label", "Play");
       let hi = data.times.findIndex(t => t >= keyframe.time); if (hi < 0) hi = data.times.length-1;
       const lo = Math.max(0, hi-1);
@@ -424,12 +437,15 @@ function showData(original) {
   $("backend-state").textContent = data.instances ? "To compute a new trial: contact-transfer demo-three-arm --viewer web"
     : backend ? "Python backend connected · new MuJoCo trials can be computed." : "This page replays recorded results. New computations require the Python backend locally or in Codespaces.";
   buildGeometry(data); drawChart(); updateFrame();
+  cycles.load(sourceHash ? data : null,
+    !embeddedComparison && ($("geometry-mode").value==="visual" || data.id==="dual_cito"),sourceHash);
   loadGeometry();
 }
 function updateFrame() {
   if (!dataset) return;
   const index = Math.min(Math.round(frameFloat), dataset.times.length - 1);
-  const time = dataset.times[0] + frameFloat / (dataset.times.length - 1) * dataset.times.at(-1);
+  const lo = Math.floor(frameFloat), hi = Math.min(lo+1,dataset.times.length-1);
+  const time = THREE.MathUtils.lerp(dataset.times[lo],dataset.times[hi],frameFloat-lo);
   $("timeline").value = frameFloat / (dataset.times.length - 1);
   $("time-now").textContent = time.toFixed(2) + " s";
   $("error-now").textContent = chartValues.length ? number(chartValues[index]) : "—";
@@ -447,19 +463,28 @@ async function selectModel(id) {
   try {
     const response = await fetch("./data/" + id + ".json");
     if (!response.ok) throw Error("Could not load the recording.");
-    const data = await response.json();
-    if (token === loadToken) showData(data);
+    const bytes = await response.arrayBuffer();
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    const digest = globalThis.crypto?.subtle
+      ? new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)) : null;
+    const hash = digest ? Array.from(digest,v=>v.toString(16).padStart(2,"0")).join("") : null;
+    if (token === loadToken) showData(data,hash);
   } catch (error) { if (token === loadToken) { toast(error.message); $("loading").classList.add("hidden"); } }
 }
-$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Ⅱ" : "▶"; $("play").setAttribute("aria-label", playing ? "Pause" : "Play"); };
-$("timeline").oninput = event => { if (dataset) { frameFloat = Number(event.target.value) * (dataset.times.length - 1); updateFrame(); } };
+$("play").onclick = () => {
+  if (cycles.visible) frameFloat=0;
+  cycles.interactive();
+  playing = !playing; $("play").textContent = playing ? "Ⅱ" : "▶"; $("play").setAttribute("aria-label", playing ? "Pause" : "Play");
+};
+$("timeline").oninput = event => { if (dataset) { cycles.interactive();pauseReplay();frameFloat = Number(event.target.value) * (dataset.times.length - 1); updateFrame(); } };
 $("speed").onchange = event => speed = Number(event.target.value);
 $("loop").onclick = () => { loop = !loop; $("loop").classList.toggle("active", loop); $("loop").setAttribute("aria-pressed", loop); };
-$("reset-camera").onclick = resetCamera;
-$("geometry-mode").onchange = loadGeometry;
-$("contact-display").onchange=()=>updateFrame();
-$("native-contact-visible").onchange=()=>updateFrame();
+$("reset-camera").onclick = () => {cycles.interactive();resetCamera();};
+$("geometry-mode").onchange = () => {cycles.interactive();loadGeometry();};
+$("contact-display").onchange=()=>{cycles.interactive();updateFrame();};
+$("native-contact-visible").onchange=()=>{cycles.interactive();updateFrame();};
 $("contact-focus").onchange=()=>{
+  cycles.interactive();
   const id=$('contact-focus').value,g=dataset?.contact_contraction?.groups.find(g=>g.group_id===id),object=dataset?.objects?.find(o=>o.id===g?.link_id);if(!g||!object)return;
   playing=false;$('play').textContent='▶';$('play').setAttribute('aria-label','Play');frameFloat=Math.round(frameFloat);updateFrame();
   const patches=dataset.native_contact_samples?.frames[frameFloat]?.filter(p=>p.group_id===id)||[],pose=object.poses[frameFloat];
@@ -506,7 +531,7 @@ function animate(now) {
     }
     updateFrame();
   }
-  controls.update(); renderer.render(scene, camera);
+  if(!cycles.visible){controls.update(); renderer.render(scene, camera);}
 }
 requestAnimationFrame(animate);
 init().catch(error => { toast(error.message); $("loading").classList.add("hidden"); });
@@ -519,6 +544,11 @@ window.addEventListener("experiment-preview", event => selectModel(event.detail)
 window.addEventListener('message',event=>{
   if(!embeddedComparison||event.origin!==location.origin||event.source!==parent||event.data?.type!=='contact-transfer-seek'||!dataset)return;
   const time=Number(event.data.time_s);if(!Number.isFinite(time))return;
+  if (event.data.cycles && (!cycles.frame || Math.abs(cycles.frame.time_s-time)<.001)) {
+    cycles.photo();
+    return;
+  }
+  cycles.interactive();
   let low=0,high=dataset.times.length-1;
   while(high-low>1){const mid=Math.floor((low+high)/2);if(dataset.times[mid]<=time)low=mid;else high=mid;}
   frameFloat=Math.min(dataset.times.length-1,Math.max(0,low+(time-dataset.times[low])/(dataset.times[high]-dataset.times[low])));

@@ -1,0 +1,20 @@
+{
+  "task": "panel",
+  "stage": "target",
+  "index": 0,
+  "backend": "sleqp",
+  "expand": false,
+  "spral": false,
+  "bounds": false,
+  "seed": "smooth",
+  "ipopt_cpu_limit_s": null,
+  "trials": [
+    {
+      "passed": false,
+      "error": "NLP rejected [sleqp]: solver raised before returning a status",
+      "backend_error": "Error in Opti::solve [OptiNode] at .../casadi/core/optistack.cpp:217:\nError in Function::call for 'solver' [SLEQPInterface] at .../casadi/core/function.cpp:1466:\nError in Function::call for 'solver' [SLEQPInterface] at .../casadi/core/function.cpp:362:\nSLEQP error",
+      "seconds": 193.78471837700636,
+      "process_seconds": 110.66445971
+    }
+  ]
+}
