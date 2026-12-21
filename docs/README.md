@@ -1,5 +1,7 @@
 # Functional Contact Transfer · Coauthor guide
 
+[Panel integration study](validation/integration-65/README.md) · Seven discretizations, CI-DDP and IPOPT, [passive midpoint equations](validation/integration-65/protocol.md), work defects and native execution.
+
 [65 mm contact realization and execution](validation/realization/README.md) · Tracking reserves, paired solvers and the [mobile carry formulation](validation/realization/protocol.md).
 
 [Transition solvers and 65 mm mobile tools](validation/transition-65/README.md) · Matched solver inputs, target recovery, load ablation and measured handovers.

@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[65 mm 패널의 적분법과 PMI 검증](docs/validation/integration-65/README.md)** · 동일한 키프레임 9개로 7가지 적분법을 비교했습니다. [수식과 재현 절차](docs/validation/integration-65/protocol.md)에 원고 식 (17)과의 차이, 접촉이 한 일, MuJoCo 실행 조건을 정리했습니다.
+
 **[65 mm 접촉 실현과 실행 검증](docs/validation/realization/README.md)** · RBY1과 RB5·Panda의 하중 인계, 접촉력 여유, 솔버별 실행 결과와 [전신 운반 수식](docs/validation/realization/protocol.md)을 정리했습니다.
 
 **[전환 솔버 비교와 65 mm 혼합 로봇 검증](docs/validation/transition-65/README.md)** · 패널·조립의 접촉 전환, G/P/P 수치 실패 복구, 외란 시험과 RBY1·RB5 인계를 정리했습니다.
