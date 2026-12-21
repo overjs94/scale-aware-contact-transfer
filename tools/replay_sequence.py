@@ -13,6 +13,22 @@ from contact_transfer.trajectory import interval_structure
 from contact_transfer.full_validation import validate_interval
 from benchmark_sequence import DEFAULT_ROOT
 from export_full_recording import load_recorded_plan
+from contact_transfer.discretization import resting_update
+
+
+def check_update(plan,row,r):
+    """Reject unlabelled substitutions of a different force or integration rule."""
+    update=plan.get('configuration_update')
+    if update is None:
+        return
+    reduced=r.objective_mode in ('fixed_mode_dwell','fixed_mode_retreat')
+    expected=resting_update(update) if reduced else update
+    if (row.get('actual_update')!=expected or r.configuration_update!=expected
+            or r.continuation.get('interval_backend')!=plan['backend']
+            or r.continuation.get('initial_seed')!=plan['seed']
+            or not plan.get('fixed_sites')
+            or (not reduced and not r.continuation.get('fixed_sites'))):
+        raise ValueError(f"Unmatched integration trial at interval {row['index']}")
 
 
 def replay(root, folder, out, *, substitute=False):
@@ -36,6 +52,7 @@ def replay(root, folder, out, *, substitute=False):
         endpoints=np.stack([keys[k].q,keys[k+1].q])
         digest=hashlib.sha256(endpoints.astype('<f8').tobytes()).hexdigest()
         r=load_interval(folder/f'interval{k}.npz',digest)
+        check_update(plan,row,r)
         cs=interval_contacts(p,k,keys[k],len(r.dt))
         if plan['policy']=='transcribe' and (
                 r.continuation.get('initial_seed') != plan['seed']

@@ -1,0 +1,81 @@
+"""Native work, Jacobian and scheme checks without the trajectory optimizer."""
+from types import SimpleNamespace
+
+import casadi as ca
+import numpy as np
+import pytest
+from scipy.spatial.transform import Rotation
+
+from contact_transfer.discretization import midpoint_kernel, resting_update, scheme
+from contact_transfer.full_scenario import FullTask
+from contact_transfer.full_validation import _native_blocks, validate_interval
+from contact_transfer.system import MechanicalSystem
+from contact_transfer.trajectory import TrajectoryResult
+
+
+@pytest.mark.parametrize('task_id',['panel','box','assembly'])
+def test_midpoint_inertia_and_passive_ports(tmp_path,task_id):
+    task=FullTask.load(task_id,tmp_path/task_id)
+    arm=task.arms[0]
+    arm.base_pose[:3,:3]=Rotation.from_rotvec([.3,.2,-.1]).as_matrix()
+    arm.base_pose[:3,3]=[.15,.2,-.35]
+    obj=task.object
+    sys=MechanicalSystem([arm.symbolic()],obj.symbolic(),object_passive_bias=lambda q,v:.2*v,
+                         external_load=lambda q,v:.3*v)
+    p=SimpleNamespace(system=sys,task_definition=task,robots=[arm])
+    rng=np.random.default_rng(105)
+    h=.12
+    v,vn=rng.normal(0.,.25,(2,sys.nv))
+    vm=(v+vn)/2
+    q=np.r_[arm.neutral(),task.keyframes[0]['object_q']]
+    qn=np.r_[arm.integrate(q[sys.q_slices[0]],h*vm[sys.v_slices[0]]),
+             obj.integrate(q[sys.object_q],h*vm[sys.object_v])]
+    # One dependent joint is reconstructed from closure, so its true
+    # arithmetic midpoint differs from explicit half-step integration.
+    qn[0]+=.0007
+    args=q,qn,v,vn,h
+    ports=h*.3*vm
+    ports[sys.object_v]-=h*.2*vm[sys.object_v]
+    plain=midpoint_kernel(sys,[],scheme('implicit_midpoint'))
+    corrected=midpoint_kernel(sys,[],scheme('contact_pmi'))
+    raw=np.asarray(plain(*args)).ravel()+ports
+    pmi=np.asarray(corrected(*args)).ravel()+ports
+    for r,qs,vs in _native_blocks(p):
+        qm=(q[qs]+qn[qs])/2 if r is arm else r.integrate(q[qs],.5*h*vm[vs])
+        expected=r.mass(qm)@(vn[vs]-v[vs])+h*r.bias(qm,vm[vs])
+        np.testing.assert_allclose(raw[vs],expected,atol=1e-10)
+        delta=r.energy(qn[qs],vn[vs])-r.energy(q[qs],v[vs])
+        assert vm[vs]@pmi[vs]==pytest.approx(delta,abs=2e-11)
+    # Undefined work direction at rest and on a velocity reversal.
+    for a in (v,np.zeros_like(v)):
+        np.testing.assert_allclose(corrected(q,q,a,-a,h),plain(q,q,a,-a,h),atol=2e-12)
+    x=ca.MX.sym('x',sys.nv)
+    jac=ca.Function('impulse_gradient',[x],[ca.jacobian(corrected(q,q,x,x,h),x)])
+    assert np.isfinite(jac(np.zeros(sys.nv))).all()
+
+
+def test_work_check_catches_false_stationary_motion(tmp_path):
+    task=FullTask.load('panel',tmp_path/'panel')
+    obj=task.object
+    arm=task.arms[0]
+    sys=MechanicalSystem([arm.symbolic()],obj.symbolic())
+    p=SimpleNamespace(system=sys,task_definition=task,robots=[arm])
+    q=np.r_[arm.neutral(),obj.neutral()]
+    r=TrajectoryResult(np.stack((q,q)),np.zeros((2,sys.nv)),np.zeros((1,sys.nu)),
+                       np.ones(1)*.1,{},0.,0.,0.,0.,0.,False,())
+    r.configuration_update='contact_pmi'
+    r.q[1,sys.object_q.start+2]+=.001
+    report=validate_interval(p,r,[],audit_work=True)
+    assert not report['passed']
+    change=obj.energy(r.q[1,sys.object_q],r.v[1,sys.object_v])-obj.energy(q[sys.object_q],r.v[0,sys.object_v])
+    assert report['residuals']['work_balance_J']==pytest.approx(change)
+    assert report['work']['max_body_correction_J']==0.
+
+
+def test_updates_do_not_silently_switch_retreat_integration():
+    assert resting_update('contact_pmi')=='contact_pmi'
+    assert resting_update('contact_coordinate_post_step')=='independent_se3'
+    assert resting_update('contact_implicit_midpoint')=='implicit_midpoint'
+    assert resting_update('contact_coordinate_midpoint')=='independent_midpoint'
+    with pytest.raises(ValueError):
+        scheme('midpoint_typo')

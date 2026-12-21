@@ -21,6 +21,14 @@ def test_declared_profiles_preserve_existing_experiment(task, integrator, fracti
     assert configuration_from_dict(cfg.to_dict()) == cfg
 
 
+@pytest.mark.parametrize('task',['panel','box','assembly'])
+def test_passive_midpoint_is_an_explicit_planning_override(task):
+    cfg=load_task_configuration(task)
+    pmi=load_task_configuration(task,'configs/passive-midpoint.json')
+    assert pmi==replace(cfg,formulation_mode='declared_extension',
+                        transition=replace(cfg.transition,configuration_update='contact_pmi'))
+
+
 def test_overrides_do_not_mutate_defaults_and_reject_typos():
     changed = load_task_configuration('panel', {'execution': {'jaw_force_fraction': .5}})
     assert changed.execution.jaw_force_fraction == .5

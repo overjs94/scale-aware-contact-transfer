@@ -12,6 +12,8 @@ from contact_transfer.trajectory import interval_structure
 from contact_transfer.full_pipeline import scenario_solver_settings
 from contact_transfer.full_trajectory import solve_interval
 from contact_transfer.optimization import INTERVAL_BACKENDS, INTERVAL_POLICIES
+from contact_transfer.discretization import SCHEMES
+from contact_transfer.equation_contract import literal_integration
 from export_full_recording import load_recorded_plan
 
 
@@ -30,6 +32,9 @@ def solve_intervals(args):
                    input_report_sha256=hashlib.sha256((args.root/args.task/'full/result.json').read_bytes()).hexdigest(),
                    seed=settings.interval_seed, keyframes=len(keys), budget=args.budget,
                    intervals=[], planned=False)
+    update=getattr(args,'update',None)
+    if update is not None:
+        summary.update(configuration_update=update,fixed_sites=True)
     indices=list(range(len(keys)-1))
     if args.indices is not None:
         if not args.indices or not set(args.indices).issubset(indices):
@@ -43,8 +48,12 @@ def solve_intervals(args):
         print('Start', k, left.phase, right.phase, flush=True)
         wall,cpu = time.perf_counter(),time.process_time()
         try:
-            result,contacts,check = solve_interval(p,k,left,right,settings,steps=row['steps'],timings=row)
+            result,contacts,check = solve_interval(p,k,left,right,settings,steps=row['steps'],timings=row,
+                configuration_update=update,matched_integration=update is not None)
             row.update(total_cpu_s=time.process_time()-cpu,total_wall_s=time.perf_counter()-wall)
+            if update is not None:
+                row.update(actual_update=result.configuration_update,
+                           literal=literal_integration(p,result))
             if not check['passed'] or max(np.max(abs(result.q[j]-key.q))
                                          for j,key in ((0,left),(-1,right)))>2e-5:
                 raise ValueError('Boundary or independent validation failure')
@@ -102,6 +111,8 @@ if __name__=='__main__':
     parser.add_argument('--root',type=Path,default=DEFAULT_ROOT)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--task',choices=('panel','box','assembly'),required=True)
+    parser.add_argument('--update',choices=SCHEMES,
+                        help='Matched integration study with fixed contact sites and common smooth seeds')
     parser.add_argument('--backend',choices=[m for m in (*INTERVAL_BACKENDS,'pair') if m!='inherit'],required=True)
     parser.add_argument('--policy',choices=INTERVAL_POLICIES,default='transcribe')
     parser.add_argument('--budget',type=float,default=600.)

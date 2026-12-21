@@ -133,7 +133,8 @@ class TaskConfiguration:
             raise ValueError('Unsupported source representation')
         if s.representation=='functional_group_sites' and (not isinstance(s.site_file,str) or not s.site_file):
             raise ValueError('Functional source groups require an explicit site_file')
-        if t.configuration_update not in {'independent_midpoint', 'contact_coordinate_midpoint', 'independent_se3'}:
+        from .discretization import SCHEMES
+        if t.configuration_update not in SCHEMES:
             raise ValueError('Unsupported configuration_update')
         if e.control_mode not in {'impedance_feedforward', 'hybrid_feedback', 'hybrid_feedforward'}:
             raise ValueError('Unsupported control_mode')

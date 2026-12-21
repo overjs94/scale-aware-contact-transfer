@@ -65,10 +65,14 @@ class SymbolicRobot:
             accelerations[j.child] = (
                 X @ accelerations[j.parent] + S * ca.dot(ca.DM(gain), aj)
                 + ad(velocities[j.child]) @ Vj)
+        energy = 0
         for name, link in self.tree.links.items():
             I = spatial_inertia(link.mass, link.com, link.inertia)
             V = velocities[name]
+            com = poses[name][:3,3]+poses[name][:3,:3]@ca.DM(link.com)
+            energy += .5*ca.dot(V,I@V)-link.mass*ca.dot(ca.DM(gravity),com)
             forces[name] = I @ accelerations[name] - ad(V).T @ I @ V
+        self.energy = ca.Function('mechanical_energy',[q,v],[energy])
         tau_j = ca.SX.zeros(self.n)
         for j in reversed(self.tree.joints):
             S = (ca.vertcat(j.axis, ca.DM.zeros(3)) if j.kind in {"revolute", "continuous"}

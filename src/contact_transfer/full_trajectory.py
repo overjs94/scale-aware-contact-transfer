@@ -214,10 +214,12 @@ def panel_support_admissibility(problem,contacts):
     return constraints
 
 
-def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update=None,configuration_defect_bounds=(2e-5,5e-5),collision_margins=None,initial_guess=None,force_coordinates='cartesian',seed_method=None,interval_solver=None,timings=None):
+def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update=None,configuration_defect_bounds=(2e-5,5e-5),collision_margins=None,initial_guess=None,force_coordinates='cartesian',seed_method=None,interval_solver=None,timings=None,matched_integration=False):
     from .full_static import stationary_interval,released_arm_interval
     sys=problem.system;duration=problem.task_definition.keyframes[k+1]['time']-problem.task_definition.keyframes[k]['time'];contacts=interval_contacts(problem,k,left,steps)
     if configuration_update is None:configuration_update=task_configuration(problem.task_definition).transition.configuration_update
+    from .discretization import scheme
+    rule=scheme(configuration_update)
     if settings is None:
         from .optimization import SolverSettings
         settings=SolverSettings()
@@ -228,11 +230,12 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
     retreat=(left.phase in {'released','release_leg'} and
              np.max(abs(left.q[sys.object_q]-right.q[sys.object_q]))<1e-8)
     if (condensed and (dwell or retreat) and (settings.interval_backend!='inherit'
+            or rule.midpoint_dynamics or not rule.average_velocity or matched_integration
             or any(c.maintained_normal_min_N for c in contacts)
             or (dwell and settings.interval_policy=='compact') or interval_solver is not None)):
         from .resting_trajectory import resting_interval
         return resting_interval(problem,left,right,contacts,duration,steps,settings,
-                                timings=timings,custom=interval_solver)
+                                timings=timings,custom=interval_solver,configuration_update=configuration_update)
     if condensed and dwell:
         return stationary_interval(problem,left,right,contacts,duration,steps)
     if condensed and retreat:
@@ -246,8 +249,10 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
     # Failed iterates are optional numerical seeds, never accepted plans. A
     # fresh successful NLP and all independent gates below remain mandatory.
     failure_path=problem.directory/f'interval{k}-unaccepted.npz';kinematic_report=None;loaded_seed=False
-    if initial_guess is not None:initial=initial_guess
-    elif (seed_method == 'smooth' and settings.interval_backend=='inherit'
+    if initial_guess is not None:
+        from copy import deepcopy
+        initial=deepcopy(initial_guess)
+    elif (not matched_integration and seed_method == 'smooth' and settings.interval_backend=='inherit'
             and interval_solver is None and failure_path.exists()):
         with np.load(failure_path,allow_pickle=False) as a:
             if a['q'].shape==initial.q.shape and a['v'].shape==initial.v.shape and np.isfinite(a['q']).all() and np.isfinite(a['v']).all():
@@ -255,7 +260,7 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
                 for c in contacts:
                     name='impulse_'+c.name
                     if name in a and a[name].shape==initial.impulses[c.name].shape:initial.impulses[c.name]=a[name].copy()
-    if configuration_update in {'grasp_consistent_midpoint','contact_coordinate_midpoint'}:
+    if rule.chart or matched_integration or configuration_update=='grasp_consistent_midpoint':
         kinematic_report=dict(initializer='IK and instantaneous contact-velocity projection',configuration_update=configuration_update,accepted_for_execution=False,dynamics_certified=False)
     elif initial_guess is None and not loaded_seed:
         from dataclasses import replace
@@ -268,11 +273,38 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
     for j in range(steps+1):
         s=j/steps;qo=object_interpolate(obj,left.q[sys.object_q],right.q[sys.object_q],np.zeros(obj.nv),np.zeros(obj.nv),duration,s)
         for f in frames:desired[f].append(obj.fk(qo,f))
-    if configuration_update=='contact_coordinate_midpoint':
+    if rule.chart or matched_integration:
         from .trajectory import contact_coordinate_charts
         initial.contact_coordinate_charts=contact_coordinate_charts(sys,contacts,initial.q)
-    initial.configuration_update=configuration_update;initial.configuration_defect_bounds=configuration_defect_bounds if configuration_update=='grasp_consistent_midpoint' else ();feasible_initial=validate_interval(problem,initial,contacts)['passed'];direct_final=feasible_initial or configuration_update=='contact_coordinate_midpoint';gap_schedule=(1e-8,) if direct_final else (1e-3,1e-5,1e-8);friction_schedule=gap_schedule;velocity_schedule=(0.,) if direct_final else (1e-3,1e-5,0.)
-    result=solve_cito(sys,left.q,right.q,contacts,steps=steps,duration=duration,dt_bounds=(duration/steps*.9,duration/steps*1.1),fixed_dt=False,initial=initial,desired_object_poses=desired,characteristic_length=task_configuration(problem.task_definition).target.characteristic_length_m,Kp=np.eye(3)*500,kR=50.,configuration_update=configuration_update,configuration_defect_bounds=configuration_defect_bounds,contact_force_coordinates=force_coordinates,friction_speed_model='huber_norm',friction_speed_smoothing=1e-6,eliminate_endpoint_redundancy=True,exact_gripper_velocity=configuration_update=='grasp_consistent_midpoint',exact_sticking_velocity=True,kinematic_tolerance=1e-5,Q_tau=np.diag(.01/sys.effort**2),Q_v=np.diag(np.r_[np.concatenate([.1/r.velocity**2 for r in problem.robots]),np.full(sys.object_v.stop-sys.object_v.start,.1)]),duration_weight=.1,witness_regularization=1e-6,feasibility_warm_start=not feasible_initial,relaxations=gap_schedule,friction_relaxations=friction_schedule,velocity_relaxations=velocity_schedule,collision_margins=collision_margins,scene_constraints=panel_support_admissibility(problem,contacts),failure_recording_path=problem.directory/f'interval{k}-unaccepted.npz',settings=settings,interval_solver=interval_solver,timings=timings)
+    initial.continuation['fixed_sites']=matched_integration or rule.chart
+    initial.configuration_update=configuration_update
+    initial.configuration_defect_bounds=configuration_defect_bounds if configuration_update=='grasp_consistent_midpoint' else ()
+    feasible_initial=validate_interval(problem,initial,contacts)['passed']
+    # Use the same final relaxation stage in every matched integration trial.
+    direct_final=feasible_initial or rule.chart or matched_integration
+    gap_schedule=(1e-8,) if direct_final else (1e-3,1e-5,1e-8)
+    friction_schedule=gap_schedule
+    velocity_schedule=(0.,) if direct_final else (1e-3,1e-5,0.)
+    result=solve_cito(
+        sys,left.q,right.q,contacts,steps=steps,duration=duration,
+        dt_bounds=(duration/steps*.9,duration/steps*1.1),fixed_dt=False,
+        initial=initial,desired_object_poses=desired,
+        characteristic_length=task_configuration(problem.task_definition).target.characteristic_length_m,
+        Kp=np.eye(3)*500,kR=50.,configuration_update=configuration_update,
+        configuration_defect_bounds=configuration_defect_bounds,
+        contact_force_coordinates=force_coordinates,friction_speed_model='huber_norm',
+        friction_speed_smoothing=1e-6,eliminate_endpoint_redundancy=True,
+        exact_gripper_velocity=configuration_update=='grasp_consistent_midpoint',
+        exact_sticking_velocity=True,kinematic_tolerance=1e-5,
+        Q_tau=np.diag(.01/sys.effort**2),
+        Q_v=np.diag(np.r_[np.concatenate([.1/r.velocity**2 for r in problem.robots]),np.full(sys.object_v.stop-sys.object_v.start,.1)]),
+        duration_weight=.1,witness_regularization=1e-6,fixed_sites=matched_integration,
+        feasibility_warm_start=not (feasible_initial or matched_integration),
+        relaxations=gap_schedule,friction_relaxations=friction_schedule,
+        velocity_relaxations=velocity_schedule,collision_margins=collision_margins,
+        scene_constraints=panel_support_admissibility(problem,contacts),
+        failure_recording_path=failure_path,settings=settings,
+        interval_solver=interval_solver,timings=timings)
     check=validate_interval(problem,result,contacts)
     if not check['passed']:raise RuntimeError('Independent interval validation rejected: '+str(check))
     if kinematic_report is not None:result.continuation['kinematic_initialization']=kinematic_report
