@@ -17,10 +17,14 @@ from .reference import subdivide_reference_times,conditioned_joint_spline
 
 
 class FullEpisode(CoupledEpisode):
-    def __init__(self,problem,keyframes,trajectories,contacts_by_interval,*,reference_dt=None,force_feedforward=True,jaw_force_fraction=None):
+    def __init__(self,problem,keyframes,trajectories,contacts_by_interval,*,reference_dt=None,force_feedforward=True,jaw_force_fraction=None,torque_integration=None):
         policy=task_configuration(problem.task_definition).execution;reference_dt=policy.reference_dt_s if reference_dt is None else reference_dt;fraction=policy.jaw_force_fraction if jaw_force_fraction is None else jaw_force_fraction
         super().__init__(problem,tuple(keyframes),tuple(trajectories),contacts_by_interval=tuple(contacts_by_interval),control_mode=policy.control_mode,jaw_force_fraction=fraction)
         self.force_feedforward=force_feedforward;self.nodal_spline=self.spline;self.reference_dt=reference_dt
+        self.torque_integration = policy.torque_integration if torque_integration is None else torque_integration
+        from .configuration import TORQUE_INTEGRATIONS
+        if self.torque_integration not in TORQUE_INTEGRATIONS:
+            raise ValueError('Unsupported torque_integration')
         # Only interpolation is cached. Model/plan/code identity must match;
         # velocity bounds and native geometry remain fresh execution gates.
         cache=problem.directory/'dense-reference.npz';digest=hashlib.sha256()
@@ -214,6 +218,9 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
                           reference_interpolation=geometry['reference_interpolation'],
                           contacts_enabled=contacts_enabled)
     trace.metadata['controller_configuration']=dict(mode=episode.control_mode,arm_reaction_feedforward=episode.force_feedforward,jaw_force_fraction=episode.jaw_force_fraction,jaw_force_target_N={f.id:episode.jaw_force_fraction*c.closing_force_per_finger for f,c in zip(p.task_definition.features,p.hardware_capabilities) if c.kind=='G'},jaw_targets_dynamic=controller.policy.adaptive_jaw_force,planning_gripper_fraction=p.task_definition.configuration.target.gripper_force_fraction,joint_nullspace_stiffness=task_configuration(p.task_definition).execution.joint_k,joint_nullspace_damping=task_configuration(p.task_definition).execution.joint_d)
+    trace.metadata['controller_configuration']['torque_integration'] = episode.torque_integration
+    trace.metadata['controller_configuration']['pmi_arms'] = [
+        i for i, servo in enumerate(controller.servos) if getattr(servo, 'midpoint', False)]
     # Positions alone cannot distinguish equal-DOF tools of different lengths.
     trace.metadata['arm_models'] = [
         dict(urdf_sha256=hashlib.sha256(r.path.read_bytes()).hexdigest(),

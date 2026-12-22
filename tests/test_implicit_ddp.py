@@ -217,3 +217,17 @@ def test_structured_backends_preserve_original_solution(backend):
         np.testing.assert_allclose(ref.value(x), trial.value(y), atol=2e-5)
     with pytest.raises(ValueError, match="Nonlocal"):
         _small_problem(nonlocal_row=True, backend=solver)
+
+
+@pytest.mark.parametrize('backend', ['ci-ddp-refresh','ci-ddp-cost'])
+def test_curvature_checks_true_kkt_and_keeps_endpoints(backend):
+    from contact_transfer.optimization import SolverSettings
+    a,sa,ra=_small_problem()
+    opts=SolverSettings(interval_backend=backend)
+    b,sb,rb=_small_problem(backend=opts.for_interval()[1])
+    assert b.backend_name==backend
+    assert max(ra,rb)<1.e-6
+    assert b.history[-1]['stop']=='strict'
+    assert max(item.get('curvature_age',0) for item in b.history)<=2
+    for x,y in zip(a.fields[:4],b.fields[:4]):
+        np.testing.assert_allclose(sa.value(x),sb.value(y),atol=1.e-7)
