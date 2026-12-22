@@ -1,5 +1,7 @@
 # Generalized-coordinate work and predictive torque feedback in MuJoCo
 
+**Scope update.** This experiment predates the symmetric mass-root formulation. See the [separate implementation of IJRR (36)–(40)](../pmi-native/protocol.md).
+
 [Results](README.md) · [Planning code](../../../src/contact_transfer/discretization.py) · [Controller](../../../src/contact_transfer/hybrid_control.py) · [Native checks](../../../src/contact_transfer/full_validation.py)
 
 ## What the two switches change

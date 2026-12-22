@@ -1,5 +1,7 @@
 # PMI 계획과 예측형 토크 제어의 MuJoCo 검증
 
+**후속 검증** · 이 기록의 `contact_pmi_secant`와 `pmi`는 관성행렬 제곱근 변환을 사용하지 않습니다. [IJRR 식 (36)–(40)을 적용한 별도 실험](../pmi-native/README.md)과 구분해 주세요.
+
 [한국어 보고서와 수식](report.pdf) · [Equations and reproduction](protocol.md) · [실행 검산 결과](data/audit.json) · [계획의 일과 에너지 검산](data/planning-work.json) · [제어기 시간 측정](data/servo.json)
 
 Panda 세 대가 패널을 들어 올리고 재배향해 지그에 놓았다. 한 팔은 Robotiq으로 패널 가장자리를 잡고 두 팔은 플랜지부터 표면까지 65 mm인 구형 팁으로 지지했다. 네 조합이 모두 지그 안착과 전 공구 릴리스에 성공했다. **기본값은 유지한다.** 새 계획은 에너지 검산 오차를 줄였고, 예측형 토크 제어는 이 과제의 추종 오차를 소폭 낮췄다. 계산 비용과 적용 범위를 고려해 두 기능을 독립 옵션으로 제공한다.

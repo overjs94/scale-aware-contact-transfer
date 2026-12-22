@@ -62,8 +62,10 @@ def test_generalized_kinematics_and_power_with_nonconstant_inertia():
 
 
 @pytest.mark.parametrize("direct", [False, True])
-def test_root_arm_sx_mx_vs_pinocchio_and_sylvester(direct):
-    robot=load('franka_panda')
+@pytest.mark.parametrize("embodiment", ["franka_panda", "rb5", "ur5e", "kuka_iiwa7",
+                                          "kinova_gen3", "xarm7", "rb3"])
+def test_root_arm_sx_mx_vs_pinocchio_and_sylvester(direct,embodiment):
+    robot=load(embodiment)
     f=root_arm_kernel(robot.symbolic(),direct_sylvester=direct)
     rng=np.random.default_rng(421)
     for _ in range(12):

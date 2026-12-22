@@ -9,7 +9,7 @@ import numpy as np
 from audit_integration import check_interval, compare_inputs
 from contact_transfer.full_recording import write_json
 from export_full_recording import load_recorded_plan
-from report_sequences import digest, native, read_json, same
+from report_sequences import compare_decisions, digest, native, read_json, same
 
 
 def planning(root, folders):
@@ -45,11 +45,21 @@ def planning(root, folders):
             totals = {k: sum(r[k] for r in rows) for k in ('total_cpu_s','total_wall_s')}
             if any(plan.get(k, v) != v or not np.isfinite(v) for k,v in totals.items()):
                 raise ValueError('Invalid interval timing')
+            workers = plan.get('workers',1)
+            wall = plan.get('sequence_wall_s')
+            if (not isinstance(workers,int) or not 1 <= workers <= len(ids)
+                    or (workers>1 and wall is None)
+                    or (wall is not None and (not np.isfinite(wall) or wall<=0))):
+                raise ValueError('Invalid worker or clock record')
+            delta = None
+            if (complete and plan['backend']==first['backend']
+                    and plan['configuration_update']==first['configuration_update']):
+                delta = compare_decisions(folders[0],folder,len(indices))
             trials[folder.name] = dict(
                 plan_sha256=digest(folder/'planning.json'), backend=plan['backend'],
                 update=plan['configuration_update'], attempted=ids,
                 passed=[v['index'] for v in verified], objective=expected,
-                workers=plan.get('workers',1), sequence_wall_s=plan.get('sequence_wall_s'),
+                workers=workers, sequence_wall_s=wall, max_repeat_difference=delta,
                 max_residuals={k:max(v['residuals'].get(k,0.) for v in verified)
                                for k in sorted(set().union(*(v['residuals'] for v in verified)))},
                 **totals)

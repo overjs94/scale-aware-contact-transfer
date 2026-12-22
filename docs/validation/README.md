@@ -1,5 +1,7 @@
 # Validation records
 
+[IJRR generalized-coordinate PMI, C++/Eigen timing and native replay](pmi-native/README.md) · [Equations](pmi-native/protocol.md)
+
 [PMI planning and predictive torque control in MuJoCo](pmi-control/README.md) · [Equations and controlled replays](pmi-control/protocol.md)
 
 [Panel integration and passive midpoint results](integration-65/README.md) · [Sec. IV equations and reproduction](integration-65/protocol.md) · [Independent audit](integration-65/audit.json)
