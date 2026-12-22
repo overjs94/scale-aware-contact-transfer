@@ -22,7 +22,8 @@ class FullEpisode(CoupledEpisode):
         super().__init__(problem,tuple(keyframes),tuple(trajectories),contacts_by_interval=tuple(contacts_by_interval),control_mode=policy.control_mode,jaw_force_fraction=fraction)
         self.force_feedforward=force_feedforward;self.nodal_spline=self.spline;self.reference_dt=reference_dt
         self.torque_integration = policy.torque_integration if torque_integration is None else torque_integration
-        if self.torque_integration not in ('sampled', 'pmi'):
+        from .configuration import TORQUE_INTEGRATIONS
+        if self.torque_integration not in TORQUE_INTEGRATIONS:
             raise ValueError('Unsupported torque_integration')
         # Only interpolation is cached. Model/plan/code identity must match;
         # velocity bounds and native geometry remain fresh execution gates.

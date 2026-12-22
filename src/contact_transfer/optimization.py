@@ -21,6 +21,16 @@ def _new_ddp(settings):
     return ImplicitDDP(batch_readout=True,verbose=settings.verbose)
 
 
+def _new_ddp_cost(settings):
+    from .implicit_ddp import ImplicitDDP
+    return ImplicitDDP(batch_readout=True,verbose=settings.verbose,cost_curvature=True)
+
+
+def _new_ddp_refresh(settings):
+    from .implicit_ddp import ImplicitDDP
+    return ImplicitDDP(batch_readout=True,verbose=settings.verbose,reuse_curvature=True)
+
+
 def _new_ddp_cse(settings):
     from .implicit_ddp import ImplicitDDP
     return ImplicitDDP(batch_readout=True, verbose=settings.verbose, common_subexpressions=True)
@@ -51,7 +61,8 @@ def _new_ldl(settings):
     return InertiaNewton(batch_readout=True, verbose=settings.verbose)
 
 
-INTERVAL_FACTORIES = {'ci-ddp': _new_ddp, 'ci-ddp-cse': _new_ddp_cse,
+INTERVAL_FACTORIES = {'ci-ddp': _new_ddp, 'ci-ddp-cost': _new_ddp_cost,
+                      'ci-ddp-refresh': _new_ddp_refresh, 'ci-ddp-cse': _new_ddp_cse,
                       'ci-ddp-aligator': _new_aligator, 'sparse-kkt': _new_sparse,
                       'pdip-qdldl': _new_ldl,
                       'ci-ddp-sx': _new_ddp_sx, 'fatrop-ocp': _new_fatrop_ocp}

@@ -108,3 +108,13 @@ def test_pmi_torque_and_planning_options_are_independent():
     assert base.execution.torque_integration == 'sampled'
     with pytest.raises(ValueError,match='torque_integration'):
         load_task_configuration('panel',{'execution':{'torque_integration':'invalid'}})
+
+
+@pytest.mark.parametrize('task',['panel','box','assembly'])
+def test_mass_root_eigen_override_keeps_other_policies(task):
+    default=load_task_configuration(task)
+    actual=load_task_configuration(task,'configs/pmi-root-eigen.json')
+    assert actual==replace(default,formulation_mode='declared_extension',
+        transition=replace(default.transition,configuration_update='contact_pmi_root'),
+        execution=replace(default.execution,control_mode='hybrid_feedback',
+                          torque_integration='pmi_root_eigen'))

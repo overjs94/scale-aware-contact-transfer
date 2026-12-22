@@ -46,6 +46,9 @@ class TransitionPolicy:
     opening_dwell_s: float = .8
 
 
+TORQUE_INTEGRATIONS = ('sampled','pmi','pmi_eigen','pmi_root','pmi_root_eigen')
+
+
 @dataclass(frozen=True)
 class ExecutionPolicy:
     control_mode: str = 'impedance_feedforward'
@@ -137,7 +140,7 @@ class TaskConfiguration:
         from .discretization import SCHEMES
         if t.configuration_update not in SCHEMES:
             raise ValueError('Unsupported configuration_update')
-        if e.torque_integration not in ('sampled', 'pmi'):
+        if e.torque_integration not in TORQUE_INTEGRATIONS:
             raise ValueError('Unsupported torque_integration')
         if e.control_mode not in {'impedance_feedforward', 'hybrid_feedback', 'hybrid_feedforward'}:
             raise ValueError('Unsupported control_mode')

@@ -9,6 +9,8 @@ class Scheme:
     midpoint_dynamics: bool = False
     passive: bool = False
     joint_secant: bool = False
+    mass_root: bool = False
+    direct_sylvester: bool = False
 
 
 SCHEMES = {
@@ -19,6 +21,10 @@ SCHEMES = {
     'contact_coordinate_midpoint': Scheme(True, chart=True),
     'contact_implicit_midpoint': Scheme(True, chart=True, midpoint_dynamics=True),
     'contact_pmi': Scheme(True, chart=True, midpoint_dynamics=True, passive=True),
+    'contact_pmi_root': Scheme(True, chart=True, midpoint_dynamics=True,
+                               passive=True, mass_root=True),
+    'contact_pmi_root_sylvester': Scheme(True, chart=True, midpoint_dynamics=True,
+                                           passive=True, mass_root=True, direct_sylvester=True),
     'contact_pmi_secant': Scheme(True, chart=True, midpoint_dynamics=True,
                                  passive=True, joint_secant=True),
 }
@@ -87,6 +93,75 @@ def body_impulse(body, q, qn, v, vn, qm, vm, h, rule):
     return impulse
 
 
+def principal_root(n):
+    """Implicit SPD square root, differentiable via the Sylvester equation.
+
+    Newton from a positive scalar multiple of I commutes with the SPD input.
+    Solve just the upper triangle of the symmetric residual. Derivatives are
+    implicit, not derivatives of the iteration count or of eigenvectors.
+    """
+    import casadi as ca
+    sp = ca.Sparsity.upper(n)
+    values = ca.SX.sym('values',sp.nnz())
+    M = ca.SX.sym('inertia',n,n)
+    S = ca.triu2symm(ca.SX(sp,values))
+    F = ca.Function('root_equation',[values,M],[ca.triu(S@S-M).nz[:]])
+    newton = ca.rootfinder('principal','newton',F,dict(abstol=2.e-13,abstolStep=1.e-15,
+                         max_iter=40,line_search=False,linear_solver='lapacklu'))
+    x = ca.MX.sym('M',n,n)
+    seed = ca.project(ca.MX.eye(n),sp).nz[:]*ca.sqrt(ca.trace(x)/n)
+    sol = ca.triu2symm(ca.MX(sp,newton(seed,x)))
+    return ca.Function('root',[x],[sol],{'never_inline':True})
+
+
+def sylvester_rate(S, C):
+    """Solve for the symmetric rate in independent upper-triangular entries.
+
+    Build the linear operator X -> S X + X S once, without differentiating
+    the implicit root a third time to assemble a Lagrangian Hessian.
+    """
+    import casadi as ca
+    sp = ca.Sparsity.upper(S.size1())
+    packed = ca.SX.sym('packed',sp.nnz())
+    R = ca.triu2symm(ca.SX(sp,packed))
+    A = ca.Function('sylvester',[packed],[ca.jacobian(ca.triu(R@R).nz[:],packed)])
+    # Branched tools can have structurally zero entries. Keep them in the
+    # same packed positions as the symmetric unknown and the operator.
+    rhs = ca.project(C+C.T,sp).nz[:]
+    x = ca.solve(A(ca.project(S,sp).nz[:]),rhs,'lapacklu')
+    return ca.triu2symm(ca.MX(sp,x))
+
+
+def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False):
+    """Eqs. (36)-(40) in joint power ports. Nonlinear gravity is an extension."""
+    import casadi as ca
+    if arm.floating_base or arm.nv!=arm.nq:
+        raise ValueError('Mass-root arm transcription requires fixed-base scalar joints')
+    n = arm.nv
+    q,qn,v,vn,h = args = [ca.MX.sym(k,d) for k,d in
+                          (('q',n),('qn',n),('v',n),('vn',n),('h',1))]
+    root = principal_root(n)
+    M = arm.mass(q)
+    R,Rn = root(M),root(arm.mass(qn))
+    z,zn = R@v,Rn@vn
+    zm = (z+zn)/2
+    w = ca.solve(R,zm,'lapacklu')
+    C = arm.coriolis(q,v)
+    # Differentiate S^2=M in the material direction at the LEFT endpoint.
+    Rdot = sylvester_rate(R,C) if direct_sylvester else ca.jtimes(R,q,v)
+    skew = C-R@Rdot
+    # For the released-arm subproblem suppress off-manifold displacement
+    # defects near rest. At feasibility qn=q+h*w exactly.
+    hi = q+h*w if retreat else qn
+    g = arm.gravity((q+hi)/2)
+    zero = ca.DM.zeros(n)
+    gap = arm.energy(hi,zero)-arm.energy(q,zero)-h*ca.dot(g,w)
+    norm = ca.dot(zm,zm)
+    correction = ca.if_else(norm>ZERO_POWER,gap/ca.if_else(norm>ZERO_POWER,norm,1.),0.)
+    impulse = R@(zn-z+zm*correction)+h*(g+skew@w)
+    return ca.Function('root_arm',args,[impulse,w],{'never_inline':True})
+
+
 def mechanical_impulse(system, q, qn, v, vn, qm, vm, h, rule):
     """Unforced left hand side. Keep independent bodies energetically separate."""
     import casadi as ca
@@ -96,7 +171,15 @@ def mechanical_impulse(system, q, qn, v, vn, qm, vm, h, rule):
         raise ValueError('Contact PMI requires a URDF object with energy evaluation')
     def block(body, qs, vs):
         return body_impulse(body,q[qs],qn[qs],v[vs],vn[vs],qm[qs],vm[vs],h,rule)
-    parts = [block(r,qs,vs) for r,qs,vs in zip(system.robots,system.q_slices,system.v_slices)]
+    parts = []
+    for r,qs,vs in zip(system.robots,system.q_slices,system.v_slices):
+        if rule.mass_root:
+            kernel = root_arm_kernel(r,direct_sylvester=rule.direct_sylvester)
+            inertial,speed = kernel(q[qs],qn[qs],v[vs],vn[vs],h)
+            parts.append(inertial)
+            vm[vs] = speed
+        else:
+            parts.append(block(r,qs,vs))
     obj,oq,ov = system.object,system.object_q,system.object_v
     if hasattr(obj,'bodies'):
         for name,body in obj.bodies.items():
@@ -120,5 +203,7 @@ def midpoint_kernel(system, contacts, rule):
         ('q',system.nq),('qn',system.nq),('v',system.nv),('vn',system.nv),('h',1))]
     qm,vm = force_state(system,q,qn,v,vn,h,rule)
     inertia = mechanical_impulse(system,q,qn,v,vn,qm,vm,h,rule)
-    jacobians = [c.geometry(system,qm)[1] for c in contacts]
-    return ca.Function('midpoint',args,[inertia,*jacobians],{'never_inline':True})
+    # In (47) and (49) the contact map is evaluated at q_k. The caller
+    # already has Jnow, so avoid building unused midpoint Jacobians.
+    outputs = [vm] if rule.mass_root else [c.geometry(system,qm)[1] for c in contacts]
+    return ca.Function('midpoint',args,[inertia,*outputs],{'never_inline':True})

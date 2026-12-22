@@ -3,6 +3,9 @@ from dataclasses import replace
 from pathlib import Path
 import argparse
 import hashlib
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor
+from tempfile import TemporaryDirectory
 import time
 
 import numpy as np
@@ -81,8 +84,74 @@ def solve_intervals(args):
     yield summary
 
 
-def solve_sequence(args):
+def _independent_chunk(args):
+    """Each process owns a separate model directory and solver state."""
     return list(solve_intervals(args))[-1]
+
+
+def _merge_chunks(out,reports,folders,indices):
+    first=reports[0]
+    by_index={}
+    for report,folder in zip(reports,folders,strict=True):
+        if any(report.get(k)!=first.get(k) for k in
+               ('task','backend','input_report_sha256','keyframes','policy','seed','budget',
+                'configuration_update','fixed_sites')):
+            raise ValueError('Different interval worker inputs')
+        for row in report['intervals']:
+            k=row['index']
+            archive=folder/f'interval{k}.npz'
+            if k in by_index or archive.exists()!=row['passed']:
+                raise ValueError('Duplicate or inconsistent interval output')
+            by_index[k]=(row,archive)
+    if sorted(by_index)!=sorted(indices):
+        raise ValueError('Incomplete worker index coverage')
+    rows=[]
+    for k in sorted(indices):
+        row,archive=by_index[k]
+        rows.append(row)
+        if row['passed']:
+            archive.rename(out/archive.name)
+    planned=(len(rows)==first['keyframes']-1 and all(row['passed'] for row in rows))
+    result=dict(first,intervals=rows,planned=planned)
+    for field in ('total_wall_s','total_cpu_s'):
+        result[field]=sum(row[field] for row in rows)
+    if planned:
+        result['objective']=sum(row['objective'] for row in rows)
+    return result
+
+
+def solve_sequence(args):
+    # Certified endpoints include zero endpoint velocities. The independent
+    # intervals carry no state or multipliers from their neighbours.
+    started=time.perf_counter()
+    workers=getattr(args,'workers',1)
+    if workers<1:
+        raise ValueError('Positive worker count required')
+    if workers==1:
+        result=_independent_chunk(args)
+    else:
+        out=args.output
+        out.mkdir(parents=True,exist_ok=False)
+        with TemporaryDirectory(dir=out) as temp:
+            if args.indices is None:
+                # Get the same endpoints as the serial loader. Do not infer
+                # horizon length from the presence of old trajectory files.
+                _,keys,*_=load_recorded_plan(args.root,args.task,model_directory=Path(temp)/'setup')
+                indices=list(range(len(keys)-1))
+            else:
+                indices=sorted(args.indices)
+            if not indices or len(indices)!=len(set(indices)):
+                raise ValueError('Unique interval indices required')
+            workers=min(workers,len(indices))
+            folders=[Path(temp)/f'worker{i}' for i in range(workers)]
+            jobs=[argparse.Namespace(**{**vars(args),'workers':1,'output':folder,
+                                       'indices':indices[i::workers]}) for i,folder in enumerate(folders)]
+            with ProcessPoolExecutor(workers,mp_context=multiprocessing.get_context('spawn')) as pool:
+                reports=list(pool.map(_independent_chunk,jobs))
+            result=_merge_chunks(out,reports,folders,indices)
+    result.update(workers=workers,sequence_wall_s=time.perf_counter()-started)
+    write_json(args.output/'planning.json',result)
+    return result
 
 
 def paired_sequence(args):
@@ -116,9 +185,13 @@ if __name__=='__main__':
     parser.add_argument('--backend',choices=[m for m in (*INTERVAL_BACKENDS,'pair') if m!='inherit'],required=True)
     parser.add_argument('--policy',choices=INTERVAL_POLICIES,default='transcribe')
     parser.add_argument('--budget',type=float,default=600.)
+    parser.add_argument('--workers',type=int,default=1,
+                        help='Parallel independent keyframe intervals, use one BLAS thread per worker')
     parser.add_argument('--indices',type=int,nargs='+',help='Fresh independent repeats, never a full trial by themselves')
     args=parser.parse_args()
     if args.backend=='pair':
+        if args.workers!=1:
+            parser.error('Alternating two solvers requires one worker')
         raise SystemExit(0 if paired_sequence(args) else 1)
     trial=solve_sequence(args)
     raise SystemExit(0 if all(row['passed'] for row in trial['intervals']) else 1)

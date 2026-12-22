@@ -122,6 +122,19 @@ def _native_blocks(problem):
         yield obj,sys.object_q,sys.object_v
 
 
+def native_root_arm(robot,q,qn,v,vn,h):
+    """Pinocchio check using spectral differentiation of M, independent of SX."""
+    from .mass_root import symmetric_transform
+    C=robot.coriolis(q,v)
+    R,T,Rdot=symmetric_transform(robot.mass(q),C)
+    lam,U=np.linalg.eigh(robot.mass(qn))
+    zn=U@(np.sqrt(lam)*(U.T@vn))
+    z=R@v
+    w=T@((zn+z)/2)
+    impulse=R@(zn-z)+h*((C-R@Rdot)@w+robot.gravity((q+qn)/2))
+    return impulse,w
+
+
 def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False):
     from .trajectory import chart_active
     from .discretization import scheme,ZERO_POWER
@@ -168,7 +181,13 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 pos = qs.start + (7 if robot.floating_base else 0)
                 vel = vs.start + (6 if robot.floating_base else 0)
                 vf[vel:vs.stop] = (qn[pos:qs.stop] - q[pos:qs.stop])/h
-        work_velocity = vf if rule.joint_secant else vm
+        transformed = []
+        if rule.mass_root:
+            vf = vm.copy()
+            for robot,qs,vs in zip(problem.robots,sys.q_slices,sys.v_slices):
+                impulse_arm,vf[vs]=native_root_arm(robot,q[qs],qn[qs],v[vs],vn[vs],h)
+                transformed.append((vs,impulse_arm))
+        work_velocity = vf if rule.joint_secant or rule.mass_root else vm
         M=block_diag(*[body.mass(qf[qs]) for body,qs,vs in blocks])
         b=np.concatenate([body.bias(qf[qs],vf[vs]) for body,qs,vs in blocks])
         passive=np.zeros(sys.nv)
@@ -179,6 +198,8 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
         impulse=np.zeros(sys.nv)
         for c in contacts:
             P=r.impulses[c.name][k];_,J,_,_=numeric_contact(problem,c,qf);gap,Jn,closure,rotation=numeric_contact(problem,c,qn);relative=Jn@vn
+            if rule.mass_root:
+                J=numeric_contact(problem,c,q)[1]
             if (rule.joint_secant and c.name in r.contact_coordinate_charts
                     and chart_active(c,k)):
                 J = (numeric_contact(problem,c,q)[1] + 4*J + Jn)/6
@@ -215,6 +236,8 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 res['closure']=max(res['closure'],np.max(abs(closure)));res['rotation_closure']=max(res['rotation_closure'],Rotation.from_matrix(rotation).magnitude());res['grasp_velocity']=max(res['grasp_velocity'],np.max(abs(relative)))
             else:res['capability']=max(res['capability'],np.max(abs(P))/h)
         lhs=M@(vn-v)+h*b
+        for vs,impulse_arm in transformed:
+            lhs[vs]=impulse_arm
         ports=h*(np.array(sys.B)@r.tau[k]-passive)+impulse
         if rule.passive or audit_work:
             net=0.
@@ -229,7 +252,7 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 work['sum_abs_body_defect_J']+=error
                 net+=change-supplied
                 mismatch=change-velocity@lhs[vs]
-                polar=M[vs,vs]@velocity
+                polar=(body.mass(q[qs]) if rule.mass_root and qs.start<sys.object_q.start else M[vs,vs])@velocity
                 denom=velocity@polar
                 if rule.passive and denom>ZERO_POWER:
                     lhs[vs]+=polar*(mismatch/denom)
@@ -241,7 +264,7 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
             if rule.passive:
                 res['work_balance_J']=work['max_body_defect_J']
         res['momentum']=max(res['momentum'],np.max(abs(lhs-ports)))
-        vint=vm if rule.average_velocity else vn;pred=[]
+        vint=vf if rule.mass_root else vm if rule.average_velocity else vn;pred=[]
         for robot,qs,vs in zip(problem.robots,sys.q_slices,sys.v_slices):pred.extend(robot.integrate(q[qs],h*vint[vs]));res['limits']=max(res['limits'],np.max(robot.lower-qn[qs]),np.max(qn[qs]-robot.upper),np.max(abs(vn[vs])-robot.velocity))
         pred.extend(obj.integrate(q[sys.object_q],h*vint[sys.object_v]));pred=np.array(pred)
         if chart_mode:

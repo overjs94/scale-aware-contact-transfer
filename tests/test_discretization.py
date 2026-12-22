@@ -103,3 +103,29 @@ def test_joint_secant_uses_actual_displacement_and_independent_tree_work(tmp_pat
     assert abs((w[0]-.5*(v[0]+vn[0]))*I[0]) > 1e-9
     assert resting_update('contact_pmi_secant')=='contact_pmi_secant'
     assert np.isfinite(kernel(q,q,v,-v,h)).all()
+
+
+@pytest.mark.parametrize('update',['contact_pmi_root','contact_pmi_root_sylvester'])
+def test_mass_root_stage_returns_transformed_velocity_and_object_work(tmp_path,update):
+    from contact_transfer.full_validation import native_root_arm
+    task=FullTask.load('panel',tmp_path/'panel')
+    arm,obj=task.arms[0],task.object
+    sys=MechanicalSystem([arm.symbolic()],obj.symbolic())
+    p=SimpleNamespace(system=sys,task_definition=task,robots=[arm])
+    h=.04
+    rng=np.random.default_rng(422)
+    v,vn=rng.normal(0.,.12,(2,sys.nv))
+    vm=(v+vn)/2
+    q=np.r_[arm.neutral(),task.keyframes[0]['object_q']]
+    qs,vs=sys.q_slices[0],sys.v_slices[0]
+    qn=np.r_[arm.integrate(q[qs],h*vm[vs]),obj.integrate(q[sys.object_q],h*vm[sys.object_v])]
+    kernel=midpoint_kernel(sys,[],scheme(update))
+    impulse,w=(np.asarray(x).ravel() for x in kernel(q,qn,v,vn,h))
+    _,speed=native_root_arm(arm,q[qs],qn[qs],v[vs],vn[vs],h)
+    assert np.linalg.norm(speed-vm[vs])>1.e-7
+    np.testing.assert_allclose(w[vs],speed,atol=1.e-10,rtol=0)
+    np.testing.assert_allclose(w[sys.object_v],vm[sys.object_v])
+    for body,qs,vs in _native_blocks(p):
+        delta=body.energy(qn[qs],vn[vs])-body.energy(q[qs],v[vs])
+        assert w[vs]@impulse[vs]==pytest.approx(delta,abs=2e-11)
+    assert resting_update(update)==update

@@ -386,10 +386,12 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         generalized_impulse = ca.MX.zeros(system.nv)
         if kernel is not None:
             inertia,*jacobians = kernel.call([Q[:,l],Q[:,l+1],V[:,l],V[:,l+1],h])
+            if rule.mass_root:
+                root_velocity = jacobians.pop()
         for ci,contact in enumerate(contacts):
             gap, Jnext, closure = contact.geometry(system, Q[:, l+1])
             _, Jnow, _ = contact.geometry(system, Q[:, l])
-            Jforce=jacobians[ci] if kernel is not None else Jnow
+            Jforce=Jnow if kernel is None or rule.mass_root else jacobians[ci]
             if (rule.joint_secant and fixed_sites and contact.name in charts
                     and chart_active(contact,l)):
                 # Integrate the work map of a maintained material contact.
@@ -560,6 +562,8 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                    h*(system.B@U[:, l]-system.bias(Q[:, l], V[:, l]))-generalized_impulse)
         equality(opti, dyn)
         integration_velocity=.5*(V[:,l]+V[:,l+1]) if rule.average_velocity else V[:,l+1]
+        if rule.mass_root:
+            integration_velocity=root_velocity
         integrated=system.integrate(Q[:, l], h*integration_velocity)
         constrained_roots=constrained_object_roots(system,contacts,l) if configuration_update=='grasp_consistent_midpoint' else []
         root_name=system.object.tree.root if system.articulated_object else None

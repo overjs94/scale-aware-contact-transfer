@@ -51,7 +51,7 @@ class HybridTorqueImpedance:
  force-integrator windup under actuator clipping. No passivity guarantee is
  claimed for arbitrary moving frames, saturation or estimated force signals.
  """
- def __init__(self,robot,frame,selection=None,*,motion_k=(40,40,40,3000,3000,3000),motion_d=(2,2,2,40,40,40),force_k=.25,force_i=1.,force_d=None,joint_k=40.,joint_d=8.,feedback_limit=(2,2,2,20,20,20),integral_limit=(.2,.2,.2,5,5,5),midpoint=False,arm_indices=None):
+ def __init__(self,robot,frame,selection=None,*,motion_k=(40,40,40,3000,3000,3000),motion_d=(2,2,2,40,40,40),force_k=.25,force_i=1.,force_d=None,joint_k=40.,joint_d=8.,feedback_limit=(2,2,2,20,20,20),integral_limit=(.2,.2,.2,5,5,5),midpoint=False,arm_indices=None,mass_root=False,backend="python"):
   if robot.floating_base:raise ValueError('Floating-base torque control needs a constrained whole-body controller')
   self.robot=robot;self.frame=frame;self.selection=selection or HybridSelection.normal();self.motion_k=vector(motion_k,6);self.motion_d=vector(motion_d,6);self.force_k=vector(force_k,6);self.force_i=vector(force_i,6);self.joint_k=vector(joint_k,robot.nv);self.joint_d=vector(joint_d,robot.nv);self.feedback_limit=vector(feedback_limit,6);self.integral_limit=vector(integral_limit,6)
   self.force_d=vector(motion_d if force_d is None else force_d,6)
@@ -63,7 +63,15 @@ class HybridTorqueImpedance:
                         or np.any(indices >= robot.nv) or np.any(robot.effort[indices] <= 0)):
    raise ValueError('PMI requires distinct actuated arm joints')
   self.arm_indices = indices
+  if backend not in ('python','eigen') or (not midpoint and (mass_root or backend=='eigen')):
+   raise ValueError('Mass-root and Eigen servos require midpoint prediction')
+  self.mass_root = bool(mass_root)
+  self.backend = backend
   self.reset()
+  self.native = None
+  if backend=='eigen':
+   from .native_servo import NativeServo
+   self.native = NativeServo(self)
 
  def reset(self):
   self.integral = np.zeros(6)
@@ -114,7 +122,19 @@ class HybridTorqueImpedance:
   # Semismooth Newton on the piecewise affine torque law. Each update
   # solves one active region, committing the integral only once on success.
   w = v.copy()
+  if self.mass_root:
+   # The fingers have their own servo. Freeze their velocities in the
+   # predictor and keep their bias coupling in load.
+   from .mass_root import symmetric_transform
+   C = r.coriolis(q,v)[np.ix_(idx,idx)]
+   R,invR,Rdot = symmetric_transform(.5*inertia,C)
+   skew = C-R@Rdot
+   load += C@v[idx]
+   y0 = R@v[idx]
+   y = y0.copy()
   for iteration in range(1,13):
+   if self.mass_root:
+    w[idx] = invR@y
    velocity = target-Jc@w
    motion = Sm@(self.motion_k*error+Cm*velocity)
    f = pi+self.force_d*velocity
@@ -122,14 +142,22 @@ class HybridTorqueImpedance:
    posture = N.T@(self.joint_k*(qd-q)+Cq*(u-w))
    raw = feed+Jc.T@(motion+force)+posture
    command = np.clip(raw,-limit,limit)
-   residual = inertia@(w[idx]-v[idx])-dt*(command[idx]+load)
-   defect = float(np.linalg.norm(residual,np.inf))
+   if self.mass_root:
+    residual = 2*(y-y0)-dt*invR.T@(command[idx]+load-skew@w[idx])
+    defect = float(np.linalg.norm(R.T@residual,np.inf))
+   else:
+    residual = inertia@(w[idx]-v[idx])-dt*(command[idx]+load)
+    defect = float(np.linalg.norm(residual,np.inf))
    if defect <= 1e-11:
     break
    free_d = self.force_d*(abs(f)<self.feedback_limit)
    slope = fixed + Jc.T@Sf@(free_d[:,None]*coupling)
-   derivative = inertia+dt*(abs(raw[idx])<limit[idx])[:,None]*slope[idx]
-   w[idx] -= np.linalg.solve(derivative,residual)
+   free = (abs(raw[idx])<limit[idx])[:,None]*slope[idx]
+   if self.mass_root:
+    derivative = 2*np.eye(len(idx))+dt*invR.T@(free+skew)@invR
+    y -= np.linalg.solve(derivative,residual)
+   else:
+    w[idx] -= np.linalg.solve(inertia+dt*free,residual)
   else:
    raise RuntimeError(f'Implicit torque prediction failed, impulse residual {defect:.3e}')
   saturated = bool(np.any(abs(command[idx]-raw[idx])>1e-9))
@@ -150,6 +178,8 @@ class HybridTorqueImpedance:
  def command(self,q,v,qd,vd,ad,*,reaction_desired,reaction_measured,contact_rotation_world,dt):
   if dt<=0 or not np.isfinite(dt):raise ValueError('Positive finite timestep required')
   r=self.robot;q,v,qd,vd,ad=[np.asarray(a,float).reshape(r.nv) for a in [q,v,qd,vd,ad]];ld,lm=[np.asarray(a,float).reshape(6) for a in [reaction_desired,reaction_measured]]
+  if self.native is not None:
+   return self.native.command(self,q,v,qd,vd,ad,ld,lm,contact_rotation_world,dt)
   if not all(np.isfinite(a).all() for a in [q,v,qd,vd,ad,ld,lm]):raise ValueError('Finite control inputs required')
   T,Td=r.fk(q,self.frame),r.fk(qd,self.frame);J,Jd=r.jacobian(q,self.frame),r.jacobian(qd,self.frame);H=contact_coordinates(T[:3,:3],contact_rotation_world);Hd=contact_coordinates(Td[:3,:3],contact_rotation_world);Jc=H@J
   error=np.r_[H[:3,:3]@Rotation.from_matrix(T[:3,:3].T@Td[:3,:3]).as_rotvec(),np.asarray(contact_rotation_world).T@(Td[:3,3]-T[:3,3])];velocity=Hd@Jd@vd-Jc@v;ef=self.selection.force@(H@(lm-ld))

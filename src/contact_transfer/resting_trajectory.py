@@ -33,7 +33,7 @@ def dwell_blocks(contacts, steps):
 
 def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=None,
                      configuration_update='independent_midpoint'):
-    from .discretization import scheme, body_impulse, resting_update
+    from .discretization import scheme, body_impulse, resting_update, root_arm_kernel
     configuration_update=resting_update(configuration_update)
     rule=scheme(configuration_update)
     from .full_trajectory import nominal_distribution
@@ -49,6 +49,7 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
         raise ValueError('Resting reduction requires fixed-base scalar joints')
     cols=np.array([j for i in moving for j in range(sys.q_slices[i].start,sys.q_slices[i].stop)],int)
     m=len(cols)
+    roots = {i:root_arm_kernel(sys.robots[i],retreat=True,direct_sylvester=rule.direct_sylvester) for i in moving} if rule.mass_root else {}
     original_steps = n
     starts, counts = np.arange(n), np.ones(n, dtype=int)
     if settings.interval_policy == 'compact' and not m:
@@ -136,8 +137,14 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
             if k<n-1:
                 op.subject_to(op.bounded(r.lower,b,r.upper))
                 op.subject_to(op.bounded(-r.velocity,vn,r.velocity))
-            equality(op,b-a-h*(v+vn)/2 if rule.average_velocity else b-a-h*vn)
             sl=sys.v_slices[i]
+            if rule.mass_root:
+                momentum,speed=roots[i](a,b,v,vn,h)
+                equality(op,b-a-h*speed)
+                residual[sl]+=momentum-h*gravity[sl]
+                cost+=h*.1*ca.sumsqr(v/ca.DM(r.velocity))
+                continue
+            equality(op,b-a-h*(v+vn)/2 if rule.average_velocity else b-a-h*vn)
             if rule.midpoint_dynamics:
                 mid,speed=(a+b)/2,(v+vn)/2
                 # A released scalar-joint arm has an exact midpoint update.

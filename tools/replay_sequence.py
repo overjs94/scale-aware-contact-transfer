@@ -1,5 +1,6 @@
 """Verify and execute complete sequences or explicitly marked interval substitutions."""
 import argparse
+from contact_transfer.configuration import TORQUE_INTEGRATIONS
 import time
 import hashlib
 import json
@@ -101,7 +102,7 @@ if __name__=='__main__':
     parser.add_argument('--root',type=Path,default=DEFAULT_ROOT)
     parser.add_argument('--input',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--torque-integration',choices=('sampled','pmi'),
+    parser.add_argument('--torque-integration',choices=TORQUE_INTEGRATIONS,
                         help='Override the torque servo only, preserving the optimized plan and task')
     parser.add_argument('--substitute',action='store_true',
                         help='Replace only the listed intervals of the revalidated archive')
