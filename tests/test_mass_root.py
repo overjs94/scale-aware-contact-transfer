@@ -61,21 +61,26 @@ def test_generalized_kinematics_and_power_with_nonconstant_inertia():
         assert v@robot.mass(q)@v==pytest.approx(xi@xi,abs=1.e-11)
 
 
-@pytest.mark.parametrize("direct", [False, True])
+@pytest.mark.parametrize("direct,centered", [(False,False),(True,False),(False,True)])
 @pytest.mark.parametrize("embodiment", ["franka_panda", "rb5", "ur5e", "kuka_iiwa7",
                                           "kinova_gen3", "xarm7", "rb3"])
-def test_root_arm_sx_mx_vs_pinocchio_and_sylvester(direct,embodiment):
+def test_root_arm_sx_mx_vs_pinocchio_and_sylvester(direct,centered,embodiment):
     robot=load(embodiment)
-    f=root_arm_kernel(robot.symbolic(),direct_sylvester=direct)
+    f=root_arm_kernel(robot.symbolic(),direct_sylvester=direct,centered=centered)
     rng=np.random.default_rng(421)
     for _ in range(12):
         q,v,vn=rng.normal(size=(3,robot.nv))
         h=.03
         qn=q+h*.5*(v+vn)
         I,w=(np.array(z).ravel() for z in f(q,qn,v,vn,h))
-        independent,speed=native_root_arm(robot,q,qn,v,vn,h)
+        independent,speed=native_root_arm(robot,q,qn,v,vn,h,centered=centered)
         delta=robot.energy(qn,vn)-robot.energy(q,v)
-        polar=robot.mass(q)@speed
+        if centered:
+            from scipy.linalg import sqrtm
+            B=(sqrtm(robot.mass(q))+sqrtm(robot.mass(qn)))/2
+            polar=B@(B@speed)
+        else:
+            polar=robot.mass(q)@speed
         independent+=polar*(delta-speed@independent)/(speed@polar)
         np.testing.assert_allclose(I,independent,atol=1.e-10)
         np.testing.assert_allclose(w,speed,atol=1.e-10)

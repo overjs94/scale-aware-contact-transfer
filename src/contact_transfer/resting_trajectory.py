@@ -49,7 +49,7 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
         raise ValueError('Resting reduction requires fixed-base scalar joints')
     cols=np.array([j for i in moving for j in range(sys.q_slices[i].start,sys.q_slices[i].stop)],int)
     m=len(cols)
-    roots = {i:root_arm_kernel(sys.robots[i],retreat=True,direct_sylvester=rule.direct_sylvester) for i in moving} if rule.mass_root else {}
+    roots = {i:root_arm_kernel(sys.robots[i],retreat=True,direct_sylvester=rule.direct_sylvester,centered=rule.centered) for i in moving} if rule.mass_root else {}
     original_steps = n
     starts, counts = np.arange(n), np.ones(n, dtype=int)
     if settings.interval_policy == 'compact' and not m:

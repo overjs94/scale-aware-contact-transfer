@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[대칭형 관절 PMI와 평면 접촉 검증](docs/validation/pmi-centered/README.md)** · 관절 적분 오차, 연산 시간, 패널의 접촉과 안착을 비교했습니다.
+
 **[Lee 등의 T-RO 접촉식과 PMI 검증](docs/validation/pmi-scc/README.md)** · 대표 속도에 맞춘 접촉 조건, 3-Panda 패널의 구간별 검산 및 MuJoCo 비교를 정리했습니다.
 
 **[IJRR 관절 PMI와 Eigen 제어 검증](docs/validation/pmi-native/README.md)** · [관성행렬 제곱근 변환과 중점 제어 수식](docs/validation/pmi-native/protocol.md), 세 팔의 1 kHz 마감 측정, 계획 시간과 MuJoCo 실행을 정리했습니다.

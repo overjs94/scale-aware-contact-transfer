@@ -29,6 +29,15 @@ def test_passive_midpoint_is_an_explicit_planning_override(task):
                         transition=replace(cfg.transition,configuration_update='contact_pmi'))
 
 
+@pytest.mark.parametrize('task',['panel','box','assembly'])
+def test_centered_pmi_preserves_controller_and_task_options(task):
+    previous=load_task_configuration(task,'configs/pmi-scc.json')
+    centered=load_task_configuration(task,'configs/pmi-scc-centered.json')
+    assert centered==replace(previous,transition=replace(
+        previous.transition,configuration_update='contact_pmi_scc_centered'))
+    assert configuration_from_dict(centered.to_dict())==centered
+
+
 def test_overrides_do_not_mutate_defaults_and_reject_typos():
     changed = load_task_configuration('panel', {'execution': {'jaw_force_fraction': .5}})
     assert changed.execution.jaw_force_fraction == .5

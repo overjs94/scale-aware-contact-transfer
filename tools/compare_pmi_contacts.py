@@ -7,12 +7,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
+import casadi as ca
 import numpy as np
 
+from contact_transfer.discretization import scheme
 from contact_transfer.full_pipeline import scenario_solver_settings
 from contact_transfer.full_recording import load_interval, save_interval, write_json
 from contact_transfer.full_trajectory import interval_contacts, solve_interval
 from contact_transfer.full_validation import native_root_arm, numeric_contact, validate_interval
+from contact_transfer.trajectory import chart_active
 from export_full_recording import load_recorded_plan
 
 
@@ -21,10 +24,11 @@ ROOT = Path('docs/validation/realization/rerank')
 SCHEME = 'contact_pmi_scc'
 
 
-def inspect_plan(problem, result, contacts):
+def inspect_plan(problem, result, contacts, target=SCHEME):
     """Use the recorded states and impulses, never the solver's residual readout."""
     check = validate_interval(problem,result,contacts,audit_work=True)
     system = problem.system
+    rule = scheme(result.configuration_update)
     peaks = dict(mid_tangent_mm_s=0., end_tangent_mm_s=0., mid_normal_mm_s=0.,
                  end_normal_mm_s=0., absolute_point_work_J=0., duality_error_J=0.)
     samples = 0
@@ -32,22 +36,34 @@ def inspect_plan(problem, result, contacts):
         q,qn = result.q[k:k+2]
         v,vn = result.v[k:k+2]
         w = (v+vn)/2
+        qf = q.copy()
+        if rule.centered or rule.joint_secant:
+            qf[system.object_q] = problem.task_definition.object.integrate(
+                q[system.object_q],h*w[system.object_v]/2)
         for arm,qs,vs in zip(problem.robots,system.q_slices,system.v_slices):
-            _,w[vs] = native_root_arm(arm,q[qs],qn[qs],v[vs],vn[vs],h)
+            if rule.joint_secant:
+                w[vs] = (qn[qs]-q[qs])/h
+            else:
+                _,w[vs] = native_root_arm(arm,q[qs],qn[qs],v[vs],vn[vs],h,centered=rule.centered)
+            if rule.centered or rule.joint_secant:
+                qf[qs] = (q[qs]+qn[qs])/2
         for c in contacts:
             if c.capability.kind!='P' or c.robot_index is None or k not in c.sticking_steps:
                 continue
             impulse = result.impulses[c.name][k]
-            J = numeric_contact(problem,c,q)[1]
+            J = numeric_contact(problem,c,qf)[1]
+            Jn = numeric_contact(problem,c,qn)[1]
+            if rule.joint_secant and c.name in result.contact_coordinate_charts and chart_active(c,k):
+                J = (numeric_contact(problem,c,q)[1]+4*J+Jn)/6
             mid = J@w
-            end = numeric_contact(problem,c,qn)[1]@vn
+            end = Jn@vn
             work = impulse@mid
             values = (1e3*np.linalg.norm(mid[:2]),1e3*np.linalg.norm(end[:2]),
                       1e3*abs(mid[2]),1e3*abs(end[2]),abs(work),abs(work-w@(J.T@impulse)))
             for name,value in zip(peaks,values,strict=True):
                 peaks[name] = max(peaks[name],float(value))
             samples += 1
-    cross = validate_interval(problem,replace(result,configuration_update=SCHEME),contacts)
+    cross = validate_interval(problem,replace(result,configuration_update=target),contacts)
     return dict(scheme=result.configuration_update,method=result.objective_mode,
                 motion_cost=result.objective,duration_s=float(result.dt.sum()),
                 independent=check,sticking_robot_point_cells=samples,peaks=peaks,
@@ -56,7 +72,8 @@ def inspect_plan(problem, result, contacts):
 
 
 def compare(problem, keys, idx, args):
-    folder = ARCHIVE/{1:'sylvester',2:'syl-refresh'}[idx]
+    update = args.scheme
+    folder = ARCHIVE/{1:'sylvester',2:'syl-refresh',3:'before',4:'before'}[idx]
     path = folder/f'interval{idx}.npz'
     left,right = keys[idx:idx+2]
     identity = sha256(np.stack([left.q,right.q]).astype('<f8').tobytes()).hexdigest()
@@ -64,7 +81,7 @@ def compare(problem, keys, idx, args):
     contacts = interval_contacts(problem,idx,left,len(seed.dt))
     row = dict(index=idx,steps=len(seed.dt),endpoints_sha256=identity,
                seed_sha256=sha256(path.read_bytes()).hexdigest(),
-               before=inspect_plan(problem,seed,contacts))
+               before=inspect_plan(problem,seed,contacts,update))
     if not row['before']['independent']['passed']:
         raise ValueError('Archived solution failed its own checks')
     target = args.output/f'interval{idx}.npz'
@@ -77,18 +94,23 @@ def compare(problem, keys, idx, args):
                          'ipopt.limited_memory_max_history':12})
         settings = replace(settings,interval_backend='ipopt',max_iterations=65 if exact else 120,
                            options={**settings.options,**opts})
+        row['solver'] = dict(backend='ipopt',max_iterations=settings.max_iterations,
+                             hessian=opts.get('ipopt.hessian_approximation','exact'),
+                             max_num_dir=ca.GlobalOptions.getMaxNumDir())
         start = perf_counter()
         result,_,_ = solve_interval(problem,idx,left,right,settings,steps=len(seed.dt),
-            initial_guess=seed,configuration_update=SCHEME,matched_integration=True,
+            initial_guess=seed,configuration_update=update,matched_integration=True,
             timings=row,objective_mode=args.mode)
         row['solve_wall_s'] = perf_counter()-start
         save_interval(target,result,identity)
     result = load_interval(target,identity)
-    if (result.configuration_update!=SCHEME or result.objective_mode!=args.mode
+    if (result.configuration_update!=update or result.objective_mode!=args.mode
             or len(result.dt)!=len(seed.dt)
             or max(np.max(abs(result.q[i]-key.q)) for i,key in ((0,left),(-1,right)))>2.e-5):
         raise ValueError('Unexpected configuration, horizon or boundaries')
-    row['after'] = inspect_plan(problem,result,contacts)
+    row['iterations'] = result.continuation.get('motion_iterations')
+    row['structure'] = result.continuation.get('structure')
+    row['after'] = inspect_plan(problem,result,contacts,update)
     if not row['after']['independent']['passed']:
         raise ValueError('Independent SCC validation failed')
     return row
@@ -97,10 +119,23 @@ def compare(problem, keys, idx, args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--output',type=Path,required=True)
-    ap.add_argument('--indices',type=int,nargs='+',choices=[1,2],default=[1,2])
+    ap.add_argument('--indices',type=int,nargs='+',choices=[1,2,3,4],default=[1,2])
     ap.add_argument('--mode',choices=['feasibility','motion_cost'],default='feasibility')
+    ap.add_argument('--scheme',choices=[SCHEME,'contact_pmi_scc_centered'],default=SCHEME)
+    ap.add_argument('--max-num-dir',type=int,choices=(4,8,16,24,32,64),
+                    help='CasADi AD batch cap for this CLI process only')
     ap.add_argument('--verify',action='store_true',help='Re-audit serialized states only')
     args = ap.parse_args()
+    original = ca.GlobalOptions.getMaxNumDir()
+    try:
+        if args.max_num_dir is not None:
+            ca.GlobalOptions.setMaxNumDir(args.max_num_dir)
+        run(args)
+    finally:
+        ca.GlobalOptions.setMaxNumDir(original)
+
+
+def run(args):
     if not args.verify:
         args.output.mkdir(parents=True,exist_ok=False)
     with TemporaryDirectory() as tmp:

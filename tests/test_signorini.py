@@ -44,7 +44,8 @@ def free_body(tmp_path):
     return Robot(path,floating_base=True)
 
 
-def test_unknown_contact_and_open_candidate(tmp_path):
+@pytest.mark.parametrize('update',['contact_pmi_scc','contact_pmi_scc_centered'])
+def test_unknown_contact_and_open_candidate(tmp_path, update):
     obj=free_body(tmp_path)
     sys=MechanicalSystem([],obj.symbolic())
     q=obj.neutral()
@@ -55,7 +56,7 @@ def test_unknown_contact_and_open_candidate(tmp_path):
     seed=TrajectoryResult(np.tile(q,(n+1,1)),np.zeros((n+1,6)),np.zeros((n,0)),
         np.full(n,h),dict(floor=np.tile([0.,0.,9.81*h],(n,1)),lower=np.zeros((n,3))),
         0.,0.,0.,0.,0.,False,())
-    result=solve_cito(sys,q,q,cs,steps=n,duration=n*h,configuration_update='contact_pmi_scc',
+    result=solve_cito(sys,q,q,cs,steps=n,duration=n*h,configuration_update=update,
         eliminate_endpoint_redundancy=True,initial=seed,friction_speed_model='huber_norm',
         relaxations=(1.e-8,),friction_relaxations=(1.e-8,),settings=SolverSettings(max_iterations=100,options={'expand':False,'ipopt.mu_strategy':'adaptive','ipopt.mu_init':1e-6,'ipopt.bound_push':1e-8,'ipopt.bound_frac':1e-8}))
     assert result.continuation['structure']['formulation']=='restricted_cito'
@@ -81,7 +82,8 @@ def test_opt_in_profile(task):
     assert cfg.formulation_mode=='declared_extension'
 
 
-def test_sliding_last_cell_with_stationary_endpoints(tmp_path, slider_urdf):
+@pytest.mark.parametrize('update',['contact_pmi_scc','contact_pmi_scc_centered'])
+def test_sliding_last_cell_with_stationary_endpoints(tmp_path, slider_urdf, update):
     # A prismatic arm moves a mass over a rough horizontal plane. At the
     # final node v=0, but over the last cell friction still does work.
     obj=free_body(tmp_path)
@@ -110,7 +112,7 @@ def test_sliding_last_cell_with_stationary_endpoints(tmp_path, slider_urdf):
         dict(floor=floor_p@floor.basis(),grip=np.c_[grip_p[:,:3],grip_p[:,3:]@grip.basis()]),
         0.,0.,0.,0.,0.,False,())
     result=solve_cito(sys,q[0],q[-1],[grip,floor],steps=n,duration=n*h,
-        configuration_update='contact_pmi_scc',eliminate_endpoint_redundancy=True,
+        configuration_update=update,eliminate_endpoint_redundancy=True,
         initial=seed,friction_speed_model='huber_norm',objective_mode='feasibility',
         relaxations=(1.e-8,),friction_relaxations=(1.e-8,),
         settings=SolverSettings(max_iterations=100,options={'expand':False,
@@ -179,3 +181,34 @@ def test_published_contact_replays_match_inputs_and_scope():
                       sha256((folder/f'interval{i}.npz').read_bytes()).hexdigest())
             assert info['sha256']==expected
     assert len(plans)==3
+
+
+def test_screw_averaged_plane_port_preserves_gap_and_work(tmp_path):
+    import casadi as ca
+    from contact_transfer.discretization import averaged_plane_map, rigid_plane_port
+    from contact_transfer.full_validation import numeric_contact
+
+    obj = free_body(tmp_path)
+    sys = MechanicalSystem([],obj.symbolic())
+    problem = SimpleNamespace(system=sys,task_definition=SimpleNamespace(object=obj),robots=[])
+    c = Contact('plane',[.12,-.04,.08],np.array([.36,.48,.8]),
+                Capability(mu=.6,normal_max=30.),object_frame='body')
+    assert rigid_plane_port(sys,c)
+    q = obj.integrate(obj.neutral(),np.array([.2,-.4,.1,-.1,.2,.35]))
+    v = ca.MX.sym('v',6)
+    h = .21
+    center = sys.integrate(ca.DM(q),h*v/2)
+    J = averaged_plane_map(sys,c,center,v,h,c.geometry(sys,center)[1])
+    port = ca.Function('port',[v],[J,ca.jacobian(J@v,v)])
+    for scale in (0.,1.e-6,.1,2.):
+        speed = np.r_[scale*np.array([1.,-1.5,.9]),.25,-.1,.3]
+        qn = obj.integrate(q,h*speed)
+        Jbar,D = map(np.array,port(speed))
+        assert np.isfinite(D).all()
+        gap = numeric_contact(problem,c,qn)[0]-numeric_contact(problem,c,q)[0]
+        assert h*(Jbar@speed)[2] == pytest.approx(gap,abs=1.e-12)
+        nodes,weights = np.polynomial.legendre.leggauss(16)
+        p = np.array([.1,-.12,2.])
+        reference = sum(weight*numeric_contact(problem,c,obj.integrate(q,h*speed*(1+t)/2))[1].T@p/2
+                        for t,weight in zip(nodes,weights))
+        np.testing.assert_allclose(Jbar.T@p,reference,atol=2.e-12,rtol=0.)

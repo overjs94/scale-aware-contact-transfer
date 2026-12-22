@@ -9,6 +9,9 @@ from .contacts import contact_basis
 from .signorini import check_point
 
 
+_PLANE_GAUSS = np.polynomial.legendre.leggauss(10)
+
+
 def cross(p):
     x,y,z=p;return np.array([[0,-z,y],[z,0,-x],[-y,x,0]])
 
@@ -123,22 +126,41 @@ def _native_blocks(problem):
         yield obj,sys.object_q,sys.object_v
 
 
-def native_root_arm(robot,q,qn,v,vn,h):
+def native_root_arm(robot,q,qn,v,vn,h,*,centered=False):
     """Pinocchio check using spectral differentiation of M, independent of SX."""
+    return _native_root_port(robot,q,qn,v,vn,h,centered)[:2]
+
+
+def _native_root_port(robot,q,qn,v,vn,h,centered):
+    """Uncorrected impulse, power-conjugate velocity and work direction."""
     from .mass_root import symmetric_transform
-    C=robot.coriolis(q,v)
-    R,T,Rdot=symmetric_transform(robot.mass(q),C)
+    if not np.isfinite(h) or h <= 0:
+        raise ValueError('Positive step required for mass-root PMI')
+    M=robot.mass(q)
     lam,U=np.linalg.eigh(robot.mass(qn))
+    if not np.isfinite(lam).all() or np.min(lam)<=0:
+        raise ValueError('Inertia must be positive definite')
+    if centered:
+        Rn=(U*np.sqrt(lam))@U.T
+        R=symmetric_transform(M,np.zeros_like(M))[0]
+        B=(R+Rn)/2
+        mid=(Rn@vn+R@v)/2
+        w=np.linalg.solve(B,mid)
+        A=robot.coriolis((q+qn)/2,w)-B@((Rn-R)/h)
+        impulse=B@(Rn@vn-R@v)+h*((A-A.T)@w/2+robot.gravity((q+qn)/2))
+        return impulse,w,B@mid
+    C=robot.coriolis(q,v)
+    R,T,Rdot=symmetric_transform(M,C)
     zn=U@(np.sqrt(lam)*(U.T@vn))
     z=R@v
     w=T@((zn+z)/2)
     impulse=R@(zn-z)+h*((C-R@Rdot)@w+robot.gravity((q+qn)/2))
-    return impulse,w
+    return impulse,w,M@w
 
 
 def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False):
     from .trajectory import chart_active
-    from .discretization import scheme,ZERO_POWER
+    from .discretization import scheme,ZERO_POWER,rigid_plane_port
     rule=scheme(r.configuration_update)
     chart_mode=rule.chart
     fixed_sites=chart_mode or r.continuation.get('fixed_sites',False)
@@ -183,10 +205,12 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 vel = vs.start + (6 if robot.floating_base else 0)
                 vf[vel:vs.stop] = (qn[pos:qs.stop] - q[pos:qs.stop])/h
         transformed = []
+        arm_polar = {}
         if rule.mass_root:
             vf = vm.copy()
             for robot,qs,vs in zip(problem.robots,sys.q_slices,sys.v_slices):
-                impulse_arm,vf[vs]=native_root_arm(robot,q[qs],qn[qs],v[vs],vn[vs],h)
+                impulse_arm,vf[vs],arm_polar[vs.start]=_native_root_port(
+                    robot,q[qs],qn[qs],v[vs],vn[vs],h,rule.centered)
                 transformed.append((vs,impulse_arm))
         work_velocity = vf if rule.joint_secant or rule.mass_root else vm
         M=block_diag(*[body.mass(qf[qs]) for body,qs,vs in blocks])
@@ -199,16 +223,24 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
         impulse=np.zeros(sys.nv)
         for c in contacts:
             P=r.impulses[c.name][k]
-            gap_force,J,_,_=numeric_contact(problem,c,q if rule.mass_root else qf)
+            gap_force,J,_,_=numeric_contact(problem,c,q if rule.mass_root and not rule.centered else qf)
             gap,Jn,closure,rotation=numeric_contact(problem,c,qn)
             relative=Jn@vn
             if (rule.joint_secant and c.name in r.contact_coordinate_charts
                     and chart_active(c,k)):
                 J = (numeric_contact(problem,c,q)[1] + 4*J + Jn)/6
+            if rule.centered and rigid_plane_port(sys,c):
+                # Independent mean of the instantaneous Pinocchio maps,
+                # evaluated along the true per-cell exponential.
+                J=np.zeros_like(J)
+                for t,weight in zip(*_PLANE_GAUSS):
+                    qp=q.copy()
+                    qp[sys.object_q]=obj.integrate(q[sys.object_q],h*(1+t)*vm[sys.object_v]/2)
+                    J+=weight*numeric_contact(problem,c,qp)[1]/2
             if rule.midpoint_contact:
                 relative=J@work_velocity
                 if c.capability.kind=='P':
-                    relative[2]+=gap_force/h
+                    relative[2]+=(numeric_contact(problem,c,q)[0] if rule.centered else gap_force)/h
                     if (c.nodes is None or k in c.nodes) and k not in c.released_steps:
                         for key,value in check_point(P,relative[:2],relative[2],c.capability.mu).items():
                             res[key]=max(res.get(key,0.),value)
@@ -226,7 +258,7 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                     if k in c.sticking_steps:
                         res['grasp_velocity']=max(res['grasp_velocity'],np.max(abs(relative if fixed_sites else relative[:2])))
                         if fixed_sites and c.name in r.contact_coordinate_charts:
-                            qc,vc=(q,work_velocity) if rule.midpoint_contact else (qn,vn)
+                            qc,vc=(qf if rule.centered else q,work_velocity) if rule.midpoint_contact else (qn,vn)
                             R=obj.fk(qc[sys.object_q],c.object_frame)[:3,:3]@c.basis()
                             Jr=problem.robots[c.robot_index].jacobian(qc[sys.q_slices[c.robot_index]],c.frame,'world_aligned')
                             Jo=obj.jacobian(qc[sys.object_q],c.object_frame,'world_aligned')
@@ -265,7 +297,7 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 work['sum_abs_body_defect_J']+=error
                 net+=change-supplied
                 mismatch=change-velocity@lhs[vs]
-                polar=(body.mass(q[qs]) if rule.mass_root and qs.start<sys.object_q.start else M[vs,vs])@velocity
+                polar=arm_polar[vs.start] if vs.start in arm_polar else M[vs,vs]@velocity
                 denom=velocity@polar
                 if rule.passive and denom>ZERO_POWER:
                     lhs[vs]+=polar*(mismatch/denom)

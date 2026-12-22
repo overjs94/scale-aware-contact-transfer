@@ -11,7 +11,8 @@ import casadi as ca
 import numpy as np
 
 from .contacts import Capability, contact_basis
-from .discretization import scheme, midpoint_kernel
+from .discretization import (averaged_plane_map, force_state, midpoint_kernel,
+                             rigid_plane_port, scheme)
 from .lie import rotation_cost, rotation_error
 from .optimization import SolverSettings, equality, solve
 from .signorini import check_point
@@ -400,13 +401,20 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
             opti.subject_to(opti.bounded(-system.effort, U[:, l], system.effort))
         generalized_impulse = ca.MX.zeros(system.nv)
         if kernel is not None:
-            inertia,*jacobians = kernel.call([Q[:,l],Q[:,l+1],V[:,l],V[:,l+1],h])
+            args = [Q[:,l],Q[:,l+1],V[:,l],V[:,l+1],h]
+            inertia,*jacobians = kernel.call(args)
             if rule.mass_root:
+                center = force_state(system,*args,rule)[0] if rule.centered else Q[:,l]
                 root_velocity = jacobians.pop()
         for ci,contact in enumerate(contacts):
             gap, Jnext, closure = contact.geometry(system, Q[:, l+1])
             gap_now, Jnow, _ = contact.geometry(system, Q[:, l])
             Jforce=Jnow if kernel is None or rule.mass_root else jacobians[ci]
+            exact_plane = rule.centered and rigid_plane_port(system,contact)
+            if rule.centered:
+                Jforce = contact.geometry(system,center)[1]
+                if exact_plane:
+                    Jforce = averaged_plane_map(system,contact,center,root_velocity,h,Jforce)
             if (rule.joint_secant and fixed_sites and contact.name in charts
                     and chart_active(contact,l)):
                 # Integrate the work map of a maintained material contact.
@@ -455,7 +463,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     # problems. Keep the established bounded form by default.
                     if fixed_sites and contact.name in charts:
                         if rule.midpoint_contact:
-                            axis = point_axis_velocity_jacobian(system,contact,Q[:,l])@root_velocity
+                            axis = point_axis_velocity_jacobian(system,contact,center)@root_velocity
                             constrained = ca.vertcat(vel[:2],un,axis)
                         else:
                             constrained=ca.vertcat(vel,point_axis_velocity_jacobian(system,contact,Q[:,l+1])@V[:,l+1])
@@ -485,7 +493,16 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     if rule.midpoint_contact:
                         # Known sticking charts already impose un=0. A
                         # candidate with unknown load must allow separation.
-                        if not (l in contact.sticking_steps and contact.name in charts):
+                        if exact_plane:
+                            # Integrated plane work implies un=gap_next/h.
+                            # Positivity and maintained closure already hold.
+                            # Avoid a duplicate (and at the last knot often
+                            # identically zero) normal prediction constraint.
+                            if not terminal and l not in contact.maintained_steps and l not in contact.sticking_steps:
+                                opti.subject_to(P[2]*gap<=h*eps_friction)
+                            elif terminal and terminal_gap>1.e-10:
+                                opti.subject_to(P[2]*terminal_gap<=h*eps_friction)
+                        elif not (l in contact.sticking_steps and contact.name in charts):
                             if l in contact.maintained_steps and contact.maintained_normal_min_N > 0:
                                 equality(opti,un)
                             else:

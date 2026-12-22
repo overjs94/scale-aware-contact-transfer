@@ -105,10 +105,13 @@ def test_joint_secant_uses_actual_displacement_and_independent_tree_work(tmp_pat
     assert np.isfinite(kernel(q,q,v,-v,h)).all()
 
 
-@pytest.mark.parametrize('update',['contact_pmi_root','contact_pmi_root_sylvester'])
-def test_mass_root_stage_returns_transformed_velocity_and_object_work(tmp_path,update):
+@pytest.mark.parametrize('task_id,update',[
+    ('panel','contact_pmi_root'),('panel','contact_pmi_root_sylvester'),
+    ('panel','contact_pmi_scc_centered'),('box','contact_pmi_scc_centered'),
+    ('assembly','contact_pmi_scc_centered')])
+def test_mass_root_stage_returns_transformed_velocity_and_object_work(tmp_path,task_id,update):
     from contact_transfer.full_validation import native_root_arm
-    task=FullTask.load('panel',tmp_path/'panel')
+    task=FullTask.load(task_id,tmp_path/task_id)
     arm,obj=task.arms[0],task.object
     sys=MechanicalSystem([arm.symbolic()],obj.symbolic())
     p=SimpleNamespace(system=sys,task_definition=task,robots=[arm])
@@ -121,7 +124,13 @@ def test_mass_root_stage_returns_transformed_velocity_and_object_work(tmp_path,u
     qn=np.r_[arm.integrate(q[qs],h*vm[vs]),obj.integrate(q[sys.object_q],h*vm[sys.object_v])]
     kernel=midpoint_kernel(sys,[],scheme(update))
     impulse,w=(np.asarray(x).ravel() for x in kernel(q,qn,v,vn,h))
-    _,speed=native_root_arm(arm,q[qs],qn[qs],v[vs],vn[vs],h)
+    if scheme(update).centered:
+        from contact_transfer.discretization import force_state
+        pose = np.asarray(force_state(sys,*map(ca.DM,(q,qn,v,vn,h)),scheme(update))[0]).ravel()
+        np.testing.assert_allclose(pose[qs],(q[qs]+qn[qs])/2)
+        np.testing.assert_allclose(pose[sys.object_q],
+                                   obj.integrate(q[sys.object_q],.5*h*vm[sys.object_v]))
+    _,speed=native_root_arm(arm,q[qs],qn[qs],v[vs],vn[vs],h,centered=scheme(update).centered)
     assert np.linalg.norm(speed-vm[vs])>1.e-7
     np.testing.assert_allclose(w[vs],speed,atol=1.e-10,rtol=0)
     np.testing.assert_allclose(w[sys.object_v],vm[sys.object_v])
@@ -129,3 +138,41 @@ def test_mass_root_stage_returns_transformed_velocity_and_object_work(tmp_path,u
         delta=body.energy(qn[qs],vn[vs])-body.energy(q[qs],v[vs])
         assert w[vs]@impulse[vs]==pytest.approx(delta,abs=2e-11)
     assert resting_update(update)==update
+
+
+def test_centered_arm_time_reversal_and_position_consistency(tmp_path):
+    from contact_transfer.discretization import root_arm_kernel
+    from contact_transfer.full_validation import native_root_arm
+
+    arm = FullTask.load('panel',tmp_path/'panel').arms[0]
+    model = arm.symbolic()
+    center = root_arm_kernel(model,centered=True)
+    left = root_arm_kernel(model,direct_sylvester=True)
+    q0,v0,a = np.random.default_rng(882).normal(0.,.4,(3,arm.nv))
+    errors = []
+    for h in [.16,.08,.04,.02]:
+        q = q0-h*v0/2+h*h*a/8
+        qn = q0+h*v0/2+h*h*a/8
+        v,vn = v0-h*a/2,v0+h*a/2
+        I,w = (np.array(x).ravel() for x in center(q,qn,v,vn,h))
+        rev,wr = (np.array(x).ravel() for x in center(qn,q,-vn,-v,h))
+        np.testing.assert_allclose(rev,I,atol=1.e-11,rtol=0.)
+        np.testing.assert_allclose(wr,-w,atol=1.e-11,rtol=0.)
+        raw,speed = native_root_arm(arm,q,qn,v,vn,h,centered=True)
+        np.testing.assert_allclose(w,speed,atol=2.e-11,rtol=0.)
+        # Check all impulse components, including the power-free part.
+        def root(x):
+            l,U = np.linalg.eigh(arm.mass(x))
+            return (U*np.sqrt(l))@U.T
+        B = (root(q)+root(qn))/2
+        direction = B@(B@speed)
+        change = arm.energy(qn,vn)-arm.energy(q,v)
+        expected = raw + direction*((change-speed@raw)/(speed@direction))
+        np.testing.assert_allclose(I,expected,atol=1.e-10,rtol=0.)
+        wl = np.asarray(left(q,qn,v,vn,h)[1]).ravel()
+        errors.append([np.linalg.norm(qn-q-h*x) for x in (wl,w)])
+    # One-step position residual on a prescribed smooth path. This does
+    # not assert a global convergence rate through contact transitions.
+    orders = -np.diff(np.log2(errors),axis=0)
+    np.testing.assert_allclose(orders[-1],[2.,3.],atol=.1)
+    assert errors[-1][1]<errors[-1][0]/10.

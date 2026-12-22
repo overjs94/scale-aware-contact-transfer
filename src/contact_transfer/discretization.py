@@ -12,6 +12,7 @@ class Scheme:
     mass_root: bool = False
     direct_sylvester: bool = False
     midpoint_contact: bool = False
+    centered: bool = False
 
 
 SCHEMES = {
@@ -28,6 +29,8 @@ SCHEMES = {
                                            passive=True, mass_root=True, direct_sylvester=True),
     'contact_pmi_scc': Scheme(True, chart=True, midpoint_dynamics=True, passive=True,
                               mass_root=True, direct_sylvester=True, midpoint_contact=True),
+    'contact_pmi_scc_centered': Scheme(True, chart=True, midpoint_dynamics=True, passive=True,
+                                       mass_root=True, midpoint_contact=True, centered=True),
     'contact_pmi_secant': Scheme(True, chart=True, midpoint_dynamics=True,
                                  passive=True, joint_secant=True),
 }
@@ -135,8 +138,8 @@ def sylvester_rate(S, C):
     return ca.triu2symm(ca.MX(sp,x))
 
 
-def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False):
-    """Eqs. (36)-(40) in joint power ports. Nonlinear gravity is an extension."""
+def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False, centered=False):
+    """IJRR (36)-(40) with nonlinear gravity and an optional symmetric extension."""
     import casadi as ca
     if arm.floating_base or arm.nv!=arm.nq:
         raise ValueError('Mass-root arm transcription requires fixed-base scalar joints')
@@ -148,11 +151,22 @@ def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False):
     R,Rn = root(M),root(arm.mass(qn))
     z,zn = R@v,Rn@vn
     zm = (z+zn)/2
-    w = ca.solve(R,zm,'lapacklu')
-    C = arm.coriolis(q,v)
-    # Differentiate S^2=M in the material direction at the LEFT endpoint.
-    Rdot = sylvester_rate(R,C) if direct_sylvester else ca.jtimes(R,q,v)
-    skew = C-R@Rdot
+    B = (R+Rn)/2 if centered else R
+    w = ca.solve(B,zm,'lapacklu')
+    if centered:
+        # B*dS+dS*B = (M_next-M)/h for dS=(Rn-R)/h, even when the
+        # two roots do not commute. Retain only the power-free part.
+        # For scalar joints, bias - partial_q E = (C-C.T) w at
+        # fixed w. One energy gradient avoids differentiating a dense
+        # Christoffel matrix through the mass-root solve.
+        x,u = ca.SX.sym('x',n),ca.SX.sym('u',n)
+        gyro = ca.Function('gyro',[x,u],[arm.bias(x,u)-ca.gradient(arm.energy(x,u),x)])
+        A = B@((Rn-R)/h)
+        skew_w = (gyro((q+qn)/2,w)-(A-A.T)@w)/2
+    else:
+        C = arm.coriolis(q,v)
+        Rdot = sylvester_rate(R,C) if direct_sylvester else ca.jtimes(R,q,v)
+        skew_w = (C-R@Rdot)@w
     # For the released-arm subproblem suppress off-manifold displacement
     # defects near rest. At feasibility qn=q+h*w exactly.
     hi = q+h*w if retreat else qn
@@ -161,7 +175,7 @@ def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False):
     gap = arm.energy(hi,zero)-arm.energy(q,zero)-h*ca.dot(g,w)
     norm = ca.dot(zm,zm)
     correction = ca.if_else(norm>ZERO_POWER,gap/ca.if_else(norm>ZERO_POWER,norm,1.),0.)
-    impulse = R@(zn-z+zm*correction)+h*(g+skew@w)
+    impulse = B@(zn-z+zm*correction)+h*(g+skew_w)
     return ca.Function('root_arm',args,[impulse,w],{'never_inline':True})
 
 
@@ -182,7 +196,7 @@ def mechanical_impulse(system, q, qn, v, vn, qm, vm, h, rule):
     parts = []
     for r,qs,vs in zip(system.robots,system.q_slices,system.v_slices):
         if rule.mass_root:
-            kernel = root_arm_kernel(r,direct_sylvester=rule.direct_sylvester)
+            kernel = root_arm_kernel(r,direct_sylvester=rule.direct_sylvester,centered=rule.centered)
             inertial,speed = kernel(q[qs],qn[qs],v[vs],vn[vs],h)
             parts.append(inertial)
             vm[vs] = speed
@@ -211,7 +225,34 @@ def midpoint_kernel(system, contacts, rule):
         ('q',system.nq),('qn',system.nq),('v',system.nv),('vn',system.nv),('h',1))]
     qm,vm = force_state(system,q,qn,v,vn,h,rule)
     inertia = mechanical_impulse(system,q,qn,v,vn,qm,vm,h,rule)
-    # In (47) and (49) the contact map is evaluated at q_k. The caller
-    # already has Jnow, so avoid building unused midpoint Jacobians.
+    # Keep midpoint pose kinematics separate from the implicit mass-root
+    # derivative graph. Only the transformed speed is needed from that solve.
     outputs = [vm] if rule.mass_root else [c.geometry(system,qm)[1] for c in contacts]
     return ca.Function('midpoint',args,[inertia,*outputs],{'never_inline':True})
+
+
+def rigid_plane_port(system, contact):
+    """Only a fixed world plane against a single free rigid body."""
+    return (contact.robot_index is None and contact.capability.kind=='P'
+            and getattr(contact,'environment_robot_index',None) is None
+            and not hasattr(contact,'other_frame')
+            and system.object_q.stop-system.object_q.start==7
+            and system.object_v.stop-system.object_v.start==6)
+
+
+def averaged_plane_map(system, contact, center, speed, h, J):
+    """Integrate a material point's work map over a constant body twist.
+
+    The mean rotation relative to the midpoint is I + c [theta]^2.
+    Express the rotation vector in the same fixed basis as J and p.
+    """
+    import casadi as ca
+    from .lie import skew
+    omega = system.angular_jacobian_object(center,contact.object_frame)@speed
+    theta = ca.DM(contact.basis()).T@(h*omega)
+    t2 = ca.sumsqr(theta)
+    t = ca.sqrt(ca.fmax(t2,1.e-12))
+    c = ca.if_else(t2<1.e-4,1/24-t2/1920+t2**2/322560,
+                   (1-ca.sin(t/2)/(t/2))/(t*t))
+    K = skew(theta)
+    return J+c*(K@(K@J))
