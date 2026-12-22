@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[PMI 계획과 토크 제어의 MuJoCo 비교](docs/validation/pmi-control/README.md)** · 패널의 같은 9개 키프레임에서 계획 이산화와 토크 예측을 독립적으로 변경합니다. [수식과 재현 절차](docs/validation/pmi-control/protocol.md)에서 두 옵션, 접촉 일, 수렴 한도와 검증 범위를 확인할 수 있습니다.
+
 **[65 mm 패널의 적분법과 PMI 검증](docs/validation/integration-65/README.md)** · 동일한 키프레임 9개로 7가지 적분법을 비교했습니다. [수식과 재현 절차](docs/validation/integration-65/protocol.md)에 원고 식 (17)과의 차이, 접촉이 한 일, MuJoCo 실행 조건을 정리했습니다.
 
 **[65 mm 접촉 실현과 실행 검증](docs/validation/realization/README.md)** · RBY1과 RB5·Panda의 하중 인계, 접촉력 여유, 솔버별 실행 결과와 [전신 운반 수식](docs/validation/realization/protocol.md)을 정리했습니다.

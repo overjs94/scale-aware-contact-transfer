@@ -95,3 +95,16 @@ def test_shared_hybrid_override_is_loaded_for_all_task_adapters():
         assert cfg.execution.control_mode=='hybrid_feedback'
         assert cfg.execution.force_d[-1]==160.
     assert load_task_configuration('panel').execution.control_mode=='impedance_feedforward'
+
+
+def test_pmi_torque_and_planning_options_are_independent():
+    base = load_task_configuration('panel')
+    planner = load_task_configuration('panel','configs/secant-midpoint.json')
+    assert planner.execution == base.execution
+    assert planner.transition.configuration_update == 'contact_pmi_secant'
+    cfg = load_task_configuration('panel',{'execution':{'torque_integration':'pmi'}})
+    assert cfg.transition == base.transition
+    assert configuration_from_dict(cfg.to_dict()) == cfg
+    assert base.execution.torque_integration == 'sampled'
+    with pytest.raises(ValueError,match='torque_integration'):
+        load_task_configuration('panel',{'execution':{'torque_integration':'invalid'}})

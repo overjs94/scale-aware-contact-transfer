@@ -97,6 +97,9 @@ class CoupledContactController:
             policy=task_configuration(getattr(self.problem,'task_definition',None)).execution
             joint_k=np.zeros(r.n);joint_d=np.zeros(r.n);joint_k[self.reduced_indices[-1]]=policy.joint_k;joint_d[self.reduced_indices[-1]]=policy.joint_d
             kwargs=dict(mass=policy.admittance_mass,damping=policy.admittance_damping) if cls is HybridPositionAdmittance else dict(joint_k=joint_k,joint_d=joint_d,motion_k=policy.motion_k,motion_d=policy.motion_d,force_d=policy.force_d,force_k=policy.force_k if episode.control_mode=='hybrid_feedback' else 0.,force_i=policy.force_i if episode.control_mode=='hybrid_feedback' else 0.)
+            if cls is HybridTorqueImpedance:
+                kwargs.update(midpoint=getattr(episode, 'torque_integration', policy.torque_integration)=='pmi',
+                              arm_indices=self.reduced_indices[-1])
             self.servos.append(cls(r,frame,selection,**kwargs))
             if spec.get('gripper_profile'):
                 from .robotiq import RobotiqForceServo

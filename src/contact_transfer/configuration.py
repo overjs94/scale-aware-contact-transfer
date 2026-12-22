@@ -62,6 +62,7 @@ class ExecutionPolicy:
     force_d: tuple = (2.,2.,2.,40.,40.,40.)
     admittance_mass: tuple = (.2,.2,.2,2.,2.,2.)
     admittance_damping: tuple = (4.,4.,4.,40.,40.,40.)
+    torque_integration: str = 'sampled'
     online_allocation: bool = False
     allocation_dt_s: float = .02
     disturbance_filter_s: float = .08
@@ -136,6 +137,8 @@ class TaskConfiguration:
         from .discretization import SCHEMES
         if t.configuration_update not in SCHEMES:
             raise ValueError('Unsupported configuration_update')
+        if e.torque_integration not in ('sampled', 'pmi'):
+            raise ValueError('Unsupported torque_integration')
         if e.control_mode not in {'impedance_feedforward', 'hybrid_feedback', 'hybrid_feedforward'}:
             raise ValueError('Unsupported control_mode')
         if not 0 < e.jaw_force_fraction <= 1:
@@ -173,7 +176,11 @@ class TaskConfiguration:
         if any(kind not in {'P','G'} for kind in self.default_types):raise ValueError('Full-task default types must be P/G')
 
     def to_dict(self):
-        return asdict(self)
+        data = asdict(self)
+        # Preserve existing schema-v1 task fingerprints for the original servo.
+        if self.execution.torque_integration == 'sampled':
+            data['execution'].pop('torque_integration')
+        return data
 
 
 def _merge(base, override):

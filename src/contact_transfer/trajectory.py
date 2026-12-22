@@ -390,6 +390,12 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
             gap, Jnext, closure = contact.geometry(system, Q[:, l+1])
             _, Jnow, _ = contact.geometry(system, Q[:, l])
             Jforce=jacobians[ci] if kernel is not None else Jnow
+            if (rule.joint_secant and fixed_sites and contact.name in charts
+                    and chart_active(contact,l)):
+                # Integrate the work map of a maintained material contact.
+                # Constant local impulse components in the moving contact
+                # basis, with the same quadrature on both action and reaction.
+                Jforce = (Jnow + 4*Jforce + Jnext)/6
             vel = Jnext@V[:, l+1]
             cap = contact.capability
             terminal=eliminate_endpoint_redundancy and l==steps-1

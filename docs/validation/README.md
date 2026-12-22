@@ -1,5 +1,7 @@
 # Validation records
 
+[PMI planning and predictive torque control in MuJoCo](pmi-control/README.md) · [Equations and controlled replays](pmi-control/protocol.md)
+
 [Panel integration and passive midpoint results](integration-65/README.md) · [Sec. IV equations and reproduction](integration-65/protocol.md) · [Independent audit](integration-65/audit.json)
 
 [Contact realization, solver recovery and mobile execution](realization/README.md) · [Reproduction protocol and equations](realization/protocol.md)

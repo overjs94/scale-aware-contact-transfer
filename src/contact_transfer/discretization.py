@@ -8,6 +8,7 @@ class Scheme:
     chart: bool = False
     midpoint_dynamics: bool = False
     passive: bool = False
+    joint_secant: bool = False
 
 
 SCHEMES = {
@@ -18,6 +19,8 @@ SCHEMES = {
     'contact_coordinate_midpoint': Scheme(True, chart=True),
     'contact_implicit_midpoint': Scheme(True, chart=True, midpoint_dynamics=True),
     'contact_pmi': Scheme(True, chart=True, midpoint_dynamics=True, passive=True),
+    'contact_pmi_secant': Scheme(True, chart=True, midpoint_dynamics=True,
+                                 passive=True, joint_secant=True),
 }
 # Older local experiments with explicit, bounded object-root defects.
 UPDATES = {**SCHEMES, 'grasp_consistent': Scheme(False),
@@ -49,6 +52,15 @@ def force_state(system, q, qn, v, vn, h, rule):
     for arm,sl in zip(system.robots,system.q_slices):
         joints = slice(sl.start+(7 if arm.floating_base else 0),sl.stop)
         qm[joints] = (q[joints]+qn[joints])/2
+    if rule.joint_secant:
+        # Chart-dependent scalar joints are reconstructed at the knots.
+        # Only their actual increments are conjugate to the commanded torques.
+        # Independent joints already satisfy this relation at feasibility.
+        # Base twists stay in the tangent space, never difference quaternions.
+        for arm,qs,vs in zip(system.robots,system.q_slices,system.v_slices):
+            j = slice(qs.start+(7 if arm.floating_base else 0), qs.stop)
+            u = slice(vs.start+(6 if arm.floating_base else 0), vs.stop)
+            vm[u] = (qn[j]-q[j])/h
     return qm, vm
 
 

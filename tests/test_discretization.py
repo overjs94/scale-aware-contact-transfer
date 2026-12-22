@@ -79,3 +79,27 @@ def test_updates_do_not_silently_switch_retreat_integration():
     assert resting_update('contact_coordinate_midpoint')=='independent_midpoint'
     with pytest.raises(ValueError):
         scheme('midpoint_typo')
+
+
+@pytest.mark.parametrize('task_id', ['panel','box','assembly'])
+def test_joint_secant_uses_actual_displacement_and_independent_tree_work(tmp_path,task_id):
+    task = FullTask.load(task_id,tmp_path/task_id)
+    arm, obj = task.arms[0], task.object
+    sys = MechanicalSystem([arm.symbolic()],obj.symbolic())
+    p = SimpleNamespace(system=sys,task_definition=task,robots=[arm])
+    h = .08
+    v, vn = np.random.default_rng(124).normal(0.,.1,(2,sys.nv))
+    w = .5*(v+vn)
+    q = np.r_[arm.neutral(),task.keyframes[0]['object_q']]
+    qn = np.r_[arm.integrate(q[sys.q_slices[0]],h*w[sys.v_slices[0]]),
+               obj.integrate(q[sys.object_q],h*w[sys.object_v])]
+    qn[0] += .0007
+    w[sys.v_slices[0]] = (qn[sys.q_slices[0]]-q[sys.q_slices[0]])/h
+    kernel = midpoint_kernel(sys,[],scheme('contact_pmi_secant'))
+    I = np.asarray(kernel(q,qn,v,vn,h)).ravel()
+    for b, qs, vs in _native_blocks(p):
+        delta = b.energy(qn[qs],vn[vs])-b.energy(q[qs],v[vs])
+        assert w[vs]@I[vs] == pytest.approx(delta,abs=2e-11)
+    assert abs((w[0]-.5*(v[0]+vn[0]))*I[0]) > 1e-9
+    assert resting_update('contact_pmi_secant')=='contact_pmi_secant'
+    assert np.isfinite(kernel(q,q,v,-v,h)).all()

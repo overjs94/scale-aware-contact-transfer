@@ -1,5 +1,6 @@
 """Verify and execute complete sequences or explicitly marked interval substitutions."""
 import argparse
+import time
 import hashlib
 import json
 from pathlib import Path
@@ -31,7 +32,7 @@ def check_update(plan,row,r):
         raise ValueError(f"Unmatched integration trial at interval {row['index']}")
 
 
-def replay(root, folder, out, *, substitute=False):
+def replay(root, folder, out, *, substitute=False, torque_integration=None):
     plan=json.loads((folder/'planning.json').read_text())
     if not substitute and not plan['planned']:
         raise ValueError('Cannot execute a partial solve')
@@ -70,12 +71,17 @@ def replay(root, folder, out, *, substitute=False):
                for r,cs in zip(results,contacts)]
     scope=dict(fresh_indices=indices,archived_indices=sorted(set(all_indices)-set(indices)),
                input_report_sha256=archive,full_reoptimization=indices==all_indices)
-    episode=FullEpisode(p,keys,results,contacts)
+    episode=FullEpisode(p,keys,results,contacts,torque_integration=torque_integration)
     write_json(out/'input.json',dict(task=plan['task'],backend=plan['backend'],case_id=episode.identity()[0],
                plan_id=episode.identity()[1],structure=structure,scope=scope))
+    wall, cpu = time.perf_counter(), time.process_time()
     trace,controller,scene,geometry=run_full_episode(episode,out/'native',
         progress=lambda t,d: print(f'{t:.1f}/{d:.1f}',flush=True))
+    run_times = dict(wall_s=time.perf_counter()-wall, cpu_s=time.process_time()-cpu)
     report=assess(episode,trace,controller,scene,geometry=geometry)
+    report['run_full_episode_timing'] = run_times
+    report['torque_prediction'] = [s.diagnostics() for s in controller.servos
+                                   if getattr(s, 'midpoint', False)]
     report['scope']=scope
     report['passive_objects']={name:trace.metadata[name] for name in
         ('object_equality_constraints_used','object_actuators','free_object_roots',
@@ -95,7 +101,9 @@ if __name__=='__main__':
     parser.add_argument('--root',type=Path,default=DEFAULT_ROOT)
     parser.add_argument('--input',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--torque-integration',choices=('sampled','pmi'),
+                        help='Override the torque servo only, preserving the optimized plan and task')
     parser.add_argument('--substitute',action='store_true',
                         help='Replace only the listed intervals of the revalidated archive')
     args=parser.parse_args()
-    raise SystemExit(0 if replay(args.root,args.input,args.output,substitute=args.substitute) else 1)
+    raise SystemExit(0 if replay(args.root,args.input,args.output,substitute=args.substitute, torque_integration=args.torque_integration) else 1)

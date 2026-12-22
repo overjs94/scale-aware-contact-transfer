@@ -160,6 +160,15 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 if qs.start<sys.object_q.start:
                     joints=slice(qs.start+(7 if body.floating_base else 0),qs.stop)
                     qf[joints]=(q[joints]+qn[joints])/2
+        if rule.joint_secant:
+            if not np.isfinite(h) or h <= 0:
+                raise ValueError("Positive step required for joint secants")
+            vf = vm.copy()
+            for robot,qs,vs in zip(problem.robots,sys.q_slices,sys.v_slices):
+                pos = qs.start + (7 if robot.floating_base else 0)
+                vel = vs.start + (6 if robot.floating_base else 0)
+                vf[vel:vs.stop] = (qn[pos:qs.stop] - q[pos:qs.stop])/h
+        work_velocity = vf if rule.joint_secant else vm
         M=block_diag(*[body.mass(qf[qs]) for body,qs,vs in blocks])
         b=np.concatenate([body.bias(qf[qs],vf[vs]) for body,qs,vs in blocks])
         passive=np.zeros(sys.nv)
@@ -169,7 +178,11 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
             raise ValueError('Full validation requires an independent external-load model')
         impulse=np.zeros(sys.nv)
         for c in contacts:
-            P=r.impulses[c.name][k];_,J,_,_=numeric_contact(problem,c,qf);gap,Jn,closure,rotation=numeric_contact(problem,c,qn);relative=Jn@vn;impulse+=J.T@P
+            P=r.impulses[c.name][k];_,J,_,_=numeric_contact(problem,c,qf);gap,Jn,closure,rotation=numeric_contact(problem,c,qn);relative=Jn@vn
+            if (rule.joint_secant and c.name in r.contact_coordinate_charts
+                    and chart_active(c,k)):
+                J = (numeric_contact(problem,c,q)[1] + 4*J + Jn)/6
+            impulse+=J.T@P
             if c.capability.kind=='P':
                 res['complementarity']=max(res['complementarity'],abs(P[2]*gap),-gap);res['dissipation']=max(res['dissipation'],abs(P[:2]@relative[:2]+c.capability.mu*P[2]*np.linalg.norm(relative[:2])));res['capability']=max(res['capability'],-P[2]/h,P[2]/h-c.capability.normal_max,(np.linalg.norm(P[:2])-c.capability.mu*P[2])/h)
                 if k in c.maintained_steps:
@@ -207,7 +220,7 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
             net=0.
             for body,qs,vs in blocks:
                 change=body.energy(qn[qs],vn[vs])-body.energy(q[qs],v[vs])
-                velocity=vm[vs]
+                velocity=work_velocity[vs]
                 supplied=velocity@ports[vs]
                 error=abs(change-supplied)
                 if not np.isfinite(error):
@@ -221,7 +234,7 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 if rule.passive and denom>ZERO_POWER:
                     lhs[vs]+=polar*(mismatch/denom)
                     work['max_body_correction_J']=max(work['max_body_correction_J'],abs(mismatch))
-            contact_work=vm@impulse
+            contact_work=work_velocity@impulse
             work['contact_work_J']+=contact_work
             work['positive_contact_work_J']+=max(contact_work,0.)
             work['max_net_excess_J']=max(work['max_net_excess_J'],net+contact_work)
