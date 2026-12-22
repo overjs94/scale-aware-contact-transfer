@@ -14,6 +14,7 @@ from .contacts import Capability, contact_basis
 from .discretization import scheme, midpoint_kernel
 from .lie import rotation_cost, rotation_error
 from .optimization import SolverSettings, equality, solve
+from .signorini import check_point
 
 
 @dataclass
@@ -158,7 +159,7 @@ def contact_coordinate_charts(system,contacts,reference):
     """Choose well-conditioned dependent robot joints, retaining object coordinates.
 
     This is a local coordinate chart for the contact manifold, not a relaxed
-    integration equation. All momentum rows and instantaneous no-slip remain.
+    integration equation. All momentum rows and the selected velocity law remain.
     One maintained interface per fixed-base robot is supported.
     """
     from itertools import combinations
@@ -258,7 +259,12 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         raise ValueError("fixed step falls outside dt_bounds")
     if characteristic_length <= 0 or kR <= 0 or duration_weight <= 0:
         raise ValueError("object length and orientation/duration weights must be positive")
-    if grasp_velocity_model not in {'instantaneous','pose_difference'}:raise ValueError('Unknown grasp velocity discretization')
+    if rule.midpoint_contact:
+        if grasp_velocity_model not in {'instantaneous','pmi_midpoint'}:
+            raise ValueError('The midpoint contact scheme requires its own velocity constraints')
+        grasp_velocity_model = 'pmi_midpoint'
+    elif grasp_velocity_model not in {'instantaneous','pose_difference'}:
+        raise ValueError('Unknown grasp velocity discretization')
     if objective_mode not in {'motion_cost','feasibility'}:raise ValueError('Unknown trajectory objective mode')
     if contact_force_coordinates not in {'cartesian','scaled_tangent'}:raise ValueError('Unknown contact-force coordinates')
     if friction_speed_model not in {'auxiliary_cone','direct_norm','huber_norm'} or friction_speed_smoothing<=0:raise ValueError('Unknown friction speed representation or nonpositive smoothing')
@@ -293,7 +299,15 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     H = ca.DM.ones(steps)*duration/steps if fixed_dt else opti.variable(steps)
     if not fixed_dt:
         opti.subject_to(opti.bounded(dt_bounds[0], H, dt_bounds[1]))
-        opti.set_initial(H, duration/steps)
+        # Impulses and midpoint momentum are step-dependent. Preserve the
+        # timing of a supplied SCC warm start along with its q, v and tau.
+        if rule.midpoint_contact and initial is not None:
+            times = np.asarray(initial.dt,dtype=float).reshape(steps)
+            if not np.isfinite(times).all() or np.any(times <= 0):
+                raise ValueError("Positive finite warm-start steps required")
+            opti.set_initial(H, np.clip(times, *dt_bounds))
+        else:
+            opti.set_initial(H, duration/steps)
     eps = opti.parameter()
     eps_friction,eps_velocity=opti.parameter(),opti.parameter()
     equality(opti, Q[:, 0]-q_start)
@@ -377,6 +391,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                 opti.subject_to(opti.bounded(-system.object.velocity, vo, system.object.velocity))
         if collision_margins is not None:
             opti.subject_to(collision_margins(Q[:, l]) >= 0)
+    scc_checks = []
     stage_ends = []
     kernel = midpoint_kernel(system,contacts,rule) if rule.midpoint_dynamics else None
     for l in range(steps):
@@ -390,7 +405,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                 root_velocity = jacobians.pop()
         for ci,contact in enumerate(contacts):
             gap, Jnext, closure = contact.geometry(system, Q[:, l+1])
-            _, Jnow, _ = contact.geometry(system, Q[:, l])
+            gap_now, Jnow, _ = contact.geometry(system, Q[:, l])
             Jforce=Jnow if kernel is None or rule.mass_root else jacobians[ci]
             if (rule.joint_secant and fixed_sites and contact.name in charts
                     and chart_active(contact,l)):
@@ -398,7 +413,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                 # Constant local impulse components in the moving contact
                 # basis, with the same quadrature on both action and reaction.
                 Jforce = (Jnow + 4*Jforce + Jnext)/6
-            vel = Jnext@V[:, l+1]
+            # Use the work-conjugate velocity for the velocity-level SCC.
+            # A fixed terminal velocity does not fix the final *cell* velocity.
+            endpoint_velocity = Jnext@V[:, l+1]
+            vel = Jforce@root_velocity if rule.midpoint_contact else endpoint_velocity
             cap = contact.capability
             terminal=eliminate_endpoint_redundancy and l==steps-1
             terminal_gap=None
@@ -410,6 +428,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     if np.max(abs(np.array(ca.DM(endR[:,:2].T@endT[:3,2]))))>1e-10 or float(ca.evalf(ca.dot(endR[:,2],endT[:3,2])))>-.5:raise ValueError('Terminal point tool lacks its prescribed surface-normal alignment')
             active = (contact.nodes is None or l in contact.nodes) and l not in contact.released_steps
             if cap.kind == "P":
+                if rule.midpoint_contact:
+                    # Linear one-step gap predictor. Preserve the separate
+                    # nonlinear endpoint geometry and finite-patch guards.
+                    un = vel[2]+gap_now/h
                 if not terminal and l not in contact.maintained_steps and l not in contact.sticking_steps:opti.subject_to(gap >= 0)
                 gap_records.append(gap)
                 if l in contact.maintained_steps or l in contact.sticking_steps:
@@ -432,11 +454,15 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     # but can overcount redundant rows in unactuated support
                     # problems. Keep the established bounded form by default.
                     if fixed_sites and contact.name in charts:
-                        constrained=ca.vertcat(vel,point_axis_velocity_jacobian(system,contact,Q[:,l+1])@V[:,l+1])
-                        if l<steps-1:equality(opti,constrained)
+                        if rule.midpoint_contact:
+                            axis = point_axis_velocity_jacobian(system,contact,Q[:,l])@root_velocity
+                            constrained = ca.vertcat(vel[:2],un,axis)
+                        else:
+                            constrained=ca.vertcat(vel,point_axis_velocity_jacobian(system,contact,Q[:,l+1])@V[:,l+1])
+                        if l<steps-1 or rule.midpoint_contact:equality(opti,constrained)
                         grasp_velocities.append(constrained)
                     elif exact_sticking_velocity:
-                        if l<steps-1:equality(opti,vel[:2])
+                        if l<steps-1 or rule.midpoint_contact:equality(opti,vel[:2])
                     else:opti.subject_to(opti.bounded(-kinematic_tolerance,vel[:2],kinematic_tolerance))
                     grasp_velocities.append(vel[:2])
                 normal=ratio=None;coordinates=contact.force_coordinates or contact_force_coordinates
@@ -456,6 +482,16 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     if not (terminal and abs(terminal_gap)<=1e-10) and (not exact_sticking_velocity or (l not in contact.maintained_steps and l not in contact.sticking_steps)):
                         opti.subject_to(P[2]*gap <= eps)
                     comp.append(P[2]*gap)
+                    if rule.midpoint_contact:
+                        # Known sticking charts already impose un=0. A
+                        # candidate with unknown load must allow separation.
+                        if not (l in contact.sticking_steps and contact.name in charts):
+                            if l in contact.maintained_steps and contact.maintained_normal_min_N > 0:
+                                equality(opti,un)
+                            else:
+                                opti.subject_to(un>=0)
+                                opti.subject_to(P[2]*un<=eps_friction)
+                        scc_checks.append((P,vel[:2],un,cap.mu))
                     if getattr(contact,'patch_half_size',None) is not None:
                         tangent=contact.support_coordinates(system,Q[:,l+1])
                         for axis in range(2):
@@ -466,7 +502,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                         for axis in range(2):
                             for outside in [contact.plane_bounds[0][axis]-point[axis],point[axis]-contact.plane_bounds[1][axis]]:
                                 opti.subject_to(P[2]*outside<=eps);comp.append(ca.fmax(P[2]*outside,0))
-                    if terminal or l in contact.sticking_steps and exact_sticking_velocity:
+                    if (terminal and not rule.midpoint_contact) or (l in contact.sticking_steps and exact_sticking_velocity):
                         # vt=0 makes the entire Coulomb disk maximally
                         # dissipative. Eliminate the redundant speed cone at
                         # its singular apex rather than add a zero-gradient row.
@@ -518,9 +554,9 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     # Exact closure plus its exact time derivative can produce
                     # redundant equalities after transcription. Keep closure
                     # exact and enforce velocity within an explicit tolerance.
-                    instantaneous_grasp_velocities.append(constrained_velocity)
-                    if grasp_velocity_model=='instantaneous':
-                        if not terminal:
+                    instantaneous_grasp_velocities.append(endpoint_velocity if cap.has_moment else endpoint_velocity[3:])
+                    if grasp_velocity_model in {'instantaneous','pmi_midpoint'}:
+                        if not terminal or rule.midpoint_contact:
                             if exact_gripper_velocity:equality(opti,constrained_velocity)
                             else:opti.subject_to(opti.bounded(-kinematic_tolerance-eps_velocity,constrained_velocity,kinematic_tolerance+eps_velocity))
                         grasp_velocities.append(constrained_velocity)
@@ -683,7 +719,16 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     if getattr(interval_solver, 'batch_readout', False):
         sol.prepare([Q,V,U,H,objective,*apertures.values(),*comp,*friction,*gap_records,
                      *grasp_velocities,*instantaneous_grasp_velocities,
+                     *(a for row in scc_checks for a in row[:3]),
                      *(p for ps in impulses.values() for p in ps)])
+    if rule.midpoint_contact:
+        scc_max = {}
+        for P,ut,un,mu in scc_checks:
+            errors=check_point(sol.value(P),sol.value(ut),float(sol.value(un)),mu)
+            for key,value in errors.items():
+                scc_max[key]=max(scc_max.get(key,0.),value)
+        if max(scc_max.values(),default=0.)>acceptance:
+            raise RuntimeError(f'Unrelaxed midpoint SCC rejected: {scc_max}')
     comp_res = max([abs(float(sol.value(x))) for x in comp], default=0.)
     fric_res = max([abs(float(sol.value(x))) for x in friction], default=0.)
     min_gap = min([float(sol.value(x)) for x in gap_records], default=0.)
@@ -701,6 +746,8 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     result.apertures={name:np.asarray(sol.value(a)).reshape(-1) for name,a in apertures.items()}
     result.continuation=dict(normal_gap_Ns_m=tuple(relaxations),friction_work_Nm=friction_relaxations,velocity_m_s_or_rad_s=velocity_relaxations,per_contact_force_coordinates={c.name:dict(coordinates=c.force_coordinates or contact_force_coordinates,tangent_ratio_regularization=c.tangent_ratio_regularization) for c in contacts})
     result.continuation['motion_iterations'] = iterations
+    if rule.midpoint_contact:
+        result.continuation['midpoint_scc'] = scc_max
     if fixed_sites:
         result.continuation['fixed_sites']=True
     if chart_reconstruction_limit is not None:

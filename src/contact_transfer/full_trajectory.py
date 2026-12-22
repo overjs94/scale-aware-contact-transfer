@@ -214,7 +214,7 @@ def panel_support_admissibility(problem,contacts):
     return constraints
 
 
-def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update=None,configuration_defect_bounds=(2e-5,5e-5),collision_margins=None,initial_guess=None,force_coordinates='cartesian',seed_method=None,interval_solver=None,timings=None,matched_integration=False):
+def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update=None,configuration_defect_bounds=(2e-5,5e-5),collision_margins=None,initial_guess=None,force_coordinates='cartesian',seed_method=None,interval_solver=None,timings=None,matched_integration=False,objective_mode='motion_cost'):
     from .full_static import stationary_interval,released_arm_interval
     sys=problem.system;duration=problem.task_definition.keyframes[k+1]['time']-problem.task_definition.keyframes[k]['time'];contacts=interval_contacts(problem,k,left,steps)
     if configuration_update is None:configuration_update=task_configuration(problem.task_definition).transition.configuration_update
@@ -223,7 +223,7 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
     if settings is None:
         from .optimization import SolverSettings
         settings=SolverSettings()
-    condensed=(task_configuration(problem.task_definition).transition.stationary_solver=='condensed'
+    condensed=(objective_mode=='motion_cost' and task_configuration(problem.task_definition).transition.stationary_solver=='condensed'
                and settings.interval_policy in ('auto', 'compact') and collision_margins is None
                and initial_guess is None and (seed_method or settings.interval_seed)=='smooth')
     dwell=np.max(abs(left.q-right.q))<1e-8
@@ -261,7 +261,7 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
                     name='impulse_'+c.name
                     if name in a and a[name].shape==initial.impulses[c.name].shape:initial.impulses[c.name]=a[name].copy()
     if rule.chart or matched_integration or configuration_update=='grasp_consistent_midpoint':
-        kinematic_report=dict(initializer='IK and instantaneous contact-velocity projection',configuration_update=configuration_update,accepted_for_execution=False,dynamics_certified=False)
+        kinematic_report=dict(initializer=('explicit trajectory' if initial_guess is not None else 'IK and instantaneous contact-velocity projection'),configuration_update=configuration_update,accepted_for_execution=False,dynamics_certified=False)
     elif initial_guess is None and not loaded_seed:
         from dataclasses import replace
         import json
@@ -288,7 +288,7 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
     result=solve_cito(
         sys,left.q,right.q,contacts,steps=steps,duration=duration,
         dt_bounds=(duration/steps*.9,duration/steps*1.1),fixed_dt=False,
-        initial=initial,desired_object_poses=desired,
+        initial=initial,desired_object_poses=desired,objective_mode=objective_mode,
         characteristic_length=task_configuration(problem.task_definition).target.characteristic_length_m,
         Kp=np.eye(3)*500,kR=50.,configuration_update=configuration_update,
         configuration_defect_bounds=configuration_defect_bounds,

@@ -11,6 +11,7 @@ class Scheme:
     joint_secant: bool = False
     mass_root: bool = False
     direct_sylvester: bool = False
+    midpoint_contact: bool = False
 
 
 SCHEMES = {
@@ -25,6 +26,8 @@ SCHEMES = {
                                passive=True, mass_root=True),
     'contact_pmi_root_sylvester': Scheme(True, chart=True, midpoint_dynamics=True,
                                            passive=True, mass_root=True, direct_sylvester=True),
+    'contact_pmi_scc': Scheme(True, chart=True, midpoint_dynamics=True, passive=True,
+                              mass_root=True, direct_sylvester=True, midpoint_contact=True),
     'contact_pmi_secant': Scheme(True, chart=True, midpoint_dynamics=True,
                                  passive=True, joint_secant=True),
 }
@@ -169,8 +172,13 @@ def mechanical_impulse(system, q, qn, v, vn, qm, vm, h, rule):
         return system.mass(qm)@(vn-v)+h*system.bias(qm,vm)
     if not system.articulated_object:
         raise ValueError('Contact PMI requires a URDF object with energy evaluation')
+    # All object coordinates are independently integrated. Off the feasible
+    # manifold a trial qn can have O(1) height error at nearly zero speed.
+    # Do not divide that error by kinetic energy in the work correction.
+    # The independent Pinocchio gate still measures the actual endpoint.
+    energy_end = system.integrate(q,h*vm) if rule.midpoint_contact else qn
     def block(body, qs, vs):
-        return body_impulse(body,q[qs],qn[qs],v[vs],vn[vs],qm[qs],vm[vs],h,rule)
+        return body_impulse(body,q[qs],energy_end[qs],v[vs],vn[vs],qm[qs],vm[vs],h,rule)
     parts = []
     for r,qs,vs in zip(system.robots,system.q_slices,system.v_slices):
         if rule.mass_root:

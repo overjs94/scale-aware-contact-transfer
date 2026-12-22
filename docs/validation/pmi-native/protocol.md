@@ -35,6 +35,8 @@ For a contact impulse $P$, (47)–(49) pair $T_kJ_k^T P$ with contact velocity $
 
 ## Planning extension
 
+These archived schemes constrain contact velocity at the next node. See the [optional representative-velocity contact scheme](../pmi-scc/README.md) for the Signorini–Coulomb equations, strict projection check and measured tradeoffs.
+
 `contact_pmi_root` applies the transform to the fixed-base arm trees. The CasADi graph solves the symmetric upper triangle of $S^2-M=0$ by Newton iteration from a positive scalar identity. Differentiating this equation in direction $v$ gives the Sylvester equation. The equivalent `contact_pmi_root_sylvester` option instead solves the upper-triangular representation of $X\mapsto SX+XS$ with right side $C+C^T$. This avoids differentiating through a material derivative during Hessian assembly. Structural zeros keep their locations in the packed matrix. The independent checker uses native Pinocchio matrices and the spectral formula above. The two endpoints use their own roots. The force map uses $J(q_k)$.
 
 The planner treats nonlinear gravity using $g_m=\nabla V(\bar q)$. Writing $\Delta V=V(q_{k+1})-V(q_k)$, its unforced joint impulse is

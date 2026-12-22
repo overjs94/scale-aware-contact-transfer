@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[Lee 등의 T-RO 접촉식과 PMI 검증](docs/validation/pmi-scc/README.md)** · 대표 속도에 맞춘 접촉 조건, 3-Panda 패널의 구간별 검산 및 MuJoCo 비교를 정리했습니다.
+
 **[IJRR 관절 PMI와 Eigen 제어 검증](docs/validation/pmi-native/README.md)** · [관성행렬 제곱근 변환과 중점 제어 수식](docs/validation/pmi-native/protocol.md), 세 팔의 1 kHz 마감 측정, 계획 시간과 MuJoCo 실행을 정리했습니다.
 
 **[PMI 계획과 토크 제어의 MuJoCo 비교](docs/validation/pmi-control/README.md)** · 패널의 같은 9개 키프레임에서 계획 이산화와 토크 예측을 독립적으로 변경합니다. [수식과 재현 절차](docs/validation/pmi-control/protocol.md)에서 두 옵션, 접촉 일, 수렴 한도와 검증 범위를 확인할 수 있습니다.

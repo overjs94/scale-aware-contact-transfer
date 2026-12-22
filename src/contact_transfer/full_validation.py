@@ -6,6 +6,7 @@ from scipy.linalg import block_diag
 from scipy.spatial.transform import Rotation
 from .multi_object import RigidCollection,BodyContact
 from .contacts import contact_basis
+from .signorini import check_point
 
 
 def cross(p):
@@ -197,12 +198,20 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
             raise ValueError('Full validation requires an independent external-load model')
         impulse=np.zeros(sys.nv)
         for c in contacts:
-            P=r.impulses[c.name][k];_,J,_,_=numeric_contact(problem,c,qf);gap,Jn,closure,rotation=numeric_contact(problem,c,qn);relative=Jn@vn
-            if rule.mass_root:
-                J=numeric_contact(problem,c,q)[1]
+            P=r.impulses[c.name][k]
+            gap_force,J,_,_=numeric_contact(problem,c,q if rule.mass_root else qf)
+            gap,Jn,closure,rotation=numeric_contact(problem,c,qn)
+            relative=Jn@vn
             if (rule.joint_secant and c.name in r.contact_coordinate_charts
                     and chart_active(c,k)):
                 J = (numeric_contact(problem,c,q)[1] + 4*J + Jn)/6
+            if rule.midpoint_contact:
+                relative=J@work_velocity
+                if c.capability.kind=='P':
+                    relative[2]+=gap_force/h
+                    if (c.nodes is None or k in c.nodes) and k not in c.released_steps:
+                        for key,value in check_point(P,relative[:2],relative[2],c.capability.mu).items():
+                            res[key]=max(res.get(key,0.),value)
             impulse+=J.T@P
             if c.capability.kind=='P':
                 res['complementarity']=max(res['complementarity'],abs(P[2]*gap),-gap);res['dissipation']=max(res['dissipation'],abs(P[:2]@relative[:2]+c.capability.mu*P[2]*np.linalg.norm(relative[:2])));res['capability']=max(res['capability'],-P[2]/h,P[2]/h-c.capability.normal_max,(np.linalg.norm(P[:2])-c.capability.mu*P[2])/h)
@@ -217,7 +226,11 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                     if k in c.sticking_steps:
                         res['grasp_velocity']=max(res['grasp_velocity'],np.max(abs(relative if fixed_sites else relative[:2])))
                         if fixed_sites and c.name in r.contact_coordinate_charts:
-                            R=obj.fk(qn[sys.object_q],c.object_frame)[:3,:3]@c.basis();Jr=problem.robots[c.robot_index].jacobian(qn[sys.q_slices[c.robot_index]],c.frame,'world_aligned');Jo=obj.jacobian(qn[sys.object_q],c.object_frame,'world_aligned');omega=Jr[:3]@vn[sys.v_slices[c.robot_index]]-Jo[:3]@vn[sys.object_v]
+                            qc,vc=(q,work_velocity) if rule.midpoint_contact else (qn,vn)
+                            R=obj.fk(qc[sys.object_q],c.object_frame)[:3,:3]@c.basis()
+                            Jr=problem.robots[c.robot_index].jacobian(qc[sys.q_slices[c.robot_index]],c.frame,'world_aligned')
+                            Jo=obj.jacobian(qc[sys.object_q],c.object_frame,'world_aligned')
+                            omega=Jr[:3]@vc[sys.v_slices[c.robot_index]]-Jo[:3]@vc[sys.object_v]
                             res['closure']=max(res['closure'],np.max(abs(closure)));res['grasp_velocity']=max(res['grasp_velocity'],np.max(abs(R[:,:2].T@omega)))
                     if c.tangent_bounds is not None and (c.nodes is None or k in c.nodes) and k not in c.released_steps:
                         tangent=(obj.fk(qn[sys.object_q],c.object_frame)[:3,:3]@c.basis()).T@closure;res['point_tangent_bounds']=max(res['point_tangent_bounds'],np.max(c.tangent_bounds[0]-tangent[:2]),np.max(tangent[:2]-c.tangent_bounds[1]))

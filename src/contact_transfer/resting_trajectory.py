@@ -218,6 +218,8 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
         P = {key: np.repeat(values, counts, axis=0) for key,values in P.items()}
     result=TrajectoryResult(qfull,vfull,ufull,dtfull,P,float(sol.value(cost)),primal,0.,0.,0.,False,())
     result.configuration_update=configuration_update
+    if rule.midpoint_contact:
+        result.grasp_velocity_model='pmi_midpoint'
     result.objective_mode='fixed_mode_retreat' if moving else 'fixed_mode_dwell'
     result.continuation=dict(initial_seed='smooth',motion_iterations=[sol.stats().get('iter_count')],
         interval_backend=cfg.backend if backend is None else getattr(backend,'backend_name',type(backend).__name__),

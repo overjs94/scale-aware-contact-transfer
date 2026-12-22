@@ -68,12 +68,17 @@ def replay(root, folder, out, *, substitute=False, torque_integration=None):
                 or len(r.dt)!=row['steps']):
             raise ValueError(f'Backend or grid mismatch in {k}')
         contacts[k],results[k]=cs,r
-    structure=[r.continuation.get('structure',interval_structure(cs,len(r.dt)))
-               for r,cs in zip(results,contacts)]
     scope=dict(fresh_indices=indices,archived_indices=sorted(set(all_indices)-set(indices)),
                input_report_sha256=archive,full_reoptimization=indices==all_indices)
+    return execute(p,keys,results,contacts,out,scope,plan['task'],plan['backend'],torque_integration)
+
+
+def execute(p,keys,results,contacts,out,scope,task,backend,torque_integration):
+    """Run an already validated interval sequence and record its exact scope."""
+    structure=[r.continuation.get('structure',interval_structure(cs,len(r.dt)))
+               for r,cs in zip(results,contacts)]
     episode=FullEpisode(p,keys,results,contacts,torque_integration=torque_integration)
-    write_json(out/'input.json',dict(task=plan['task'],backend=plan['backend'],case_id=episode.identity()[0],
+    write_json(out/'input.json',dict(task=task,backend=backend,case_id=episode.identity()[0],
                plan_id=episode.identity()[1],structure=structure,scope=scope))
     wall, cpu = time.perf_counter(), time.process_time()
     trace,controller,scene,geometry=run_full_episode(episode,out/'native',
@@ -93,7 +98,7 @@ def replay(root, folder, out, *, substitute=False, torque_integration=None):
     report['native']['initial_pose_sha256']=hashlib.sha256(
         np.r_[trace.q[0],trace.object_pose[0].ravel()].astype('<f8').tobytes()).hexdigest()
     write_json(out/'result.json',report)
-    print(plan['task'],plan['backend'],report['execution_passed'],report['task_metrics'])
+    print(task,backend,report['execution_passed'],report['task_metrics'])
     return report['execution_passed']
 
 
