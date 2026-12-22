@@ -30,9 +30,7 @@ def test_cito_support_impulse_and_unrelaxed_residuals(friction_speed_model):
     np.testing.assert_allclose(result.impulses["ground"][:, 2].sum(), 9.81*.4, atol=2e-5)
 
 
-@pytest.mark.parametrize('eliminate_endpoint_redundancy,configuration_update',[
-    (False,'independent_se3'),(True,'independent_se3'),(True,'contact_coordinate_midpoint'),
-    (True,'contact_coordinate_post_step'),(True,'contact_implicit_midpoint')])
+@pytest.mark.parametrize('eliminate_endpoint_redundancy,configuration_update',[(False,'independent_se3'),(True,'independent_se3'),(True,'contact_coordinate_midpoint')])
 def test_dual_arm_attached_object_translation(slider_urdf,eliminate_endpoint_redundancy,configuration_update):
     robot = Robot(slider_urdf).symbolic()
     system = MechanicalSystem([robot, robot], RigidObject(1., np.zeros(3), np.eye(3)*.02))
@@ -48,7 +46,7 @@ def test_dual_arm_attached_object_translation(slider_urdf,eliminate_endpoint_red
     np.testing.assert_allclose(result.q[-1], goal, atol=1e-6)
     assert result.primal_residual < 2e-6
     assert result.gripper_velocity_residual < 2e-6
-    if configuration_update.startswith('contact_'):
+    if configuration_update=='contact_coordinate_midpoint':
         assert len(result.contact_coordinate_charts)==2
         assert all(c['independent']==[] for c in result.contact_coordinate_charts.values())
 

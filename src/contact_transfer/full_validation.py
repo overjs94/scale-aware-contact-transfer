@@ -6,7 +6,6 @@ from scipy.linalg import block_diag
 from scipy.spatial.transform import Rotation
 from .multi_object import RigidCollection,BodyContact
 from .contacts import contact_basis
-from .signorini import check_point
 
 
 def cross(p):
@@ -91,8 +90,8 @@ def support_patch_contains(problem,c,q,tolerance=2e-5):
     return True
 
 
-def validate_interval(problem,r,contacts,tolerance=2e-5,*,audit_work=False):
-    return _validate_horizon(problem,r,contacts,tolerance,0,audit_work=audit_work)
+def validate_interval(problem,r,contacts,tolerance=2e-5):
+    return _validate_horizon(problem,r,contacts,tolerance,0)
 
 
 def validate_feedback_horizon(problem,r,contacts,start,measurement,tolerance=2e-5):
@@ -109,110 +108,15 @@ def validate_feedback_horizon(problem,r,contacts,start,measurement,tolerance=2e-
     return report
 
 
-def _native_blocks(problem):
-    """Separate power balances for each arm and each free object tree."""
-    sys=problem.system
-    yield from zip(problem.robots,sys.q_slices,sys.v_slices)
-    obj=problem.task_definition.object
-    if isinstance(obj,RigidCollection):
-        for name,body in obj.bodies.items():
-            qs,vs=obj.q_slices[name],obj.v_slices[name]
-            yield (body,slice(sys.object_q.start+qs.start,sys.object_q.start+qs.stop),
-                   slice(sys.object_v.start+vs.start,sys.object_v.start+vs.stop))
-    else:
-        yield obj,sys.object_q,sys.object_v
-
-
-def native_root_arm(robot,q,qn,v,vn,h):
-    """Pinocchio check using spectral differentiation of M, independent of SX."""
-    from .mass_root import symmetric_transform
-    C=robot.coriolis(q,v)
-    R,T,Rdot=symmetric_transform(robot.mass(q),C)
-    lam,U=np.linalg.eigh(robot.mass(qn))
-    zn=U@(np.sqrt(lam)*(U.T@vn))
-    z=R@v
-    w=T@((zn+z)/2)
-    impulse=R@(zn-z)+h*((C-R@Rdot)@w+robot.gravity((q+qn)/2))
-    return impulse,w
-
-
-def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False):
+def _validate_horizon(problem,r,contacts,tolerance,start_step):
     from .trajectory import chart_active
-    from .discretization import scheme,ZERO_POWER
-    rule=scheme(r.configuration_update)
-    chart_mode=rule.chart
-    fixed_sites=chart_mode or r.continuation.get('fixed_sites',False)
-    blocks=list(_native_blocks(problem))
-    work=dict(max_body_defect_J=0.,sum_abs_body_defect_J=0.,contact_work_J=0.,
-              positive_contact_work_J=0.,max_body_correction_J=0.,max_net_excess_J=0.)
-    if fixed_sites and r.objective_mode not in ('fixed_mode_dwell','fixed_mode_retreat'):
-        for c in contacts:
-            if c.robot_index is None:
-                continue
-            point=c.capability.kind=='P'
-            maintained=(c.align_normal and c.sticking_steps) if point else c.attached_steps
-            if not maintained:
-                continue
-            chart=r.contact_coordinate_charts.get(c.name,{})
-            indices=chart.get('dependent',[])
-            n=problem.robots[c.robot_index].n
-            expected=5 if point else 6 if c.capability.has_moment else 3
-            if (chart.get('robot_index')!=c.robot_index or len(indices)!=expected
-                    or len(set(indices).intersection(range(n)))!=expected):
-                raise ValueError('Missing or invalid contact chart for '+c.name)
+    chart_mode=r.configuration_update=='contact_coordinate_midpoint'
     reconstruction=0.;minimum_chart_sigma=float('inf')
     sys=problem.system;obj=problem.task_definition.object;res=dict(momentum=0.,integration=0.,complementarity=0.,dissipation=0.,capability=0.,closure=0.,rotation_closure=0.,grasp_velocity=0.,point_alignment=0.,point_tangent_bounds=0.,limits=0.,endpoint_velocity=0.,quaternion_norm=0.);defect=dict(maximum_translation_component_m=0.,maximum_rotation_component_rad=0.,maximum_translation_norm_m=0.,maximum_rotation_norm_rad=0.,bounds=r.configuration_defect_bounds)
     for k,h in enumerate(r.dt[start_step:], start_step):
-        q,qn=r.q[k:k+2];v,vn=r.v[k:k+2]
-        vm=(v+vn)/2
-        qf,vf=q,v
-        if rule.midpoint_dynamics:
-            vf=vm
-            qf=q.copy()
-            for body,qs,vs in blocks:
-                qf[qs]=body.integrate(q[qs],h*vm[vs]/2)
-                if qs.start<sys.object_q.start:
-                    joints=slice(qs.start+(7 if body.floating_base else 0),qs.stop)
-                    qf[joints]=(q[joints]+qn[joints])/2
-        if rule.joint_secant:
-            if not np.isfinite(h) or h <= 0:
-                raise ValueError("Positive step required for joint secants")
-            vf = vm.copy()
-            for robot,qs,vs in zip(problem.robots,sys.q_slices,sys.v_slices):
-                pos = qs.start + (7 if robot.floating_base else 0)
-                vel = vs.start + (6 if robot.floating_base else 0)
-                vf[vel:vs.stop] = (qn[pos:qs.stop] - q[pos:qs.stop])/h
-        transformed = []
-        if rule.mass_root:
-            vf = vm.copy()
-            for robot,qs,vs in zip(problem.robots,sys.q_slices,sys.v_slices):
-                impulse_arm,vf[vs]=native_root_arm(robot,q[qs],qn[qs],v[vs],vn[vs],h)
-                transformed.append((vs,impulse_arm))
-        work_velocity = vf if rule.joint_secant or rule.mass_root else vm
-        M=block_diag(*[body.mass(qf[qs]) for body,qs,vs in blocks])
-        b=np.concatenate([body.bias(qf[qs],vf[vs]) for body,qs,vs in blocks])
-        passive=np.zeros(sys.nv)
-        if problem.task_definition.id=='box':
-            passive[sys.object_v]=bias_object(problem,qf[sys.object_q],vf[sys.object_v])-b[sys.object_v]
-        if getattr(sys,'external_load',None) is not None:
-            raise ValueError('Full validation requires an independent external-load model')
-        impulse=np.zeros(sys.nv)
+        q,qn=r.q[k:k+2];v,vn=r.v[k:k+2];M=block_diag(*[robot.mass(q[s]) for robot,s in zip(problem.robots,sys.q_slices)],obj.mass(q[sys.object_q]));b=np.r_[*[robot.bias(q[qs],v[vs]) for robot,qs,vs in zip(problem.robots,sys.q_slices,sys.v_slices)],bias_object(problem,q[sys.object_q],v[sys.object_v])];impulse=np.zeros(sys.nv)
         for c in contacts:
-            P=r.impulses[c.name][k]
-            gap_force,J,_,_=numeric_contact(problem,c,q if rule.mass_root else qf)
-            gap,Jn,closure,rotation=numeric_contact(problem,c,qn)
-            relative=Jn@vn
-            if (rule.joint_secant and c.name in r.contact_coordinate_charts
-                    and chart_active(c,k)):
-                J = (numeric_contact(problem,c,q)[1] + 4*J + Jn)/6
-            if rule.midpoint_contact:
-                relative=J@work_velocity
-                if c.capability.kind=='P':
-                    relative[2]+=gap_force/h
-                    if (c.nodes is None or k in c.nodes) and k not in c.released_steps:
-                        for key,value in check_point(P,relative[:2],relative[2],c.capability.mu).items():
-                            res[key]=max(res.get(key,0.),value)
-            impulse+=J.T@P
+            P=r.impulses[c.name][k];_,J,_,_=numeric_contact(problem,c,q);gap,Jn,closure,rotation=numeric_contact(problem,c,qn);relative=Jn@vn;impulse+=J.T@P
             if c.capability.kind=='P':
                 res['complementarity']=max(res['complementarity'],abs(P[2]*gap),-gap);res['dissipation']=max(res['dissipation'],abs(P[:2]@relative[:2]+c.capability.mu*P[2]*np.linalg.norm(relative[:2])));res['capability']=max(res['capability'],-P[2]/h,P[2]/h-c.capability.normal_max,(np.linalg.norm(P[:2])-c.capability.mu*P[2])/h)
                 if k in c.maintained_steps:
@@ -224,13 +128,9 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                         if c.align_normal:
                             To=obj.fk(qn[sys.object_q],c.object_frame);Tee=problem.robots[c.robot_index].fk(qn[sys.q_slices[c.robot_index]],c.frame);Rw=To[:3,:3]@c.basis();res['point_alignment']=max(res['point_alignment'],np.max(abs(Rw[:,:2].T@Tee[:3,2])),Rw[:,2]@Tee[:3,2]+.5)
                     if k in c.sticking_steps:
-                        res['grasp_velocity']=max(res['grasp_velocity'],np.max(abs(relative if fixed_sites else relative[:2])))
-                        if fixed_sites and c.name in r.contact_coordinate_charts:
-                            qc,vc=(q,work_velocity) if rule.midpoint_contact else (qn,vn)
-                            R=obj.fk(qc[sys.object_q],c.object_frame)[:3,:3]@c.basis()
-                            Jr=problem.robots[c.robot_index].jacobian(qc[sys.q_slices[c.robot_index]],c.frame,'world_aligned')
-                            Jo=obj.jacobian(qc[sys.object_q],c.object_frame,'world_aligned')
-                            omega=Jr[:3]@vc[sys.v_slices[c.robot_index]]-Jo[:3]@vc[sys.object_v]
+                        res['grasp_velocity']=max(res['grasp_velocity'],np.max(abs(relative if chart_mode else relative[:2])))
+                        if chart_mode and c.name in r.contact_coordinate_charts:
+                            R=obj.fk(qn[sys.object_q],c.object_frame)[:3,:3]@c.basis();Jr=problem.robots[c.robot_index].jacobian(qn[sys.q_slices[c.robot_index]],c.frame,'world_aligned');Jo=obj.jacobian(qn[sys.object_q],c.object_frame,'world_aligned');omega=Jr[:3]@vn[sys.v_slices[c.robot_index]]-Jo[:3]@vn[sys.object_v]
                             res['closure']=max(res['closure'],np.max(abs(closure)));res['grasp_velocity']=max(res['grasp_velocity'],np.max(abs(R[:,:2].T@omega)))
                     if c.tangent_bounds is not None and (c.nodes is None or k in c.nodes) and k not in c.released_steps:
                         tangent=(obj.fk(qn[sys.object_q],c.object_frame)[:3,:3]@c.basis()).T@closure;res['point_tangent_bounds']=max(res['point_tangent_bounds'],np.max(c.tangent_bounds[0]-tangent[:2]),np.max(tangent[:2]-c.tangent_bounds[1]))
@@ -248,36 +148,8 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 if not check['feasible']:res['capability']=max(res['capability'],check['primal_residual'])
                 res['closure']=max(res['closure'],np.max(abs(closure)));res['rotation_closure']=max(res['rotation_closure'],Rotation.from_matrix(rotation).magnitude());res['grasp_velocity']=max(res['grasp_velocity'],np.max(abs(relative)))
             else:res['capability']=max(res['capability'],np.max(abs(P))/h)
-        lhs=M@(vn-v)+h*b
-        for vs,impulse_arm in transformed:
-            lhs[vs]=impulse_arm
-        ports=h*(np.array(sys.B)@r.tau[k]-passive)+impulse
-        if rule.passive or audit_work:
-            net=0.
-            for body,qs,vs in blocks:
-                change=body.energy(qn[qs],vn[vs])-body.energy(q[qs],v[vs])
-                velocity=work_velocity[vs]
-                supplied=velocity@ports[vs]
-                error=abs(change-supplied)
-                if not np.isfinite(error):
-                    raise ValueError('Nonfinite mechanical energy')
-                work['max_body_defect_J']=max(work['max_body_defect_J'],error)
-                work['sum_abs_body_defect_J']+=error
-                net+=change-supplied
-                mismatch=change-velocity@lhs[vs]
-                polar=(body.mass(q[qs]) if rule.mass_root and qs.start<sys.object_q.start else M[vs,vs])@velocity
-                denom=velocity@polar
-                if rule.passive and denom>ZERO_POWER:
-                    lhs[vs]+=polar*(mismatch/denom)
-                    work['max_body_correction_J']=max(work['max_body_correction_J'],abs(mismatch))
-            contact_work=work_velocity@impulse
-            work['contact_work_J']+=contact_work
-            work['positive_contact_work_J']+=max(contact_work,0.)
-            work['max_net_excess_J']=max(work['max_net_excess_J'],net+contact_work)
-            if rule.passive:
-                res['work_balance_J']=work['max_body_defect_J']
-        res['momentum']=max(res['momentum'],np.max(abs(lhs-ports)))
-        vint=vf if rule.mass_root else vm if rule.average_velocity else vn;pred=[]
+        res['momentum']=max(res['momentum'],np.max(abs(M@(vn-v)-h*(np.array(sys.B)@r.tau[k]-b)-impulse)))
+        vint=(v+vn)/2 if r.configuration_update in {'independent_midpoint','grasp_consistent_midpoint','contact_coordinate_midpoint'} else vn;pred=[]
         for robot,qs,vs in zip(problem.robots,sys.q_slices,sys.v_slices):pred.extend(robot.integrate(q[qs],h*vint[vs]));res['limits']=max(res['limits'],np.max(robot.lower-qn[qs]),np.max(qn[qs]-robot.upper),np.max(abs(vn[vs])-robot.velocity))
         pred.extend(obj.integrate(q[sys.object_q],h*vint[sys.object_v]));pred=np.array(pred)
         if chart_mode:
@@ -303,9 +175,7 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 grasp=any(c.robot_index is not None and c.capability.has_moment and k in c.attached_steps and (not isinstance(obj,RigidCollection) or c.object_frame==name) for c in contacts);points=[c.point_object for c in contacts if c.robot_index is not None and c.capability.kind=='P' and k in c.sticking_steps and c.object_frame==name];rank=np.linalg.matrix_rank(np.array(points[1:])-points[0],tol=1e-9) if len(points)>=3 else 0
                 if not (grasp or rank>=2):continue
                 start=sys.object_q.start+sl.start;delta=qn[start:start+3]-pred[start:start+3];Rerr=Rotation.from_quat(pred[start+3:start+7]).inv()*Rotation.from_quat(qn[start+3:start+7]);vec=Rerr.as_rotvec();small=vec*(np.sin(np.linalg.norm(vec))/np.linalg.norm(vec)) if np.linalg.norm(vec)>1e-15 else vec;dp=float(np.max(abs(delta)));dr=float(np.max(abs(small)));defect['maximum_translation_component_m']=max(defect['maximum_translation_component_m'],dp);defect['maximum_rotation_component_rad']=max(defect['maximum_rotation_component_rad'],dr);defect['maximum_translation_norm_m']=max(defect['maximum_translation_norm_m'],float(np.linalg.norm(delta)));defect['maximum_rotation_norm_rad']=max(defect['maximum_rotation_norm_rad'],float(np.linalg.norm(vec)));res['integration']=max(res['integration'],dp-r.configuration_defect_bounds[0],dr-r.configuration_defect_bounds[1],np.linalg.norm(vec)-np.pi/2);pred[start:start+7]=qn[start:start+7]
-        res['integration']=max(res['integration'],np.max(abs(qn-pred)))
-        if sys.nu:
-            res['limits']=max(res['limits'],np.max(abs(r.tau[k])-sys.effort))
+        res['integration']=max(res['integration'],np.max(abs(qn-pred)));res['limits']=max(res['limits'],np.max(abs(r.tau[k])-sys.effort))
         for sl in getattr(obj,'quaternion_slices',(slice(3,7),)):res['quaternion_norm']=max(res['quaternion_norm'],abs(np.linalg.norm(qn[sys.object_q][sl])-1))
         if obj.n:res['limits']=max(res['limits'],np.max(obj.lower-qn[sys.object_q][7:]),np.max(qn[sys.object_q][7:]-obj.upper),np.max(abs(vn[sys.object_v][6:])-obj.velocity))
     from .configuration import task_configuration
@@ -315,18 +185,7 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
             for c in contacts:
                 if c.robot_index is not None:continue
                 gap,J,_,_=numeric_contact(problem,c,r.q[k]);after,Jafter,_,_=numeric_contact(problem,c,r.q[k+1]);res['support_Hermite_control_gap']=max(res['support_Hermite_control_gap'],-gap-h*(J@r.v[k])[2]/3,-after+h*(Jafter@r.v[k+1])[2]/3)
-    res['endpoint_velocity']=np.max(abs(r.v[[0,-1] if start_step==0 else [-1]]))
-    if not np.isfinite(list(res.values())).all():
-        raise ValueError('Nonfinite dynamics residual')
-    res={k:float(max(0.,v)) for k,v in res.items()}
-    check=dict(passed=max(res.values())<=tolerance and (not chart_mode or minimum_chart_sigma>=1e-7),
-               residuals=res,configuration_update=r.configuration_update,configuration_defect=defect,
-               contact_chart=dict(dependent_joint_midpoint_difference_rad=reconstruction,
-                                  minimum_native_singular_value=minimum_chart_sigma if np.isfinite(minimum_chart_sigma) else None),
-               independent='native Pinocchio mass/bias/J and NumPy transforms')
-    if audit_work:
-        check['work']=work
-    return check
+    res['endpoint_velocity']=np.max(abs(r.v[[0,-1] if start_step==0 else [-1]]));res={k:float(max(0.,v)) for k,v in res.items()};return dict(passed=max(res.values())<=tolerance and (not chart_mode or minimum_chart_sigma>=1e-7),residuals=res,configuration_update=r.configuration_update,configuration_defect=defect,contact_chart=dict(dependent_joint_midpoint_difference_rad=reconstruction,minimum_native_singular_value=minimum_chart_sigma if np.isfinite(minimum_chart_sigma) else None),independent='native Pinocchio mass/bias/J and NumPy transforms')
 
 
 class Geometry:

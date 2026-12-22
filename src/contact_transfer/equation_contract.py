@@ -71,8 +71,7 @@ def audit_episode(episode):
     source_refined=bool(p.refine_enabled and all(s.get('source_refinement_enabled',False) for s in sources))
     transitions_optimized=bool(intervals) and all(optimized_transition(r) for r in episode.trajectories)
     stages=source_pass and source_refined and cfg.target.robustness_enabled and transitions_optimized and all(r.full_geometry_checked for r in episode.trajectories)
-    literal=(stages and rigid and not expanded and
-             all(c['passed'] and c.get('optimized_configuration_update')=='independent_se3' for c in checks))
+    literal=stages and rigid and not expanded and all(c['passed'] for c in checks)
     phases={k['phase'] for k in task.keyframes}
     inactive=[list(pair) for pair in cfg.transition.terminal_support_transitions if any(value not in phases for value in pair)]
     environment_nodes=[{c.name:None if c.nodes is None else list(c.nodes) for c in contacts if c.robot_index is None}

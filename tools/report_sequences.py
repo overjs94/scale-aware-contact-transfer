@@ -103,7 +103,7 @@ def compare_decisions(first,second,n):
 
 
 def native(folder,case,method,plan,control='feedforward',*,material=False,run_folder=None,
-           admittance_time_constant_s=.4,archive_root=None):
+           admittance_time_constant_s=.4):
     mobile=case in ('mix','rby')
     replay=run_folder or folder/('material' if material else ('replay' if control=='feedforward' else control))
     result=read_json(replay/'result.json')
@@ -160,8 +160,7 @@ def native(folder,case,method,plan,control='feedforward',*,material=False,run_fo
                 h.update(r.impulses[key].tobytes())
         archive=Path('docs/validation/research_2026-11-24/plans')/case/'full'
         if 'input_report_sha256' in plan:
-            sources = ((Path(archive_root)/case/'full',) if archive_root is not None else
-                       (Path('docs/validation/short-tip/plans')/case/'full', archive))
+            sources = (Path('docs/validation/short-tip/plans')/case/'full', archive)
             archive = next((src for src in sources if (src/'result.json').is_file()
                             and digest(src/'result.json') == plan['input_report_sha256']), None)
             if archive is None:

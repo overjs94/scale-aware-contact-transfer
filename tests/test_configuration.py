@@ -21,14 +21,6 @@ def test_declared_profiles_preserve_existing_experiment(task, integrator, fracti
     assert configuration_from_dict(cfg.to_dict()) == cfg
 
 
-@pytest.mark.parametrize('task',['panel','box','assembly'])
-def test_passive_midpoint_is_an_explicit_planning_override(task):
-    cfg=load_task_configuration(task)
-    pmi=load_task_configuration(task,'configs/passive-midpoint.json')
-    assert pmi==replace(cfg,formulation_mode='declared_extension',
-                        transition=replace(cfg.transition,configuration_update='contact_pmi'))
-
-
 def test_overrides_do_not_mutate_defaults_and_reject_typos():
     changed = load_task_configuration('panel', {'execution': {'jaw_force_fraction': .5}})
     assert changed.execution.jaw_force_fraction == .5
@@ -95,26 +87,3 @@ def test_shared_hybrid_override_is_loaded_for_all_task_adapters():
         assert cfg.execution.control_mode=='hybrid_feedback'
         assert cfg.execution.force_d[-1]==160.
     assert load_task_configuration('panel').execution.control_mode=='impedance_feedforward'
-
-
-def test_pmi_torque_and_planning_options_are_independent():
-    base = load_task_configuration('panel')
-    planner = load_task_configuration('panel','configs/secant-midpoint.json')
-    assert planner.execution == base.execution
-    assert planner.transition.configuration_update == 'contact_pmi_secant'
-    cfg = load_task_configuration('panel',{'execution':{'torque_integration':'pmi'}})
-    assert cfg.transition == base.transition
-    assert configuration_from_dict(cfg.to_dict()) == cfg
-    assert base.execution.torque_integration == 'sampled'
-    with pytest.raises(ValueError,match='torque_integration'):
-        load_task_configuration('panel',{'execution':{'torque_integration':'invalid'}})
-
-
-@pytest.mark.parametrize('task',['panel','box','assembly'])
-def test_mass_root_eigen_override_keeps_other_policies(task):
-    default=load_task_configuration(task)
-    actual=load_task_configuration(task,'configs/pmi-root-eigen.json')
-    assert actual==replace(default,formulation_mode='declared_extension',
-        transition=replace(default.transition,configuration_update='contact_pmi_root'),
-        execution=replace(default.execution,control_mode='hybrid_feedback',
-                          torque_integration='pmi_root_eigen'))

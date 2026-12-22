@@ -237,9 +237,7 @@ class FullPlanner:
         same_friction_model=r.friction_speed_model=='huber_norm' and r.friction_speed_smoothing==1e-6
         sticking_only=all(c.robot_index is not None and (c.capability.kind!='P' or len(c.sticking_steps)==len(r.dt)) for c in contacts)
         moving_object=np.max(abs(left.q[p.system.object_q]-right.q[p.system.object_q]))>1e-8
-        from .discretization import resting_update
-        update=task_configuration(self.task).transition.configuration_update
-        expected_update=update if moving_object else resting_update(update)
+        expected_update=task_configuration(self.task).transition.configuration_update if moving_object else 'independent_midpoint'
         if r.configuration_update!=expected_update or not r.full_geometry_checked or not (same_friction_model or sticking_only):return None
         for robot in p.full_robots:
             other=folder/robot.path.name

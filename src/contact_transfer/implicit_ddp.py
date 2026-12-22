@@ -163,16 +163,10 @@ class ImplicitDDP:
     kkt_recovery = False
     direction = staticmethod(backward_forward)
     def __init__(self, *, verbose=False, feedback_filter=False, batch_readout=False,
-                 common_subexpressions=False, expand_graph=False, reuse_curvature=False, cost_curvature=False):
-        self.cost_curvature = cost_curvature
-        if sum([common_subexpressions,expand_graph,reuse_curvature,cost_curvature])>1:
-            raise ValueError('Choose a single derivative strategy')
-        if cost_curvature:
-            self.backend_name = "ci-ddp-cost"
-        self.reuse_curvature = reuse_curvature
-        if reuse_curvature:
-            self.backend_name = "ci-ddp-refresh"
+                 common_subexpressions=False, expand_graph=False):
         self.expand_graph = expand_graph
+        if common_subexpressions and expand_graph:
+            raise ValueError('Choose one graph transformation')
         if expand_graph:
             self.backend_name = 'ci-ddp-sx'
         self.common_subexpressions = common_subexpressions
@@ -195,10 +189,7 @@ class ImplicitDDP:
             f, g = ca.cse([f, g])
         lam = ca.MX.sym('lam', opti.ng)
         J = ca.jacobian(g, x)
-        # Optional SQP approximation. Omit the constraint second derivatives
-        # only in the direction solve. The model, Jacobian, barrier and true
-        # KKT tests below still include every equality and inequality.
-        Hess = ca.hessian(f if self.cost_curvature else f+ca.dot(lam, g), x)[0]
+        Hess = ca.hessian(f+ca.dot(lam, g), x)[0]
         self.owner = _partition(self.states, self.controls, J, Hess)
         self.eval = ca.Function('cost_constraints', [x], [f, g])
         self.deriv = ca.Function('first', [x], [ca.gradient(f, x), J])
@@ -284,8 +275,6 @@ class ImplicitDDP:
         reg = 0.
         acceptable = 0
         previous = np.inf
-        curvature = None
-        age = 0
         for it in range(self.settings.max_iterations+1):
             if it == 0:
                 grad, J = gf, initial_jacobian.tocsr()
@@ -327,19 +316,7 @@ class ImplicitDDP:
                 raise RuntimeError('DDP CPU budget exhausted')
             if it == self.settings.max_iterations:
                 break
-            # Modified Newton: lag only the smooth Lagrangian curvature.
-            # Always refresh the first derivatives, feasibility, linearized
-            # contact constraints, barrier curvature and acceptance tests.
-            refresh = (not self.reuse_curvature or it<2 or age>=3 or
-                       self.history[-2]['alpha']<.1 or self.history[-2]['mu']!=mu or
-                       _norm(dual)>1.15*self.history[-2]['dual'])
-            if refresh:
-                curvature = self.hessian(x, lam).sparse()
-                age = 0
-            if self.reuse_curvature:
-                entry['curvature_age'] = age
-            age += 1
-            W = curvature + A.T @ A.multiply((z/s)[:, None])
+            W = self.hessian(x, lam).sparse() + A.T @ A.multiply((z/s)[:, None])
             W = W.tocsr()
             rc = z*s-mu
             gradient = dual + A.T @ ((z*rp-rc)/s)
