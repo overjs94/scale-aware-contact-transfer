@@ -48,6 +48,44 @@ def collect(first, retries, out):
                 same(rows[k], row, COMPARABLE)
             attempts[k].append(rows[k])
             rows[k], sources[k] = row, folder
+    return _write(plan, sources, attempts, out)
+
+
+def assemble(parts, out, *, dwell=None):
+    """Combine disjoint strict batches. A dwell ablation shares all moving intervals."""
+    if not parts:
+        raise ValueError('Expected strict PMI batches')
+    plan = read_json(parts[0]/'planning.json')
+    if not plan.get('strict') or plan['seed'] != 'archived_motion':
+        raise ValueError('Strict matched PMI batches required')
+    pairs = []
+    for part in parts:
+        batch = read_json(part/'planning.json')
+        same(plan, batch, (*FIELDS, 'strict', 'max_motion_iterations', 'independent_tolerance'))
+        pairs.extend((r, part) for r in batch['intervals'])
+    pairs.sort(key=lambda pair:pair[0]['index'])
+    rows = [r for r, _ in pairs]
+    sources = [src for _, src in pairs]
+    if [r['index'] for r in rows] != list(range(plan['keyframes'] - 1)):
+        raise ValueError('Missing or overlapping PMI batches')
+    plan['intervals'] = rows
+    if dwell is not None:
+        baseline = read_json(dwell/'planning.json')
+        same(plan, baseline, [f for f in (*FIELDS, 'strict', 'independent_tolerance') if f != 'policy'])
+        stationary = [r['index'] for r in rows if r.get('method') == 'fixed_mode_dwell']
+        if (plan['policy'] != 'compact' or baseline['policy'] != 'auto' or not stationary
+                or [r['index'] for r in baseline['intervals']] != stationary):
+            raise ValueError('Expected exactly the uncompressed dwell intervals')
+        for row in baseline['intervals']:
+            k = row['index']
+            same(row, rows[k], (*COMPARABLE[:6], 'method', 'candidates', 'duration_s'))
+            rows[k], sources[k] = row, dwell
+        plan.update(policy='auto', shared_non_dwell=True)
+    return _write(plan, sources, [[] for _ in rows], out)
+
+
+def _write(plan, sources, attempts, out):
+    rows = plan['intervals']
     if not all(r['passed'] for r in rows):
         raise ValueError('Refusing to assemble a partial plan')
     for k, row in enumerate(rows):
@@ -80,6 +118,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--first', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--parts', action='store_true', help='Treat arguments as disjoint strict batches')
+    parser.add_argument('--dwell', type=Path, help='Paired ablation using uncompressed dwell solves')
     parser.add_argument('retries', type=Path, nargs='*')
     args = parser.parse_args()
-    collect(args.first, args.retries, args.output)
+    if args.parts:
+        assemble([args.first, *args.retries], args.output, dwell=args.dwell)
+    elif args.dwell is not None:
+        parser.error('--dwell requires --parts')
+    else:
+        collect(args.first, args.retries, args.output)

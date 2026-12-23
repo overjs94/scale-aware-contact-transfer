@@ -13,6 +13,7 @@ class Scheme:
     direct_sylvester: bool = False
     midpoint_contact: bool = False
     centered: bool = False
+    analytic_rigid_work: bool = False
 
 
 SCHEMES = {
@@ -81,6 +82,42 @@ def force_state(system, q, qn, v, vn, h, rule):
 ZERO_POWER = 1e-12
 
 
+def _mean_rotation_coefficient(t2):
+    """Continuous coefficient of [theta]^2 in the midpoint-frame mean rotation."""
+    import casadi as ca
+    t = ca.sqrt(ca.fmax(t2,1.e-12))
+    return ca.if_else(t2<1.e-4,1/24-t2/1920+t2**2/322560,
+                      (1-ca.sin(t/2)/(t/2))/(t*t))
+
+
+def rigid_work_defect(body, q, qm, vm, h):
+    """Gravity work error over a constant body twist, without subtracting energies.
+
+    Requires a free rigid body with no independent joints and a midpoint
+    obtained by a half step. The kinetic difference cancels identically.
+    The average rotation relative to the midpoint is I + c [h omega]^2.
+    Keep the off-manifold term because the NLP differentiates in ambient
+    quaternion coordinates, even at a unit quaternion.
+    """
+    import casadi as ca
+    from .lie import skew, _coefficients
+    if not body.floating_base or body.nv != 6:
+        raise ValueError('Analytic gravity work requires an unarticulated free body')
+    omega, linear = vm[:3], vm[3:6]
+    theta = h*omega
+    K = skew(theta)
+    t2 = ca.sumsqr(theta)
+    c = _mean_rotation_coefficient(t2)
+    # R(q) - delta I is homogeneous and composes with unit rotations.
+    # The remaining delta I contributes through the SE(3) translation.
+    delta = 1-ca.sumsqr(q[3:7])
+    world = body.gravity(ca.DM([0,0,0,0,0,0,1]))
+    d = ca.vertcat(-t2*omega, K@(K@linear))
+    _, B, C = _coefficients(t2)
+    correction = ca.vertcat(-omega, (B*K+C*K@K)@linear)
+    return h*(c*ca.dot(body.gravity(qm)-delta*world,d)+delta*ca.dot(world,correction))
+
+
 def body_impulse(body, q, qn, v, vn, qm, vm, h, rule):
     """Gonzalez-type work correction in the body's mass metric.
 
@@ -93,7 +130,10 @@ def body_impulse(body, q, qn, v, vn, qm, vm, h, rule):
     if rule.passive:
         mv = mass@vm
         scale = ca.dot(vm,mv)
-        defect = body.energy(qn,vn)-body.energy(q,v)-ca.dot(vm,impulse)
+        if rule.analytic_rigid_work and body.floating_base and body.nv == 6:
+            defect = rigid_work_defect(body,q,qm,vm,h)
+        else:
+            defect = body.energy(qn,vn)-body.energy(q,v)-ca.dot(vm,impulse)
         divisor = ca.if_else(scale>ZERO_POWER,scale,1.)
         impulse += mv*ca.if_else(scale>ZERO_POWER,defect/divisor,0.)
     return impulse
@@ -294,8 +334,6 @@ def averaged_plane_map(system, contact, center, speed, h, J):
     omega = system.angular_jacobian_object(center,contact.object_frame)@speed
     theta = ca.DM(contact.basis()).T@(h*omega)
     t2 = ca.sumsqr(theta)
-    t = ca.sqrt(ca.fmax(t2,1.e-12))
-    c = ca.if_else(t2<1.e-4,1/24-t2/1920+t2**2/322560,
-                   (1-ca.sin(t/2)/(t/2))/(t*t))
+    c = _mean_rotation_coefficient(t2)
     K = skew(theta)
     return J+c*(K@(K@J))

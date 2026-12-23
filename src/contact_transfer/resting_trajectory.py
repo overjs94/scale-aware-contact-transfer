@@ -201,6 +201,18 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
             raise
     if timings is not None:
         timings.update(solver_cpu_s=process_time()-cpu,solver_wall_s=perf_counter()-wall)
+        if backend is None:
+            stats = sol.stats()
+            timings['termination'] = stats.get('return_status')
+            if stats.get('iterations', {}).get('inf_du'):
+                timings['dual'] = float(stats['iterations']['inf_du'][-1])
+        elif getattr(backend, 'history', None):
+            last = backend.history[-1]
+            timings.update(termination=last.get('stop'), dual=last.get('dual'))
+            if retry is not None:
+                timings['unscaled_dual'] = last['dual']/retry['objective_scale']
+        if n != original_steps:
+            timings['dwell_block_sizes'] = counts.tolist()
     if getattr(backend,'batch_readout',False):
         sol.prepare([Q,V,U,H,cost,*(z for seq in impulses.values() for z in seq)])
     qfull=np.tile(q,(n+1,1))

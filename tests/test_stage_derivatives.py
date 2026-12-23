@@ -47,6 +47,66 @@ def test_derivative_choice():
         SolverSettings(interval_derivatives='bogus')
 
 
+def _check_nlp_products(opti, settings):
+    x, p = opti.x, opti.p
+    seed = opti.debug.value(x,opti.initial())
+    param = opti.value(p)
+    g, J = settings.options['jac_g'](seed,param)
+    v = ca.MX.sym('v', opti.nx)
+    lam = ca.MX.sym('lambda_g', opti.ng)
+    sigma = .7
+    grad = ca.gradient(sigma*opti.f+ca.dot(lam,opti.g),x)
+    ref = ca.Function('oracle',[x,p,v,lam],
+                      [opti.g,ca.jtimes(opti.g,x,v),ca.jtimes(grad,x,v)])
+    rng = np.random.default_rng(1987)
+    for _ in range(2):
+        direction = rng.normal(size=opti.nx)
+        weights = rng.normal(size=opti.ng)
+        H = ca.triu2symm(settings.options['hess_lag'](seed,param,sigma,weights))
+        expected = ref(seed,param,direction,weights)
+        for a,b in zip((g,J@direction,H@direction),expected,strict=True):
+            np.testing.assert_allclose(a,b,atol=2.e-8,rtol=2.e-9)
+
+
+def test_tight_insertion_products(tmp_path, monkeypatch):
+    """Cross-check the 65 mm insertion with the final tight SCC work budget."""
+    from dataclasses import replace
+    import os
+    from pathlib import Path
+    if os.environ.get('CT_TEST_FULL_PMI') != '1':
+        pytest.skip('Set CT_TEST_FULL_PMI=1 for assembly NLP directional products')
+    monkeypatch.syspath_prepend(str(Path('tools').resolve()))
+    from benchmark_sequence import DEFAULT_ROOT, load_recorded_plan
+    from contact_transfer import trajectory
+    from contact_transfer.full_pipeline import scenario_solver_settings
+    from contact_transfer.full_trajectory import solve_interval
+
+    class Checked(Exception):
+        pass
+
+    def audit(opti, settings):
+        assert settings.pmi_tight_work
+        _check_nlp_products(opti, settings)
+        raise Checked()
+
+    monkeypatch.setattr(trajectory,'solve',audit)
+    problem, keys, archived, *_ = load_recorded_plan(
+        DEFAULT_ROOT, 'assembly', model_directory=tmp_path/'models')
+    config = replace(scenario_solver_settings(), interval_policy='compact',
+        interval_backend='ipopt', interval_derivatives='implicit-sx',
+        pmi_work_form='bounded-projection', pmi_integration_scale=100., pmi_tight_work=True,
+        pmi_analytic_work=True)
+    previous = ca.GlobalOptions.getMaxNumDir()
+    try:
+        ca.GlobalOptions.setMaxNumDir(16)
+        with pytest.raises(Checked):
+            solve_interval(problem,5,keys[5],keys[6],config,steps=len(archived[5].dt),
+                initial_guess=archived[5],configuration_update='contact_pmi_scc_centered',
+                matched_integration=True)
+    finally:
+        ca.GlobalOptions.setMaxNumDir(previous)
+
+
 @pytest.mark.parametrize('index', [1, 4])
 @pytest.mark.parametrize('derivatives', ['stagewise', 'implicit-sx'])
 def test_full_interval_products(index, derivatives, tmp_path, monkeypatch):
@@ -64,24 +124,7 @@ def test_full_interval_products(index, derivatives, tmp_path, monkeypatch):
         pass
 
     def audit(opti, settings):
-        x, p = opti.x, opti.p
-        seed = opti.debug.value(x,opti.initial())
-        param = opti.value(p)
-        g, J = settings.options['jac_g'](seed,param)
-        v = ca.MX.sym('v', opti.nx)
-        lam = ca.MX.sym('lambda_g', opti.ng)
-        sigma = .7
-        grad = ca.gradient(sigma*opti.f+ca.dot(lam,opti.g),x)
-        ref = ca.Function('oracle',[x,p,v,lam],
-                          [opti.g,ca.jtimes(opti.g,x,v),ca.jtimes(grad,x,v)])
-        rng = np.random.default_rng(1987)
-        for _ in range(2):
-            direction = rng.normal(size=opti.nx)
-            weights = rng.normal(size=opti.ng)
-            H = ca.triu2symm(settings.options['hess_lag'](seed,param,sigma,weights))
-            expected = ref(seed,param,direction,weights)
-            for a,b in zip((g,J@direction,H@direction),expected,strict=True):
-                np.testing.assert_allclose(a,b,atol=2.e-8,rtol=2.e-9)
+        _check_nlp_products(opti, settings)
         raise Checked()
 
     monkeypatch.setattr(trajectory,'solve',audit)

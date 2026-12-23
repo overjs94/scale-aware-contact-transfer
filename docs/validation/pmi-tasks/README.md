@@ -1,5 +1,7 @@
 # 3-Panda 박스 열기와 가구 조립의 전 구간 PMI 검증
 
+[후속 검증](../pmi-strict/README.md)에서는 허용 종료를 끄고 가구 삽입을 다시 풀었다. 이 페이지는 이전 조건의 기록이다.
+
 [구간별 박스 CSV](data/box/intervals.csv) · [구간별 조립 CSV](data/assembly/intervals.csv) · [박스 실행 비교](data/box/summary.json) · [조립 실행 비교](data/assembly/summary.json) · [반복 검증](data/repeats.json)
 
 **질문**　같은 키프레임과 접촉 후보를 주면 어떤 솔버가 실행 가능한 궤적을 더 빨리 얻는가?

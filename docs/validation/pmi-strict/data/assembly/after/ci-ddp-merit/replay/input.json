@@ -1,0 +1,127 @@
+{
+  "task": "assembly",
+  "backend": "ci-ddp-merit",
+  "case_id": "8a354e3f4980e2c183ea88c73eb77cebb7f86f4a4a819510b89dfa6c1b255eab",
+  "plan_id": "3f85f85210a943d82eb5b2e670914b6941080a82ea08b1417dcba1953f1bd879",
+  "structure": [
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "restricted_cito",
+      "unresolved_cells": {
+        "shoulder_0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shoulder_1": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shoulder_2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    }
+  ],
+  "scope": {
+    "fresh_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "interval_sha256": {
+      "0": "8b9220131aa07b52d5ef3471b65fbde27eb6654b2f2ac470eeb5cecb371051f0",
+      "1": "86e364f0316effe99bed22430349f04dd1470f989895cc51c15aa771d5371e87",
+      "2": "4d4140929088d3df08038521309798dc290edfe3aa2bb74ae49c3e190deb0941",
+      "3": "85c629fd80e2c3b7ab9634b2fe39a9095c4a11ada86d74623d488b218eccf203",
+      "4": "a2a3e330754bf6d3033fcd8a45ad300152021eee7307429990712e85e124aa84",
+      "5": "34cb11388650d69c27154c2ea31aa55cb128c07acd534f0a01432a5ee9616d24",
+      "6": "b2a1d31023760b36e33fa9f31778544664d0aa2180f2ca4a97332a83c977a5ae",
+      "7": "617153e17c8cadc2ee4378839d60c321ad9b6c32bac974c22c42337924bc8d73",
+      "8": "074bfede7a811dfe8e6fab34898864c96e7b701fd29ba622d5b13a983f6e5c4d"
+    },
+    "archived_indices": [],
+    "input_report_sha256": "a4b7d54d2c1b9c581255d9ef83d13deecf4a7b311bfca7c54b045e632ad08962",
+    "full_reoptimization": true
+  },
+  "release_duration_s": 0.12
+}

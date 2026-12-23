@@ -13,7 +13,7 @@ from contact_transfer.full_recording import load_interval,write_json
 from contact_transfer.full_trajectory import interval_contacts
 from contact_transfer.trajectory import interval_structure
 from contact_transfer.full_validation import validate_interval
-from benchmark_sequence import DEFAULT_ROOT
+from benchmark_sequence import DEFAULT_ROOT, strict_status
 from export_full_recording import load_recorded_plan
 from contact_transfer.discretization import resting_update
 
@@ -22,10 +22,25 @@ def check_update(plan,row,r):
     """Reject unlabelled substitutions of a different force or integration rule."""
     update=plan.get('configuration_update')
     if update is None:
+        if plan.get('strict'):
+            raise ValueError('Missing strict PMI integration mode')
         return
     reduced=r.objective_mode in ('fixed_mode_dwell','fixed_mode_retreat')
     expected=resting_update(update) if reduced else update
     seed = plan['seed']
+    if plan.get('strict'):
+        strict_status(plan, row)
+        if not 0 <= r.primal_residual <= plan['tolerance']:
+            raise ValueError('Strict primal bound exceeded')
+        if not reduced:
+            tight = row.get('tight_work', False)
+            if (r.continuation.get('pmi_analytic_work',False) != row.get('analytic_work',False)
+                    or list(r.continuation['friction_work_Nm']) != [1e-10 if tight else 1e-8]
+                    or r.friction_speed_smoothing != (1e-9 if tight else 1e-6)
+                    or list(r.continuation['normal_gap_Ns_m']) != [1e-8]
+                    or r.continuation.get('pmi_work_form', 'direct') != row.get('work_form','direct')
+                    or r.continuation.get('pmi_integration_scale',1.) != row.get('integration_scale',1.)):
+                raise ValueError('Unmatched strict PMI contact profile')
     if seed == 'archived_motion':
         seed = 'smooth' if reduced else 'explicit'
         for key, field, default in [('pmi_work_form','work_form','direct'),

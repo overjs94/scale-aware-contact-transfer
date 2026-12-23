@@ -250,6 +250,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                settings=None):
     settings, interval_solver = (settings or SolverSettings()).for_interval(interval_solver)
     rule = scheme(configuration_update)
+    if settings.pmi_analytic_work:
+        if not rule.centered:
+            raise ValueError('Analytic free-body work requires centered PMI')
+        rule = replace(rule, analytic_rigid_work=True)
     stagewise = settings.interval_derivatives != 'global'
     implicit = settings.interval_derivatives == 'implicit-sx'
     if implicit and not rule.centered:
@@ -815,6 +819,8 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     result.apertures={name:np.asarray(sol.value(a)).reshape(-1) for name,a in apertures.items()}
     result.continuation=dict(normal_gap_Ns_m=tuple(relaxations),friction_work_Nm=friction_relaxations,velocity_m_s_or_rad_s=velocity_relaxations,per_contact_force_coordinates={c.name:dict(coordinates=c.force_coordinates or contact_force_coordinates,tangent_ratio_regularization=c.tangent_ratio_regularization) for c in contacts})
     result.continuation['motion_iterations'] = iterations
+    if settings.pmi_analytic_work:
+        result.continuation['pmi_analytic_work'] = True
     if separate_work or settings.pmi_integration_scale != 1.:
         result.continuation.update(pmi_work_form=settings.pmi_work_form,
                                    pmi_integration_scale=settings.pmi_integration_scale)

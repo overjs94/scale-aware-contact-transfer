@@ -13,13 +13,16 @@ from report_sequences import CASES, check_pair, digest, native, read_json, same
 
 def check_plans(a, b):
     same(a, b, [f for f in FIELDS if f != 'backend'])
+    if a.get('strict') != b.get('strict'):
+        raise ValueError('Unmatched stopping criteria')
     check_pair(a, b)
     for x, y in zip(a['intervals'], b['intervals'], strict=True):
         # The original seeds must match even on rejected attempts. Lifting
         # work adds variables, so also compare the two new primal vectors.
         same((x['failed_attempts'] or [x])[0], (y['failed_attempts'] or [y])[0], COMPARABLE)
         for key in ('work_form', 'integration_scale', 'acceptable_dual',
-                    'solve_tolerance', 'derivative_mode'):
+                    'solve_tolerance', 'derivative_mode', 'tight_work', 'seed_file_sha256',
+                    'small_barrier', 'analytic_work', 'dwell_block_sizes'):
             if x.get(key) != y.get(key):
                 raise ValueError(f'Unmatched {key} at {x["index"]}')
         # A larger cap on one side is immaterial only if the other solve
@@ -86,7 +89,7 @@ def audit_trial(folder, task, method, *, traces=True):
             or controller['pmi_arms'] != [0,1,2] or controller['release_duration_s'] != .12
             or report['engine'] != 'mujoco' or not report['native']['contacts_enabled']
             or report['passive_objects'] != dict(object_equality_constraints_used=0,
-                 object_actuators=0, free_object_roots=1 if task=='box' else 2,
+                 object_actuators=0, free_object_roots=2 if task=='assembly' else 1,
                  object_pose_prescribed=False, attachments=[], external_disturbances=[])):
         raise ValueError('Unexpected replay scope, controller or object constraints')
     return plan, report
@@ -137,7 +140,7 @@ def write_intervals(output, first, second):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--task', required=True, choices=('box','assembly'))
+    parser.add_argument('--task', required=True, choices=('panel','box','assembly'))
     parser.add_argument('--ddp', required=True, type=Path)
     parser.add_argument('--ipopt', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)

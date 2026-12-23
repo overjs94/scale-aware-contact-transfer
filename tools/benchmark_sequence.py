@@ -24,6 +24,14 @@ from export_full_recording import load_recorded_plan
 DEFAULT_ROOT = Path('docs/validation/short-tip/plans')
 
 
+def strict_status(plan, row):
+    expected = {'ci-ddp-merit':'strict', 'ipopt':'Solve_Succeeded'}[plan['backend']]
+    if (plan['tolerance'] != 1e-6 or 'acceptable_dual' in row
+            or row.get('termination') != expected or not 0 <= row.get('dual', np.inf) <= 1e-6
+            or not 0 <= row.get('unscaled_dual', 0.) <= 1e-6):
+        raise ValueError(f"Strict convergence required at interval {row['index']}")
+
+
 def motion_profile(args, settings, limit, row):
     """Use the panel settings, with explicit, recorded recovery options."""
     work_form = getattr(args, 'work_form', 'direct')
@@ -33,6 +41,18 @@ def motion_profile(args, settings, limit, row):
     if scale != 1.:
         row['integration_scale'] = scale
     options = {**settings.options, 'ipopt.mu_strategy':'monotone', 'ipopt.mu_init':1.e-6}
+    tight = getattr(args, 'tight_work', False)
+    if tight:
+        row.update(tight_work=True)
+    analytic = getattr(args, 'analytic_work', False)
+    if analytic:
+        row.update(analytic_work=True)
+    if getattr(args, 'small_barrier', False):
+        row.update(small_barrier=True)
+        options.update({'ipopt.mu_init':1e-9, 'ipopt.bound_push':1e-10,
+                        'ipopt.slack_bound_push':1e-10, 'ipopt.bound_frac':1e-10,
+                        'ipopt.slack_bound_frac':1e-10, 'ipopt.bound_relax_factor':0.,
+                        'ipopt.nlp_scaling_method':'none'})
     if getattr(args, 'acceptable', False):
         # CI-DDP also reads the acceptable dual / cost / count options.
         # Both backends still have to pass all primal and physical checks.
@@ -42,7 +62,8 @@ def motion_profile(args, settings, limit, row):
             'ipopt.acceptable_compl_inf_tol':1.e-5,
             'ipopt.acceptable_constr_viol_tol':settings.tolerance,
             'ipopt.acceptable_obj_change_tol':1.e-5, 'ipopt.acceptable_iter':1})
-    return replace(settings, pmi_work_form=work_form, pmi_integration_scale=scale,
+    return replace(settings, pmi_tight_work=tight, pmi_analytic_work=analytic,
+                   pmi_work_form=work_form, pmi_integration_scale=scale,
                    max_iterations=limit, verbose=getattr(args, 'verbose', False),
                    options=options)
 
@@ -56,10 +77,19 @@ def solve_intervals(args):
     settings = replace(scenario_solver_settings(solver_cpu_seconds=args.budget),
                        interval_backend=args.backend, interval_policy=args.policy,
                        interval_derivatives=getattr(args,'derivatives','global'))
+    strict = getattr(args, 'strict', False)
+    if strict:
+        if not args.matched_pmi or getattr(args, 'acceptable', False):
+            raise ValueError('Strict PMI requires --matched-pmi without --acceptable')
+        tol = settings.tolerance
+        settings = replace(settings, options={**settings.options, 'ipopt.acceptable_iter':0,
+            'ipopt.dual_inf_tol':tol, 'ipopt.compl_inf_tol':tol, 'ipopt.constr_viol_tol':tol})
     summary = dict(task=args.task, backend=args.backend, policy=args.policy,
                    input_report_sha256=hashlib.sha256((args.root/args.task/'full/result.json').read_bytes()).hexdigest(),
                    derivatives=settings.interval_derivatives,seed=settings.interval_seed, keyframes=len(keys), budget=args.budget,
                    intervals=[], planned=False)
+    if strict:
+        summary['strict'] = True
     update=getattr(args,'update',None)
     if update is not None:
         summary.update(configuration_update=update,fixed_sites=True)
@@ -94,6 +124,13 @@ def solve_intervals(args):
         if matched_pmi:
             if old[k].objective_mode == 'motion_cost':
                 seed = old[k]
+                if getattr(args, 'seed_directory', None) is not None:
+                    from contact_transfer.full_recording import load_interval
+                    path = args.seed_directory/f'interval{k}.npz'
+                    seed = load_interval(path, row['endpoints_sha256'])
+                    if len(seed.dt) != row['steps'] or seed.objective_mode != old[k].objective_mode:
+                        raise ValueError('Incompatible archived seed')
+                    row['seed_file_sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
                 profile = motion_profile(args, settings, limit, row)
             elif old[k].objective_mode not in ('fixed_mode_dwell','fixed_mode_retreat'):
                 raise ValueError('Unsupported archived interval mode')
@@ -111,6 +148,10 @@ def solve_intervals(args):
                         result.objective_mode != old[k].objective_mode or
                         'initial_sha256' not in row):
                     raise ValueError('Mismatched initial state, backend or mode')
+                if strict:
+                    strict_status(summary, row)
+                    if not 0 <= result.primal_residual <= summary['tolerance']:
+                        raise ValueError('Strict primal bound exceeded')
                 row.update(iterations=result.continuation['motion_iterations'],
                            derivative_mode=result.continuation['interval_derivatives'])
             if update is not None:
@@ -239,6 +280,11 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--work-form',choices=('direct','bounded','bounded-projection'),default='direct')
     parser.add_argument('--integration-scale',type=float,default=1.)
+    parser.add_argument('--tight-work', action='store_true', help='Tighten final SCC work and speed smoothing')
+    parser.add_argument('--analytic-work', action='store_true', help='Evaluate free-body gravity work without energy subtraction')
+    parser.add_argument('--small-barrier', action='store_true', help='Small IPOPT initial barrier and bound pushes, no bound relaxation')
+    parser.add_argument('--seed-directory', type=Path, help='Alternative interval NPZs for motion initialization only')
+    parser.add_argument('--strict', action='store_true', help='Disable acceptable exits and check unrelaxed termination on every interval')
     parser.add_argument('--acceptable',action='store_true', help='Diagnostic only: allow 1e-3 dual error while preserving primal gates')
     parser.add_argument('--motion-iterations', type=int, default=65)
     parser.add_argument('--verbose', action='store_true')
@@ -257,7 +303,10 @@ if __name__=='__main__':
                         help='Parallel independent keyframe intervals, use one BLAS thread per worker')
     parser.add_argument('--indices',type=int,nargs='+',help='Fresh independent repeats, never a full trial by themselves')
     args=parser.parse_args()
-    if not args.matched_pmi and (args.work_form != 'direct' or args.acceptable or
+    if args.strict and (args.acceptable or not args.matched_pmi):
+        parser.error('--strict requires --matched-pmi without --acceptable')
+    if not args.matched_pmi and (args.work_form != 'direct' or args.acceptable or args.tight_work or
+            args.small_barrier or args.seed_directory or args.analytic_work or
             args.integration_scale != 1. or
             args.motion_iterations != 65 or args.verbose):
         parser.error('These PMI solver controls require --matched-pmi')

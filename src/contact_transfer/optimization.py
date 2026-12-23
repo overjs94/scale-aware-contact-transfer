@@ -119,6 +119,8 @@ class SolverSettings:
     interval_derivatives: str = 'global'
     pmi_work_form: str = 'direct'
     pmi_integration_scale: float = 1.
+    pmi_tight_work: bool = False
+    pmi_analytic_work: bool = False
 
     def __post_init__(self):
         if not np.isfinite(self.pmi_integration_scale) or self.pmi_integration_scale <= 0:

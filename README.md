@@ -1,6 +1,8 @@
 # Scale-aware contact transfer
 
-**[박스 열기와 가구 조립 전 구간 PMI 비교](docs/validation/pmi-tasks/README.md)** · 3-Panda에서 CI-DDP와 IPOPT의 16개 구간별 시간·목적함수, 실패 내역과 MuJoCo 실행을 비교했습니다. 네 명목 실행은 모두 성공했습니다. 조립의 접촉 전환 한 구간은 최적성 허용치 완화가 필요했습니다.
+**[3-Panda 엄격 수렴과 정지 구간 축소 비교](docs/validation/pmi-strict/README.md)** · 패널 안착과 가구 삽입의 공통 초기값 생성 비용을 포함해 CI-DDP와 IPOPT를 비교했습니다. [검증 절차와 수식](docs/validation/pmi-strict/protocol.md) · [실험 설정](docs/validation/pmi-strict/protocol.json)
+
+**[이전 박스 열기와 가구 조립 전 구간 PMI 비교](docs/validation/pmi-tasks/README.md)** · 3-Panda에서 CI-DDP와 IPOPT의 16개 구간별 시간·목적함수, 실패 내역과 MuJoCo 실행을 비교했습니다. 네 명목 실행은 모두 성공했습니다. 조립의 접촉 전환 한 구간은 최적성 허용치 완화가 필요했습니다.
 
 **[미분 그래프 재사용과 캐시 검증](docs/validation/pmi-reuse/README.md)** · 3-Panda 패널 안착 CITO를 20회 풀었습니다. 캐시를 끈 반복 실행과 비교해 솔버 CPU 시간이 CI-DDP는 45.3%, IPOPT는 50.7% 줄었습니다.
 

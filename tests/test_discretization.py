@@ -176,3 +176,35 @@ def test_centered_arm_time_reversal_and_position_consistency(tmp_path):
     orders = -np.diff(np.log2(errors),axis=0)
     np.testing.assert_allclose(orders[-1],[2.,3.],atol=.1)
     assert errors[-1][1]<errors[-1][0]/10.
+
+
+def test_rigid_gravity_work_uses_the_full_quaternion_chart(tmp_path):
+    """Check against energy subtraction off the manifold and native dynamics on it."""
+    from contact_transfer.discretization import rigid_work_defect
+    from contact_transfer.lie import integrate_floating
+
+    task = FullTask.load('assembly', tmp_path/'assembly')
+    rng = np.random.default_rng(5)
+    h = .27
+    for model in task.object.bodies.values():
+        body = model.symbolic()
+        for scale in (1., .99, 1.01):
+            for magnitude in (0., 1.e-6, .01, 1.):
+                q = np.r_[rng.normal(size=3), scale*Rotation.random(random_state=rng).as_quat()]
+                v,vn = magnitude*rng.normal(size=(2,6))
+                vm = (v+vn)/2
+                qm = integrate_floating(q, .5*h*vm)
+                qn = integrate_floating(q, h*vm)
+                actual = float(rigid_work_defect(body, ca.DM(q), qm, ca.DM(vm), h))
+                impulse = body.mass(qm)@(vn-v)+h*body.bias(qm,vm)
+                expected = body.energy(qn,vn)-body.energy(q,v)-ca.dot(vm,impulse)
+                assert abs(actual-float(expected)) < 1e-12
+                if scale == 1.:
+                    mid = model.integrate(q,.5*h*vm)
+                    end = model.integrate(q,h*vm)
+                    native = (model.energy(end,vn)-model.energy(q,v)
+                              - vm@(model.mass(mid)@(vn-v)+h*model.bias(mid,vm)))
+                    assert abs(actual-native) < 1e-12
+    box = FullTask.load('box', tmp_path/'box').object.symbolic()
+    with pytest.raises(ValueError,match='unarticulated'):
+        rigid_work_defect(box,None,None,None,h)

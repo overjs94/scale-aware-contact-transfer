@@ -284,7 +284,13 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
     # Use the same final relaxation stage in every matched integration trial.
     direct_final=feasible_initial or rule.chart or matched_integration
     gap_schedule=(1e-8,) if direct_final else (1e-3,1e-5,1e-8)
-    friction_schedule=gap_schedule
+    # The normal velocity product and friction work share a budget in J.
+    # A smoothed speed underestimates the dissipated work by at most
+    # mu * p_n * smoothing. Tighten both without changing the gap bound,
+    # the objective, optimizer stopping tests or independent SCC check.
+    if settings.pmi_tight_work and not rule.centered:
+        raise ValueError('Tight work requires centered mass-root PMI')
+    friction_schedule=gap_schedule[:-1]+(1e-10,) if settings.pmi_tight_work else gap_schedule
     velocity_schedule=(0.,) if direct_final else (1e-3,1e-5,0.)
     result=solve_cito(
         sys,left.q,right.q,contacts,steps=steps,duration=duration,
@@ -294,7 +300,7 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
         Kp=np.eye(3)*500,kR=50.,configuration_update=configuration_update,
         configuration_defect_bounds=configuration_defect_bounds,
         contact_force_coordinates=force_coordinates,friction_speed_model='huber_norm',
-        friction_speed_smoothing=1e-6,eliminate_endpoint_redundancy=True,
+        friction_speed_smoothing=1e-9 if settings.pmi_tight_work else 1e-6,eliminate_endpoint_redundancy=True,
         exact_gripper_velocity=configuration_update=='grasp_consistent_midpoint',
         exact_sticking_velocity=True,kinematic_tolerance=1e-5,
         Q_tau=np.diag(.01/sys.effort**2),
