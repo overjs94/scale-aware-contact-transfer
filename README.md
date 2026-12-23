@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[미분 그래프 재사용과 캐시 검증](docs/validation/pmi-reuse/README.md)** · 3-Panda 패널 안착 CITO를 20회 풀었습니다. 캐시를 끈 반복 실행과 비교해 솔버 CPU 시간이 CI-DDP는 45.3%, IPOPT는 50.7% 줄었습니다.
+
 **[관절 PMI 미분 가속과 안착 CITO 검증](docs/validation/pmi-implicit-sx/README.md)** · 3-Panda 패널 안착에서 미분 방식을 바꿔 CI-DDP의 평균 CPU 시간을 110.17초에서 37.60초로 단축했습니다. IPOPT 비교와 MuJoCo 실행 기록도 함께 공개합니다.
 
 **[CI-DDP 수렴 개선과 3-Panda 패널 검증](docs/validation/pmi-riccati/README.md)** · 원변수·승수를 함께 푸는 Riccati 재귀와 선 탐색 수정, 네 구간의 IPOPT 비교, MuJoCo 안착·릴리스 결과를 정리했습니다.
