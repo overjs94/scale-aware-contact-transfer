@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[관절 PMI 미분 가속과 안착 CITO 검증](docs/validation/pmi-implicit-sx/README.md)** · 3-Panda 패널 안착에서 미분 방식을 바꿔 CI-DDP의 평균 CPU 시간을 110.17초에서 37.60초로 단축했습니다. IPOPT 비교와 MuJoCo 실행 기록도 함께 공개합니다.
+
 **[CI-DDP 수렴 개선과 3-Panda 패널 검증](docs/validation/pmi-riccati/README.md)** · 원변수·승수를 함께 푸는 Riccati 재귀와 선 탐색 수정, 네 구간의 IPOPT 비교, MuJoCo 안착·릴리스 결과를 정리했습니다.
 
 **[PMI 미분 가속과 2F-85 릴리스 검증](docs/validation/pmi-stagewise/README.md)** · 이동·안착 두 구간의 IPOPT 합산 CPU 시간과 [그리퍼 토크·접촉력](docs/validation/pmi-stagewise/data/release/release.svg)을 비교했습니다.
