@@ -89,6 +89,12 @@ class TimedAttempt(dict):
         if self.cap and 'solver_cpu_s' in fields:
             signal.setitimer(signal.ITIMER_PROF,0.)
 
+    def check_budget(self):
+        # Kernel timer delivery can lag the process CPU clock in a VM.
+        # Never accept a late return merely because SIGPROF was delayed.
+        if self.cap and self['solver_cpu_s'] > self.cap:
+            raise RuntimeError('Solver returned after the process CPU limit')
+
 
 def compare(problem, keys, idx, args):
     update = args.scheme
@@ -126,6 +132,7 @@ def compare(problem, keys, idx, args):
             result,_,_ = solve_interval(problem,idx,left,right,settings,steps=len(seed.dt),
                 initial_guess=seed,configuration_update=update,matched_integration=True,
                 timings=row,objective_mode=args.mode)
+            row.check_budget()
         except RuntimeError as exc:
             row.update(accepted=False, rejection=str(exc), solve_wall_s=perf_counter()-start)
             return row

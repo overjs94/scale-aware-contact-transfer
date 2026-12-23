@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[PMI 미분 가속과 2F-85 릴리스 검증](docs/validation/pmi-stagewise/README.md)** · 이동·안착 두 구간의 IPOPT 합산 CPU 시간과 [그리퍼 토크·접촉력](docs/validation/pmi-stagewise/data/release/release.svg)을 비교했습니다.
+
 **[대칭형 관절 PMI와 평면 접촉 검증](docs/validation/pmi-centered/README.md)** · 관절 적분 오차, 연산 시간, 패널의 접촉과 안착을 비교했습니다.
 
 **[Lee 등의 T-RO 접촉식과 PMI 검증](docs/validation/pmi-scc/README.md)** · 대표 속도에 맞춘 접촉 조건, 3-Panda 패널의 구간별 검산 및 MuJoCo 비교를 정리했습니다.

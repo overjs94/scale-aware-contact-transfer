@@ -126,3 +126,7 @@ def test_isolated_timing_checkpoints_use_the_actual_seed(tmp_path,monkeypatch):
     assert json.loads(path.read_text())['initial_sha256']=='example'
     row.update(solver_cpu_s=2.)
     assert calls==[4.,0.]
+    row.check_budget()
+    row.update(solver_cpu_s=4.1)
+    with pytest.raises(RuntimeError,match='process CPU limit'):
+        row.check_budget()
