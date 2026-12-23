@@ -1,0 +1,136 @@
+{
+  "ci-ddp-merit": [
+    {
+      "index": 5,
+      "max_iterations": 100,
+      "initial_sha256": "fd203c69ece9efcc46b7181b2b8079487544f3f47a7c05533b313d225ee13b70",
+      "iterations": [
+        23
+      ],
+      "nx": 2550,
+      "ng": 4262,
+      "objective": 0.4860638946311075,
+      "primal": 6.659219988877128e-09,
+      "solver_cpu_s": 40.789232209999994,
+      "total_cpu_s": 47.963187918,
+      "total_wall_s": 65.00375401700148,
+      "decision_sha256": "a95df5146dd7c04479d7b1705ef08a331d4844915b1e0cbee5fdebc62d324424"
+    },
+    {
+      "index": 5,
+      "max_iterations": 100,
+      "initial_sha256": "fd203c69ece9efcc46b7181b2b8079487544f3f47a7c05533b313d225ee13b70",
+      "iterations": [
+        23
+      ],
+      "nx": 2550,
+      "ng": 4262,
+      "objective": 0.4860638946311075,
+      "primal": 6.659219988877128e-09,
+      "solver_cpu_s": 45.032792658000005,
+      "total_cpu_s": 52.112047950999994,
+      "total_wall_s": 53.400464064001426,
+      "decision_sha256": "a95df5146dd7c04479d7b1705ef08a331d4844915b1e0cbee5fdebc62d324424"
+    },
+    {
+      "index": 5,
+      "max_iterations": 100,
+      "initial_sha256": "fd203c69ece9efcc46b7181b2b8079487544f3f47a7c05533b313d225ee13b70",
+      "iterations": [
+        23
+      ],
+      "nx": 2550,
+      "ng": 4262,
+      "objective": 0.4860638946311075,
+      "primal": 6.659219988877128e-09,
+      "solver_cpu_s": 55.421174806,
+      "total_cpu_s": 65.136678198,
+      "total_wall_s": 65.32236581799953,
+      "decision_sha256": "a95df5146dd7c04479d7b1705ef08a331d4844915b1e0cbee5fdebc62d324424"
+    }
+  ],
+  "ipopt": [
+    {
+      "index": 5,
+      "max_iterations": 100,
+      "initial_sha256": "fd203c69ece9efcc46b7181b2b8079487544f3f47a7c05533b313d225ee13b70",
+      "iterations": [
+        61
+      ],
+      "nx": 2550,
+      "ng": 4262,
+      "objective": 0.496239757789793,
+      "primal": 9.71680409744824e-10,
+      "solver_cpu_s": 143.372466661,
+      "total_cpu_s": 162.785969381,
+      "total_wall_s": 348.7605856629998,
+      "decision_sha256": "5429bcf6b1fc313bce0bd1b458f1600588518c6f7f536066733db10bb456ad71"
+    },
+    {
+      "index": 5,
+      "max_iterations": 100,
+      "initial_sha256": "fd203c69ece9efcc46b7181b2b8079487544f3f47a7c05533b313d225ee13b70",
+      "iterations": [
+        61
+      ],
+      "nx": 2550,
+      "ng": 4262,
+      "objective": 0.496239757789793,
+      "primal": 9.71680409744824e-10,
+      "solver_cpu_s": 100.78979672999998,
+      "total_cpu_s": 112.780344777,
+      "total_wall_s": 112.8568017079997,
+      "decision_sha256": "5429bcf6b1fc313bce0bd1b458f1600588518c6f7f536066733db10bb456ad71"
+    },
+    {
+      "index": 5,
+      "max_iterations": 100,
+      "initial_sha256": "fd203c69ece9efcc46b7181b2b8079487544f3f47a7c05533b313d225ee13b70",
+      "iterations": [
+        61
+      ],
+      "nx": 2550,
+      "ng": 4262,
+      "objective": 0.496239757789793,
+      "primal": 9.71680409744824e-10,
+      "solver_cpu_s": 74.42706308199999,
+      "total_cpu_s": 83.03993634,
+      "total_wall_s": 83.8425292030006,
+      "decision_sha256": "5429bcf6b1fc313bce0bd1b458f1600588518c6f7f536066733db10bb456ad71"
+    }
+  ],
+  "box_cap_check": [
+    {
+      "index": 5,
+      "max_iterations": 65,
+      "initial_sha256": "632caf3dd57e0062efe1691b54419f77a61b7f134c0fcb77f280d148c5aa85fb",
+      "iterations": [
+        24
+      ],
+      "nx": 2171,
+      "ng": 3380,
+      "objective": 0.20436343640812873,
+      "primal": 5.292066784789995e-11,
+      "solver_cpu_s": 42.904998498,
+      "total_cpu_s": 49.276860293,
+      "total_wall_s": 62.99613415600106,
+      "decision_sha256": "cc24d0a19eb392c4e49e0c8e53a02ba9e484aee2820215c2da8aab7645cae30f"
+    },
+    {
+      "index": 5,
+      "max_iterations": 240,
+      "initial_sha256": "632caf3dd57e0062efe1691b54419f77a61b7f134c0fcb77f280d148c5aa85fb",
+      "iterations": [
+        24
+      ],
+      "nx": 2171,
+      "ng": 3380,
+      "objective": 0.20436343640812873,
+      "primal": 5.292066784789995e-11,
+      "solver_cpu_s": 48.194286809,
+      "total_cpu_s": 53.687334646,
+      "total_wall_s": 53.933811880000576,
+      "decision_sha256": "cc24d0a19eb392c4e49e0c8e53a02ba9e484aee2820215c2da8aab7645cae30f"
+    }
+  ]
+}

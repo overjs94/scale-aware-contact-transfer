@@ -148,7 +148,8 @@ def test_lifted_arm_excludes_noncentered_and_retreat_kernels():
 
 
 @pytest.mark.parametrize('task_id', ['box', 'assembly'])
-def test_mixed_arm_implicit_cell_with_object_loads(tmp_path, task_id):
+@pytest.mark.parametrize('separate_work', [False, True])
+def test_mixed_arm_implicit_cell_with_object_loads(tmp_path, task_id, separate_work):
     """Check cross-arm partials, free articulated bodies and passive ports."""
     from contact_transfer.discretization import midpoint_kernel, scheme
     from contact_transfer.full_scenario import FullTask
@@ -161,7 +162,7 @@ def test_mixed_arm_implicit_cell_with_object_loads(tmp_path, task_id):
                               object_passive_bias=lambda q, v: .2*v,
                               external_load=lambda q, v: .1*v*ca.dot(v, v))
     rule = scheme('contact_pmi_scc_centered')
-    kernel = midpoint_kernel(system, [], rule)
+    kernel = midpoint_kernel(system, [], rule, separate_work=separate_work)
     auxiliary, lifted = _implicit_stage(system, rule, kernel)
     J, H = _implicit_derivatives(auxiliary, lifted)
     args = kernel.mx_in()
@@ -188,3 +189,25 @@ def test_mixed_arm_implicit_cell_with_object_loads(tmp_path, task_id):
     hess, gradient = H(point, weights)
     for a, b in zip((F, J(point)@d, gradient, hess@d), reference(point, weights, d), strict=True):
         np.testing.assert_allclose(a, b, rtol=2.e-9, atol=2.e-8)
+
+
+@pytest.mark.parametrize('speed', [0., .01, .7])
+def test_arm_work_lift_matches_direct_impulse(speed):
+    from contact_transfer.discretization import ZERO_POWER
+    from contact_transfer.full_validation import _native_root_port
+
+    robot = load('franka_panda')
+    arm = robot.symbolic()
+    q = robot.neutral()
+    v = np.linspace(-speed, speed, robot.nv)
+    inputs = (q, q + .01*v, v, v, .01)
+    direct, w = root_arm_kernel(arm, centered=True)(*inputs)
+    base, other, port = root_arm_kernel(arm, centered=True, separate_work=True)(*inputs)
+    norm, gap = map(float, (port[-2], port[-1]))
+    coef = gap/norm if norm > ZERO_POWER else 0.
+    np.testing.assert_allclose(w, other, atol=1e-13)
+    np.testing.assert_allclose(base + coef*port[:-2], direct, atol=1e-12)
+    impulse, velocity, direction = _native_root_port(robot, *inputs, True)
+    np.testing.assert_allclose(np.array(base).ravel(), impulse, atol=1e-11)
+    np.testing.assert_allclose(np.array(port[:-2]).ravel(), direction, atol=1e-11)
+    np.testing.assert_allclose(norm, velocity@direction, atol=1e-11)

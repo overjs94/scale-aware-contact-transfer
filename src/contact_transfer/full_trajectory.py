@@ -244,7 +244,8 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
         seed_method = settings.interval_seed if settings is not None else 'smooth'
     if initial_guess is not None and seed_method != 'smooth':
         raise ValueError('Choose either an explicit trajectory or a timing seed')
-    initial=initial_interval(problem,k,left,right,steps,duration,contacts,seed_method=seed_method)
+    if initial_guess is None:
+        initial=initial_interval(problem,k,left,right,steps,duration,contacts,seed_method=seed_method)
     obj=problem.task_definition.object;frames=list(obj.names) if isinstance(obj,RigidCollection) else list(obj.tree.links) if problem.task_definition.id=='box' else [obj.tree.root];desired={f:[] for f in frames}
     # Failed iterates are optional numerical seeds, never accepted plans. A
     # fresh successful NLP and all independent gates below remain mandatory.

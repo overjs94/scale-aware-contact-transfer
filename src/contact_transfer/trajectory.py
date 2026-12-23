@@ -405,7 +405,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     scc_checks = []
     stage_ends = []
     kernel_calls = []
-    kernel = midpoint_kernel(system,contacts,rule) if rule.midpoint_dynamics else None
+    separate_work = settings.pmi_work_form != 'direct'
+    if (separate_work or settings.pmi_integration_scale != 1.) and not rule.centered:
+        raise ValueError('The work lift is only defined for centered mass-root PMI')
+    kernel = midpoint_kernel(system,contacts,rule,separate_work=separate_work) if rule.midpoint_dynamics else None
     for l in range(steps):
         h = H[l]
         if system.nu:
@@ -419,7 +422,19 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
             inertia,*jacobians = outputs
             if rule.mass_root:
                 center = force_state(system,*args,rule)[0] if rule.centered else Q[:,l]
-                root_velocity = jacobians.pop()
+                root_velocity = jacobians.pop(0)
+                if separate_work:
+                    from .discretization import ZERO_POWER
+                    # The independent validator still evaluates the original
+                    # quotient. The cap restricts the feasible set at low speed.
+                    # Copy before slicing so the recorded kernel stays intact.
+                    inertia = ca.MX(inertia)
+                    for vs, port in zip(system.v_slices, jacobians, strict=True):
+                        coef = opti.variable()
+                        opti.subject_to(opti.bounded(-.10,coef,.10))
+                        norm, gap = port[-2], port[-1]
+                        opti.subject_to(ca.if_else(norm>ZERO_POWER, 100*(coef*norm-gap), coef)==0)
+                        inertia[vs] += coef*port[:-2]
         for ci,contact in enumerate(contacts):
             gap, Jnext, closure = contact.geometry(system, Q[:, l+1])
             gap_now, Jnow, _ = contact.geometry(system, Q[:, l])
@@ -522,6 +537,12 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                             else:
                                 opti.subject_to(un>=0)
                                 opti.subject_to(P[2]*un<=eps_friction)
+                        if (settings.pmi_work_form == 'bounded-projection' and
+                                l not in contact.maintained_steps and l not in contact.sticking_steps):
+                            # beta=1 kg as in check_point. For nonnegative a,b
+                            # ab <= delta(a+b) implies min(a,b) <= 2 delta.
+                            # Retain the original SCC constraints and audit.
+                            opti.subject_to(1000*(P[2]*un-4e-7*(P[2]+un))<=0)
                         scc_checks.append((P,vel[:2],un,cap.mu))
                     if getattr(contact,'patch_half_size',None) is not None:
                         tangent=contact.support_coordinates(system,Q[:,l+1])
@@ -638,7 +659,9 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         if chart_mode:
             skipped={system.q_slices[c.robot_index].start+j for c in contacts if c.name in charts and chart_active(c,l) for j in charts[c.name]['dependent']}
             indices=[i for i in range(system.nq) if i not in skipped]
-            equality(opti,Q[indices,l+1]-integrated[indices])
+            # Near rest tiny pose residuals can dominate gravity work divided
+            # by kinetic energy. Scale only the independent integration rows.
+            equality(opti,settings.pmi_integration_scale*(Q[indices,l+1]-integrated[indices]))
             if skipped and chart_reconstruction_limit is not None:
                 # Exact closure is also satisfied on distant IK branches.
                 # Keep dependent joints local to the integrated prediction.
@@ -746,6 +769,15 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     arrays.update({'impulse_'+n:np.array([np.asarray(opti.debug.value(p)).reshape(-1) for p in ps]) for n,ps in impulses.items()});arrays.update({'aperture_'+n:np.asarray(opti.debug.value(a)).reshape(-1) for n,a in apertures.items()});arrays['metadata_json']=json.dumps(dict(accepted=False,purpose='warm start only; requires a successful solve and every independent gate',configuration_update=configuration_update,contact_force_coordinates=contact_force_coordinates,continuation=dict(gap=relaxation,friction=friction_relaxation,velocity=velocity_relaxation)));np.savez_compressed(path,**arrays)
                 except RuntimeError:pass
             raise
+        if timings is not None and rule.centered:
+            if interval_solver is None:
+                stats = sol.stats()
+                timings['termination'] = stats.get('return_status')
+                if stats.get('iterations', {}).get('inf_du'):
+                    timings['dual'] = float(stats['iterations']['inf_du'][-1])
+            elif getattr(interval_solver,'history',None):
+                last = interval_solver.history[-1]
+                timings.update(termination=last.get('stop'), dual=last.get('dual'))
         iterations.append(sol.stats().get('iter_count'))
         opti.set_initial(opti.x, sol.value(opti.x))
     if timings is not None:
@@ -783,6 +815,9 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     result.apertures={name:np.asarray(sol.value(a)).reshape(-1) for name,a in apertures.items()}
     result.continuation=dict(normal_gap_Ns_m=tuple(relaxations),friction_work_Nm=friction_relaxations,velocity_m_s_or_rad_s=velocity_relaxations,per_contact_force_coordinates={c.name:dict(coordinates=c.force_coordinates or contact_force_coordinates,tangent_ratio_regularization=c.tangent_ratio_regularization) for c in contacts})
     result.continuation['motion_iterations'] = iterations
+    if separate_work or settings.pmi_integration_scale != 1.:
+        result.continuation.update(pmi_work_form=settings.pmi_work_form,
+                                   pmi_integration_scale=settings.pmi_integration_scale)
     if rule.midpoint_contact:
         result.continuation['midpoint_scc'] = scc_max
     if fixed_sites:

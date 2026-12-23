@@ -25,11 +25,22 @@ def check_update(plan,row,r):
         return
     reduced=r.objective_mode in ('fixed_mode_dwell','fixed_mode_retreat')
     expected=resting_update(update) if reduced else update
+    seed = plan['seed']
+    if seed == 'archived_motion':
+        seed = 'smooth' if reduced else 'explicit'
+        for key, field, default in [('pmi_work_form','work_form','direct'),
+                                    ('pmi_integration_scale','integration_scale',1.)]:
+            if key in r.continuation and r.continuation[key] != row.get(field,default):
+                raise ValueError('Unmatched PMI work or integration profile')
+        if (row.get('seed') != seed or row.get('method') != r.objective_mode or
+                row.get('derivative_mode') != ('global' if reduced else plan['derivatives']) or
+                row['derivative_mode'] != r.continuation['interval_derivatives']):
+            raise ValueError('Unmatched PMI seed or derivatives')
     if (row.get('actual_update')!=expected or r.configuration_update!=expected
             or r.continuation.get('interval_backend')!=plan['backend']
             or (not reduced and r.continuation.get('interval_derivatives','global')
                 !=plan.get('derivatives','global'))
-            or r.continuation.get('initial_seed')!=plan['seed']
+            or r.continuation.get('initial_seed')!=seed
             or not plan.get('fixed_sites')
             or (not reduced and not r.continuation.get('fixed_sites'))):
         raise ValueError(f"Unmatched integration trial at interval {row['index']}")
@@ -51,11 +62,17 @@ def replay(root, folder, out, *, substitute=False, torque_integration=None, rele
     if (not indices or indices != sorted(set(indices).intersection(all_indices))
             or (not substitute and indices!=all_indices)):
         raise ValueError('Missing or duplicate interval')
+    hashes = {}
     for row in plan['intervals']:
         k=row['index']
         endpoints=np.stack([keys[k].q,keys[k+1].q])
         digest=hashlib.sha256(endpoints.astype('<f8').tobytes()).hexdigest()
-        r=load_interval(folder/f'interval{k}.npz',digest)
+        path = folder/f'interval{k}.npz'
+        hashes[k] = hashlib.sha256(path.read_bytes()).hexdigest()
+        if ('accepted_times' in plan and 'solution_sha256' not in row
+                or row.get('solution_sha256', hashes[k]) != hashes[k]):
+            raise ValueError(f'Unmatched trajectory file at {k}')
+        r=load_interval(path,digest)
         check_update(plan,row,r)
         cs=interval_contacts(p,k,keys[k],len(r.dt))
         if plan['policy']=='transcribe' and (
@@ -70,7 +87,7 @@ def replay(root, folder, out, *, substitute=False, torque_integration=None, rele
                 or len(r.dt)!=row['steps']):
             raise ValueError(f'Backend or grid mismatch in {k}')
         contacts[k],results[k]=cs,r
-    scope=dict(fresh_indices=indices,archived_indices=sorted(set(all_indices)-set(indices)),
+    scope=dict(fresh_indices=indices,interval_sha256=hashes,archived_indices=sorted(set(all_indices)-set(indices)),
                input_report_sha256=archive,full_reoptimization=indices==all_indices)
     return execute(p,keys,results,contacts,out,scope,plan['task'],plan['backend'],torque_integration,
                    release_duration_s=release_duration_s)

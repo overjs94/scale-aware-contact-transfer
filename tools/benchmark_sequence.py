@@ -1,4 +1,4 @@
-"""Matched full-sequence benchmark. Only the certified keyframes are reused."""
+"""Matched full-sequence benchmark. Recorded motions can be used as initial guesses only."""
 from dataclasses import replace
 from pathlib import Path
 import argparse
@@ -12,6 +12,7 @@ import numpy as np
 
 from contact_transfer.full_recording import save_interval, write_json
 from contact_transfer.trajectory import interval_structure
+from contact_transfer.full_validation import validate_interval
 from contact_transfer.full_pipeline import scenario_solver_settings
 from contact_transfer.full_trajectory import solve_interval
 from contact_transfer.optimization import INTERVAL_BACKENDS, INTERVAL_DERIVATIVES, INTERVAL_POLICIES
@@ -23,11 +24,34 @@ from export_full_recording import load_recorded_plan
 DEFAULT_ROOT = Path('docs/validation/short-tip/plans')
 
 
+def motion_profile(args, settings, limit, row):
+    """Use the panel settings, with explicit, recorded recovery options."""
+    work_form = getattr(args, 'work_form', 'direct')
+    scale = getattr(args, 'integration_scale', 1.)
+    if work_form != 'direct':
+        row['work_form'] = work_form
+    if scale != 1.:
+        row['integration_scale'] = scale
+    options = {**settings.options, 'ipopt.mu_strategy':'monotone', 'ipopt.mu_init':1.e-6}
+    if getattr(args, 'acceptable', False):
+        # CI-DDP also reads the acceptable dual / cost / count options.
+        # Both backends still have to pass all primal and physical checks.
+        row['acceptable_dual'] = 1.e-3
+        options.update({
+            'ipopt.acceptable_tol':1.e-3, 'ipopt.acceptable_dual_inf_tol':1.e-3,
+            'ipopt.acceptable_compl_inf_tol':1.e-5,
+            'ipopt.acceptable_constr_viol_tol':settings.tolerance,
+            'ipopt.acceptable_obj_change_tol':1.e-5, 'ipopt.acceptable_iter':1})
+    return replace(settings, pmi_work_form=work_form, pmi_integration_scale=scale,
+                   max_iterations=limit, verbose=getattr(args, 'verbose', False),
+                   options=options)
+
+
 def solve_intervals(args):
     """Yield after each interval so paired runs can alternate solver order."""
     out = args.output
     out.mkdir(parents=True,exist_ok=False)
-    p, keys, old, _, _ = load_recorded_plan(args.root,args.task,model_directory=out/'models')
+    p, keys, old, previous_contacts, _ = load_recorded_plan(args.root,args.task,model_directory=out/'models')
     (p.directory/'dense-reference.npz').unlink(missing_ok=True)
     settings = replace(scenario_solver_settings(solver_cpu_seconds=args.budget),
                        interval_backend=args.backend, interval_policy=args.policy,
@@ -39,22 +63,56 @@ def solve_intervals(args):
     update=getattr(args,'update',None)
     if update is not None:
         summary.update(configuration_update=update,fixed_sites=True)
+    matched_pmi = getattr(args, 'matched_pmi', False)
+    limit = getattr(args, 'motion_iterations', 65)
+    if matched_pmi:
+        import casadi as ca
+        if (update != 'contact_pmi_scc_centered' or args.policy not in ('auto','compact') or
+                settings.interval_derivatives != 'implicit-sx' or args.backend not in ('ci-ddp-merit','ipopt')):
+            raise ValueError('Matched PMI requires auto or compact, centered PMI, implicit-sx and CI-DDP merit or IPOPT')
+        summary.update(seed='archived_motion', max_num_dir=ca.GlobalOptions.getMaxNumDir(),
+                       tolerance=settings.tolerance, acceptance=settings.acceptance_tolerance,
+                       independent_tolerance=2.e-5,
+                       max_motion_iterations=limit)
     indices=list(range(len(keys)-1))
     if args.indices is not None:
         if not args.indices or not set(args.indices).issubset(indices):
             raise ValueError('Invalid interval indices')
         indices=sorted(set(args.indices))
+    if matched_pmi:
+        # Run unresolved transitions first. All intervals have independent seeds.
+        indices.sort(key=lambda k: (old[k].objective_mode != 'motion_cost',
+                                    -len(interval_structure(previous_contacts[k],len(old[k].dt))['unresolved_cells'])))
     for k in indices:
         left,right=keys[k:k+2]
         row = dict(index=k, start=left.phase, end=right.phase, steps=len(old[k].dt),
                    endpoints_sha256=hashlib.sha256(np.stack([left.q,right.q]).astype('<f8').tobytes()).hexdigest(),
                    passed=False)
         print('Start', k, left.phase, right.phase, flush=True)
+        seed = None
+        profile = settings
+        if matched_pmi:
+            if old[k].objective_mode == 'motion_cost':
+                seed = old[k]
+                profile = motion_profile(args, settings, limit, row)
+            elif old[k].objective_mode not in ('fixed_mode_dwell','fixed_mode_retreat'):
+                raise ValueError('Unsupported archived interval mode')
+            row.update(seed='explicit' if seed is not None else 'smooth',
+                       max_iterations=profile.max_iterations)
         wall,cpu = time.perf_counter(),time.process_time()
         try:
-            result,contacts,check = solve_interval(p,k,left,right,settings,steps=row['steps'],timings=row,
+            result,contacts,check = solve_interval(p,k,left,right,profile,steps=row['steps'],timings=row,initial_guess=seed,
                 configuration_update=update,matched_integration=update is not None)
             row.update(total_cpu_s=time.process_time()-cpu,total_wall_s=time.perf_counter()-wall)
+            if matched_pmi:
+                check = validate_interval(p,result,contacts,audit_work=True)
+                if (result.continuation['initial_seed'] != row['seed'] or
+                        result.continuation['interval_backend'] != args.backend or
+                        result.objective_mode != old[k].objective_mode or
+                        'initial_sha256' not in row):
+                    raise ValueError('Mismatched initial state, backend or mode')
+                row.update(iterations=result.continuation['motion_iterations'],
+                           derivative_mode=result.continuation['interval_derivatives'])
             if update is not None:
                 row.update(actual_update=result.configuration_update,
                            literal=literal_integration(p,result))
@@ -74,6 +132,7 @@ def solve_intervals(args):
                        error=f'{type(e).__name__}: {e}')
         print(k,row['passed'],round(row['total_cpu_s'],3),row.get('objective'),row.get('error','')[:220],flush=True)
         summary['intervals'].append(row)
+        summary['intervals'].sort(key=lambda item: item['index'])
         write_json(out/'planning.json',summary)
         yield row
     rows=summary['intervals']
@@ -158,7 +217,7 @@ def solve_sequence(args):
 def paired_sequence(args):
     if args.indices is not None:
         raise ValueError('The paired protocol requires a complete sequence')
-    methods=('ipopt','ci-ddp')
+    methods=('ipopt','ci-ddp-merit' if getattr(args,'matched_pmi',False) else 'ci-ddp')
     streams=[solve_intervals(argparse.Namespace(**{**vars(args),'backend':m,'output':args.output/m}))
              for m in methods]
     k=0
@@ -171,13 +230,20 @@ def paired_sequence(args):
         if 'planned' in a:
             return a['planned'] and b['planned']
         for field in ('index','steps','endpoints_sha256','initial_sha256','nx','ng'):
-            if a.get(field)!=b.get(field):
+            if field not in a or field not in b or a[field]!=b[field]:
                 raise ValueError(f'Unmatched {field} at {k}')
         k+=1
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--work-form',choices=('direct','bounded','bounded-projection'),default='direct')
+    parser.add_argument('--integration-scale',type=float,default=1.)
+    parser.add_argument('--acceptable',action='store_true', help='Diagnostic only: allow 1e-3 dual error while preserving primal gates')
+    parser.add_argument('--motion-iterations', type=int, default=65)
+    parser.add_argument('--verbose', action='store_true')
+    parser.add_argument('--matched-pmi', action='store_true',
+                        help='Use matched panel PMI settings and archived motion seeds')
     parser.add_argument('--root',type=Path,default=DEFAULT_ROOT)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--task',choices=('panel','box','assembly'),required=True)
@@ -191,6 +257,15 @@ if __name__=='__main__':
                         help='Parallel independent keyframe intervals, use one BLAS thread per worker')
     parser.add_argument('--indices',type=int,nargs='+',help='Fresh independent repeats, never a full trial by themselves')
     args=parser.parse_args()
+    if not args.matched_pmi and (args.work_form != 'direct' or args.acceptable or
+            args.integration_scale != 1. or
+            args.motion_iterations != 65 or args.verbose):
+        parser.error('These PMI solver controls require --matched-pmi')
+    if args.matched_pmi:
+        import casadi as ca
+        if args.workers != 1:
+            parser.error('Matched PMI uses one worker per process')
+        ca.GlobalOptions.setMaxNumDir(16)
     if args.backend=='pair':
         if args.workers!=1:
             parser.error('Alternating two solvers requires one worker')

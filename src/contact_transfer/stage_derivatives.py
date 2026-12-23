@@ -20,11 +20,16 @@ def _implicit_stage(system, rule, kernel):
     if not rule.centered or not rule.mass_root or not system.robots:
         raise ValueError('Implicit PMI derivatives require centered mass-root arm dynamics')
     variables, values, residuals = [], [], []
+    ports = []
+    separate_work = kernel.n_out() > 2
+    if kernel.n_out() != 2 + (len(system.robots) if separate_work else 0):
+        raise ValueError('Unexpected number of midpoint kernel outputs')
 
     def arm_stage(arm, inputs):
-        solve, equations = root_arm_kernel(arm, centered=True, lifted=True)
+        solve, equations = root_arm_kernel(arm, centered=True, lifted=True, separate_work=separate_work)
         y = ca.MX.sym('aux', solve.numel_out(0))
-        impulse, speed, residual = equations(*inputs, y)
+        impulse, speed, residual, *port = equations(*inputs, y)
+        ports.extend(port)
         variables.append(y)
         values.append(solve(*inputs))
         residuals.append(residual)
@@ -38,7 +43,7 @@ def _implicit_stage(system, rule, kernel):
     z = ca.vertcat(*args)
     solve = ca.Function('stage_aux', [z], [ca.vertcat(*values)])
     equations = ca.Function('stage_equations', [z, ca.vertcat(*variables)],
-                            [ca.vertcat(impulse, vm), ca.vertcat(*residuals)])
+                            [ca.vertcat(impulse, vm, *ports), ca.vertcat(*residuals)])
     return solve, equations.expand('stage_sx', {'cse': True})
 
 

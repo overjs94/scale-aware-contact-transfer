@@ -117,8 +117,14 @@ class SolverSettings:
     interval_backend: str = 'inherit'
     interval_policy: str = 'auto'
     interval_derivatives: str = 'global'
+    pmi_work_form: str = 'direct'
+    pmi_integration_scale: float = 1.
 
     def __post_init__(self):
+        if not np.isfinite(self.pmi_integration_scale) or self.pmi_integration_scale <= 0:
+            raise ValueError('Positive finite PMI integration scale required')
+        if self.pmi_work_form not in ('direct', 'bounded', 'bounded-projection'):
+            raise ValueError('Unknown PMI work formulation')
         if self.interval_derivatives not in INTERVAL_DERIVATIVES:
             raise ValueError(f'Expected interval derivatives in {INTERVAL_DERIVATIVES}')
         if self.interval_backend not in INTERVAL_BACKENDS:

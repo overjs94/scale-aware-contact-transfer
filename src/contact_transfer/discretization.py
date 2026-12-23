@@ -138,7 +138,7 @@ def sylvester_rate(S, C):
     return ca.triu2symm(ca.MX(sp,x))
 
 
-def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False, centered=False, lifted=False):
+def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False, centered=False, lifted=False, separate_work=False):
     """IJRR (36)-(40) with nonlinear gravity and an optional symmetric extension."""
     import casadi as ca
     if arm.floating_base or arm.nv!=arm.nq:
@@ -194,10 +194,18 @@ def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False, centered=Fals
     norm = ca.dot(zm,zm)
     correction = ca.if_else(norm>ZERO_POWER,gap/ca.if_else(norm>ZERO_POWER,norm,1.),0.)
     impulse = B@(zn-z+zm*correction)+h*(g+skew_w)
+    extra = []
+    if separate_work:
+        if not centered or retreat:
+            raise ValueError('Lifted work requires centered moving PMI')
+        # Return the work direction, twice the midpoint kinetic energy and
+        # the missing gravity work. The NLP supplies the scalar coefficient.
+        impulse = B@(zn-z)+h*(g+skew_w)
+        extra = [ca.vertcat(B@zm, norm, gap)]
     if lifted:
         return auxiliary, ca.Function('arm_equations', args+[ca.vertcat(a,b,w)],
-                                      [impulse, w, residual])
-    return ca.Function('root_arm',args,[impulse,w],{'never_inline':True})
+                                      [impulse, w, residual, *extra])
+    return ca.Function('root_arm',args,[impulse,w,*extra],{'never_inline':True})
 
 
 def mechanical_impulse(system, q, qn, v, vn, qm, vm, h, rule, *, arm_stage=None):
@@ -243,17 +251,27 @@ def mechanical_impulse(system, q, qn, v, vn, qm, vm, h, rule, *, arm_stage=None)
     return result
 
 
-def midpoint_kernel(system, contacts, rule):
+def midpoint_kernel(system, contacts, rule, *, separate_work=False):
     """Share one stage function and its derivatives across shooting cells."""
     import casadi as ca
     q,qn,v,vn,h = args = [ca.MX.sym(name,n) for name,n in (
         ('q',system.nq),('qn',system.nq),('v',system.nv),('vn',system.nv),('h',1))]
     qm,vm = force_state(system,q,qn,v,vn,h,rule)
-    inertia = mechanical_impulse(system,q,qn,v,vn,qm,vm,h,rule)
+    extra = []
+
+    def arm_stage(arm, inputs):
+        momentum, w, port = root_arm_kernel(arm, centered=True, separate_work=True)(*inputs)
+        extra.append(port)
+        return momentum, w
+
+    if separate_work and not rule.centered:
+        raise ValueError('Lifted work requires centered PMI')
+    inertia = mechanical_impulse(system,q,qn,v,vn,qm,vm,h,rule,
+                                 arm_stage=arm_stage if separate_work else None)
     # Keep midpoint pose kinematics separate from the implicit mass-root
     # derivative graph. Only the transformed speed is needed from that solve.
     outputs = [vm] if rule.mass_root else [c.geometry(system,qm)[1] for c in contacts]
-    return ca.Function('midpoint',args,[inertia,*outputs],{'never_inline':True})
+    return ca.Function('midpoint',args,[inertia,*outputs,*extra],{'never_inline':True})
 
 
 def rigid_plane_port(system, contact):
