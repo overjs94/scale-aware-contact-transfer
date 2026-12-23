@@ -18,6 +18,7 @@ from contact_transfer.full_pipeline import scenario_solver_settings
 from contact_transfer.full_recording import load_interval, save_interval, write_json
 from contact_transfer.full_trajectory import interval_contacts, solve_interval
 from contact_transfer.full_validation import native_root_arm, numeric_contact, validate_interval
+from contact_transfer.optimization import STAGEWISE_BACKENDS
 from contact_transfer.trajectory import chart_active
 from export_full_recording import load_recorded_plan
 
@@ -145,6 +146,9 @@ def compare(problem, keys, idx, args):
             or len(result.dt)!=len(seed.dt)
             or max(np.max(abs(result.q[i]-key.q)) for i,key in ((0,left),(-1,right)))>2.e-5):
         raise ValueError('Unexpected configuration, horizon or boundaries')
+    if 'riccati' in result.continuation:
+        row['riccati'] = result.continuation['riccati']
+        row['kkt_recovery_steps'] = result.continuation['kkt_recovery_steps']
     row['iterations'] = result.continuation.get('motion_iterations')
     row['structure'] = result.continuation.get('structure')
     row['after'] = inspect_plan(problem,result,contacts,update)
@@ -160,7 +164,7 @@ def main():
     ap.add_argument('--indices',type=int,nargs='+',choices=[1,2,3,4],default=[1,2])
     ap.add_argument('--mode',choices=['feasibility','motion_cost'],default='feasibility')
     ap.add_argument('--derivatives',choices=['global','stagewise'],default='global')
-    ap.add_argument('--backend',choices=['ipopt','ci-ddp','ci-ddp-refresh','sparse-kkt','fatrop-ocp'],
+    ap.add_argument('--backend',choices=[*STAGEWISE_BACKENDS, 'fatrop-ocp'],
                     default='ipopt',help='One solver per process. Rejected solves never fall back.')
     ap.add_argument('--scheme',choices=[SCHEME,'contact_pmi_scc_centered'],default=SCHEME)
     ap.add_argument('--max-num-dir',type=int,choices=(4,8,16,24,32,64),
@@ -169,7 +173,7 @@ def main():
                     help='POSIX CPU ceiling per isolated solver, including derivative setup')
     ap.add_argument('--verify',action='store_true',help='Re-audit serialized states only')
     args = ap.parse_args()
-    if args.derivatives=='stagewise' and (args.mode!='motion_cost' or args.backend=='fatrop-ocp'):
+    if args.derivatives=='stagewise' and (args.mode!='motion_cost' or args.backend not in STAGEWISE_BACKENDS):
         ap.error('Stagewise derivatives require IPOPT, CI-DDP or sparse KKT with --mode motion_cost')
     if args.backend!='ipopt' and args.mode!='motion_cost':
         ap.error('Use --mode motion_cost for the structured solvers')

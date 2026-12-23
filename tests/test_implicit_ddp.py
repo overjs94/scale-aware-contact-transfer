@@ -13,7 +13,7 @@ def _direction(backend):
     return SolverSettings(interval_backend=backend).for_interval()[1]
 
 
-@pytest.mark.parametrize('backend', ['ci-ddp', 'sparse-kkt', 'ci-ddp-aligator', 'pdip-qdldl'])
+@pytest.mark.parametrize('backend', ['ci-ddp', 'ci-ddp-prox', 'ci-ddp-merit', 'sparse-kkt', 'ci-ddp-aligator', 'pdip-qdldl'])
 def test_hard_terminal_riccati_matches_full_kkt(backend):
     from contact_transfer.proximal_lq import DUAL_SHIFT
     rng = np.random.default_rng(861)
@@ -77,7 +77,7 @@ def test_cse_preserves_decision_and_independent_residual():
         np.testing.assert_allclose(sa.value(x), sb.value(y), atol=1e-7)
 
 
-@pytest.mark.parametrize('backend', ['sparse-kkt', 'ci-ddp-aligator', 'pdip-qdldl'])
+@pytest.mark.parametrize('backend', ['ci-ddp-prox', 'ci-ddp-merit', 'sparse-kkt', 'ci-ddp-aligator', 'pdip-qdldl'])
 def test_proximal_kernel_solves_full_problem_and_measured_restart(backend):
     a, sa, ra = _small_problem()
     b, sb, rb = _small_problem(backend=_direction(backend))
@@ -130,12 +130,12 @@ def test_nonlocal_constraints_fail_closed():
         _small_problem(nonlocal_row=True)
 
 
-def test_direct_dual_arm_cito_bypasses_even_feasibility_ipopt(slider_urdf,monkeypatch):
+@pytest.mark.parametrize('method', ['ci-ddp', 'ci-ddp-merit'])
+def test_direct_dual_arm_cito_bypasses_even_feasibility_ipopt(slider_urdf,monkeypatch,method):
     import contact_transfer.trajectory as trajectory
     from contact_transfer import Robot
     from contact_transfer.contacts import Capability
     from contact_transfer.full_pipeline import scenario_solver_settings
-    from contact_transfer.implicit_ddp import ImplicitDDP
     from contact_transfer.system import MechanicalSystem, RigidObject
 
     def forbidden(*args,**kwargs):
@@ -151,7 +151,7 @@ def test_direct_dual_arm_cito_bypasses_even_feasibility_ipopt(slider_urdf,monkey
     contacts = [trajectory.Contact(str(i),[x,0,0],[0,0,-1],cap,robot_index=i,
                                    frame='link2',attached_steps=tuple(range(8)))
                 for i,x in enumerate((-.25,.25))]
-    direct = ImplicitDDP(batch_readout=True)
+    direct = _direction(method)
     timings = {}
     result = trajectory.solve_cito(
         system,q,goal,contacts,steps=8,duration=.8,relaxations=(1e-8,),
@@ -231,3 +231,41 @@ def test_curvature_checks_true_kkt_and_keeps_endpoints(backend):
     assert max(item.get('curvature_age',0) for item in b.history)<=2
     for x,y in zip(a.fields[:4],b.fields[:4]):
         np.testing.assert_allclose(sa.value(x),sb.value(y),atol=1.e-7)
+
+
+def test_equilibrated_riccati_handles_redundant_rows_and_frozen_prefix():
+    from contact_transfer.proximal_lq import DUAL_SHIFT
+
+    states = np.arange(4)[:, None]
+    controls = np.arange(4, 7)[:, None]
+    rows = [np.array([], int), np.array([0, 2]), np.array([1, 3, 4])]
+    E = np.zeros((5, 7))
+    E[0, 1] = 1.
+    E[1, [2, 3, 6]] = [1., -1., 1.e-4]
+    E[2, [1, 2, 5]] = [1.e3, -1.e3, 2.]
+    E[3:, 3] = 1.  # duplicate terminal conditions
+    W = np.diag([9., 1., 1.e-5, 4., 9., 1.e4, 1.])
+    W[0, 1] = W[1, 0] = 1.  # frozen-state stationarity must be ignored
+    g = np.array([1.e10, 1., -1., .3, 1.e10, -.4, 1.])
+    e = np.array([.004, 0., -.1, .002, .002])
+    solver = _direction('ci-ddp-prox')
+    solver.history.append({})
+    dx, dy = solver.direction(states, controls, rows, sparse.csr_matrix(W), g,
+                              sparse.csr_matrix(E), e, start=1, reg=.01)
+    assert np.array_equal(dx[[0, 4]], np.zeros(2))
+    active = [1, 2, 3, 5, 6]
+    np.testing.assert_allclose((W@dx+.01*dx+g+E.T@dy)[active], 0., atol=1.e-8)
+    np.testing.assert_allclose(E@dx+e-DUAL_SHIFT*dy, 0., atol=1.e-8)
+    assert solver.history[-1]['linear_primal'] < 1.e-8
+
+
+def test_riccati_requests_primal_shift_for_negative_free_curvature():
+    solver = _direction('ci-ddp-prox')
+    args = (np.arange(2)[:, None], [np.array([2])], [np.array([], int)],
+            sparse.diags([2., 3., -1.]).tocsr(), np.ones(3),
+            sparse.csr_matrix((0, 3)), np.empty(0))
+    with pytest.raises(np.linalg.LinAlgError, match='inertia'):
+        solver.direction(*args, start=0, reg=0.)
+    step, dy = solver.direction(*args, start=0, reg=2.)
+    assert dy.size == 0
+    np.testing.assert_allclose(step, [-.25, -.2, -1.])

@@ -14,7 +14,7 @@ from .contacts import Capability, contact_basis
 from .discretization import (averaged_plane_map, force_state, midpoint_kernel,
                              rigid_plane_port, scheme)
 from .lie import rotation_cost, rotation_error
-from .optimization import SolverSettings, equality, solve
+from .optimization import STAGEWISE_BACKENDS, SolverSettings, equality, solve
 from .signorini import check_point
 
 
@@ -253,7 +253,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     stagewise = settings.interval_derivatives == 'stagewise'
     backend = (settings.backend if interval_solver is None else
                getattr(interval_solver, 'backend_name', type(interval_solver).__name__))
-    if stagewise and (not rule.mass_root or backend not in ('ipopt','ci-ddp','ci-ddp-refresh','sparse-kkt')
+    if stagewise and (not rule.mass_root or backend not in STAGEWISE_BACKENDS
                       or settings.options.get('ipopt.hessian_approximation', 'exact')!='exact'
                       or {'jac_g', 'hess_lag'} & settings.options.keys()):
         raise ValueError('Stagewise derivatives require mass-root PMI and exact IPOPT, CI-DDP or sparse KKT derivatives')
@@ -787,6 +787,8 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         contacts,steps,exact_sticking_velocity=exact_sticking_velocity)
     result.continuation['interval_derivatives'] = settings.interval_derivatives
     result.continuation['interval_backend'] = backend
+    if hasattr(interval_solver, 'riccati_summary'):
+        result.continuation['riccati'] = interval_solver.riccati_summary()
     if getattr(interval_solver,'kkt_recovery',False):
         result.continuation['kkt_recovery_steps'] = sum(
             entry.get('kkt_recovery',False) for entry in interval_solver.history)

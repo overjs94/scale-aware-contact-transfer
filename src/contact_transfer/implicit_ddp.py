@@ -19,6 +19,11 @@ def _norm(a):
     return float(np.max(np.abs(a), initial=0))
 
 
+def _updated_slacks(constraints, linear, narrow):
+    # Near a boundary keep the fraction-to-boundary interior estimate.
+    return np.where(constraints < (-1e-6 if narrow else -1e-10), -constraints, linear)
+
+
 def _indices(var, x):
     row, col = ca.jacobian(ca.vec(var), x).sparsity().get_triplet()
     if not np.array_equal(np.sort(row), np.arange(var.numel())):
@@ -161,6 +166,9 @@ class ImplicitDDP:
     """Interior-point constrained multiple-shooting DDP. No NLP fallback."""
     backend_name = 'ci-ddp'
     kkt_recovery = False
+    consistent_slack_merit = False
+    initial_barrier = 1e-5
+    narrow_barrier_floor = 1e-10
     direction = staticmethod(backward_forward)
     def __init__(self, *, verbose=False, feedback_filter=False, batch_readout=False,
                  common_subexpressions=False, expand_graph=False, reuse_curvature=False, cost_curvature=False):
@@ -264,7 +272,7 @@ class ImplicitDDP:
 
         f, e, c = evaluate(x)
         s = np.maximum(-c, 1e-7)
-        mu = 1e-5
+        mu = self.initial_barrier
         # In a two-sided band narrower than the initial interior push,
         # the two positive slack estimates cannot be jointly feasible.
         # Track primal and dual fractions separately until the central
@@ -375,6 +383,11 @@ class ImplicitDDP:
                 trial = x+alpha*step
                 st = s+alpha*ds
                 ft, et, ct = evaluate(trial)
+                # Score the same positive slacks that will actually be
+                # installed. Otherwise a feasible inactive inequality can
+                # incur a large L1 penalty for a discarded linearized slack.
+                if self.consistent_slack_merit:
+                    st = _updated_slacks(ct, st, narrow)
                 violation = np.abs(et).sum()+np.abs(ct+st).sum()
                 merit = ft-f-mu*np.log(st/s).sum()+penalty*(violation-feas)
                 # A sensor update can be far from the previous trajectory.
@@ -397,7 +410,7 @@ class ImplicitDDP:
                 for _ in range(12):
                     trial, st = x+alpha*step, s+alpha*ds
                     ft, et, ct = evaluate(trial)
-                    st = np.where(ct < (-1e-6 if narrow else -1e-10), -ct, st)
+                    st = _updated_slacks(ct, st, narrow)
                     if (np.isfinite(ft) and _norm(et) <= tol and _norm(ct+st) <= tol
                             and ct.max(initial=0) <= tol and np.all(st > 0)):
                         zt = z+alpha*dz
@@ -419,7 +432,7 @@ class ImplicitDDP:
                     raise DDPLineSearchError('DDP line search failed')
             entry.update(alpha=alpha, beta=beta, reg=reg)
             x, f, e, c, s = trial, ft, et, ct, st
-            s = np.where(c < (-1e-6 if narrow else -1e-10), -c, s)
+            s = _updated_slacks(c, s, narrow)
             z += (beta if narrow else min(2*alpha,beta))*dz
             y += alpha*dy
             reg = reg*.25 if reg > 1e-10 else 0.
@@ -428,5 +441,5 @@ class ImplicitDDP:
             # changes only the search direction, never the stopping gates.
             if (max(primal, complementarity) <= max(10*mu, 1e-6)
                     and (narrow or _norm(dual) <= max(10*mu, 1e-6) or alpha < .005)):
-                mu = max(1e-10 if narrow else 1e-9, .1*mu)
+                mu = max(self.narrow_barrier_floor if narrow else 1e-9, .1*mu)
         raise RuntimeError('DDP iteration budget exhausted')
