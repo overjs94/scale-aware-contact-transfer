@@ -58,7 +58,7 @@ def test_full_interval_products(index, derivatives, tmp_path, monkeypatch):
         pytest.skip('Set CT_TEST_FULL_PMI=1 for archived 3-Panda directional derivative checks')
     monkeypatch.syspath_prepend(str(Path('tools').resolve()))
     import compare_pmi_contacts as protocol
-    from contact_transfer import trajectory
+    from contact_transfer import derivative_cache, trajectory
 
     class Checked(Exception):
         pass
@@ -91,8 +91,21 @@ def test_full_interval_products(index, derivatives, tmp_path, monkeypatch):
     previous = ca.GlobalOptions.getMaxNumDir()
     try:
         ca.GlobalOptions.setMaxNumDir(16)
-        with pytest.raises(Checked):
-            protocol.compare(problem,keys,index,args)
+        # On the implicit path compare the reused functions against direct AD
+        # on a separately transcribed Opti, including the landing contact rows.
+        with derivative_cache(int(derivatives == 'implicit-sx')) as cache:
+            if derivatives == 'implicit-sx':
+                def prepared(opti, settings):
+                    raise Checked()
+
+                with monkeypatch.context() as first:
+                    first.setattr(trajectory, 'solve', prepared)
+                    with pytest.raises(Checked):
+                        protocol.compare(problem, keys, index, args)
+            with pytest.raises(Checked):
+                protocol.compare(problem, keys, index, args)
+            if derivatives == 'implicit-sx':
+                assert (cache.misses, cache.hits) == (1, 1)
     finally:
         ca.GlobalOptions.setMaxNumDir(previous)
 

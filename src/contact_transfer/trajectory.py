@@ -715,13 +715,9 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         opti.set_initial(opti.x, warm_sol.value(opti.x))
         opti.minimize(objective if objective_mode == 'motion_cost' else 0)
     if stagewise:
-        from .stage_derivatives import stage_derivatives
-        if timings is not None:
-            build_start = process_time()
-        derivatives = stage_derivatives(opti.x, opti.p, opti.f, opti.g, kernel, kernel_calls,
-                                        implicit_system=(system, rule) if implicit else None)
-        if timings is not None:
-            timings['derivative_build_cpu_s'] = process_time()-build_start
+        from .stage_cache import interval_derivatives
+        derivatives = interval_derivatives(opti, kernel, kernel_calls, timings=timings,
+                                           implicit_system=(system, rule) if implicit else None)
         settings = replace(settings, options={**settings.options, 'expand': False, **derivatives})
     for relaxation,friction_relaxation,velocity_relaxation in zip(relaxations,friction_relaxations,velocity_relaxations):
         opti.set_value(eps, relaxation)
