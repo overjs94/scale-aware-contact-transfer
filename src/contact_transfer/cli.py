@@ -9,7 +9,7 @@ import numpy as np
 
 from .embodiments import catalog, load
 from .robot import Robot
-from .optimization import INTERVAL_BACKENDS, INTERVAL_POLICIES, TARGET_PROFILES
+from .optimization import INTERVAL_BACKENDS, INTERVAL_DERIVATIVES, INTERVAL_POLICIES, TARGET_PROFILES
 
 
 def _robot(model, fixed=False):
@@ -36,7 +36,7 @@ def main(argv=None):
     run.add_argument('--output',type=Path,default=Path('outputs/framework'))
     run.add_argument('--solver',choices=['ipopt','snopt'],default='ipopt')
     run.add_argument('--interval-backend', choices=INTERVAL_BACKENDS, default='inherit')
-    run.add_argument('--interval-derivatives',choices=('global','stagewise'),default='global',
+    run.add_argument('--interval-derivatives',choices=INTERVAL_DERIVATIVES,default='global',
                      help='Derivative assembly for moving mass-root PMI intervals')
     run.add_argument('--interval-policy', choices=INTERVAL_POLICIES, default='auto')
     run.add_argument('--target-profile', choices=TARGET_PROFILES, default='base')

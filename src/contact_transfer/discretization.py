@@ -138,7 +138,7 @@ def sylvester_rate(S, C):
     return ca.triu2symm(ca.MX(sp,x))
 
 
-def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False, centered=False):
+def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False, centered=False, lifted=False):
     """IJRR (36)-(40) with nonlinear gravity and an optional symmetric extension."""
     import casadi as ca
     if arm.floating_base or arm.nv!=arm.nq:
@@ -147,12 +147,30 @@ def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False, centered=Fals
     q,qn,v,vn,h = args = [ca.MX.sym(k,d) for k,d in
                           (('q',n),('qn',n),('v',n),('vn',n),('h',1))]
     root = principal_root(n)
-    M = arm.mass(q)
-    R,Rn = root(M),root(arm.mass(qn))
+    M, Mn = arm.mass(q), arm.mass(qn)
+    R, Rn = root(M), root(Mn)
+    if lifted:
+        if not centered or retreat:
+            raise ValueError('Implicit arm sensitivities require the centered moving kernel')
+        # Use exactly the same primal root and speed. Only differentiation
+        # treats the two symmetric roots and w as independent local inputs.
+        sp = ca.Sparsity.upper(n)
+
+        def upper(matrix):
+            return ca.project(matrix, sp).nz[:]
+
+        speed = ca.solve((R+Rn)/2, (R@v+Rn@vn)/2, 'lapacklu')
+        auxiliary = ca.Function('auxiliary', args, [ca.vertcat(upper(R), upper(Rn), speed)])
+        a, b = ca.MX.sym('a', sp.nnz()), ca.MX.sym('b', sp.nnz())
+        R, Rn = (ca.triu2symm(ca.MX(sp, u)) for u in (a, b))
+        w = ca.MX.sym('w', n)
     z,zn = R@v,Rn@vn
     zm = (z+zn)/2
     B = (R+Rn)/2 if centered else R
-    w = ca.solve(B,zm,'lapacklu')
+    if lifted:
+        residual = ca.vertcat(upper(R@R-M), upper(Rn@Rn-Mn), B@w-zm)
+    else:
+        w = ca.solve(B,zm,'lapacklu')
     if centered:
         # B*dS+dS*B = (M_next-M)/h for dS=(Rn-R)/h, even when the
         # two roots do not commute. Retain only the power-free part.
@@ -176,10 +194,13 @@ def root_arm_kernel(arm, *, retreat=False, direct_sylvester=False, centered=Fals
     norm = ca.dot(zm,zm)
     correction = ca.if_else(norm>ZERO_POWER,gap/ca.if_else(norm>ZERO_POWER,norm,1.),0.)
     impulse = B@(zn-z+zm*correction)+h*(g+skew_w)
+    if lifted:
+        return auxiliary, ca.Function('arm_equations', args+[ca.vertcat(a,b,w)],
+                                      [impulse, w, residual])
     return ca.Function('root_arm',args,[impulse,w],{'never_inline':True})
 
 
-def mechanical_impulse(system, q, qn, v, vn, qm, vm, h, rule):
+def mechanical_impulse(system, q, qn, v, vn, qm, vm, h, rule, *, arm_stage=None):
     """Unforced left hand side. Keep independent bodies energetically separate."""
     import casadi as ca
     if not rule.passive:
@@ -196,8 +217,12 @@ def mechanical_impulse(system, q, qn, v, vn, qm, vm, h, rule):
     parts = []
     for r,qs,vs in zip(system.robots,system.q_slices,system.v_slices):
         if rule.mass_root:
-            kernel = root_arm_kernel(r,direct_sylvester=rule.direct_sylvester,centered=rule.centered)
-            inertial,speed = kernel(q[qs],qn[qs],v[vs],vn[vs],h)
+            inputs = [q[qs], qn[qs], v[vs], vn[vs], h]
+            if arm_stage is None:
+                kernel = root_arm_kernel(r,direct_sylvester=rule.direct_sylvester,centered=rule.centered)
+                inertial,speed = kernel(*inputs)
+            else:
+                inertial,speed = arm_stage(r, inputs)
             parts.append(inertial)
             vm[vs] = speed
         else:

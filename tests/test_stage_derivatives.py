@@ -48,7 +48,8 @@ def test_derivative_choice():
 
 
 @pytest.mark.parametrize('index', [1, 4])
-def test_full_interval_products(index, tmp_path, monkeypatch):
+@pytest.mark.parametrize('derivatives', ['stagewise', 'implicit-sx'])
+def test_full_interval_products(index, derivatives, tmp_path, monkeypatch):
     """Compare full NLP products at the archived seed, before entering IPOPT."""
     import os
     from pathlib import Path
@@ -86,7 +87,7 @@ def test_full_interval_products(index, tmp_path, monkeypatch):
     monkeypatch.setattr(trajectory,'solve',audit)
     problem,keys,*_ = protocol.load_recorded_plan(protocol.ROOT,'panel',model_directory=tmp_path/'models')
     args = SimpleNamespace(scheme='contact_pmi_scc_centered',mode='motion_cost',verify=False,
-                           derivatives='stagewise',backend='ipopt',output=tmp_path)
+                           derivatives=derivatives,backend='ipopt',output=tmp_path)
     previous = ca.GlobalOptions.getMaxNumDir()
     try:
         ca.GlobalOptions.setMaxNumDir(16)
@@ -94,3 +95,83 @@ def test_full_interval_products(index, tmp_path, monkeypatch):
             protocol.compare(problem,keys,index,args)
     finally:
         ca.GlobalOptions.setMaxNumDir(previous)
+
+
+@pytest.mark.parametrize('name', ['franka_panda', 'rb5', 'ur5e'])
+def test_implicit_root_value_gradient_and_hessian(name):
+    from contact_transfer.stage_derivatives import _implicit_derivatives, _local_derivatives
+
+    model = load(name).symbolic()
+    direct = root_arm_kernel(model, centered=True)
+    solve, equations = root_arm_kernel(model, centered=True, lifted=True)
+    inputs = direct.mx_in()
+    z = ca.vertcat(*inputs)
+    aux = ca.MX.sym('y', solve.numel_out(0))
+    impulse, speed, residual = equations(*inputs, aux)
+    system = ca.Function('system', [z, aux], [ca.vertcat(impulse, speed), residual])
+    values = ca.Function('values', [z], [ca.vertcat(*direct(*inputs))])
+    solve_flat = ca.Function('solve_aux', [z], [solve(*inputs)])
+    J, H = _implicit_derivatives(solve_flat, system.expand('expanded', {'cse': True}))
+    ref_J, ref_H = _local_derivatives(direct)
+    rng = np.random.default_rng(908)
+    n = model.nv
+    for scale in (0., .15):
+        q = rng.uniform(-.4, .4, n)
+        point = np.r_[q, q+scale*rng.normal(size=n), scale*rng.normal(size=2*n), .075]
+        weight = rng.normal(size=2*n)
+        F, G = system(point, solve_flat(point))
+        np.testing.assert_allclose(F, values(point), atol=1.e-11, rtol=1.e-12)
+        np.testing.assert_allclose(G, 0., atol=5.e-13)
+        np.testing.assert_allclose(J(point), ref_J(point), atol=1.e-9, rtol=1.e-9)
+        for actual, expected in zip(H(point, weight), ref_H(point, weight), strict=True):
+            np.testing.assert_allclose(actual, expected, atol=1.e-8, rtol=1.e-9)
+
+
+def test_lifted_arm_excludes_noncentered_and_retreat_kernels():
+    arm = load('rb5').symbolic()
+    for options in ({}, {'centered': True, 'retreat': True}):
+        with pytest.raises(ValueError, match='centered moving'):
+            root_arm_kernel(arm, lifted=True, **options)
+
+
+@pytest.mark.parametrize('task_id', ['box', 'assembly'])
+def test_mixed_arm_implicit_cell_with_object_loads(tmp_path, task_id):
+    """Check cross-arm partials, free articulated bodies and passive ports."""
+    from contact_transfer.discretization import midpoint_kernel, scheme
+    from contact_transfer.full_scenario import FullTask
+    from contact_transfer.stage_derivatives import _implicit_stage, _implicit_derivatives
+    from contact_transfer.system import MechanicalSystem
+
+    arms = [load('rb5'), load('franka_panda')]
+    task = FullTask.load(task_id, tmp_path/task_id)
+    system = MechanicalSystem([a.symbolic() for a in arms], task.object.symbolic(),
+                              object_passive_bias=lambda q, v: .2*v,
+                              external_load=lambda q, v: .1*v*ca.dot(v, v))
+    rule = scheme('contact_pmi_scc_centered')
+    kernel = midpoint_kernel(system, [], rule)
+    auxiliary, lifted = _implicit_stage(system, rule, kernel)
+    J, H = _implicit_derivatives(auxiliary, lifted)
+    args = kernel.mx_in()
+    z = ca.vertcat(*args)
+    out = ca.vertcat(*kernel(*args))
+    lam = ca.MX.sym('lam', out.numel())
+    direction = ca.MX.sym('direction', z.numel())
+    grad = ca.gradient(ca.dot(lam, out), z)
+    reference = ca.Function('oracle', [z, lam, direction],
+                            [out, ca.jtimes(out, z, direction), grad, ca.jtimes(grad, z, direction)])
+
+    rng = np.random.default_rng(223)
+    h = .12
+    q = np.concatenate([a.neutral() for a in arms]+[task.keyframes[0]['object_q']])
+    v, vn = rng.normal(0., .25, (2, system.nv))
+    qn = np.concatenate([a.integrate(q[qs], h*v[vs])
+                         for a, qs, vs in zip(arms, system.q_slices, system.v_slices, strict=True)]
+                        +[task.object.integrate(q[system.object_q], h*v[system.object_v])])
+    point = np.r_[q, qn, v, vn, h]
+    weights = rng.normal(size=out.numel())
+    d = rng.normal(size=z.numel())
+    F, residual = lifted(point, auxiliary(point))
+    np.testing.assert_allclose(residual, 0., atol=5.e-13)
+    hess, gradient = H(point, weights)
+    for a, b in zip((F, J(point)@d, gradient, hess@d), reference(point, weights, d), strict=True):
+        np.testing.assert_allclose(a, b, rtol=2.e-9, atol=2.e-8)

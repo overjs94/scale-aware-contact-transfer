@@ -18,7 +18,7 @@ from contact_transfer.full_pipeline import scenario_solver_settings
 from contact_transfer.full_recording import load_interval, save_interval, write_json
 from contact_transfer.full_trajectory import interval_contacts, solve_interval
 from contact_transfer.full_validation import native_root_arm, numeric_contact, validate_interval
-from contact_transfer.optimization import STAGEWISE_BACKENDS
+from contact_transfer.optimization import INTERVAL_DERIVATIVES, STAGEWISE_BACKENDS
 from contact_transfer.trajectory import chart_active
 from export_full_recording import load_recorded_plan
 
@@ -163,7 +163,7 @@ def main():
     ap.add_argument('--output',type=Path,required=True)
     ap.add_argument('--indices',type=int,nargs='+',choices=[1,2,3,4],default=[1,2])
     ap.add_argument('--mode',choices=['feasibility','motion_cost'],default='feasibility')
-    ap.add_argument('--derivatives',choices=['global','stagewise'],default='global')
+    ap.add_argument('--derivatives',choices=INTERVAL_DERIVATIVES,default='global')
     ap.add_argument('--backend',choices=[*STAGEWISE_BACKENDS, 'fatrop-ocp'],
                     default='ipopt',help='One solver per process. Rejected solves never fall back.')
     ap.add_argument('--scheme',choices=[SCHEME,'contact_pmi_scc_centered'],default=SCHEME)
@@ -173,8 +173,10 @@ def main():
                     help='POSIX CPU ceiling per isolated solver, including derivative setup')
     ap.add_argument('--verify',action='store_true',help='Re-audit serialized states only')
     args = ap.parse_args()
-    if args.derivatives=='stagewise' and (args.mode!='motion_cost' or args.backend not in STAGEWISE_BACKENDS):
+    if args.derivatives!='global' and (args.mode!='motion_cost' or args.backend not in STAGEWISE_BACKENDS):
         ap.error('Stagewise derivatives require IPOPT, CI-DDP or sparse KKT with --mode motion_cost')
+    if args.derivatives=='implicit-sx' and args.scheme!='contact_pmi_scc_centered':
+        ap.error('implicit-sx requires the centered PMI scheme')
     if args.backend!='ipopt' and args.mode!='motion_cost':
         ap.error('Use --mode motion_cost for the structured solvers')
     if args.hard_cpu_s is not None:

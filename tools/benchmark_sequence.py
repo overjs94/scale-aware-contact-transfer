@@ -14,7 +14,7 @@ from contact_transfer.full_recording import save_interval, write_json
 from contact_transfer.trajectory import interval_structure
 from contact_transfer.full_pipeline import scenario_solver_settings
 from contact_transfer.full_trajectory import solve_interval
-from contact_transfer.optimization import INTERVAL_BACKENDS, INTERVAL_POLICIES
+from contact_transfer.optimization import INTERVAL_BACKENDS, INTERVAL_DERIVATIVES, INTERVAL_POLICIES
 from contact_transfer.discretization import SCHEMES
 from contact_transfer.equation_contract import literal_integration
 from export_full_recording import load_recorded_plan
@@ -184,7 +184,7 @@ if __name__=='__main__':
     parser.add_argument('--update',choices=SCHEMES,
                         help='Matched integration study with fixed contact sites and common smooth seeds')
     parser.add_argument('--backend',choices=[m for m in (*INTERVAL_BACKENDS,'pair') if m!='inherit'],required=True)
-    parser.add_argument('--derivatives',choices=('global','stagewise'),default='global')
+    parser.add_argument('--derivatives',choices=INTERVAL_DERIVATIVES,default='global')
     parser.add_argument('--policy',choices=INTERVAL_POLICIES,default='transcribe')
     parser.add_argument('--budget',type=float,default=600.)
     parser.add_argument('--workers',type=int,default=1,

@@ -250,7 +250,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                settings=None):
     settings, interval_solver = (settings or SolverSettings()).for_interval(interval_solver)
     rule = scheme(configuration_update)
-    stagewise = settings.interval_derivatives == 'stagewise'
+    stagewise = settings.interval_derivatives != 'global'
+    implicit = settings.interval_derivatives == 'implicit-sx'
+    if implicit and not rule.centered:
+        raise ValueError('implicit-sx requires centered mass-root PMI')
     backend = (settings.backend if interval_solver is None else
                getattr(interval_solver, 'backend_name', type(interval_solver).__name__))
     if stagewise and (not rule.mass_root or backend not in STAGEWISE_BACKENDS
@@ -713,7 +716,12 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         opti.minimize(objective if objective_mode == 'motion_cost' else 0)
     if stagewise:
         from .stage_derivatives import stage_derivatives
-        derivatives = stage_derivatives(opti.x, opti.p, opti.f, opti.g, kernel, kernel_calls)
+        if timings is not None:
+            build_start = process_time()
+        derivatives = stage_derivatives(opti.x, opti.p, opti.f, opti.g, kernel, kernel_calls,
+                                        implicit_system=(system, rule) if implicit else None)
+        if timings is not None:
+            timings['derivative_build_cpu_s'] = process_time()-build_start
         settings = replace(settings, options={**settings.options, 'expand': False, **derivatives})
     for relaxation,friction_relaxation,velocity_relaxation in zip(relaxations,friction_relaxations,velocity_relaxations):
         opti.set_value(eps, relaxation)
@@ -747,6 +755,8 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     if timings is not None:
         timings.update(solver_wall_s=perf_counter()-wall_start,
                        solver_cpu_s=process_time()-cpu_start)
+        if hasattr(interval_solver, 'phase_cpu_s'):
+            timings['phase_cpu_s'] = interval_solver.phase_cpu_s.copy()
     if getattr(interval_solver, 'batch_readout', False):
         sol.prepare([Q,V,U,H,objective,*apertures.values(),*comp,*friction,*gap_records,
                      *grasp_velocities,*instantaneous_grasp_velocities,

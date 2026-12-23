@@ -79,6 +79,7 @@ INTERVAL_FACTORIES = {'ci-ddp': _new_ddp, 'ci-ddp-prox': _new_ddp_prox,
                       'ci-ddp-sx': _new_ddp_sx, 'fatrop-ocp': _new_fatrop_ocp}
 INTERVAL_BACKENDS = ('inherit', *INTERVAL_FACTORIES, *NLP_BACKENDS)
 STAGEWISE_BACKENDS = ('ipopt', 'ci-ddp', 'ci-ddp-prox', 'ci-ddp-merit', 'ci-ddp-refresh', 'sparse-kkt')
+INTERVAL_DERIVATIVES = ('global', 'stagewise', 'implicit-sx')
 INTERVAL_POLICIES = ('auto', 'transcribe', 'compact')
 
 
@@ -118,8 +119,8 @@ class SolverSettings:
     interval_derivatives: str = 'global'
 
     def __post_init__(self):
-        if self.interval_derivatives not in ('global', 'stagewise'):
-            raise ValueError('Expected global or stagewise interval derivatives')
+        if self.interval_derivatives not in INTERVAL_DERIVATIVES:
+            raise ValueError(f'Expected interval derivatives in {INTERVAL_DERIVATIVES}')
         if self.interval_backend not in INTERVAL_BACKENDS:
             raise ValueError(f'interval_backend must be one of {INTERVAL_BACKENDS}')
         if self.interval_policy not in INTERVAL_POLICIES:

@@ -13,7 +13,75 @@ def _local_derivatives(kernel):
             ca.Function('stage_pullback', [z, lam], [hess, grad]))
 
 
-def stage_derivatives(x, p, f, g, kernel, calls):
+def _implicit_stage(system, rule, kernel):
+    """Expose the centered root and speed equations inside one cell only."""
+    from .discretization import force_state, mechanical_impulse, root_arm_kernel
+
+    if not rule.centered or not rule.mass_root or not system.robots:
+        raise ValueError('Implicit PMI derivatives require centered mass-root arm dynamics')
+    variables, values, residuals = [], [], []
+
+    def arm_stage(arm, inputs):
+        solve, equations = root_arm_kernel(arm, centered=True, lifted=True)
+        y = ca.MX.sym('aux', solve.numel_out(0))
+        impulse, speed, residual = equations(*inputs, y)
+        variables.append(y)
+        values.append(solve(*inputs))
+        residuals.append(residual)
+        return impulse, speed
+
+    q, qn, v, vn, h = args = kernel.mx_in()
+    qm, vm = force_state(system, *args, rule)
+    # mechanical_impulse writes each arm's transformed speed into vm and
+    # includes all object, passive and external loads from the primal model.
+    impulse = mechanical_impulse(system, q, qn, v, vn, qm, vm, h, rule, arm_stage=arm_stage)
+    z = ca.vertcat(*args)
+    solve = ca.Function('stage_aux', [z], [ca.vertcat(*values)])
+    equations = ca.Function('stage_equations', [z, ca.vertcat(*variables)],
+                            [ca.vertcat(impulse, vm), ca.vertcat(*residuals)])
+    return solve, equations.expand('stage_sx', {'cse': True})
+
+
+def _implicit_derivatives(solve, equations):
+    """Exact first and contracted second derivatives of F(z,y(z)), G(z,y)=0."""
+    z, y = equations.sx_in()
+    F, G = equations(z, y)
+    joint = ca.vertcat(z, y)
+    n = z.numel()
+    lam = ca.SX.sym('lambda', F.numel())
+    eta = ca.SX.sym('eta', G.numel())
+    partials = ca.Function('partials', [z, y], [ca.jacobian(F, joint), ca.jacobian(G, joint)])
+    H, grad = ca.hessian(ca.dot(lam, F) + ca.dot(eta, G), joint)
+    curvature = ca.Function('curvature', [z, y, lam, eta], [H, grad[:n]])
+
+    z = ca.MX.sym('z', n)
+    lam = ca.MX.sym('lambda', F.numel())
+    y = solve(z)
+    JF, JG = partials(z, y)
+    # G_y is block triangular with SPD-root Sylvester operators and the
+    # invertible mean root on the diagonal. No inverse is formed.
+    A = JG[:, n:]
+    Y = ca.solve(A, -JG[:, :n], 'csparse')
+    T = ca.vertcat(ca.DM.eye(n), Y)
+    eta = ca.solve(A.T, -JF[:, n:].T @ lam, 'csparse')
+    H, grad = curvature(z, y, lam, eta)
+    return (ca.Function('stage_jac', [z], [JF @ T]),
+            ca.Function('stage_pullback', [z, lam], [T.T @ H @ T, grad]))
+
+
+def _outer_sx(combined, p, f, g, sigma, lam):
+    """Scalarize the contact and cost expressions after removing the root solves."""
+    outer = ca.Function('outer', [combined, p], [f, g]).expand('outer_sx', {'cse': True})
+    s, params = outer.sx_in()
+    cost, rows = outer(s, params)
+    scale, weights = ca.SX.sym('scale'), ca.SX.sym('weights', rows.numel())
+    jac = ca.Function('outer_jac', [s, params], [ca.jacobian(rows, s)])
+    H, grad = ca.hessian(scale*cost + ca.dot(weights, rows), s)
+    hess = ca.Function('outer_hess', [s, params, scale, weights], [H, grad])
+    return jac(combined, p), *hess(combined, p, sigma, lam)
+
+
+def stage_derivatives(x, p, f, g, kernel, calls, *, implicit_system=None):
     """Return IPOPT's jac_g and upper triangular hess_lag, without adding NLP rows.
 
     Each entry of calls is (inputs, outputs) of the same vector-valued kernel.
@@ -22,7 +90,10 @@ def stage_derivatives(x, p, f, g, kernel, calls):
     """
     if not calls:
         raise ValueError('Expected at least one midpoint call')
-    local_jac, pullback = _local_derivatives(kernel)
+    if implicit_system is None:
+        local_jac, pullback = _local_derivatives(kernel)
+    else:
+        local_jac, pullback = _implicit_derivatives(*_implicit_stage(*implicit_system, kernel))
     inputs = [ca.vertcat(*args) for args, _ in calls]
     outputs = [item for _, result in calls for item in result]
     # Independent placeholders are used only for symbolic differentiation.
@@ -31,8 +102,11 @@ def stage_derivatives(x, p, f, g, kernel, calls):
     combined = ca.vertcat(x, *ports)
     sigma = ca.MX.sym('sigma')
     lam = ca.MX.sym('lambda_g', g.numel())
-    jac = ca.jacobian(outer_g, combined)
-    hess, grad = ca.hessian(sigma*outer_f + ca.dot(lam, outer_g), combined)
+    if implicit_system is None:
+        jac = ca.jacobian(outer_g, combined)
+        hess, grad = ca.hessian(sigma*outer_f + ca.dot(lam, outer_g), combined)
+    else:
+        jac, hess, grad = _outer_sx(combined, p, outer_f, outer_g, sigma, lam)
     n = x.numel()
     jac_blocks, hess_blocks, weights = [], [], []
     size = pullback.numel_in(1)

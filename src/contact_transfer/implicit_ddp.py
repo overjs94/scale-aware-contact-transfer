@@ -190,6 +190,7 @@ class ImplicitDDP:
         self.feedback_filter = feedback_filter
         self.batch_readout = batch_readout
         self.history = []
+        self.phase_cpu_s = dict(jacobian=0., hessian=0., direction=0., line_search=0.)
 
     def __call__(self, opti, Q, V, U, H, apertures, impulses, ends, settings):
         self.states, self.controls = stages(opti, Q, V, U, H, apertures, ends)
@@ -202,7 +203,7 @@ class ImplicitDDP:
             # Neither variables nor residual rows are re-ordered or condensed.
             f, g = ca.cse([f, g])
         lam = ca.MX.sym('lam', opti.ng)
-        if settings.interval_derivatives == 'stagewise':
+        if settings.interval_derivatives != 'global':
             # Same physical coordinates and multiplier order as the full NLP.
             # The backward sweep uses both triangles of the Lagrangian Hessian.
             p = ca.DM(opti.value(opti.p))
@@ -288,8 +289,10 @@ class ImplicitDDP:
         # Positive duration cost would produce a huge unconstrained Newton
         # step on an initially flat time variable. Balance its gradient with
         # the multiplier on the lower time bound, keeping the primal seed.
+        stamp = process_time()
         gf, J0 = self.deriv(x)
         initial_jacobian = J0.sparse().tocsc()
+        self.phase_cpu_s['jacobian'] += process_time()-stamp
         for d in (() if start else durations):
             indices = initial_jacobian[:, d].nonzero()[0]
             location = np.flatnonzero(np.isin(low, indices) & np.isfinite(hi[low]))
@@ -305,8 +308,10 @@ class ImplicitDDP:
             if it == 0:
                 grad, J = gf, initial_jacobian.tocsr()
             else:
+                stamp = process_time()
                 grad, J = self.deriv(x)
                 J = J.sparse().tocsr()
+                self.phase_cpu_s['jacobian'] += process_time()-stamp
             E = sparse.vstack([J[eq], fixed_jac], format='csr')
             A = J[bounds].multiply(signs[:, None]).tocsr()
             lam = np.zeros(len(self.lo))
@@ -349,7 +354,9 @@ class ImplicitDDP:
                        self.history[-2]['alpha']<.1 or self.history[-2]['mu']!=mu or
                        _norm(dual)>1.15*self.history[-2]['dual'])
             if refresh:
+                stamp = process_time()
                 curvature = self.hessian(x, lam).sparse()
+                self.phase_cpu_s['hessian'] += process_time()-stamp
                 age = 0
             if self.reuse_curvature:
                 entry['curvature_age'] = age
@@ -358,6 +365,7 @@ class ImplicitDDP:
             W = W.tocsr()
             rc = z*s-mu
             gradient = dual + A.T @ ((z*rp-rc)/s)
+            stamp = process_time()
             while True:
                 try:
                     step, dy = self.direction(self.states, self.controls, rows, W, gradient,
@@ -367,6 +375,7 @@ class ImplicitDDP:
                     reg = max(1e-9, reg*10)
                     if reg > 1e6:
                         raise RuntimeError('DDP curvature correction failed')
+            self.phase_cpu_s['direction'] += process_time()-stamp
             # The clock and measured restart state are hard equalities. Even
             # tiny proximal steps in these coordinates can upset the merit
             # test near active lower bounds. Keep them exact at every trial.
@@ -379,6 +388,7 @@ class ImplicitDDP:
             penalty = max(1., 1.1*_norm(y+dy), 1.1*_norm(z+dz))
             feas = np.abs(e).sum()+np.abs(rp).sum()
             slope = float(_flat(grad) @ step - mu*(ds/s).sum()-penalty*feas)
+            stamp = process_time()
             for _ in range(24):
                 trial = x+alpha*step
                 st = s+alpha*ds
@@ -430,6 +440,7 @@ class ImplicitDDP:
                     alpha *= .5
                 else:
                     raise DDPLineSearchError('DDP line search failed')
+            self.phase_cpu_s['line_search'] += process_time()-stamp
             entry.update(alpha=alpha, beta=beta, reg=reg)
             x, f, e, c, s = trial, ft, et, ct, st
             s = _updated_slacks(c, s, narrow)
