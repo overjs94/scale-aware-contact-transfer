@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[CI-DDP 수렴 개선과 3-Panda 패널 검증](docs/validation/pmi-riccati/README.md)** · 원변수·승수를 함께 푸는 Riccati 재귀와 선 탐색 수정, 네 구간의 IPOPT 비교, MuJoCo 안착·릴리스 결과를 정리했습니다.
+
 **[PMI 미분 가속과 2F-85 릴리스 검증](docs/validation/pmi-stagewise/README.md)** · 이동·안착 두 구간의 IPOPT 합산 CPU 시간과 [그리퍼 토크·접촉력](docs/validation/pmi-stagewise/data/release/release.svg)을 비교했습니다.
 
 **[대칭형 관절 PMI와 평면 접촉 검증](docs/validation/pmi-centered/README.md)** · 관절 적분 오차, 연산 시간, 패널의 접촉과 안착을 비교했습니다.
