@@ -36,6 +36,8 @@ def main(argv=None):
     run.add_argument('--output',type=Path,default=Path('outputs/framework'))
     run.add_argument('--solver',choices=['ipopt','snopt'],default='ipopt')
     run.add_argument('--interval-backend', choices=INTERVAL_BACKENDS, default='inherit')
+    run.add_argument('--interval-derivatives',choices=('global','stagewise'),default='global',
+                     help='Derivative assembly for moving mass-root PMI intervals')
     run.add_argument('--interval-policy', choices=INTERVAL_POLICIES, default='auto')
     run.add_argument('--target-profile', choices=TARGET_PROFILES, default='base')
     run.add_argument('--conic-solver',choices=['clarabel','scs'],default='clarabel')
@@ -85,6 +87,7 @@ def main(argv=None):
         results=run_task(args.task,args.output/args.task,variants=args.variants,steps=args.steps,max_steps=args.max_steps,
                          settings=replace(scenario_solver_settings(args.iterations,backend=args.solver),
                                           interval_backend=args.interval_backend,
+                                          interval_derivatives=args.interval_derivatives,
                                           target_profile=args.target_profile,
                                           interval_policy=args.interval_policy),configuration=overrides,
                          conic_settings=ConicSettings(backend=args.conic_solver))

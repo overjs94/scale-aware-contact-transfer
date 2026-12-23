@@ -27,13 +27,15 @@ def check_update(plan,row,r):
     expected=resting_update(update) if reduced else update
     if (row.get('actual_update')!=expected or r.configuration_update!=expected
             or r.continuation.get('interval_backend')!=plan['backend']
+            or (not reduced and r.continuation.get('interval_derivatives','global')
+                !=plan.get('derivatives','global'))
             or r.continuation.get('initial_seed')!=plan['seed']
             or not plan.get('fixed_sites')
             or (not reduced and not r.continuation.get('fixed_sites'))):
         raise ValueError(f"Unmatched integration trial at interval {row['index']}")
 
 
-def replay(root, folder, out, *, substitute=False, torque_integration=None):
+def replay(root, folder, out, *, substitute=False, torque_integration=None, release_duration_s=None):
     plan=json.loads((folder/'planning.json').read_text())
     if not substitute and not plan['planned']:
         raise ValueError('Cannot execute a partial solve')
@@ -70,16 +72,18 @@ def replay(root, folder, out, *, substitute=False, torque_integration=None):
         contacts[k],results[k]=cs,r
     scope=dict(fresh_indices=indices,archived_indices=sorted(set(all_indices)-set(indices)),
                input_report_sha256=archive,full_reoptimization=indices==all_indices)
-    return execute(p,keys,results,contacts,out,scope,plan['task'],plan['backend'],torque_integration)
+    return execute(p,keys,results,contacts,out,scope,plan['task'],plan['backend'],torque_integration,
+                   release_duration_s=release_duration_s)
 
 
-def execute(p,keys,results,contacts,out,scope,task,backend,torque_integration):
+def execute(p,keys,results,contacts,out,scope,task,backend,torque_integration,*,release_duration_s=None):
     """Run an already validated interval sequence and record its exact scope."""
     structure=[r.continuation.get('structure',interval_structure(cs,len(r.dt)))
                for r,cs in zip(results,contacts)]
-    episode=FullEpisode(p,keys,results,contacts,torque_integration=torque_integration)
+    episode=FullEpisode(p,keys,results,contacts,torque_integration=torque_integration,
+                        release_duration_s=release_duration_s)
     write_json(out/'input.json',dict(task=task,backend=backend,case_id=episode.identity()[0],
-               plan_id=episode.identity()[1],structure=structure,scope=scope))
+               plan_id=episode.identity()[1],structure=structure,scope=scope,release_duration_s=episode.release_duration_s))
     wall, cpu = time.perf_counter(), time.process_time()
     trace,controller,scene,geometry=run_full_episode(episode,out/'native',
         progress=lambda t,d: print(f'{t:.1f}/{d:.1f}',flush=True))
@@ -107,9 +111,11 @@ if __name__=='__main__':
     parser.add_argument('--root',type=Path,default=DEFAULT_ROOT)
     parser.add_argument('--input',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--release-duration',type=float,metavar='SECONDS',help='2F-85 tendon opening time')
     parser.add_argument('--torque-integration',choices=TORQUE_INTEGRATIONS,
                         help='Override the torque servo only, preserving the optimized plan and task')
     parser.add_argument('--substitute',action='store_true',
                         help='Replace only the listed intervals of the revalidated archive')
     args=parser.parse_args()
-    raise SystemExit(0 if replay(args.root,args.input,args.output,substitute=args.substitute, torque_integration=args.torque_integration) else 1)
+    raise SystemExit(0 if replay(args.root,args.input,args.output,substitute=args.substitute, torque_integration=args.torque_integration,
+                                  release_duration_s=args.release_duration) else 1)

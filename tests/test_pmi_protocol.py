@@ -110,3 +110,19 @@ def test_archived_pmi_pairing_and_budget_accounting(monkeypatch):
     servo = read_json(root/'servo.json')
     for key in ('execution_sha256','control_sha256'):
         assert servo[key]==audit['trials'][0]['controllers']['sampled'][key]
+
+
+def test_isolated_timing_checkpoints_use_the_actual_seed(tmp_path,monkeypatch):
+    monkeypatch.syspath_prepend(str(Path('tools').resolve()))
+    import compare_pmi_contacts as protocol
+    if not hasattr(protocol.signal,'ITIMER_PROF'):
+        pytest.skip('POSIX timer required')
+    calls=[]
+    monkeypatch.setattr(protocol.signal,'signal',lambda *_: None)
+    monkeypatch.setattr(protocol.signal,'setitimer',lambda timer,seconds:calls.append(seconds))
+    path = tmp_path/'row.json'
+    row = protocol.TimedAttempt(path,4.,index=1)
+    row.update(nx=12,ng=5,initial_sha256='example')
+    assert json.loads(path.read_text())['initial_sha256']=='example'
+    row.update(solver_cpu_s=2.)
+    assert calls==[4.,0.]

@@ -105,7 +105,8 @@ class CoupledContactController:
             self.servos.append(cls(r,frame,selection,**kwargs))
             if spec.get('gripper_profile'):
                 from .robotiq import RobotiqForceServo
-                self.gripper_servos.append(RobotiqForceServo(spec['gripper_profile']))
+                self.gripper_servos.append(RobotiqForceServo(
+                    spec['gripper_profile'], release_duration_s=getattr(episode,'release_duration_s',0.)))
             else:self.gripper_servos.append(None)
         self.measured=np.zeros((len(self.robots),6));self.filtered=np.zeros_like(self.measured);self.jaw_measured=[np.zeros(2 if g else len(f)) for g,f in zip(self.gripper_servos,self.fingers)];self.previous_origins=None;self.object_R=np.eye(3);self.object_p=np.zeros(3);self.object_rotations=[np.eye(3) for _ in self.robots];self.object_positions=[np.zeros(3) for _ in self.robots];self.logs=[]
 

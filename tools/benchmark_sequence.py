@@ -30,10 +30,11 @@ def solve_intervals(args):
     p, keys, old, _, _ = load_recorded_plan(args.root,args.task,model_directory=out/'models')
     (p.directory/'dense-reference.npz').unlink(missing_ok=True)
     settings = replace(scenario_solver_settings(solver_cpu_seconds=args.budget),
-                       interval_backend=args.backend, interval_policy=args.policy)
+                       interval_backend=args.backend, interval_policy=args.policy,
+                       interval_derivatives=getattr(args,'derivatives','global'))
     summary = dict(task=args.task, backend=args.backend, policy=args.policy,
                    input_report_sha256=hashlib.sha256((args.root/args.task/'full/result.json').read_bytes()).hexdigest(),
-                   seed=settings.interval_seed, keyframes=len(keys), budget=args.budget,
+                   derivatives=settings.interval_derivatives,seed=settings.interval_seed, keyframes=len(keys), budget=args.budget,
                    intervals=[], planned=False)
     update=getattr(args,'update',None)
     if update is not None:
@@ -95,7 +96,7 @@ def _merge_chunks(out,reports,folders,indices):
     for report,folder in zip(reports,folders,strict=True):
         if any(report.get(k)!=first.get(k) for k in
                ('task','backend','input_report_sha256','keyframes','policy','seed','budget',
-                'configuration_update','fixed_sites')):
+                'configuration_update','fixed_sites','derivatives')):
             raise ValueError('Different interval worker inputs')
         for row in report['intervals']:
             k=row['index']
@@ -183,6 +184,7 @@ if __name__=='__main__':
     parser.add_argument('--update',choices=SCHEMES,
                         help='Matched integration study with fixed contact sites and common smooth seeds')
     parser.add_argument('--backend',choices=[m for m in (*INTERVAL_BACKENDS,'pair') if m!='inherit'],required=True)
+    parser.add_argument('--derivatives',choices=('global','stagewise'),default='global')
     parser.add_argument('--policy',choices=INTERVAL_POLICIES,default='transcribe')
     parser.add_argument('--budget',type=float,default=600.)
     parser.add_argument('--workers',type=int,default=1,

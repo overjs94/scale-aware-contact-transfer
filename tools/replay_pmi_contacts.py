@@ -20,6 +20,8 @@ def main():
     ap.add_argument('--scheme',choices=[SCHEME,'contact_pmi_scc_centered'])
     ap.add_argument('--all-intervals',action='store_true',
                     help='Require a matching checked solution at every keyframe boundary')
+    ap.add_argument('--release-duration',type=float,default=0.,metavar='SECONDS',
+                    help='Quintic 2F-85 opening time after release. Zero reproduces the step command.')
     args = ap.parse_args()
     if (args.scheme or args.all_intervals) and not args.scc:
         ap.error('Supply --scc with --scheme or --all-intervals')
@@ -53,7 +55,8 @@ def main():
                  input_report_sha256=sha256((ROOT/'panel/full/result.json').read_bytes()).hexdigest())
     backends = {r['backend'] for r in replacements.values()}
     backend = next(iter(backends)) if args.all_intervals and len(backends)==1 else 'mixed'
-    return execute(p,keys,solutions,contacts,args.output,scope,'panel',backend,'pmi_root_eigen')
+    return execute(p,keys,solutions,contacts,args.output,scope,'panel',backend,'pmi_root_eigen',
+                   release_duration_s=args.release_duration)
 
 
 if __name__=='__main__':

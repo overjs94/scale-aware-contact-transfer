@@ -37,7 +37,9 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
     configuration_update=resting_update(configuration_update)
     rule=scheme(configuration_update)
     from .full_trajectory import nominal_distribution
-    cfg,backend=settings.for_interval(custom)
+    # The reduced problem has no coupled midpoint kernel. Its own arm
+    # functions are differentiated directly, with the same interval solver.
+    cfg,backend=replace(settings,interval_derivatives='global').for_interval(custom)
     sys=p.system
     q=left.q
     if np.max(abs(q[sys.object_q]-right.q[sys.object_q]))>1e-8:
@@ -221,7 +223,8 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
     if rule.midpoint_contact:
         result.grasp_velocity_model='pmi_midpoint'
     result.objective_mode='fixed_mode_retreat' if moving else 'fixed_mode_dwell'
-    result.continuation=dict(initial_seed='smooth',motion_iterations=[sol.stats().get('iter_count')],
+    result.continuation=dict(initial_seed='smooth',interval_derivatives=cfg.interval_derivatives,
+        motion_iterations=[sol.stats().get('iter_count')],
         interval_backend=cfg.backend if backend is None else getattr(backend,'backend_name',type(backend).__name__),
         structure=dict(formulation='fixed_mode_to',unresolved_cells={}),
         stationary_object=True,free_arms=moving,object_coordinates_constrained_in_simulator=False)

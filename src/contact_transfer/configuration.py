@@ -77,6 +77,7 @@ class ExecutionPolicy:
     jaw_reserve_factor: float = 1.25
     jaw_target_max_fraction: float = .8
     jaw_target_rate_N_s: float = 40.
+    release_duration_s: float = 0.
 
 
 @dataclass(frozen=True)
@@ -140,6 +141,8 @@ class TaskConfiguration:
         from .discretization import SCHEMES
         if t.configuration_update not in SCHEMES:
             raise ValueError('Unsupported configuration_update')
+        if not np.isfinite(e.release_duration_s) or e.release_duration_s < 0:
+            raise ValueError('release_duration_s must be finite and nonnegative')
         if e.torque_integration not in TORQUE_INTEGRATIONS:
             raise ValueError('Unsupported torque_integration')
         if e.control_mode not in {'impedance_feedforward', 'hybrid_feedback', 'hybrid_feedforward'}:
@@ -181,6 +184,8 @@ class TaskConfiguration:
     def to_dict(self):
         data = asdict(self)
         # Preserve existing schema-v1 task fingerprints for the original servo.
+        if self.execution.release_duration_s == 0.:
+            data['execution'].pop('release_duration_s')
         if self.execution.torque_integration == 'sampled':
             data['execution'].pop('torque_integration')
         return data

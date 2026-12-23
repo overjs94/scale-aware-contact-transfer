@@ -194,11 +194,18 @@ class ImplicitDDP:
             # Neither variables nor residual rows are re-ordered or condensed.
             f, g = ca.cse([f, g])
         lam = ca.MX.sym('lam', opti.ng)
-        J = ca.jacobian(g, x)
-        # Optional SQP approximation. Omit the constraint second derivatives
-        # only in the direction solve. The model, Jacobian, barrier and true
-        # KKT tests below still include every equality and inequality.
-        Hess = ca.hessian(f if self.cost_curvature else f+ca.dot(lam, g), x)[0]
+        if settings.interval_derivatives == 'stagewise':
+            # Same physical coordinates and multiplier order as the full NLP.
+            # The backward sweep uses both triangles of the Lagrangian Hessian.
+            p = ca.DM(opti.value(opti.p))
+            _, J = settings.options['jac_g'](x, p)
+            Hess = ca.triu2symm(settings.options['hess_lag'](x, p, 1., lam))
+        else:
+            J = ca.jacobian(g, x)
+            # Optional SQP approximation. Omit the constraint second derivatives
+            # only in the direction solve. The model, Jacobian, barrier and true
+            # KKT tests below still include every equality and inequality.
+            Hess = ca.hessian(f if self.cost_curvature else f+ca.dot(lam, g), x)[0]
         self.owner = _partition(self.states, self.controls, J, Hess)
         self.eval = ca.Function('cost_constraints', [x], [f, g])
         self.deriv = ca.Function('first', [x], [ca.gradient(f, x), J])

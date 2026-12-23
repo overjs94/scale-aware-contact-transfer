@@ -5,7 +5,7 @@ geometry oracle can add (candidate,node) pairs between restricted solves.
 Full mesh validation is an explicit callback, never an implicit success claim.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import casadi as ca
 import numpy as np
@@ -250,6 +250,13 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                settings=None):
     settings, interval_solver = (settings or SolverSettings()).for_interval(interval_solver)
     rule = scheme(configuration_update)
+    stagewise = settings.interval_derivatives == 'stagewise'
+    backend = (settings.backend if interval_solver is None else
+               getattr(interval_solver, 'backend_name', type(interval_solver).__name__))
+    if stagewise and (not rule.mass_root or backend not in ('ipopt','ci-ddp','ci-ddp-refresh','sparse-kkt')
+                      or settings.options.get('ipopt.hessian_approximation', 'exact')!='exact'
+                      or {'jac_g', 'hess_lag'} & settings.options.keys()):
+        raise ValueError('Stagewise derivatives require mass-root PMI and exact IPOPT, CI-DDP or sparse KKT derivatives')
     if chart_reconstruction_limit is not None and (
             not rule.chart
             or not np.isfinite(chart_reconstruction_limit) or chart_reconstruction_limit<=0):
@@ -394,6 +401,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
             opti.subject_to(collision_margins(Q[:, l]) >= 0)
     scc_checks = []
     stage_ends = []
+    kernel_calls = []
     kernel = midpoint_kernel(system,contacts,rule) if rule.midpoint_dynamics else None
     for l in range(steps):
         h = H[l]
@@ -402,7 +410,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         generalized_impulse = ca.MX.zeros(system.nv)
         if kernel is not None:
             args = [Q[:,l],Q[:,l+1],V[:,l],V[:,l+1],h]
-            inertia,*jacobians = kernel.call(args)
+            outputs = kernel.call(args)
+            if stagewise:
+                kernel_calls.append((args, outputs))
+            inertia,*jacobians = outputs
             if rule.mass_root:
                 center = force_state(system,*args,rule)[0] if rule.centered else Q[:,l]
                 root_velocity = jacobians.pop()
@@ -677,7 +688,6 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     feasibility_record=None
     iterations = []
     if feasibility_warm_start and interval_solver is None:
-        from dataclasses import replace
         opti.set_value(eps,relaxations[0]);opti.set_value(eps_friction,friction_relaxations[0]);opti.set_value(eps_velocity,velocity_relaxations[0]);opti.minimize(0)
         # Every feasible point globally minimizes the constant warm objective.
         # Stop this initializer on primal feasibility, without spending the
@@ -701,6 +711,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
             motion_solver_settings_unchanged=True, iterations=stats.get('iter_count'))
         opti.set_initial(opti.x, warm_sol.value(opti.x))
         opti.minimize(objective if objective_mode == 'motion_cost' else 0)
+    if stagewise:
+        from .stage_derivatives import stage_derivatives
+        derivatives = stage_derivatives(opti.x, opti.p, opti.f, opti.g, kernel, kernel_calls)
+        settings = replace(settings, options={**settings.options, 'expand': False, **derivatives})
     for relaxation,friction_relaxation,velocity_relaxation in zip(relaxations,friction_relaxations,velocity_relaxations):
         opti.set_value(eps, relaxation)
         opti.set_value(eps_friction,friction_relaxation)
@@ -771,8 +785,8 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         result.continuation['chart_reconstruction_limit']=chart_reconstruction_limit
     result.continuation['structure'] = interval_structure(
         contacts,steps,exact_sticking_velocity=exact_sticking_velocity)
-    result.continuation['interval_backend'] = (settings.backend if interval_solver is None
-        else getattr(interval_solver, 'backend_name', type(interval_solver).__name__))
+    result.continuation['interval_derivatives'] = settings.interval_derivatives
+    result.continuation['interval_backend'] = backend
     if getattr(interval_solver,'kkt_recovery',False):
         result.continuation['kkt_recovery_steps'] = sum(
             entry.get('kkt_recovery',False) for entry in interval_solver.history)

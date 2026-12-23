@@ -1,8 +1,11 @@
 """Recheck archived PMI intervals or solve the SCC extension at the same boundaries."""
 import argparse
+from contextlib import nullcontext
 from dataclasses import replace
 from hashlib import sha256
 import json
+import multiprocessing
+import signal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -71,6 +74,22 @@ def inspect_plan(problem, result, contacts, target=SCHEME):
                                                if k.startswith('scc_')})
 
 
+class TimedAttempt(dict):
+    """Snapshot the actual seed before arming the isolated process CPU timer."""
+    def __init__(self, path, cap, **fields):
+        super().__init__(**fields)
+        self.path, self.cap = path, cap
+
+    def update(self, **fields):
+        super().update(**fields)
+        if self.cap and 'initial_sha256' in fields:
+            signal.signal(signal.SIGPROF,signal.SIG_DFL)
+            write_json(self.path,self)
+            signal.setitimer(signal.ITIMER_PROF,self.cap)
+        if self.cap and 'solver_cpu_s' in fields:
+            signal.setitimer(signal.ITIMER_PROF,0.)
+
+
 def compare(problem, keys, idx, args):
     update = args.scheme
     folder = ARCHIVE/{1:'sylvester',2:'syl-refresh',3:'before',4:'before'}[idx]
@@ -79,7 +98,8 @@ def compare(problem, keys, idx, args):
     identity = sha256(np.stack([left.q,right.q]).astype('<f8').tobytes()).hexdigest()
     seed = load_interval(path,identity)
     contacts = interval_contacts(problem,idx,left,len(seed.dt))
-    row = dict(index=idx,steps=len(seed.dt),endpoints_sha256=identity,
+    row = TimedAttempt(args.output/f'comparison{idx}.json',getattr(args,'hard_cpu_s',None),
+               index=idx,steps=len(seed.dt),endpoints_sha256=identity,
                seed_sha256=sha256(path.read_bytes()).hexdigest(),
                before=inspect_plan(problem,seed,contacts,update))
     if not row['before']['independent']['passed']:
@@ -92,19 +112,29 @@ def compare(problem, keys, idx, args):
         if not exact:
             opts.update({'ipopt.hessian_approximation':'limited-memory',
                          'ipopt.limited_memory_max_history':12})
-        settings = replace(settings,interval_backend='ipopt',max_iterations=65 if exact else 120,
+        if args.backend != 'ipopt':
+            opts = {}
+        settings = replace(settings,interval_backend=args.backend,
+                           interval_derivatives=args.derivatives,max_iterations=65 if exact else 120,
                            options={**settings.options,**opts})
-        row['solver'] = dict(backend='ipopt',max_iterations=settings.max_iterations,
+        row['solver'] = dict(backend=args.backend,derivatives=args.derivatives,max_iterations=settings.max_iterations,
+                             tolerance=settings.tolerance, acceptance=settings.acceptance_tolerance,
                              hessian=opts.get('ipopt.hessian_approximation','exact'),
                              max_num_dir=ca.GlobalOptions.getMaxNumDir())
         start = perf_counter()
-        result,_,_ = solve_interval(problem,idx,left,right,settings,steps=len(seed.dt),
-            initial_guess=seed,configuration_update=update,matched_integration=True,
-            timings=row,objective_mode=args.mode)
+        try:
+            result,_,_ = solve_interval(problem,idx,left,right,settings,steps=len(seed.dt),
+                initial_guess=seed,configuration_update=update,matched_integration=True,
+                timings=row,objective_mode=args.mode)
+        except RuntimeError as exc:
+            row.update(accepted=False, rejection=str(exc), solve_wall_s=perf_counter()-start)
+            return row
         row['solve_wall_s'] = perf_counter()-start
         save_interval(target,result,identity)
     result = load_interval(target,identity)
-    if (result.configuration_update!=update or result.objective_mode!=args.mode
+    if (result.continuation.get('interval_backend')!=args.backend
+            or result.continuation.get('interval_derivatives','global')!=args.derivatives
+            or result.configuration_update!=update or result.objective_mode!=args.mode
             or len(result.dt)!=len(seed.dt)
             or max(np.max(abs(result.q[i]-key.q)) for i,key in ((0,left),(-1,right)))>2.e-5):
         raise ValueError('Unexpected configuration, horizon or boundaries')
@@ -113,6 +143,7 @@ def compare(problem, keys, idx, args):
     row['after'] = inspect_plan(problem,result,contacts,update)
     if not row['after']['independent']['passed']:
         raise ValueError('Independent SCC validation failed')
+    row['accepted'] = True
     return row
 
 
@@ -121,32 +152,87 @@ def main():
     ap.add_argument('--output',type=Path,required=True)
     ap.add_argument('--indices',type=int,nargs='+',choices=[1,2,3,4],default=[1,2])
     ap.add_argument('--mode',choices=['feasibility','motion_cost'],default='feasibility')
+    ap.add_argument('--derivatives',choices=['global','stagewise'],default='global')
+    ap.add_argument('--backend',choices=['ipopt','ci-ddp','ci-ddp-refresh','sparse-kkt','fatrop-ocp'],
+                    default='ipopt',help='One solver per process. Rejected solves never fall back.')
     ap.add_argument('--scheme',choices=[SCHEME,'contact_pmi_scc_centered'],default=SCHEME)
     ap.add_argument('--max-num-dir',type=int,choices=(4,8,16,24,32,64),
                     help='CasADi AD batch cap for this CLI process only')
+    ap.add_argument('--hard-cpu-s',type=float,
+                    help='POSIX CPU ceiling per isolated solver, including derivative setup')
     ap.add_argument('--verify',action='store_true',help='Re-audit serialized states only')
     args = ap.parse_args()
+    if args.derivatives=='stagewise' and (args.mode!='motion_cost' or args.backend=='fatrop-ocp'):
+        ap.error('Stagewise derivatives require IPOPT, CI-DDP or sparse KKT with --mode motion_cost')
+    if args.backend!='ipopt' and args.mode!='motion_cost':
+        ap.error('Use --mode motion_cost for the structured solvers')
+    if args.hard_cpu_s is not None:
+        if (args.verify or not hasattr(signal,'ITIMER_PROF') or not np.isfinite(args.hard_cpu_s)
+                or args.hard_cpu_s<=0 or len(set(args.indices))!=len(args.indices)):
+            ap.error('Use a positive POSIX solver budget with unique indices and a fresh solve')
+        return isolated(args)
+    configured_run(args)
+
+
+def configured_run(args, *, model_directory=None):
     original = ca.GlobalOptions.getMaxNumDir()
     try:
         if args.max_num_dir is not None:
             ca.GlobalOptions.setMaxNumDir(args.max_num_dir)
-        run(args)
+        run(args,model_directory=model_directory)
     finally:
         ca.GlobalOptions.setMaxNumDir(original)
 
 
-def run(args):
-    if not args.verify:
+def isolated(args):
+    from argparse import Namespace
+    args.output.mkdir(parents=True,exist_ok=False)
+    rejected = []
+    for index in args.indices:
+        child = Namespace(**{**vars(args),'indices':[index]})
+        # The supervisor owns the scratch directory even if a native plugin
+        # exhausts its CPU budget without ever returning control to Python.
+        with TemporaryDirectory() as tmp:
+            process = multiprocessing.get_context('spawn').Process(
+                target=configured_run,args=(child,),kwargs={'model_directory':tmp})
+            process.start()
+            process.join()
+        path = args.output/f'comparison{index}.json'
+        if not path.exists():
+            raise RuntimeError(f'Worker exited before producing solver inputs ({process.exitcode})')
+        row = json.loads(path.read_text())
+        if process.exitcode == -signal.SIGPROF:
+            row.update(accepted=False,rejection='Process CPU limit',cpu_lower_bound_s=args.hard_cpu_s)
+        elif (process.exitcode not in (0,1) or 'accepted' not in row
+              or row['accepted']!=(process.exitcode==0)):
+            raise RuntimeError(f'Unexpected solver worker exit {process.exitcode}')
+        row['solver']['hard_cpu_s'] = args.hard_cpu_s
+        write_json(path,row)
+        if not row['accepted']:
+            rejected.append(index)
+    if rejected:
+        raise SystemExit(f'No validated solution for intervals {rejected}')
+
+
+def run(args, *, model_directory=None):
+    if not args.verify and model_directory is None:
         args.output.mkdir(parents=True,exist_ok=False)
-    with TemporaryDirectory() as tmp:
+    rejected = []
+    with (nullcontext(model_directory) if model_directory else TemporaryDirectory()) as tmp:
         p,keys,*_ = load_recorded_plan(ROOT,'panel',model_directory=Path(tmp)/'models')
         for idx in args.indices:
             row = compare(p,keys,idx,args)
             if not args.verify:
                 write_json(args.output/f'comparison{idx}.json',row)
+            if not row['accepted']:
+                rejected.append(idx)
+                print(idx,args.backend,'rejected',row['rejection'],flush=True)
+                continue
             for stage in ['before','after']:
                 r = row[stage]
                 print(idx,stage,'SCC',r['passes_scc'],r['peaks'],r['scc'],flush=True)
+    if rejected:
+        raise SystemExit(f'No validated solution for intervals {rejected}')
 
 
 if __name__=='__main__':

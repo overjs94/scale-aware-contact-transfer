@@ -103,8 +103,11 @@ class SolverSettings:
     target_profile: str = 'base'
     interval_backend: str = 'inherit'
     interval_policy: str = 'auto'
+    interval_derivatives: str = 'global'
 
     def __post_init__(self):
+        if self.interval_derivatives not in ('global', 'stagewise'):
+            raise ValueError('Expected global or stagewise interval derivatives')
         if self.interval_backend not in INTERVAL_BACKENDS:
             raise ValueError(f'interval_backend must be one of {INTERVAL_BACKENDS}')
         if self.interval_policy not in INTERVAL_POLICIES:
