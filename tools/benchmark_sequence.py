@@ -13,7 +13,7 @@ import numpy as np
 from contact_transfer.full_recording import save_interval, write_json
 from contact_transfer.trajectory import interval_structure
 from contact_transfer.full_validation import validate_interval
-from contact_transfer.strict_pmi import strict_settings, strict_status
+from contact_transfer.strict_pmi import strict_settings, strict_status, small_barrier
 from contact_transfer.full_pipeline import scenario_solver_settings
 from contact_transfer.full_trajectory import solve_interval
 from contact_transfer.optimization import INTERVAL_BACKENDS, INTERVAL_DERIVATIVES, INTERVAL_POLICIES
@@ -42,10 +42,7 @@ def motion_profile(args, settings, limit, row):
         row.update(analytic_work=True)
     if getattr(args, 'small_barrier', False):
         row.update(small_barrier=True)
-        options.update({'ipopt.mu_init':1e-9, 'ipopt.bound_push':1e-10,
-                        'ipopt.slack_bound_push':1e-10, 'ipopt.bound_frac':1e-10,
-                        'ipopt.slack_bound_frac':1e-10, 'ipopt.bound_relax_factor':0.,
-                        'ipopt.nlp_scaling_method':'none'})
+        options = small_barrier(options)
     if getattr(args, 'acceptable', False):
         # CI-DDP also reads the acceptable dual / cost / count options.
         # Both backends still have to pass all primal and physical checks.

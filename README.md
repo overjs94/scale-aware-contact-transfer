@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[관절 포화 방지와 wrench margin 비교](docs/validation/pmi-margin/README.md)** · RBY1·RB5 지지 동작의 제어기 검증과 Sec. III-B 마진 제약 유무에 따른 동일 외란 비교를 담았습니다. [수식과 실행 방법](docs/validation/pmi-margin/method.md)
+
 **[PMI 미분 그래프 재사용과 RBY1·RB5 하중 인계](docs/validation/pmi-integrated/README.md)** · 조립 전 구간의 첫 계산과 반복 계산, 혼합 로봇의 외력 및 초기 위치 변화 실험을 비교했습니다.
 
 **[가구 삽입 IPOPT 독립 수렴 검증](docs/validation/pmi-ipopt/README.md)** · 두 솔버가 동일한 65 mm 기록에서 각각 출발합니다. [수식과 재현 절차](docs/validation/pmi-ipopt/method.md)

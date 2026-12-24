@@ -15,7 +15,7 @@ from contact_transfer.mobile_panel import (MobileController,MobilePlan,build_sce
                                            allowed_pair,object_reference)
 from contact_transfer.trajectory import interval_structure
 from contact_transfer.transfer_lift import (check_lift_pmi, lift_dwell, setup, lift_contacts,
-                                            lift_keys, LiftAdmittance, measured_envelopes)
+                                            lift_keys, LiftAdmittance, GuardedLiftAdmittance, measured_envelopes)
 
 
 def assemble(p,folder,report):
@@ -111,8 +111,26 @@ def assess(p,trace):
                           'case_id','plan_id','timestep','actuator_modes','attachments')})
 
 
+def joint_check(p, trace):
+    """Check every measured effort including closure, departure and both wheels."""
+    limits = np.r_[p.case.rby.effort,p.case.panda.effort]
+    if (trace.torque.shape != (len(trace.time)-1,len(limits)) or
+            not np.all(np.isfinite(trace.torque)) or not np.all(np.isfinite(limits) & (limits > 0))):
+        raise ValueError('Expected a finite actuator effort trace and positive limits')
+    values = abs(trace.torque)
+    peak = np.max(values, axis=0)
+    counts = (values >= limits-1.e-7).sum(axis=0)
+    worst = int(np.argmax(peak/limits))
+    return dict(passed=not bool(counts.any()), saturated_samples=counts.tolist(),
+                max_ratio=float(peak[worst]/limits[worst]),
+                limiting_joint=trace.metadata['joint_names'][worst],
+                peak=peak.tolist(), limits=limits.tolist())
+
+
 def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittance_time_constant_s=None,
-        disturbances=(), initial_translation_offsets=None):
+        disturbances=(), initial_translation_offsets=None, guard=None):
+    if guard is not None and control != 'admittance':
+        raise ValueError('The servo reserve requires admittance control')
     if admittance_time_constant_s is not None and (
             control != 'admittance' or not np.isfinite(admittance_time_constant_s)
             or admittance_time_constant_s <= 0):
@@ -137,7 +155,10 @@ def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittanc
     modes+=[case.data.get('fixed_support',{}).get('control','torque')]*case.panda.n
     scene=MujocoContactScene(out/'scene.xml',names,motors,['panel','rby_urdf_base'],actuator_modes=modes)
     options = {} if admittance_time_constant_s is None else dict(time_constant_s=admittance_time_constant_s)
-    controller={'feedforward':MobileController,'admittance':LiftAdmittance}[control](plan,scene,**options)
+    if guard is not None:
+        controller = GuardedLiftAdmittance(plan, scene, guard=guard, **options)
+    else:
+        controller={'feedforward':MobileController,'admittance':LiftAdmittance}[control](plan,scene,**options)
     if scene.model.neq or any(scene.model.body_mocapid[b]>=0 for b in scene.objects):
         raise ValueError('Expected independent passive panel and mobile base')
     bad=planned_collisions(plan,scene)
@@ -153,6 +174,8 @@ def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittanc
         case_id=hashlib.sha256(json.dumps(case.data,sort_keys=True).encode()).hexdigest(),
         plan_id=execution_plan_id(plan),
         initial_q=controller.reference(0)[0],progress=lambda t,d:print(t,d,flush=True))
+    if guard is not None:
+        trace.metadata.update(guard=guard,servo_reserve=controller.servo.summary())
     if schedule.pulses:
         trace.metadata['external_disturbances'] = schedule.to_list()
     trace.metadata.update(mobile_base_pose_prescribed=False,object_pose_prescribed=False,lift_control=control)
@@ -168,9 +191,12 @@ def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittanc
     result.update(control=control,envelopes=checks,tracking_contact_passed=result['execution_passed'],
                   native_point_mu=case.data.get('native_point_mu',.9))
     result['execution_passed']=result['tracking_contact_passed'] and all(v['passed'] for v in checks.values())
-    for key in ('initial_translation_offsets_world_m', 'external_disturbances'):
+    for key in ('initial_translation_offsets_world_m', 'external_disturbances', 'guard', 'servo_reserve'):
         if key in trace.metadata:
             result[key] = trace.metadata[key]
+    if guard is not None:
+        result['joint_check'] = joint_check(p,trace)
+        result['execution_passed'] &= result['joint_check']['passed']
     write_json(out/'result.json',result)
     print(result['execution_passed'],result['keyframe_errors_m_rad'],checks)
     return result['execution_passed']
@@ -182,6 +208,8 @@ if __name__=='__main__':
     cli.add_argument('--output',type=Path,required=True)
     cli.add_argument('--config',type=Path,default=Path('configs/transfer-lift.json'))
     cli.add_argument('--control',choices=('feedforward','admittance'),default='feedforward')
+    cli.add_argument('--servo-guard',type=Path,
+                     help='JSON with servo fractions and support normal preload')
     cli.add_argument('--shared-tool',action='store_true')
     cli.add_argument('--admittance-time-constant-s',type=float,
                      help='Shared point admittance time constant in seconds (default 0.4)')
@@ -192,5 +220,6 @@ if __name__=='__main__':
     if args.shared_tool:
         config['shared_tool']=True
     ok=run(args.input,args.output,config,args.control,args.match_point_mu,
-           admittance_time_constant_s=args.admittance_time_constant_s)
+           admittance_time_constant_s=args.admittance_time_constant_s,
+           guard=json.loads(args.servo_guard.read_text()) if args.servo_guard else None)
     raise SystemExit(0 if ok else 1)

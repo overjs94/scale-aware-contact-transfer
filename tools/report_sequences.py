@@ -137,10 +137,22 @@ def native(folder,case,method,plan,control='feedforward',*,material=False,run_fo
         mu=data['optimization']['point_mu'] if material else .9
         if result.get('native_point_mu',.9)!=mu:
             raise ValueError('Wrong material profile')
-        checks=measured_envelopes(data,plan['source'],ExecutionTrace.load(f))
+        physical=ExecutionTrace.load(f)
+        checks=measured_envelopes(data,plan['source'],physical)
         tracking=result.get('tracking_contact_passed',result['execution_passed'])
         result.update(control=control,envelopes=checks,tracking_contact_passed=tracking,native_point_mu=mu,
                       execution_passed=tracking and all(v['passed'] for v in checks.values()))
+        if 'guard' in meta or 'guard' in result:
+            from contact_transfer.transfer_lift import setup
+            from replay_lift import joint_check
+            from run_sequence import SUPPORT
+            same(result,meta,('guard','servo_reserve'))
+            with TemporaryDirectory() as tmp:
+                problem=setup(Path(tmp),SUPPORT[case],plan['config'])
+                measured=joint_check(problem,physical)
+            if result.get('joint_check')!=measured:
+                raise ValueError('Unmatched joint effort report')
+            result['execution_passed'] &= measured['passed']
     else:
         inp=read_json(replay/'input.json')
         same(inp,meta,('case_id','plan_id'))

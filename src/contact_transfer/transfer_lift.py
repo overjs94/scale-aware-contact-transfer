@@ -23,7 +23,7 @@ from .robot import Robot
 from .source_transfer import refine_source_and_transfer
 from .generalized_load import GeneralizedTaskLoad
 from .system import MechanicalSystem
-from .strict_pmi import strict_settings, strict_status
+from .strict_pmi import strict_settings, strict_status, small_barrier
 from .trajectory import Contact,TrajectoryResult,interval_structure,solve_cito
 
 
@@ -92,6 +92,49 @@ class LiftAdmittance(MobileController):
         for idx,J,dx in zip((self.left,slice(self.n,None)),(left,fixed),self.offset):
             adjusted[idx]+=J.T@np.linalg.solve(J@J.T+.02**2*np.eye(3),dx)
         return super().command(q,v,adjusted,velocity,acceleration)
+
+
+class GuardedLiftAdmittance(LiftAdmittance):
+    """Hold the last loaded reaction until departure and budget PD effort.
+
+    Only the support admittance uses the normal preload. Feedforward uses
+    the plan on every arm. The docked lift has fixed nominal panel attitude.
+    """
+    def __init__(self, plan, scene, *, guard, **options):
+        from .servo_reserve import ServoReserve
+        super().__init__(plan, scene, **options)
+        self.servo = ServoReserve(scene, **guard['servo'])
+        self.floor = guard['normal_reference_min_N']
+        if not 0 < self.floor <= self.case.data['optimization']['point_normal_max']:
+            raise ValueError('Invalid normal preload reference')
+        source = plan.source
+        j = source['source_group_ids'].index(GROUPS[2])
+        normal = source['target_normals'][j]
+        axes = [Rotation.from_quat(frame['object_pose'][3:]).apply(normal)
+                for frame in self.case.data['keyframes'] if frame['time'] <= self.release]
+        if not np.allclose(axes, axes[0], atol=1.e-10) or not np.isclose(np.linalg.norm(axes[0]),1.):
+            raise ValueError('Expected a fixed unit support normal during the lift')
+        self.normal = axes[0]
+        self.last_loaded = np.searchsorted(self.centres, self.release)-1
+
+    def reaction_reference(self, t):
+        if self.centres[self.last_loaded] <= t < self.release:
+            return self.plan.reactions[self.last_loaded]
+        return super().reaction_reference(t)
+
+    def observe(self, mj, model, data, t):
+        super().observe(mj, model, data, t)
+        if .6 <= t < self.release:
+            # Modify the outer loop only. Preserve the common displacement cap.
+            nominal = self.reaction_reference(t)[2,3:]
+            target = self.normal * max(self.floor, self.normal @ nominal)
+            dt = model.opt.timestep
+            self.offset[1] += (.003*dt/(1.+dt/self.time_constant_s)) * (nominal-target)
+            self.offset[1] *= min(1.,.006/max(np.linalg.norm(self.offset[1]),1.e-12))
+
+    def command(self, q, v, desired, velocity, acceleration):
+        reference = super().command(q, v, desired, velocity, acceleration)
+        return self.servo.apply(q, v, reference)
 
 
 class CarryAdmittance(LiftAdmittance):
@@ -179,12 +222,15 @@ def setup(directory, support, config):
     if not all(np.isfinite(config[k]) and config[k]>0 for k in
                ('velocity_weight','chart_reconstruction_limit_rad','retreat_m')):
         raise ValueError('Positive finite lift settings required')
+    if type(config.get('cito_small_barrier',False)) is not bool:
+        raise ValueError('cito_small_barrier must be boolean')
     shared=config.get('shared_tool',False)
     if not isinstance(shared,bool):
         raise ValueError('shared_tool must be boolean')
     case=MobileCase.load(shared_tool_directory=directory if shared else None)
     d=case.data
-    source=refine_source_and_transfer(case.path.parent/d['source_file'],enabled=d['source_refinement'])
+    source=refine_source_and_transfer(case.path.parent/d['source_file'],enabled=d['source_refinement'],
+                                      robustness_enabled=config.get('source_robustness', True))
     indices=[source['source_group_ids'].index(k) for k in GROUPS]
     points=np.array(source['target_positions_m'])[indices]
     normals=np.array(source['target_normals'])[indices]
@@ -369,7 +415,8 @@ def check_lift_pmi(report, row, result, dwell):
             raise ValueError('Incorrectly reconstructed handover dwell')
     else:
         cito = bool(meta['structure']['unresolved_cells'])
-        if (not meta.get('pmi_analytic_work') or not meta.get('fixed_sites')
+        expected = cito and report['backend']=='ipopt' and report['config'].get('cito_small_barrier', False)
+        if (row.get('small_barrier',False) != expected or not meta.get('pmi_analytic_work') or not meta.get('fixed_sites')
                 or meta.get('pmi_work_form', 'direct') != ('bounded-projection' if cito else 'direct')
                 or meta.get('pmi_integration_scale', 1.) != (100. if cito else 1.)
                 or list(meta['normal_gap_Ns_m']) != [1.e-8]
@@ -414,6 +461,9 @@ def optimize_lift(p,backend,folder,budget=600., *, strict_pmi=False):
                 cito = strict_pmi and bool(interval_structure(contacts,n)['unresolved_cells'])
                 profile = replace(settings, pmi_work_form='bounded-projection', pmi_tight_work=True,
                                   pmi_integration_scale=100.) if cito else settings
+                if cito and backend == 'ipopt' and p.config.get('cito_small_barrier', False):
+                    profile = replace(profile, options=small_barrier(profile.options))
+                    row['small_barrier'] = True
                 seed=initial(p,k,q0,q1,n,h,contacts)
                 result=solve_cito(sys,q0,q1,contacts,steps=n,duration=h*n,dt_bounds=(.01,1.),
                     initial=seed,desired_object_poses=[pose_matrix(q[sys.object_q]) for q in seed.q],

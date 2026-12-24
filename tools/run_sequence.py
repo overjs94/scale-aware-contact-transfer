@@ -26,6 +26,8 @@ def parse_args(argv=None):
     cli.add_argument("--strict-pmi", action="store_true",
                      help="Use strict centered PMI and compact stationary handover intervals")
     cli.add_argument("--lift-config", type=Path, help="Handover planning and control settings")
+    cli.add_argument("--servo-guard", type=Path,
+                     help="JSON with servo fractions and support normal preload for a lift")
     cli.add_argument("--shared-tool", action="store_true",
                      help="Use the canonical sphere on both lift supports, replacing the left hand")
     cli.add_argument("--admittance-time-constant-s", type=float,
@@ -35,6 +37,8 @@ def parse_args(argv=None):
         cli.error("--strict-pmi requires a handover task and IPOPT or CI-DDP merit")
     if args.lift_config and args.task not in SUPPORT:
         cli.error("--lift-config requires a handover task")
+    if args.servo_guard and (args.task not in SUPPORT or args.mode == 'execution'):
+        cli.error("--servo-guard requires lift admittance or material mode")
     tau = args.admittance_time_constant_s
     if tau is not None and (args.mode == "execution" or not math.isfinite(tau) or tau <= 0):
         cli.error("A positive finite time constant requires admittance or material mode")
@@ -68,6 +72,8 @@ def run(args):
             plan = optimize_lift(problem, args.backend, folder)
         if plan["planned"]:
             override = {}
+            if args.servo_guard:
+                override["guard"] = json.loads(args.servo_guard.read_text())
             if args.admittance_time_constant_s is not None:
                 override["admittance_time_constant_s"] = args.admittance_time_constant_s
             return replay_lift(folder, folder / "replay", config,
