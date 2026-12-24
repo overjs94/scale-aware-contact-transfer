@@ -1,5 +1,7 @@
 # Validation records
 
+[Integrated PMI timing and RBY1–RB5 handover](pmi-integrated/README.md) · [Reproduction and margin equations](pmi-integrated/protocol.md)
+
 [Independent IPOPT and CI-DDP insertion from the 65 mm archive](pmi-ipopt/README.md) · [Equations and reproduction](pmi-ipopt/method.md)
 
 [Strict PMI convergence and dwell reduction on three tasks](pmi-strict/README.md) · [Protocol](pmi-strict/protocol.md) · [Experiment settings](pmi-strict/protocol.json)

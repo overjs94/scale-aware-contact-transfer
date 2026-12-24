@@ -21,8 +21,10 @@ from .full_validation import validate_interval,numeric_contact
 from .mobile_panel import MobileCase,MobileController,targets,object_reference
 from .robot import Robot
 from .source_transfer import refine_source_and_transfer
+from .generalized_load import GeneralizedTaskLoad
 from .system import MechanicalSystem
-from .trajectory import Contact,TrajectoryResult,solve_cito
+from .strict_pmi import strict_settings, strict_status
+from .trajectory import Contact,TrajectoryResult,interval_structure,solve_cito
 
 
 GROUPS=('edge_grip','under_right','under_left')
@@ -118,7 +120,7 @@ class CarryAdmittance(LiftAdmittance):
             self.offset[0] = 0.
 
 
-def measured_envelopes(data,source,trace):
+def measured_envelopes(data,source,trace,*,histories=None):
     """Check net reactions on the tools at the contracted panel anchors.
 
     Use mobile_report's loaded windows and numerical acceptance bands.
@@ -146,6 +148,8 @@ def measured_envelopes(data,source,trace):
         local=np.transpose(axes[active],(0,2,1))
         force=np.einsum('nij,nj->ni',local,net[active,3:])
         moment=np.einsum('nij,nj->ni',local,net[active,:3])
+        if histories is not None:
+            histories[gid] = (trace.time[active], moment, force)
         if i==0:
             f=float(np.max(abs(force)-cfg['gripper_force_bounds']))
             m=float(np.max(abs(moment)-cfg['gripper_moment_bounds']))
@@ -221,7 +225,13 @@ def setup(directory, support, config):
     robot_indices=[[case.rby.joint_names.index(n) for n in r.joint_names] for r in arms[:2]]
     sys=MechanicalSystem([r.symbolic() for r in arms],case.panel.symbolic())
     task=SimpleNamespace(id='shared_lift',object=case.panel)
-    return SimpleNamespace(case=case,source=source,points=points,normals=normals,
+    def task_load(q):
+        # World-aligned disturbances about the panel origin, moment first.
+        J = case.panel.jacobian(q, 'panel', 'world_aligned')
+        return GeneralizedTaskLoad(-case.panel.gravity(q), J.T,
+                                   np.diag(d['optimization']['disturbance_scale']))
+
+    return SimpleNamespace(case=case,source=source,points=points,normals=normals,task_load=task_load,
         system=sys,robots=arms,task_definition=task,indices=robot_indices,config=config)
 
 
@@ -322,12 +332,68 @@ def initial(p,k,left,right,steps,h,contacts):
              {key:np.array(a) for key,a in impulses.items()},0.,0.,0.,0.,0.,False,())
 
 
-def optimize_lift(p,backend,folder,budget=600.):
+def lift_dwell(left, right, contacts, steps):
+    # Only a constant lift reference with all sites maintained can be reduced.
+    cells = set(range(steps))
+    return (bool(contacts) and np.max(np.abs(left-right)) < 1e-10
+            and not interval_structure(contacts, steps)['unresolved_cells']
+            and all(not c.release_at_end and not c.released_steps
+                    and (c.nodes is None or set(c.nodes) == cells)
+                    and (set(c.attached_steps) == cells if c.capability.kind == 'G' else
+                         set(c.sticking_steps) == set(c.maintained_steps) == cells)
+                    for c in contacts))
+
+
+def check_lift_pmi(report, row, result, dwell):
+    from .discretization import resting_update
+    update = 'contact_pmi_scc_centered'
+    strict_status(report, row)
+    meta = result.continuation
+    steps = meta['motion_iterations']
+    if (not report.get('strict') or report.get('configuration_update') != update
+            or report.get('derivatives') != 'implicit-sx' or report.get('max_iterations') != 240
+            or result.configuration_update != (resting_update(update) if dwell else update)
+            or result.objective_mode != ('fixed_mode_dwell' if dwell else 'motion_cost')
+            or row['method'] != result.objective_mode or row['iterations'] != steps
+            or len(steps) != 1 or not 0 <= steps[0] <= report['max_iterations']
+            or meta['interval_backend'] != report['backend']
+            or meta['interval_derivatives'] != ('global' if dwell else 'implicit-sx')
+            or not 0 <= result.primal_residual <= report['tolerance']):
+        raise ValueError('Inconsistent strict handover solve')
+    if dwell:
+        if (np.any(result.v) or not np.all(result.q == result.q[0])
+                or not np.all(result.dt == result.dt[0])
+                or row.get('dwell_block_sizes') != [len(result.dt)]
+                or meta.get('dwell_block_sizes') != [len(result.dt)]
+                or any(not np.all(a == a[0]) for a in (result.tau, *result.impulses.values()))):
+            raise ValueError('Incorrectly reconstructed handover dwell')
+    else:
+        cito = bool(meta['structure']['unresolved_cells'])
+        if (not meta.get('pmi_analytic_work') or not meta.get('fixed_sites')
+                or meta.get('pmi_work_form', 'direct') != ('bounded-projection' if cito else 'direct')
+                or meta.get('pmi_integration_scale', 1.) != (100. if cito else 1.)
+                or list(meta['normal_gap_Ns_m']) != [1.e-8]
+                or list(meta['friction_work_Nm']) != [1.e-10 if cito else 1.e-8]
+                or result.friction_speed_smoothing != (1.e-9 if cito else 1.e-6)):
+            raise ValueError('Missing centered PMI handover settings')
+
+
+def optimize_lift(p,backend,folder,budget=600., *, strict_pmi=False):
     settings=replace(scenario_solver_settings(solver_cpu_seconds=budget),interval_backend=backend)
+    if strict_pmi:
+        if backend not in ('ipopt', 'ci-ddp-merit'):
+            raise ValueError('Strict PMI requires IPOPT or CI-DDP merit')
+        settings = strict_settings(replace(settings, interval_derivatives='implicit-sx',
+            pmi_analytic_work=True, interval_policy='compact', max_iterations=240, options={**settings.options,
+            'ipopt.mu_strategy':'monotone', 'ipopt.mu_init':1.e-6}))
+    update = 'contact_pmi_scc_centered' if strict_pmi else 'contact_coordinate_midpoint'
     keys=lift_keys(p)
     times=[x['time'] for x in p.case.data['keyframes'][:4]]
     report=dict(backend=backend,intervals=[],planned=False,source=p.source,config=p.config,budget=budget,
                 support=p.case.data.get('fixed_support',{}).get('model','Panda'))
+    if strict_pmi:
+        report.update(strict=True, configuration_update=update, tolerance=settings.tolerance,
+                      derivatives=settings.interval_derivatives, max_iterations=settings.max_iterations)
     if p.config.get('shared_tool'):
         report['support_tools']=[p.case.data[k] for k in ('mobile_support_tool','external_support_tool')]
     sys=p.system
@@ -339,16 +405,30 @@ def optimize_lift(p,backend,folder,budget=600.):
         row=dict(index=k,steps=n,passed=False)
         report['intervals'].append(row)
         try:
-            seed=initial(p,k,q0,q1,n,h,contacts)
-            result=solve_cito(sys,q0,q1,contacts,steps=n,duration=h*n,dt_bounds=(.01,1.),
-                initial=seed,desired_object_poses=[pose_matrix(q[sys.object_q]) for q in seed.q],
-                Kp=np.eye(3)*500,kR=50.,Q_tau=np.diag(.01/sys.effort**2),duration_weight=.1,
-                Q_v=np.eye(sys.nv)*p.config["velocity_weight"],configuration_update='contact_coordinate_midpoint',
-                chart_reconstruction_limit=p.config['chart_reconstruction_limit_rad'],
-                eliminate_endpoint_redundancy=True,exact_sticking_velocity=True,
-                friction_speed_model='huber_norm',kinematic_tolerance=1e-5,relaxations=(1e-8,),
-                friction_relaxations=(1e-8,),velocity_relaxations=(0.,),settings=settings,timings=row)
-            check=validate_interval(p,result,contacts)
+            dwell = strict_pmi and lift_dwell(q0, q1, contacts, n)
+            if dwell:
+                from .resting_trajectory import resting_interval
+                result, _, _ = resting_interval(p, SimpleNamespace(q=q0), SimpleNamespace(q=q1),
+                    contacts, h*n, n, settings, configuration_update=update, timings=row)
+            else:
+                cito = strict_pmi and bool(interval_structure(contacts,n)['unresolved_cells'])
+                profile = replace(settings, pmi_work_form='bounded-projection', pmi_tight_work=True,
+                                  pmi_integration_scale=100.) if cito else settings
+                seed=initial(p,k,q0,q1,n,h,contacts)
+                result=solve_cito(sys,q0,q1,contacts,steps=n,duration=h*n,dt_bounds=(.01,1.),
+                    initial=seed,desired_object_poses=[pose_matrix(q[sys.object_q]) for q in seed.q],
+                    Kp=np.eye(3)*500,kR=50.,Q_tau=np.diag(.01/sys.effort**2),duration_weight=.1,
+                    Q_v=np.eye(sys.nv)*p.config["velocity_weight"],configuration_update=update,
+                    chart_reconstruction_limit=p.config['chart_reconstruction_limit_rad'],
+                    eliminate_endpoint_redundancy=True,exact_sticking_velocity=True,
+                    friction_speed_model='huber_norm',kinematic_tolerance=1e-5,relaxations=(1e-8,),
+                    friction_speed_smoothing=1e-9 if cito else 1e-6,
+                    friction_relaxations=(1e-10 if cito else 1e-8,),velocity_relaxations=(0.,),
+                    settings=profile,timings=row)
+            if strict_pmi:
+                row.update(iterations=result.continuation['motion_iterations'], method=result.objective_mode)
+                check_lift_pmi(report, row, result, dwell)
+            check=validate_interval(p,result,contacts,audit_work=strict_pmi)
             row['independent']=check
             if not check['passed'] or np.max(abs(result.q[[0,-1]]-[q0,q1]))>2e-5:
                 raise RuntimeError('Independent interval validation failed')

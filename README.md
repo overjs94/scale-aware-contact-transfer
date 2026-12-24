@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[PMI 미분 그래프 재사용과 RBY1·RB5 하중 인계](docs/validation/pmi-integrated/README.md)** · 조립 전 구간의 첫 계산과 반복 계산, 혼합 로봇의 외력 및 초기 위치 변화 실험을 비교했습니다.
+
 **[가구 삽입 IPOPT 독립 수렴 검증](docs/validation/pmi-ipopt/README.md)** · 두 솔버가 동일한 65 mm 기록에서 각각 출발합니다. [수식과 재현 절차](docs/validation/pmi-ipopt/method.md)
 
 **[3-Panda 엄격 수렴과 정지 구간 축소 비교](docs/validation/pmi-strict/README.md)** · 패널 안착과 가구 삽입의 공통 초기값 생성 비용을 포함해 CI-DDP와 IPOPT를 비교했습니다. [검증 절차와 수식](docs/validation/pmi-strict/protocol.md) · [실험 설정](docs/validation/pmi-strict/protocol.json)

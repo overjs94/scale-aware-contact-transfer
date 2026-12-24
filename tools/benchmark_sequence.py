@@ -13,6 +13,7 @@ import numpy as np
 from contact_transfer.full_recording import save_interval, write_json
 from contact_transfer.trajectory import interval_structure
 from contact_transfer.full_validation import validate_interval
+from contact_transfer.strict_pmi import strict_settings, strict_status
 from contact_transfer.full_pipeline import scenario_solver_settings
 from contact_transfer.full_trajectory import solve_interval
 from contact_transfer.optimization import INTERVAL_BACKENDS, INTERVAL_DERIVATIVES, INTERVAL_POLICIES
@@ -22,14 +23,6 @@ from export_full_recording import load_recorded_plan
 
 
 DEFAULT_ROOT = Path('docs/validation/short-tip/plans')
-
-
-def strict_status(plan, row):
-    expected = {'ci-ddp-merit':'strict', 'ipopt':'Solve_Succeeded'}[plan['backend']]
-    if (plan['tolerance'] != 1e-6 or 'acceptable_dual' in row
-            or row.get('termination') != expected or not 0 <= row.get('dual', np.inf) <= 1e-6
-            or not 0 <= row.get('unscaled_dual', 0.) <= 1e-6):
-        raise ValueError(f"Strict convergence required at interval {row['index']}")
 
 
 def motion_profile(args, settings, limit, row):
@@ -73,11 +66,13 @@ def motion_profile(args, settings, limit, row):
                    options=options)
 
 
-def solve_intervals(args):
+def solve_intervals(args, *, recorded=None):
     """Yield after each interval so paired runs can alternate solver order."""
     out = args.output
     out.mkdir(parents=True,exist_ok=False)
-    p, keys, old, previous_contacts, _ = load_recorded_plan(args.root,args.task,model_directory=out/'models')
+    if recorded is None:
+        recorded = load_recorded_plan(args.root, args.task, model_directory=out/'models')
+    p, keys, old, previous_contacts, _ = recorded
     (p.directory/'dense-reference.npz').unlink(missing_ok=True)
     settings = replace(scenario_solver_settings(solver_cpu_seconds=args.budget),
                        interval_backend=args.backend, interval_policy=args.policy,
@@ -86,9 +81,7 @@ def solve_intervals(args):
     if strict:
         if not args.matched_pmi or getattr(args, 'acceptable', False):
             raise ValueError('Strict PMI requires --matched-pmi without --acceptable')
-        tol = settings.tolerance
-        settings = replace(settings, options={**settings.options, 'ipopt.acceptable_iter':0,
-            'ipopt.dual_inf_tol':tol, 'ipopt.compl_inf_tol':tol, 'ipopt.constr_viol_tol':tol})
+        settings = strict_settings(settings)
     summary = dict(task=args.task, backend=args.backend, policy=args.policy,
                    input_report_sha256=hashlib.sha256((args.root/args.task/'full/result.json').read_bytes()).hexdigest(),
                    derivatives=settings.interval_derivatives,seed=settings.interval_seed, keyframes=len(keys), budget=args.budget,
@@ -281,7 +274,7 @@ def paired_sequence(args):
         k+=1
 
 
-if __name__=='__main__':
+def parse_args(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--work-form',choices=('direct','bounded','bounded-projection'),default='direct')
     parser.add_argument('--integration-scale',type=float,default=1.)
@@ -309,7 +302,9 @@ if __name__=='__main__':
     parser.add_argument('--workers',type=int,default=1,
                         help='Parallel independent keyframe intervals, use one BLAS thread per worker')
     parser.add_argument('--indices',type=int,nargs='+',help='Fresh independent repeats, never a full trial by themselves')
-    args=parser.parse_args()
+    args=parser.parse_args(argv)
+    if args.backend == 'pair' and args.workers != 1:
+        parser.error('Alternating two solvers requires one worker')
     if args.strict and (args.acceptable or not args.matched_pmi):
         parser.error('--strict requires --matched-pmi without --acceptable')
     if not args.matched_pmi and (args.work_form != 'direct' or args.acceptable or args.tight_work or
@@ -322,9 +317,12 @@ if __name__=='__main__':
         if args.workers != 1:
             parser.error('Matched PMI uses one worker per process')
         ca.GlobalOptions.setMaxNumDir(16)
+    return args
+
+
+if __name__=='__main__':
+    args = parse_args()
     if args.backend=='pair':
-        if args.workers!=1:
-            parser.error('Alternating two solvers requires one worker')
         raise SystemExit(0 if paired_sequence(args) else 1)
     trial=solve_sequence(args)
     raise SystemExit(0 if all(row['passed'] for row in trial['intervals']) else 1)

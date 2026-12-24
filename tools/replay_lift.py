@@ -8,11 +8,14 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from contact_transfer.contact_simulation import MujocoContactScene
+from contact_transfer.perturbations import WrenchSchedule
 from contact_transfer.full_recording import write_json,load_interval
 from contact_transfer.full_validation import validate_interval
 from contact_transfer.mobile_panel import (MobileController,MobilePlan,build_scene,planned_collisions,
                                            allowed_pair,object_reference)
-from contact_transfer.transfer_lift import setup,lift_contacts,lift_keys,LiftAdmittance,measured_envelopes
+from contact_transfer.trajectory import interval_structure
+from contact_transfer.transfer_lift import (check_lift_pmi, lift_dwell, setup, lift_contacts,
+                                            lift_keys, LiftAdmittance, measured_envelopes)
 
 
 def assemble(p,folder,report):
@@ -26,9 +29,18 @@ def assemble(p,folder,report):
     for k,row in enumerate(report['intervals']):
         r=load_interval(folder/f'interval{k}.npz',row['initial_sha256'])
         cs=lift_contacts(p,k,len(r.dt))
-        if (not validate_interval(p,r,cs)['passed'] or r.objective!=row['objective']
+        dwell=False
+        if report.get('strict') or report.get('configuration_update') or r.configuration_update != 'contact_coordinate_midpoint':
+            dwell = lift_dwell(keys[k], keys[k+1], cs, len(r.dt))
+            check_lift_pmi(report, row, r, dwell)
+            if (not row['passed'] or row['primal'] != r.primal_residual
+                    or not row['independent']['passed']
+                    or row['structure'] != interval_structure(cs, len(r.dt))
+                    or row['structure'] != r.continuation['structure']):
+                raise ValueError('Unverified handover contact schedule')
+        if (not validate_interval(p,r,cs,audit_work=report.get('strict',False))['passed'] or r.objective!=row['objective']
                 or r.continuation['interval_backend']!=report['backend']
-                or r.continuation.get('chart_reconstruction_limit')!=p.config['chart_reconstruction_limit_rad']
+                or (not dwell and r.continuation.get('chart_reconstruction_limit')!=p.config['chart_reconstruction_limit_rad'])
                 or len(r.dt)!=p.config['steps'][k]
                 or np.max(abs(r.q[[0,-1]]-keys[k:k+2]))>2e-5):
             raise ValueError('Mismatched or invalid handover interval')
@@ -56,6 +68,10 @@ def assemble(p,folder,report):
         raise ValueError('Handover must end at departure')
     return MobilePlan(case,np.array(times),np.array(Q),np.array(V),None,np.array(L),
                       None,max(x['primal'] for x in report['intervals']),p.source,{})
+
+
+def execution_plan_id(plan):
+    return hashlib.sha256(plan.q.tobytes()+plan.v.tobytes()+plan.reactions.tobytes()).hexdigest()
 
 
 def assess(p,trace):
@@ -95,7 +111,8 @@ def assess(p,trace):
                           'case_id','plan_id','timestep','actuator_modes','attachments')})
 
 
-def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittance_time_constant_s=None):
+def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittance_time_constant_s=None,
+        disturbances=(), initial_translation_offsets=None):
     if admittance_time_constant_s is not None and (
             control != 'admittance' or not np.isfinite(admittance_time_constant_s)
             or admittance_time_constant_s <= 0):
@@ -127,10 +144,17 @@ def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittanc
     if bad:
         write_json(out/'failure.json',dict(planned_penetrations=bad))
         raise RuntimeError(f'Planned collision: {bad}')
+    schedule = WrenchSchedule(disturbances)
+    if any(pulse.body != 'panel' or pulse.start+pulse.duration > plan.times[-1] for pulse in schedule.pulses):
+        raise ValueError('Handover disturbances must fit inside the run and act on the panel')
     trace=scene.run(controller,controller.reference,plan.times[-1],
+        initial_translation_offsets=initial_translation_offsets,
+        external_forces=schedule if schedule.pulses else None,
         case_id=hashlib.sha256(json.dumps(case.data,sort_keys=True).encode()).hexdigest(),
-        plan_id=hashlib.sha256(plan.q.tobytes()+plan.v.tobytes()+plan.reactions.tobytes()).hexdigest(),
+        plan_id=execution_plan_id(plan),
         initial_q=controller.reference(0)[0],progress=lambda t,d:print(t,d,flush=True))
+    if schedule.pulses:
+        trace.metadata['external_disturbances'] = schedule.to_list()
     trace.metadata.update(mobile_base_pose_prescribed=False,object_pose_prescribed=False,lift_control=control)
     if control=='admittance':
         trace.metadata['admittance_time_constant_s']=controller.time_constant_s
@@ -144,6 +168,9 @@ def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittanc
     result.update(control=control,envelopes=checks,tracking_contact_passed=result['execution_passed'],
                   native_point_mu=case.data.get('native_point_mu',.9))
     result['execution_passed']=result['tracking_contact_passed'] and all(v['passed'] for v in checks.values())
+    for key in ('initial_translation_offsets_world_m', 'external_disturbances'):
+        if key in trace.metadata:
+            result[key] = trace.metadata[key]
     write_json(out/'result.json',result)
     print(result['execution_passed'],result['keyframe_errors_m_rad'],checks)
     return result['execution_passed']

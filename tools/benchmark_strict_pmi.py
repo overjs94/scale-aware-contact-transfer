@@ -39,11 +39,10 @@ def validate_protocol(task, config):
             raise ValueError('Invalid shared initialization')
 
 
-def command(task, method, path, *, indices, policy='compact', work_form='direct',
+def sequence_args(task, method, path, *, indices, policy='compact', work_form='direct',
             integration_scale=1., tight_work=False, small_barrier=False, analytic_work=False,
             iterations=240, seed_directory=None, ipopt_predictor_iterations=0):
-    cmd = [sys.executable, '-u', str(Path(__file__).with_name('benchmark_sequence.py')),
-           '--matched-pmi','--strict','--verbose','--budget','420',
+    cmd = ['--matched-pmi','--strict','--verbose','--budget','420',
            '--derivatives','implicit-sx','--update','contact_pmi_scc_centered',
            '--task',task,'--backend',method,'--output',str(path),'--policy',policy,
            '--motion-iterations',str(iterations),'--work-form',work_form,
@@ -59,6 +58,11 @@ def command(task, method, path, *, indices, policy='compact', work_form='direct'
     if seed_directory:
         cmd.extend(['--seed-directory',str(seed_directory)])
     return cmd
+
+
+def command(task, method, path, **kwargs):
+    return [sys.executable, '-u', str(Path(__file__).with_name('benchmark_sequence.py')),
+            *sequence_args(task, method, path, **kwargs)]
 
 
 def run(cmd, path):
