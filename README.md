@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[가구 삽입 IPOPT 독립 수렴 검증](docs/validation/pmi-ipopt/README.md)** · 두 솔버가 동일한 65 mm 기록에서 각각 출발합니다. [수식과 재현 절차](docs/validation/pmi-ipopt/method.md)
+
 **[3-Panda 엄격 수렴과 정지 구간 축소 비교](docs/validation/pmi-strict/README.md)** · 패널 안착과 가구 삽입의 공통 초기값 생성 비용을 포함해 CI-DDP와 IPOPT를 비교했습니다. [검증 절차와 수식](docs/validation/pmi-strict/protocol.md) · [실험 설정](docs/validation/pmi-strict/protocol.json)
 
 **[이전 박스 열기와 가구 조립 전 구간 PMI 비교](docs/validation/pmi-tasks/README.md)** · 3-Panda에서 CI-DDP와 IPOPT의 16개 구간별 시간·목적함수, 실패 내역과 MuJoCo 실행을 비교했습니다. 네 명목 실행은 모두 성공했습니다. 조립의 접촉 전환 한 구간은 최적성 허용치 완화가 필요했습니다.

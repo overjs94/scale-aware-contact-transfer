@@ -29,6 +29,11 @@ def validate_protocol(task, config):
     for group in groups:
         if not group['indices']:
             raise ValueError('Empty batch')
+        if 'ipopt_predictor_iterations' in group:
+            cap = group['ipopt_predictor_iterations']
+            if (type(cap) is not int or not 0 < cap < 240 or 'predictor' in group
+                    or group.get('small_barrier') or set(dwell).intersection(group['indices'])):
+                raise ValueError('Invalid independent IPOPT predictor')
         if 'predictor' in group and (group['predictor'] not in METHODS
                 or set(dwell).intersection(group['indices'])):
             raise ValueError('Invalid shared initialization')
@@ -36,13 +41,15 @@ def validate_protocol(task, config):
 
 def command(task, method, path, *, indices, policy='compact', work_form='direct',
             integration_scale=1., tight_work=False, small_barrier=False, analytic_work=False,
-            iterations=240, seed_directory=None):
+            iterations=240, seed_directory=None, ipopt_predictor_iterations=0):
     cmd = [sys.executable, '-u', str(Path(__file__).with_name('benchmark_sequence.py')),
            '--matched-pmi','--strict','--verbose','--budget','420',
            '--derivatives','implicit-sx','--update','contact_pmi_scc_centered',
            '--task',task,'--backend',method,'--output',str(path),'--policy',policy,
            '--motion-iterations',str(iterations),'--work-form',work_form,
            '--integration-scale',str(integration_scale),'--indices',*map(str, indices)]
+    if ipopt_predictor_iterations and method == 'ipopt':
+        cmd.extend(['--ipopt-predictor-iterations', str(ipopt_predictor_iterations)])
     if tight_work:
         cmd.append('--tight-work')
     if analytic_work:

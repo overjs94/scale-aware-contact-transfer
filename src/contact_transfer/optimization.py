@@ -121,8 +121,11 @@ class SolverSettings:
     pmi_integration_scale: float = 1.
     pmi_tight_work: bool = False
     pmi_analytic_work: bool = False
+    ipopt_predictor_iterations: int = 0
 
     def __post_init__(self):
+        if type(self.ipopt_predictor_iterations) is not int or self.ipopt_predictor_iterations < 0:
+            raise ValueError('Nonnegative IPOPT predictor iteration count required')
         if not np.isfinite(self.pmi_integration_scale) or self.pmi_integration_scale <= 0:
             raise ValueError('Positive finite PMI integration scale required')
         if self.pmi_work_form not in ('direct', 'bounded', 'bounded-projection'):

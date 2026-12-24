@@ -62,7 +62,12 @@ def motion_profile(args, settings, limit, row):
             'ipopt.acceptable_compl_inf_tol':1.e-5,
             'ipopt.acceptable_constr_viol_tol':settings.tolerance,
             'ipopt.acceptable_obj_change_tol':1.e-5, 'ipopt.acceptable_iter':1})
+    predictor = getattr(args, 'ipopt_predictor_iterations', 0)
+    if predictor and (not args.strict or args.backend != 'ipopt' or args.small_barrier
+                      or args.seed_directory is not None or not 0 < predictor < limit):
+        raise ValueError('Staged IPOPT needs strict independent initialization and remaining iterations')
     return replace(settings, pmi_tight_work=tight, pmi_analytic_work=analytic,
+                   ipopt_predictor_iterations=predictor,
                    pmi_work_form=work_form, pmi_integration_scale=scale,
                    max_iterations=limit, verbose=getattr(args, 'verbose', False),
                    options=options)
@@ -282,6 +287,8 @@ if __name__=='__main__':
     parser.add_argument('--integration-scale',type=float,default=1.)
     parser.add_argument('--tight-work', action='store_true', help='Tighten final SCC work and speed smoothing')
     parser.add_argument('--analytic-work', action='store_true', help='Evaluate free-body gravity work without energy subtraction')
+    parser.add_argument('--ipopt-predictor-iterations', type=int, default=0,
+                        help='Initial IPOPT steps with a sparse approximate Hessian before exact refinement')
     parser.add_argument('--small-barrier', action='store_true', help='Small IPOPT initial barrier and bound pushes, no bound relaxation')
     parser.add_argument('--seed-directory', type=Path, help='Alternative interval NPZs for motion initialization only')
     parser.add_argument('--strict', action='store_true', help='Disable acceptable exits and check unrelaxed termination on every interval')
@@ -306,7 +313,7 @@ if __name__=='__main__':
     if args.strict and (args.acceptable or not args.matched_pmi):
         parser.error('--strict requires --matched-pmi without --acceptable')
     if not args.matched_pmi and (args.work_form != 'direct' or args.acceptable or args.tight_work or
-            args.small_barrier or args.seed_directory or args.analytic_work or
+            args.small_barrier or args.seed_directory or args.analytic_work or args.ipopt_predictor_iterations or
             args.integration_scale != 1. or
             args.motion_iterations != 65 or args.verbose):
         parser.error('These PMI solver controls require --matched-pmi')

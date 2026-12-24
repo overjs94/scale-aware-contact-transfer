@@ -1,5 +1,7 @@
 # 3-Panda 조립 삽입의 엄격 수렴과 세 과제의 정지 구간 축소
 
+[후속 비교](../pmi-ipopt/README.md)에서는 자유 강체 중력 일 보정식을 사용해 IPOPT와 CI-DDP가 각각 기존 65 mm 기록에서 수렴했다. 아래의 공통 초기값 비교는 이전 조건의 기록이다.
+
 [수식과 재현 절차](protocol.md) · [실험 설정](protocol.json) · [CI-DDP와 IPOPT 실행 도구](../../../tools/benchmark_strict_pmi.py) · [이전 결과](../pmi-tasks/README.md)
 
 **조립 5→6에서 두 솔버 모두 최적성 허용치 $10^{-6}$을 유지하고 비평활 접촉 검사도 통과했다.** 초기값은 이 조건을 통과한 CI-DDP 해다. 기존 65 mm 궤적을 바로 주면 IPOPT는 수렴하지 못했다. 이 결과의 범위는 공통 초기값을 제공한 비교다.

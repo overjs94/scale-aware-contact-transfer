@@ -18,8 +18,31 @@ from export_full_recording import load_recorded_plan
 from contact_transfer.discretization import resting_update
 
 
+def check_predictor(plan, row, result):
+    """The first phase produces only an internal primal/dual initial guess."""
+    cap = result.continuation.get('ipopt_predictor_iterations')
+    phase = row.get('ipopt_predictor')
+    if cap is None and phase is None:
+        return
+    steps = result.continuation['motion_iterations']
+    kkt = row.get('kkt', {})
+    if (not plan.get('strict') or plan['backend'] != 'ipopt' or not phase
+            or type(cap) is not int or not 0 < cap < row['max_iterations']
+            or phase.get('limit') != cap or row.get('small_barrier') or 'seed_file_sha256' in row
+            or len(steps) != 2 or sum(steps) > row['max_iterations']
+            or phase.get('iterations') != steps[0] or not 0 <= steps[0] <= cap
+            or phase.get('status') not in ('Solve_Succeeded','Maximum_Iterations_Exceeded')
+            or (phase['status'] == 'Maximum_Iterations_Exceeded' and steps[0] != cap)
+            or not 0 <= phase.get('cpu_s', -1) <= row['solver_cpu_s']
+            or set(kkt) != {'primal','stationarity','dual_sign','complementarity'}
+            or any(not 0 <= v <= plan['tolerance'] for v in kkt.values())
+            or kkt['primal'] != result.primal_residual):
+        raise ValueError('Unverified IPOPT predictor or final KKT residuals')
+
+
 def check_update(plan,row,r):
     """Reject unlabelled substitutions of a different force or integration rule."""
+    check_predictor(plan, row, r)
     update=plan.get('configuration_update')
     if update is None:
         if plan.get('strict'):

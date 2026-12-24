@@ -256,6 +256,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         rule = replace(rule, analytic_rigid_work=True)
     stagewise = settings.interval_derivatives != 'global'
     implicit = settings.interval_derivatives == 'implicit-sx'
+    if settings.ipopt_predictor_iterations and (
+            settings.backend != 'ipopt' or interval_solver is not None or not implicit
+            or feasibility_warm_start or len(relaxations) != 1 or objective_mode != 'motion_cost'):
+        raise ValueError('Staged IPOPT requires a single implicit-sx motion solve')
     if implicit and not rule.centered:
         raise ValueError('implicit-sx requires centered mass-root PMI')
     backend = (settings.backend if interval_solver is None else
@@ -751,7 +755,11 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         opti.set_value(eps_friction,friction_relaxation)
         opti.set_value(eps_velocity,velocity_relaxation)
         try:
-            if interval_solver is None:
+            if settings.ipopt_predictor_iterations:
+                from .pmi_ipopt import staged_solve
+                sol, residual, predictor_steps = staged_solve(opti, settings, timings)
+                iterations.append(predictor_steps)
+            elif interval_solver is None:
                 sol, residual = solve(opti, settings)
             else:
                 sol, residual = interval_solver(opti, Q, V, U, H, apertures, impulses,
@@ -819,6 +827,8 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     result.apertures={name:np.asarray(sol.value(a)).reshape(-1) for name,a in apertures.items()}
     result.continuation=dict(normal_gap_Ns_m=tuple(relaxations),friction_work_Nm=friction_relaxations,velocity_m_s_or_rad_s=velocity_relaxations,per_contact_force_coordinates={c.name:dict(coordinates=c.force_coordinates or contact_force_coordinates,tangent_ratio_regularization=c.tangent_ratio_regularization) for c in contacts})
     result.continuation['motion_iterations'] = iterations
+    if settings.ipopt_predictor_iterations:
+        result.continuation['ipopt_predictor_iterations'] = settings.ipopt_predictor_iterations
     if settings.pmi_analytic_work:
         result.continuation['pmi_analytic_work'] = True
     if separate_work or settings.pmi_integration_scale != 1.:

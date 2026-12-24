@@ -1,5 +1,7 @@
 # Validation records
 
+[Independent IPOPT and CI-DDP insertion from the 65 mm archive](pmi-ipopt/README.md) · [Equations and reproduction](pmi-ipopt/method.md)
+
 [Strict PMI convergence and dwell reduction on three tasks](pmi-strict/README.md) · [Protocol](pmi-strict/protocol.md) · [Experiment settings](pmi-strict/protocol.json)
 
 [IJRR generalized-coordinate PMI, C++/Eigen timing and native replay](pmi-native/README.md) · [Equations](pmi-native/protocol.md)
