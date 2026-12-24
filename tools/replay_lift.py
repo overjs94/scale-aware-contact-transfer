@@ -114,21 +114,12 @@ def assess(p,trace):
 def joint_check(p, trace):
     """Check every measured effort including closure, departure and both wheels."""
     limits = np.r_[p.case.rby.effort,p.case.panda.effort]
-    if (trace.torque.shape != (len(trace.time)-1,len(limits)) or
-            not np.all(np.isfinite(trace.torque)) or not np.all(np.isfinite(limits) & (limits > 0))):
-        raise ValueError('Expected a finite actuator effort trace and positive limits')
-    values = abs(trace.torque)
-    peak = np.max(values, axis=0)
-    counts = (values >= limits-1.e-7).sum(axis=0)
-    worst = int(np.argmax(peak/limits))
-    return dict(passed=not bool(counts.any()), saturated_samples=counts.tolist(),
-                max_ratio=float(peak[worst]/limits[worst]),
-                limiting_joint=trace.metadata['joint_names'][worst],
-                peak=peak.tolist(), limits=limits.tolist())
+    from contact_transfer.servo_reserve import check_effort
+    return check_effort(limits,trace)
 
 
 def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittance_time_constant_s=None,
-        disturbances=(), initial_translation_offsets=None, guard=None):
+        disturbances=(), initial_translation_offsets=None, guard=None, plant=None):
     if guard is not None and control != 'admittance':
         raise ValueError('The servo reserve requires admittance control')
     if admittance_time_constant_s is not None and (
@@ -148,7 +139,12 @@ def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittanc
     plan=assemble(p,folder,report)
     if match_point_mu:
         case.data['native_point_mu']=case.data['optimization']['point_mu']
-    build_scene(case,out/'scene.xml')
+    if plant is not None:
+        if (not match_point_mu or set(plant) != {'point_mu','density_scale'}
+                or not np.isfinite(plant['point_mu']) or plant['point_mu']<=0):
+            raise ValueError('Expected point friction and panel density for matched-material replay')
+        case.data['native_point_mu']=plant['point_mu']
+    build_scene(case,out/'scene.xml',panel_density_scale=1. if plant is None else plant['density_scale'])
     names=['rby_'+n for n in case.rby.joint_names]+['panda_'+n for n in case.panda.joint_names]
     motors=['rby_motor_'+n for n in case.rby.joint_names]+['panda_motor_'+n for n in case.panda.joint_names]
     modes=['torque' if 'wheel' in n else 'position' for n in case.rby.joint_names]
@@ -183,11 +179,17 @@ def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittanc
         trace.metadata['admittance_time_constant_s']=controller.time_constant_s
     if config.get('shared_tool'):
         trace.metadata['support_tools']=report['support_tools']
+    if plant is not None:
+        trace.metadata['plant'] = dict(plant)
     trace.save(out/'execution.npz')
     result=assess(p,trace)
     if control=='admittance':
         result['admittance_time_constant_s']=controller.time_constant_s
-    checks=measured_envelopes(case.data,p.source,trace)
+    physical=case.data
+    if plant is not None:
+        result['plant']=dict(plant)
+        physical=dict(physical,optimization=dict(physical['optimization'],point_mu=plant['point_mu']))
+    checks=measured_envelopes(physical,p.source,trace)
     result.update(control=control,envelopes=checks,tracking_contact_passed=result['execution_passed'],
                   native_point_mu=case.data.get('native_point_mu',.9))
     result['execution_passed']=result['tracking_contact_passed'] and all(v['passed'] for v in checks.values())

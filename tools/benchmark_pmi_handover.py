@@ -11,31 +11,17 @@ import numpy as np
 from benchmark_strict_pmi import METHODS
 from contact_transfer.full_recording import load_interval, write_json
 from contact_transfer.full_validation import numeric_contact
-from contact_transfer.generalized_conic import encoding, fixed_generalized_margin
+from contact_transfer.generalized_conic import SupportedPoint, fixed_generalized_margin
 from contact_transfer.generalized_load import GeneralizedTaskLoad
 from contact_transfer.perturbations import WrenchPulse
 from contact_transfer.transfer_lift import setup, lift_contacts
+from contact_transfer.system import planning_effort
 from replay_lift import assemble, execution_plan_id, run
 from report_sequences import check_pair, digest, native, read_json, same
 from run_sequence import SUPPORT
 
 
-class SupportedPoint:
-    """Preserve the planner's minimum normal force at every SOCP vertex."""
-    kind = 'P'
-
-    def __init__(self, contact):
-        self.contact = contact
-
-    def conic_matrices(self):
-        B, L, b, cones = encoding(self.contact.capability)
-        if len(cones) != 1 or np.any(cones[0][1]):
-            raise ValueError('Expected an unshifted Coulomb cone')
-        b[1] = -self.contact.maintained_normal_min_N
-        return B, L, b, [cones[0][0]]
-
-
-def frozen_reserve(problem, result, contacts, k):
+def frozen_reserve(problem, result, contacts, k, *, density_scale=1.):
     """Bound additional world-frame wrench at one centered PMI cell.
 
     Keep inertia, pose and motion fixed. Eliminate the nominal dynamics using
@@ -67,9 +53,14 @@ def frozen_reserve(problem, result, contacts, k):
         w = np.r_[np.zeros(3), f] if point else f
         torque += torques[-1] @ w
         nominal += maps[-1] @ w
-    task = GeneralizedTaskLoad(nominal, load.E, load.D)
+    # At identical movement, scaling all inertial parameters of the free
+    # panel by a common factor scales its complete inverse dynamics RHS.
+    # The arm dynamics and the torque offset above stay unchanged.
+    if not np.isfinite(density_scale) or density_scale <= 0:
+        raise ValueError('Expected positive panel density')
+    task = GeneralizedTaskLoad(nominal*density_scale, load.E, load.D)
     sol = fixed_generalized_margin(maps, task, caps, torque_gravity=torque,
-                                    torque_maps=torques, effort=sys.effort)
+                                    torque_maps=torques, effort=planning_effort(sys))
     if not sol['certificate'] or not np.isfinite(sol['rho']) or sol['rho'] <= 0:
         raise ValueError('Uncertified frozen load capacity')
     return dict(cell=k, vertices=len(task.vertices), scale=np.diag(task.D).tolist(),

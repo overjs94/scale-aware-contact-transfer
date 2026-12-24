@@ -18,11 +18,11 @@ from .contracted import pose_matrix
 from .full_pipeline import scenario_solver_settings
 from .full_recording import write_json,save_interval
 from .full_validation import validate_interval,numeric_contact
-from .mobile_panel import MobileCase,MobileController,targets,object_reference
+from .mobile_panel import MobileCase,MobileController,targets,object_reference,planning_contact_bounds
 from .robot import Robot
 from .source_transfer import refine_source_and_transfer
 from .generalized_load import GeneralizedTaskLoad
-from .system import MechanicalSystem
+from .system import MechanicalSystem, planning_effort
 from .strict_pmi import strict_settings, strict_status, small_barrier
 from .trajectory import Contact,TrajectoryResult,interval_structure,solve_cito
 
@@ -163,6 +163,14 @@ class CarryAdmittance(LiftAdmittance):
             self.offset[0] = 0.
 
 
+class GuardedCarryAdmittance(GuardedLiftAdmittance, CarryAdmittance):
+    """Apply the PD governor and preload to a nodal carry with two releases.
+
+    CarryAdmittance installs the nodal clock before GuardedLiftAdmittance
+    locates the last loaded sample. Its two releases still clear feedback.
+    """
+
+
 def measured_envelopes(data,source,trace,*,histories=None):
     """Check net reactions on the tools at the contracted panel anchors.
 
@@ -224,6 +232,8 @@ def setup(directory, support, config):
         raise ValueError('Positive finite lift settings required')
     if type(config.get('cito_small_barrier',False)) is not bool:
         raise ValueError('cito_small_barrier must be boolean')
+    if type(config.get('precheck_dwell',False)) is not bool:
+        raise ValueError('precheck_dwell must be boolean')
     shared=config.get('shared_tool',False)
     if not isinstance(shared,bool):
         raise ValueError('shared_tool must be boolean')
@@ -270,6 +280,8 @@ def setup(directory, support, config):
     arms.append(case.panda)
     robot_indices=[[case.rby.joint_names.index(n) for n in r.joint_names] for r in arms[:2]]
     sys=MechanicalSystem([r.symbolic() for r in arms],case.panel.symbolic())
+    sys.effort_reserve_fraction=config.get('tracking_reserve',{}).get('effort_fraction',0.)
+    planning_effort(sys)  # Validate before constructing a solver.
     task=SimpleNamespace(id='shared_lift',object=case.panel)
     def task_load(q):
         # World-aligned disturbances about the panel origin, moment first.
@@ -286,14 +298,8 @@ def lift_contacts(p,k,n):
     # Tighten the planning set only. measured_envelopes uses the original
     # physical limits, independently of the requested tracking reserves.
     reserve=p.config.get('tracking_reserve', {})
-    if set(reserve)-{'point_min_N','gripper_moment_Nm'}:
-        raise ValueError('Unknown tracking reserve')
-    minimum=reserve.get('point_min_N',0.)
-    moment=reserve.get('gripper_moment_Nm',0.)
-    bounds=np.asarray(cfg['gripper_moment_bounds'])-moment
-    if not np.isfinite(moment) or moment<0 or np.any(bounds<=0):
-        raise ValueError('Invalid gripper moment reserve')
-    caps=[BoxWrench('G',H=np.eye(6),bounds=bounds.tolist()+cfg['gripper_force_bounds'])]
+    minimum,grip=planning_contact_bounds(cfg,reserve)
+    caps=[BoxWrench('G',H=np.eye(6),bounds=grip.tolist())]
     caps+=[Capability('P',mu=cfg['point_mu'],normal_max=cfg['point_normal_max'])]*2
     contacts=[]
     for i,cap in enumerate(caps):
@@ -390,6 +396,32 @@ def lift_dwell(left, right, contacts, steps):
                     for c in contacts))
 
 
+def dwell_feasibility(p, q, contacts):
+    """Check the nominal static balance before spending a nonlinear solve.
+
+    Only valid for lift_dwell with fixed anchors and continuous maintenance.
+    A feasible witness does not certify the subsequent motion.
+    """
+    from .generalized_conic import SupportedPoint, fixed_generalized_margin
+    sys = p.system
+    load = p.task_load(q[sys.object_q])
+    # At fixed rho=0 both vertices impose nominal balance. Avoid 64 copies.
+    task = GeneralizedTaskLoad(load.nominal, load.E[:, -1:], np.eye(1))
+    maps, tmaps, caps = [], [], []
+    for c in contacts:
+        J = numeric_contact(p,c,q)[1]
+        point = c.capability.kind == 'P'
+        X = np.c_[np.zeros((sys.nv,3)),J.T] if point else J.T
+        maps.append(-X[sys.object_v])
+        tmaps.append(np.asarray(sys.B).T@X)
+        caps.append(SupportedPoint(c) if point else c.capability)
+    gravity = np.concatenate([r.gravity(q[s]) for r,s in zip(p.robots,sys.q_slices)])
+    result = fixed_generalized_margin(maps,task,caps,torque_gravity=gravity,torque_maps=tmaps,
+                                      effort=planning_effort(sys),fixed_rho=0.)
+    return dict(backend=result['backend'],status=result['status'],feasible=result['certificate'],
+                residual=result['primal_residual'] if result['certificate'] else None)
+
+
 def check_lift_pmi(report, row, result, dwell):
     from .discretization import resting_update
     update = 'contact_pmi_scc_centered'
@@ -454,6 +486,16 @@ def optimize_lift(p,backend,folder,budget=600., *, strict_pmi=False):
         try:
             dwell = strict_pmi and lift_dwell(q0, q1, contacts, n)
             if dwell:
+                if p.config.get('precheck_dwell',False):
+                    feasibility=dwell_feasibility(p,q0,contacts)
+                    row['dwell_feasibility']=feasibility
+                    # Numerical failure or inconclusive status falls through
+                    # to the original NLP. Never lower the requested reserve.
+                    if feasibility['status']=='PrimalInfeasible':
+                        row.update(error='Infeasible static contact and joint effort constraints',
+                                   total_cpu_s=process_time()-cpu,total_wall_s=perf_counter()-wall)
+                        report['stopped_at_infeasible_dwell']=k
+                        break
                 from .resting_trajectory import resting_interval
                 result, _, _ = resting_interval(p, SimpleNamespace(q=q0), SimpleNamespace(q=q1),
                     contacts, h*n, n, settings, configuration_update=update, timings=row)

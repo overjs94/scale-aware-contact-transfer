@@ -11,6 +11,7 @@ from hashlib import sha256
 import casadi as ca
 import numpy as np
 
+from .system import planning_effort
 from .full_static import enabled
 from .implicit_ddp import DDPLineSearchError
 from .full_validation import bias_object,numeric_contact,support_patch_contains,validate_interval
@@ -77,7 +78,8 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
         dq=(right.q[cols]-q[cols])[:,None]
         op.set_initial(Q[1:,:],q[cols,None]+dq*s**2*(3.-2.*s))
         op.set_initial(V,dq*6.*s*(1.-s)/duration)
-    op.subject_to(op.bounded(-ca.repmat(ca.DM(sys.effort),1,n),U,ca.repmat(ca.DM(sys.effort),1,n)))
+    effort_limit = ca.repmat(ca.DM(planning_effort(sys)),1,n)
+    op.subject_to(op.bounded(-effort_limit,U,effort_limit))
     rows={}
     j=0
     for i in moving:

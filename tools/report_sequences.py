@@ -103,7 +103,7 @@ def compare_decisions(first,second,n):
 
 
 def native(folder,case,method,plan,control='feedforward',*,material=False,run_folder=None,
-           admittance_time_constant_s=.4,archive_root=None):
+           admittance_time_constant_s=.4,archive_root=None,expected_disturbances=()):
     mobile=case in ('mix','rby')
     replay=run_folder or folder/('material' if material else ('replay' if control=='feedforward' else control))
     result=read_json(replay/'result.json')
@@ -158,7 +158,7 @@ def native(folder,case,method,plan,control='feedforward',*,material=False,run_fo
         same(inp,meta,('case_id','plan_id'))
         if (inp['backend']!=method or inp['task']!=case or not meta['contacts_enabled']
                 or meta['object_equality_constraints_used'] or meta['object_actuators']
-                or meta['external_disturbances'] or meta['free_object_roots']<1):
+                or meta['external_disturbances']!=list(expected_disturbances) or meta['free_object_roots']<1):
             raise ValueError('Wrong execution profile')
         # Recompute FullEpisode.identity from the trajectories and archived
         # keyframe interface positions and rotations used by the controller.

@@ -23,6 +23,21 @@ def encoding(cap):
     return B, np.r_[np.eye(n), -np.eye(n)], np.tile(cap.bounds, 2), []
 
 
+class SupportedPoint:
+    """Preserve the planner's minimum normal force at every SOCP vertex."""
+    kind = 'P'
+
+    def __init__(self, contact):
+        self.contact = contact
+
+    def conic_matrices(self):
+        B, L, b, cones = encoding(self.contact.capability)
+        if len(cones) != 1 or np.any(cones[0][1]):
+            raise ValueError('Expected an unshifted Coulomb cone')
+        b[1] = -self.contact.maintained_normal_min_N
+        return B, L, b, [cones[0][0]]
+
+
 def fixed_generalized_margin(maps, task, capabilities, *, torque_gravity=None,
                              torque_maps=None, effort=None, rho_min=0., tolerance=2e-6,
                              fixed_rho=None, torque_weight=None, witness_weight=1e-6,

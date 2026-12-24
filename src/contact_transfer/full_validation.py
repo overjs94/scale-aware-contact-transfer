@@ -4,6 +4,8 @@ import casadi as ca
 import numpy as np
 from scipy.linalg import block_diag
 from scipy.spatial.transform import Rotation
+
+from .system import planning_effort
 from .multi_object import RigidCollection,BodyContact
 from .contacts import contact_basis
 from .signorini import check_point
@@ -184,6 +186,7 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 raise ValueError('Missing or invalid contact chart for '+c.name)
     reconstruction=0.;minimum_chart_sigma=float('inf')
     sys=problem.system;obj=problem.task_definition.object;res=dict(momentum=0.,integration=0.,complementarity=0.,dissipation=0.,capability=0.,closure=0.,rotation_closure=0.,grasp_velocity=0.,point_alignment=0.,point_tangent_bounds=0.,limits=0.,endpoint_velocity=0.,quaternion_norm=0.);defect=dict(maximum_translation_component_m=0.,maximum_rotation_component_rad=0.,maximum_translation_norm_m=0.,maximum_rotation_norm_rad=0.,bounds=r.configuration_defect_bounds)
+    effort_limit=planning_effort(sys) if sys.nu else None
     for k,h in enumerate(r.dt[start_step:], start_step):
         q,qn=r.q[k:k+2];v,vn=r.v[k:k+2]
         vm=(v+vn)/2
@@ -337,7 +340,7 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
                 start=sys.object_q.start+sl.start;delta=qn[start:start+3]-pred[start:start+3];Rerr=Rotation.from_quat(pred[start+3:start+7]).inv()*Rotation.from_quat(qn[start+3:start+7]);vec=Rerr.as_rotvec();small=vec*(np.sin(np.linalg.norm(vec))/np.linalg.norm(vec)) if np.linalg.norm(vec)>1e-15 else vec;dp=float(np.max(abs(delta)));dr=float(np.max(abs(small)));defect['maximum_translation_component_m']=max(defect['maximum_translation_component_m'],dp);defect['maximum_rotation_component_rad']=max(defect['maximum_rotation_component_rad'],dr);defect['maximum_translation_norm_m']=max(defect['maximum_translation_norm_m'],float(np.linalg.norm(delta)));defect['maximum_rotation_norm_rad']=max(defect['maximum_rotation_norm_rad'],float(np.linalg.norm(vec)));res['integration']=max(res['integration'],dp-r.configuration_defect_bounds[0],dr-r.configuration_defect_bounds[1],np.linalg.norm(vec)-np.pi/2);pred[start:start+7]=qn[start:start+7]
         res['integration']=max(res['integration'],np.max(abs(qn-pred)))
         if sys.nu:
-            res['limits']=max(res['limits'],np.max(abs(r.tau[k])-sys.effort))
+            res['limits']=max(res['limits'],np.max(abs(r.tau[k])-effort_limit))
         for sl in getattr(obj,'quaternion_slices',(slice(3,7),)):res['quaternion_norm']=max(res['quaternion_norm'],abs(np.linalg.norm(qn[sys.object_q][sl])-1))
         if obj.n:res['limits']=max(res['limits'],np.max(obj.lower-qn[sys.object_q][7:]),np.max(qn[sys.object_q][7:]-obj.upper),np.max(abs(vn[sys.object_v][6:])-obj.velocity))
     from .configuration import task_configuration

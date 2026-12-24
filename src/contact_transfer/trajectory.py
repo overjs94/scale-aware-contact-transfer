@@ -10,6 +10,7 @@ from dataclasses import dataclass, field, replace
 import casadi as ca
 import numpy as np
 
+from .system import planning_effort
 from .contacts import Capability, contact_basis
 from .discretization import (averaged_plane_map, force_state, midpoint_kernel,
                              rigid_plane_port, scheme)
@@ -417,10 +418,11 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     if (separate_work or settings.pmi_integration_scale != 1.) and not rule.centered:
         raise ValueError('The work lift is only defined for centered mass-root PMI')
     kernel = midpoint_kernel(system,contacts,rule,separate_work=separate_work) if rule.midpoint_dynamics else None
+    effort_limit = planning_effort(system) if system.nu else None
     for l in range(steps):
         h = H[l]
         if system.nu:
-            opti.subject_to(opti.bounded(-system.effort, U[:, l], system.effort))
+            opti.subject_to(opti.bounded(-effort_limit, U[:, l], effort_limit))
         generalized_impulse = ca.MX.zeros(system.nv)
         if kernel is not None:
             args = [Q[:,l],Q[:,l+1],V[:,l],V[:,l+1],h]

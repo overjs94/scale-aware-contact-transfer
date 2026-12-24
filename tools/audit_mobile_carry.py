@@ -13,29 +13,33 @@ from contact_transfer.mobile_panel import MobileCase, MobilePlan
 from report_sequences import digest, read_json, same
 
 
-def audit(folder, *, coupled, feedback):
+def audit(folder, *, coupled, feedback, control=None, reserve=None):
+    with TemporaryDirectory() as tmp:
+        return _audit(folder,Path(tmp),coupled,feedback,control,reserve)
+
+
+def _audit(folder,tmp,coupled,feedback,control,reserve):
     case = read_json(folder/'case.json')
     settings = read_json(folder/'planning.json')
     report = read_json(folder/'report.json')
     if case['native_point_mu'] != case['optimization']['point_mu']:
         raise ValueError('Point friction mismatch')
     drive = None
-    with TemporaryDirectory() as tmp:
-        model = MobileCase.load(shared_tool_directory=Path(tmp))
-        model.data['native_point_mu'] = model.data['optimization']['point_mu']
-        if model.data != case:
-            raise ValueError('Different mobile task')
-        if coupled:
-            with np.load(folder/'drive.npz') as d:
-                drive = Drive(*(d[k] for k in ('time','x','speed','acceleration','ground')),
-                              settings['whole_body'])
-        with np.load(folder/'plan.npz') as p:
-            plan = MobilePlan(model,*(p[k] for k in ('time','q','v','a','reactions','torque')),
-                              settings['residual'],settings['source'],settings['workspace'],drive)
-        if coupled:
-            validate_drive(plan)
-            if plan.plan_id() != settings['plan_id'] or plan.plan_id() != report['plan_id']:
-                raise ValueError('Drive command changed')
+    model = MobileCase.load(shared_tool_directory=Path(tmp))
+    model.data['native_point_mu'] = model.data['optimization']['point_mu']
+    if model.data != case:
+        raise ValueError('Different mobile task')
+    if coupled:
+        with np.load(folder/'drive.npz') as d:
+            drive = Drive(*(d[k] for k in ('time','x','speed','acceleration','ground')),
+                          settings['whole_body'])
+    with np.load(folder/'plan.npz') as p:
+        plan = MobilePlan(model,*(p[k] for k in ('time','q','v','a','reactions','torque')),
+                          settings['residual'],settings['source'],settings['workspace'],drive)
+    if coupled:
+        validate_drive(plan)
+        if plan.plan_id() != settings['plan_id'] or plan.plan_id() != report['plan_id']:
+            raise ValueError('Drive command changed')
     f = folder/'execution.npz'
     with np.load(f) as trace:
         meta = json.loads(str(trace['metadata_json']))
@@ -53,7 +57,33 @@ def audit(folder, *, coupled, feedback):
             or report['ground_reactions_optimized'] != coupled
             or report['equality_constraints_used'] or report['duration_seconds'] != t[-1]):
         raise ValueError('Wrong experiment or plan')
-    return dict(plan_id=meta['plan_id'],case_id=meta['case_id'],execution_sha256=digest(f),
+    extra={}
+    if meta.get('guard')!=report.get('guard') or meta.get('guard')!=(control or {}).get('guard'):
+        raise ValueError('Unexpected servo protection')
+    if coupled and settings['whole_body']['settings'].get('tracking_reserve')!=reserve:
+        raise ValueError('Unexpected drive reserve')
+    if control is not None:
+        from contact_transfer.execution import ExecutionTrace
+        from contact_transfer.mobile_panel import mobile_report
+        from contact_transfer.servo_reserve import check_effort
+        same(meta,control,control.keys())
+        same(report,meta,('guard','admittance_time_constant_s','servo_reserve'))
+        if digest(folder/'scene.xml')!=meta['scene_sha256']:
+            raise ValueError('Different mobile scene')
+        physical=ExecutionTrace.load(f)
+        checks=check_effort(np.r_[model.rby.effort,model.panda.effort],physical)
+        rescored,_=mobile_report(plan,physical)
+        same(rescored,report,('force_checks','keyframe_errors','carrying_contact_fraction',
+             'base_travel_m','wheel_odometry_error_m','jig_support_final_N','max_drive_error_m'))
+        if (checks!=report['joint_check'] or rescored['execution_passed']!=report['tracking_contact_passed']
+                or report['execution_passed']!=(rescored['execution_passed'] and checks['passed'])):
+            raise ValueError('Mobile checks do not match raw measurements')
+        extra=dict(control=control,tracking_reserve=reserve,max_effort_ratio=checks['max_ratio'],
+                   saturated_samples=sum(checks['saturated_samples']),limiting_joint=checks['limiting_joint'],
+                   peak_requested_ratio=max(meta['servo_reserve']['peak_requested_ratio']),
+                   base_travel_m=rescored['base_travel_m'],max_drive_error_m=rescored['max_drive_error_m'],
+                   wheel_odometry_error_m=rescored['wheel_odometry_error_m'])
+    return dict(**extra,plan_id=meta['plan_id'],case_id=meta['case_id'],execution_sha256=digest(f),
                 compiled_model_sha256=meta['compiled_model_sha256'],timestep=meta['timestep'],
                 engine_version=meta['engine_version'],scene_sha256=meta['scene_sha256'],
                 actuator_modes=meta['actuator_modes'],point_admittance=feedback,

@@ -1,0 +1,21 @@
+{
+  "baseline_commit":"9be65c4a389d7e4c815b895258375f54f20e7840",
+  "control": {
+    "admittance_time_constant_s":0.2,
+    "guard": {
+      "normal_reference_min_N":10.0,
+      "servo":{"knee_fraction":0.9,"limit_fraction":0.98,"back_calculation_s":0.004,"recovery_s":1.0}
+    }
+  },
+  "plants": {
+    "reference":{"density_scale":1.0,"point_mu":0.8},
+    "mass":{"density_scale":1.1,"point_mu":0.8},
+    "friction":{"density_scale":1.0,"point_mu":0.68},
+    "both":{"density_scale":1.1,"point_mu":0.68}
+  },
+  "pulse_peak_N":3.6,
+  "pulses": {
+    "early":{"start_s":2.7,"duration_s":0.5,"direction":[1,-2,1]},
+    "late":{"start_s":5.2,"duration_s":0.5,"direction":[-1,2,-1]}
+  }
+}

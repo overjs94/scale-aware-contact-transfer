@@ -77,3 +77,18 @@ class ServoReserve:
     def summary(self):
         return dict(indices=self.indices.tolist(), affected_samples=self.count.tolist(),
                     peak_requested_ratio=self.peak.tolist(), max_reference_change=self.max_change.tolist())
+
+
+def check_effort(limits, trace):
+    """Check every actuator sample including closure, wheel drive and release."""
+    if (trace.torque.shape != (len(trace.time)-1,len(limits)) or
+            not np.all(np.isfinite(trace.torque)) or not np.all(np.isfinite(limits) & (limits > 0))):
+        raise ValueError('Expected a finite actuator effort trace and positive limits')
+    values = abs(trace.torque)
+    peak = np.max(values, axis=0)
+    counts = (values >= limits-1.e-7).sum(axis=0)
+    worst = int(np.argmax(peak/limits))
+    return dict(passed=not bool(counts.any()), saturated_samples=counts.tolist(),
+                max_ratio=float(peak[worst]/limits[worst]),
+                limiting_joint=trace.metadata['joint_names'][worst],
+                peak=peak.tolist(), limits=limits.tolist())

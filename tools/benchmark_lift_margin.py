@@ -129,10 +129,13 @@ def check_inputs(meta, result, options, control, identity):
                         'actuator_modes','attachments','timestep','guard','servo_reserve',
                         'admittance_time_constant_s'))
     same(control, meta, control.keys())
+    plant = options.get('plant')
+    if meta.get('plant')!=plant or result.get('plant')!=plant:
+        raise ValueError('Unmatched physical plant')
     if (meta['plan_id'] != identity or meta['timestep'] != .001 or meta['attachments']
             or meta['engine'] != 'mujoco' or meta['object_names'] != ['panel','rby_urdf_base']
             or meta['lift_control'] != 'admittance' or meta['mobile_base_pose_prescribed']
-            or meta['object_pose_prescribed'] or result['native_point_mu'] != .8
+            or meta['object_pose_prescribed'] or result['native_point_mu'] != (plant['point_mu'] if plant else .8)
             or result['control'] != 'admittance'):
         raise ValueError('Replay does not match the planned handover')
     offsets = options.get('initial_translation_offsets', {})
@@ -143,7 +146,7 @@ def check_inputs(meta, result, options, control, identity):
             raise ValueError('Unexpected physical perturbation')
 
 
-def audit_trial(p, mobile, result_dir, options, control):
+def audit_trial(p, mobile, result_dir, options, control, *, diagnostics=None):
     """Independently rescore tracking, contact, effort and release from the native data."""
     result = read_json(result_dir/'result.json')
     path = result_dir/'execution.npz'
@@ -166,7 +169,10 @@ def audit_trial(p, mobile, result_dir, options, control):
          set(verdict)-{'execution_passed'})
     effort = joint_check(p, trace)
     histories = {}
-    envelopes = measured_envelopes(p.case.data, p.source, trace, histories=histories)
+    data=p.case.data
+    if 'plant' in options:
+        data=dict(data,optimization=dict(data['optimization'],point_mu=options['plant']['point_mu']))
+    envelopes = measured_envelopes(data, p.source, trace, histories=histories)
     passed = verdict['execution_passed'] and all(v['passed'] for v in envelopes.values()) and effort['passed']
     if (result['tracking_contact_passed'] != verdict['execution_passed'] or result['envelopes'] != envelopes
             or result['joint_check'] != effort or passed != result['execution_passed']):
@@ -185,6 +191,19 @@ def audit_trial(p, mobile, result_dir, options, control):
     t, moment, _ = histories[GROUPS[0]]
     amplitude = np.max(abs(moment),axis=1)
     normal = histories[GROUPS[2]][2][:,2]
+    if diagnostics is not None:
+        times = histories[GROUPS[2]][0]
+        reserve = trace.metadata['servo_reserve']
+        idx = int(np.argmax(reserve['peak_requested_ratio']))
+        diagnostics.update(
+            worst_requested_joint=expected_names[joint_ids[idx]],
+            peak_requested_ratio=max(reserve['peak_requested_ratio']),
+            shaped_servo_samples=sum(reserve['affected_samples']),
+            min_support_margin_Nm=float(result['min_effort_margin']),
+            below_2N_ticks=int(np.sum(normal<2.)),
+            below_4N_ticks=int(np.sum(normal<4.)),
+            point_minima_N=[float(histories[g][2][:,2].min()) for g in GROUPS[1:]],
+            point_ticks=len(times))
     return dict(execution_passed=passed, continuous_passed=passed and not any(counts),
                 minimum_retention=min(retention), missed_by_contact=counts,
                 peak_moment_Nm=float(amplitude.max()), peak_moment_time_s=float(t[amplitude.argmax()]),

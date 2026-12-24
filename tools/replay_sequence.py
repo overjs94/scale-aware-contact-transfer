@@ -84,7 +84,44 @@ def check_update(plan,row,r):
         raise ValueError(f"Unmatched integration trial at interval {row['index']}")
 
 
-def replay(root, folder, out, *, substitute=False, torque_integration=None, release_duration_s=None):
+def dwell_pulses(episode, direction):
+    """Map a normalized target load to physical free roots at the first loaded dwell."""
+    from scipy.spatial.transform import Rotation
+    from contact_transfer.perturbations import WrenchPulse
+    from contact_transfer.multi_object import RigidCollection
+    first = episode.trajectories[0]
+    key = episode.keyframes[0]
+    if (first.objective_mode!='fixed_mode_dwell' or not np.all(first.q==first.q[0])
+            or not np.allclose(first.q[0],key.q,atol=2.e-5,rtol=0.) or np.any(first.v)):
+        raise ValueError('Expected a validated fixed initial keyframe dwell')
+    task = episode.problem.task_definition
+    obj = task.object
+    policy = task.configuration.disturbance
+    u = np.asarray(direction,float)
+    if (u.shape!=(3,) or not np.isfinite(u).all() or not np.linalg.norm(u)
+            or not 0 < policy.validation_fraction < 1 or not np.isfinite(key.rho) or key.rho<=0):
+        raise ValueError('Invalid direction or keyframe margin')
+    scale = np.asarray(policy.target_scales)
+    force_scales = scale[:3] if policy.kind=='base_force_joint_torque' else scale[3:]
+    local = key.rho*policy.validation_fraction*force_scales*(u/np.linalg.norm(u))
+    qo=key.q[episode.problem.system.object_q]
+    if isinstance(obj,RigidCollection):
+        parts = [(name,body,qo[obj.q_slices[name]],weight)
+                 for (name,body),weight in zip(obj.bodies.items(),policy.body_weights,strict=True)]
+    else:
+        if policy.kind=='base_force_joint_torque' and policy.base_frame!=obj.tree.root:
+            raise ValueError('Expected the disturbance frame at the box root')
+        parts = [('object',obj,qo,1.)]
+    dt = float(first.dt.sum())
+    start = episode.preparation + .375*dt
+    pulses=[]
+    for name,body,q,weight in parts:
+        world = Rotation.from_quat(q[3:7]).apply(local*weight)
+        pulses.append(WrenchPulse(name+'_urdf_'+body.tree.root,start,.25*dt,tuple(world)))
+    return pulses
+
+
+def replay(root, folder, out, *, substitute=False, torque_integration=None, release_duration_s=None, dwell_direction=None):
     plan=json.loads((folder/'planning.json').read_text())
     if not substitute and not plan['planned']:
         raise ValueError('Cannot execute a partial solve')
@@ -128,10 +165,10 @@ def replay(root, folder, out, *, substitute=False, torque_integration=None, rele
     scope=dict(fresh_indices=indices,interval_sha256=hashes,archived_indices=sorted(set(all_indices)-set(indices)),
                input_report_sha256=archive,full_reoptimization=indices==all_indices)
     return execute(p,keys,results,contacts,out,scope,plan['task'],plan['backend'],torque_integration,
-                   release_duration_s=release_duration_s)
+                   release_duration_s=release_duration_s,dwell_direction=dwell_direction)
 
 
-def execute(p,keys,results,contacts,out,scope,task,backend,torque_integration,*,release_duration_s=None):
+def execute(p,keys,results,contacts,out,scope,task,backend,torque_integration,*,release_duration_s=None,dwell_direction=None):
     """Run an already validated interval sequence and record its exact scope."""
     structure=[r.continuation.get('structure',interval_structure(cs,len(r.dt)))
                for r,cs in zip(results,contacts)]
@@ -139,8 +176,13 @@ def execute(p,keys,results,contacts,out,scope,task,backend,torque_integration,*,
                         release_duration_s=release_duration_s)
     write_json(out/'input.json',dict(task=task,backend=backend,case_id=episode.identity()[0],
                plan_id=episode.identity()[1],structure=structure,scope=scope,release_duration_s=episode.release_duration_s))
+    pulses = [] if dwell_direction is None else dwell_pulses(episode,dwell_direction)
+    if pulses:
+        scope['dwell_test']=dict(direction=list(dwell_direction),rho=float(keys[0].rho),
+            fraction=p.task_definition.configuration.disturbance.validation_fraction,
+            pulses=[x.to_dict() for x in pulses])
     wall, cpu = time.perf_counter(), time.process_time()
-    trace,controller,scene,geometry=run_full_episode(episode,out/'native',
+    trace,controller,scene,geometry=run_full_episode(episode,out/'native',disturbances=pulses,
         progress=lambda t,d: print(f'{t:.1f}/{d:.1f}',flush=True))
     run_times = dict(wall_s=time.perf_counter()-wall, cpu_s=time.process_time()-cpu)
     report=assess(episode,trace,controller,scene,geometry=geometry)
@@ -171,6 +213,8 @@ if __name__=='__main__':
                         help='Override the torque servo only, preserving the optimized plan and task')
     parser.add_argument('--substitute',action='store_true',
                         help='Replace only the listed intervals of the revalidated archive')
+    parser.add_argument('--dwell-direction',type=float,nargs=3,
+                        help='Initial keyframe disturbance direction in task coordinates')
     args=parser.parse_args()
     raise SystemExit(0 if replay(args.root,args.input,args.output,substitute=args.substitute, torque_integration=args.torque_integration,
-                                  release_duration_s=args.release_duration) else 1)
+                                  release_duration_s=args.release_duration,dwell_direction=args.dwell_direction) else 1)

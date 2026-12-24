@@ -1,0 +1,51 @@
+{
+  "task": "box",
+  "backend": "ci-ddp-merit",
+  "intervals": 7,
+  "duration_s": 20.001,
+  "execution_sha256": "c02bb69f6f3c9e5948a69f177dbf970f64d8bb696d38202718490c32a4ae6390",
+  "plan_id": "c9bbb76355c7c24ad3f7a59be80e7fed271839e4a34f361377be4838e83741b3",
+  "nominal_passed": true,
+  "execution_passed": true,
+  "minimum_contact_fraction": 1.0,
+  "actuator_limit_samples": 0,
+  "min_actuator_margin_Nm": 1.2463359981209052,
+  "dwell": {
+    "direction": [
+      1.0,
+      -2.0,
+      1.0
+    ],
+    "rho": 18.708622112786184,
+    "fraction": 0.5,
+    "pulses": [
+      {
+        "body": "object_urdf_base",
+        "start": 2.75,
+        "duration": 0.5,
+        "force_world_N": [
+          3.8188814972396927,
+          -7.6377629944793854,
+          3.8188814972396927
+        ],
+        "point_body_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moment_world_Nm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "profile": "sin_squared",
+        "linear_impulse_Ns": [
+          0.9547203743099232,
+          -1.9094407486198464,
+          0.9547203743099232
+        ],
+        "frame": "force/moment world; application point body"
+      }
+    ]
+  }
+}

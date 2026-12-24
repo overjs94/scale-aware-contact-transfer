@@ -8,6 +8,23 @@ import numpy as np
 from .lie import ad, integrate_floating, quat_rotation, skew, spatial_inertia, transform
 
 
+def planning_effort(system):
+    """Constrain planned efforts while keeping URDF limits for cost and execution."""
+    return reserved_effort(system.effort, getattr(system, 'effort_reserve_fraction', 0.))
+
+
+def reserved_effort(limits, fraction):
+    if (isinstance(fraction, (bool,np.bool_)) or not isinstance(fraction, (int,float,np.integer,np.floating))
+            or not np.isfinite(fraction) or not 0 <= fraction < 1):
+        raise ValueError('Expected effort reserve fraction in [0,1)')
+    if not fraction:
+        return limits
+    limits = np.asarray(limits)
+    if not np.all(np.isfinite(limits) & (limits>0)):
+        raise ValueError('The reserved effort must be bounded by positive finite ratings')
+    return limits*(1.-fraction)
+
+
 @dataclass
 class RigidObject:
     mass: float

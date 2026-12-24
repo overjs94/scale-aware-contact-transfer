@@ -1,5 +1,7 @@
 # Validation records
 
+[Frozen-controller tests and planning headroom](pmi-heldout/README.md) · [Method and commands](pmi-heldout/method.md) · [Matched lift runs](pmi-heldout/trials/outcomes.csv) · [Planning comparison](pmi-heldout/reserved/paired.json)
+
 [Effort-aware handover and source wrench margin ablation](pmi-margin/README.md) · [Controller equations and evaluation](pmi-margin/method.md)
 
 [Integrated PMI timing and RBY1–RB5 handover](pmi-integrated/README.md) · [Reproduction and margin equations](pmi-integrated/protocol.md)
