@@ -23,7 +23,11 @@ def assemble(p,folder,report):
     if not report['planned'] or [x['index'] for x in report['intervals']]!=[0,1,2]:
         raise ValueError('Partial handover')
     sys=p.system
-    keys=lift_keys(p)
+    if ('joint_target' in p.config)!=('target_realization' in report):
+        raise ValueError('Target record and planning policy disagree')
+    keys=lift_keys(p,target_record=report.get('target_realization'))
+    if 'joint_target' in p.config and p.source!=report['source']:
+        raise ValueError('Mismatched transfer or realized anchors')
     times=[0.]
     Q,V,L=[],[],[]
     for k,row in enumerate(report['intervals']):

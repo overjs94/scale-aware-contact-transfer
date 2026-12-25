@@ -1,5 +1,7 @@
 # Validation records
 
+[Joint target realization and rolling PMI](pmi-target/README.md) · [Equations and reproduction](pmi-target/method.md) · [Controller comparisons](pmi-target/summary.json)
+
 [Frozen-controller tests and planning headroom](pmi-heldout/README.md) · [Method and commands](pmi-heldout/method.md) · [Matched lift runs](pmi-heldout/trials/outcomes.csv) · [Planning comparison](pmi-heldout/reserved/paired.json)
 
 [Effort-aware handover and source wrench margin ablation](pmi-margin/README.md) · [Controller equations and evaluation](pmi-margin/method.md)

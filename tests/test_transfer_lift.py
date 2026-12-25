@@ -80,7 +80,7 @@ def test_admittance_filter_decay_and_release(seconds):
     from contact_transfer.transfer_lift import LiftAdmittance
     loads=np.zeros((3,6))
     loads[1:,5]=-1.
-    c=SimpleNamespace(offset=np.full((2,3),.001),release=6.,time_constant_s=seconds,
+    c=SimpleNamespace(offset=np.full((2,3),.001),release=6.,time_constant_s=seconds,mobility=LiftAdmittance.mobility,
                       reaction_reference=lambda t: loads)
     LiftAdmittance.observe(c,None,SimpleNamespace(opt=SimpleNamespace(timestep=.001)),
                            SimpleNamespace(ncon=0),6.)

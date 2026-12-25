@@ -120,9 +120,9 @@ def load_plan(folder):
     plan=read_json(folder/'planning.json')
     with TemporaryDirectory() as tmp:
         problem=setup(Path(tmp),'rb5',plan['config'])
+        mobile=assemble(problem,folder,plan)
         if problem.source != plan['source']:
             raise ValueError('Source refinement changed')
-        mobile=assemble(problem,folder,plan)
     return problem,mobile
 
 

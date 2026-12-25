@@ -36,6 +36,15 @@ def _audit(folder,tmp,coupled,feedback,control,reserve):
     with np.load(folder/'plan.npz') as p:
         plan = MobilePlan(model,*(p[k] for k in ('time','q','v','a','reactions','torque')),
                           settings['residual'],settings['source'],settings['workspace'],drive)
+    if 'rolling_pmi' in settings:
+        from contact_transfer.rolling_pmi import with_rolling_pmi
+        if not coupled or not feedback or control is None:
+            raise ValueError('Expected rolling PMI in a guarded coupled carry')
+        plan = with_rolling_pmi(plan)
+        with np.load(folder/'rolling.npz') as recorded:
+            for name, array in plan.rolling.arrays().items():
+                np.testing.assert_allclose(recorded[name],array,atol=1.e-8,rtol=0.)
+        same(settings['rolling_pmi'],plan.rolling.checks,('cells','refinements','seed_id'))
     if coupled:
         validate_drive(plan)
         if plan.plan_id() != settings['plan_id'] or plan.plan_id() != report['plan_id']:

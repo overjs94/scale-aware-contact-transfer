@@ -34,6 +34,7 @@ FRAMES=('grasp_reference','tip_left','tip')
 class LiftAdmittance(MobileController):
     """Measured point-force feedback on the two spherical support tools."""
     DEFAULT_TIME_CONSTANT_S = .4
+    mobility = .003
 
     def __init__(self,plan,scene,*,time_constant_s=DEFAULT_TIME_CONSTANT_S):
         if not np.isfinite(time_constant_s) or time_constant_s <= 0:
@@ -81,7 +82,9 @@ class LiftAdmittance(MobileController):
         if t>=self.release:
             error[1]=0.
         dt=model.opt.timestep
-        self.offset=(self.offset+dt*.003*error)/(1.+dt/self.time_constant_s)
+        if getattr(self,'normal_only',False):
+            error=np.outer(error@self.normal,self.normal)
+        self.offset=(self.offset+dt*self.mobility*error)/(1.+dt/self.time_constant_s)
         self.offset*=np.minimum(1.,.006/np.maximum(np.linalg.norm(self.offset,axis=1),1e-12))[:,None]
 
     def command(self,q,v,desired,velocity,acceleration):
@@ -104,6 +107,9 @@ class GuardedLiftAdmittance(LiftAdmittance):
         from .servo_reserve import ServoReserve
         super().__init__(plan, scene, **options)
         self.servo = ServoReserve(scene, **guard['servo'])
+        self.mobility = guard.get('force_mobility_m_per_Ns', self.mobility)
+        if type(self.mobility) not in (int,float) or not np.isfinite(self.mobility) or self.mobility<=0:
+            raise ValueError('Expected positive finite force mobility')
         self.floor = guard['normal_reference_min_N']
         if not 0 < self.floor <= self.case.data['optimization']['point_normal_max']:
             raise ValueError('Invalid normal preload reference')
@@ -115,6 +121,13 @@ class GuardedLiftAdmittance(LiftAdmittance):
         if not np.allclose(axes, axes[0], atol=1.e-10) or not np.isclose(np.linalg.norm(axes[0]),1.):
             raise ValueError('Expected a fixed unit support normal during the lift')
         self.normal = axes[0]
+        self.normal_only = guard.get('normal_only', False)
+        if type(self.normal_only) is not bool:
+            raise ValueError('Expected a Boolean normal feedback selector')
+        if self.normal_only:
+            other = source['target_normals'][source['source_group_ids'].index(GROUPS[1])]
+            if not np.allclose(other, normal, rtol=0., atol=1.e-10) or getattr(plan,'drive',None) is not None:
+                raise ValueError('Normal-only guard requires parallel stationary support normals')
         self.last_loaded = np.searchsorted(self.centres, self.release)-1
 
     def reaction_reference(self, t):
@@ -129,7 +142,10 @@ class GuardedLiftAdmittance(LiftAdmittance):
             nominal = self.reaction_reference(t)[2,3:]
             target = self.normal * max(self.floor, self.normal @ nominal)
             dt = model.opt.timestep
-            self.offset[1] += (.003*dt/(1.+dt/self.time_constant_s)) * (nominal-target)
+            correction=nominal-target
+            if getattr(self,'normal_only',False):
+                correction=self.normal*(self.normal@correction)
+            self.offset[1] += (self.mobility*dt/(1.+dt/self.time_constant_s)) * correction
             self.offset[1] *= min(1.,.006/max(np.linalg.norm(self.offset[1]),1.e-12))
 
     def command(self, q, v, desired, velocity, acceleration):
@@ -149,6 +165,9 @@ class CarryAdmittance(LiftAdmittance):
 
     def reaction_reference(self,t):
         loads = super().reaction_reference(t).copy()
+        rolling=getattr(self.plan,'rolling',None)
+        if rolling is not None and self.plan.drive.active(t):
+            loads[:2]=rolling.sample(t)[0]
         if t >= self.release:
             loads[2] = 0.
         if t >= self.mobile_release:
@@ -317,7 +336,24 @@ def lift_contacts(p,k,n):
     return contacts
 
 
-def lift_keys(p):
+def lift_keys(p, *, target_record=None):
+    """Keep the original sequential IK seed available for controlled comparisons."""
+    if hasattr(p,'target_record'):
+        if target_record is not None and target_record!=p.target_record:
+            raise ValueError('Changed realized keyframes')
+        return [np.array(q) for q in p.target_record['keys']]
+    seeds=lift_ik(p)
+    if 'joint_target' not in p.config:
+        if target_record is not None:
+            raise ValueError('Unexpected target realization')
+        return seeds
+    from .lift_realization import install_target,solve_target
+    if target_record is None:
+        target_record=solve_target(p,seeds,lift_contacts(p,0,p.config['steps'][0]),p.config['joint_target'])
+    return install_target(p,target_record,seeds)
+
+
+def lift_ik(p):
     case=p.case
     seed=case.ready.copy()
     seed[case.arm_indices]=case.data['rby_seed']
@@ -470,6 +506,8 @@ def optimize_lift(p,backend,folder,budget=600., *, strict_pmi=False):
     times=[x['time'] for x in p.case.data['keyframes'][:4]]
     report=dict(backend=backend,intervals=[],planned=False,source=p.source,config=p.config,budget=budget,
                 support=p.case.data.get('fixed_support',{}).get('model','Panda'))
+    if hasattr(p,'target_record'):
+        report['target_realization']=p.target_record
     if strict_pmi:
         report.update(strict=True, configuration_update=update, tolerance=settings.tolerance,
                       derivatives=settings.interval_derivatives, max_iterations=settings.max_iterations)

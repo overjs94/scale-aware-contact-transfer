@@ -137,6 +137,7 @@ class MobilePlan:
     source: dict
     workspace: dict
     drive: object = None
+    rolling: object = None
 
     def plan_id(self):
         digest = hashlib.sha256(self.q.tobytes()+self.reactions.tobytes())
@@ -144,6 +145,10 @@ class MobilePlan:
             digest.update(b'carry-v1')
             for array in (self.times,self.v,self.a,self.torque,self.drive.times,self.drive.x,
                           self.drive.speed,self.drive.acceleration,self.drive.ground):
+                digest.update(np.asarray(array,dtype='<f8').tobytes())
+        if self.rolling is not None:
+            digest.update(b'rolling-pmi-v1')
+            for array in self.rolling.arrays().values():
                 digest.update(np.asarray(array,dtype='<f8').tobytes())
         return digest.hexdigest()
 
@@ -327,6 +332,9 @@ class MobileController:
             drive=self.plan.drive
             wheel_ff=(np.interp(self.t,self.plan.times,self.plan.torque[:,j])
                       if drive is not None and drive.times[0]<self.t<drive.times[-1] else 0.)
+            rolling=getattr(self.plan,'rolling',None)
+            if rolling is not None and drive.times[0]<self.t<drive.times[-1]:
+                wheel_ff=rolling.sample(self.t)[1][j]
             cmd[j]=np.clip(wheel_ff+cfg['wheel_kv']*(wanted-v[j]),-cfg['wheel_effort'],cfg['wheel_effort'])
         rp=case.panda;qp,vp=q[n:],v[n:];T=rp.fk(qp,'tip');J=rp.jacobian(qp,'tip');w=loads[2]
         reaction=J.T@np.r_[T[:3,:3].T@w[:3],w[3:]]
@@ -350,6 +358,14 @@ def save_mobile_plan(output,plan):
         plan.drive.save(output/'drive.npz')
         planning['whole_body']=plan.drive.audit
         planning['plan_id']=plan.plan_id()
+    if plan.rolling is not None:
+        from dataclasses import replace
+        from .rolling_pmi import rolling_loads
+        verified=rolling_loads(replace(plan,rolling=None))
+        for name,array in verified.arrays().items():
+            np.testing.assert_allclose(plan.rolling.arrays()[name],array,rtol=0.,atol=1.e-8)
+        np.savez_compressed(output/'rolling.npz',**plan.rolling.arrays())
+        planning['rolling_pmi']=verified.checks
     (output/'planning.json').write_text(json.dumps(planning,indent=2,allow_nan=False)+'\n')
 
 
@@ -364,6 +380,8 @@ def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress
     elif shared_tool and 'mobile_support_tool' not in plan.case.data:
         raise ValueError('Cannot change the mounted tool on an existing plan')
     case=plan.case
+    if plan.rolling is not None and not point_admittance:
+        raise ValueError('Rolling force allocation requires the carry feedback path')
     save_mobile_plan(output,plan)
     asset_names={case.data['rby_urdf'],case.data['panda_urdf'],case.data['source_file'],'rby1.urdf','panel.urdf','jig.urdf','panda.srdf','provenance.json','collision_assets.json','franka_panda_provenance.json','LICENSE.authored','LICENSE.panda','LICENSE.rby1','NOTICE.rby1'}
     prepared={r.path.name:r.path for r in (case.rby,case.panda)}

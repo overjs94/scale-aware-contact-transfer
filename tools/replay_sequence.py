@@ -84,7 +84,7 @@ def check_update(plan,row,r):
         raise ValueError(f"Unmatched integration trial at interval {row['index']}")
 
 
-def dwell_pulses(episode, direction):
+def dwell_pulses(episode, direction, *, radius=None):
     """Map a normalized target load to physical free roots at the first loaded dwell."""
     from scipy.spatial.transform import Rotation
     from contact_transfer.perturbations import WrenchPulse
@@ -103,7 +103,10 @@ def dwell_pulses(episode, direction):
         raise ValueError('Invalid direction or keyframe margin')
     scale = np.asarray(policy.target_scales)
     force_scales = scale[:3] if policy.kind=='base_force_joint_torque' else scale[3:]
-    local = key.rho*policy.validation_fraction*force_scales*(u/np.linalg.norm(u))
+    radius = key.rho if radius is None else radius
+    if not 0 < radius <= key.rho:
+        raise ValueError('Common radius exceeds validated target margin')
+    local = radius*policy.validation_fraction*force_scales*(u/np.linalg.norm(u))
     qo=key.q[episode.problem.system.object_q]
     if isinstance(obj,RigidCollection):
         parts = [(name,body,qo[obj.q_slices[name]],weight)
@@ -121,7 +124,8 @@ def dwell_pulses(episode, direction):
     return pulses
 
 
-def replay(root, folder, out, *, substitute=False, torque_integration=None, release_duration_s=None, dwell_direction=None):
+def replay(root, folder, out, *, substitute=False, torque_integration=None, release_duration_s=None, dwell_direction=None,
+           recorded_factory=None, dwell_radius=None):
     plan=json.loads((folder/'planning.json').read_text())
     if not substitute and not plan['planned']:
         raise ValueError('Cannot execute a partial solve')
@@ -129,7 +133,10 @@ def replay(root, folder, out, *, substitute=False, torque_integration=None, rele
     if archive != plan['input_report_sha256']:
         raise ValueError('Archive does not match benchmark')
     out.mkdir(parents=True,exist_ok=False)
-    p, keys, old, old_contacts, _=load_recorded_plan(root,plan['task'],model_directory=out/'models')
+    if recorded_factory is not None and substitute:
+        raise ValueError('Recomputed source keys require a complete trajectory')
+    p, keys, old, old_contacts, _=(load_recorded_plan(root,plan['task'],model_directory=out/'models')
+                                  if recorded_factory is None else recorded_factory(out))
     (p.directory/'dense-reference.npz').unlink(missing_ok=True)
     results,contacts=list(old),list(old_contacts)
     indices=[r['index'] for r in plan['intervals']]
@@ -156,7 +163,7 @@ def replay(root, folder, out, *, substitute=False, torque_integration=None, rele
             raise ValueError(f'Unverified optimizer or initialization in {k}')
         if (not row['passed'] or row['endpoints_sha256']!=digest or row['objective']!=r.objective
                 or not np.isfinite(r.q).all()
-                or np.max(abs(r.q[[0,-1]]-endpoints))>2e-5 or not validate_interval(p,r,cs)['passed']):
+                or np.max(abs(r.q[[0,-1]]-endpoints))>2e-5 or not validate_interval(p,r,cs,audit_work=recorded_factory is not None)['passed']):
             raise ValueError(f'Rejected interval {k}')
         if (r.continuation.get('interval_backend',plan['backend'])!=plan['backend']
                 or len(r.dt)!=row['steps']):
@@ -165,10 +172,10 @@ def replay(root, folder, out, *, substitute=False, torque_integration=None, rele
     scope=dict(fresh_indices=indices,interval_sha256=hashes,archived_indices=sorted(set(all_indices)-set(indices)),
                input_report_sha256=archive,full_reoptimization=indices==all_indices)
     return execute(p,keys,results,contacts,out,scope,plan['task'],plan['backend'],torque_integration,
-                   release_duration_s=release_duration_s,dwell_direction=dwell_direction)
+                   release_duration_s=release_duration_s,dwell_direction=dwell_direction,dwell_radius=dwell_radius)
 
 
-def execute(p,keys,results,contacts,out,scope,task,backend,torque_integration,*,release_duration_s=None,dwell_direction=None):
+def execute(p,keys,results,contacts,out,scope,task,backend,torque_integration,*,release_duration_s=None,dwell_direction=None,dwell_radius=None):
     """Run an already validated interval sequence and record its exact scope."""
     structure=[r.continuation.get('structure',interval_structure(cs,len(r.dt)))
                for r,cs in zip(results,contacts)]
@@ -176,11 +183,13 @@ def execute(p,keys,results,contacts,out,scope,task,backend,torque_integration,*,
                         release_duration_s=release_duration_s)
     write_json(out/'input.json',dict(task=task,backend=backend,case_id=episode.identity()[0],
                plan_id=episode.identity()[1],structure=structure,scope=scope,release_duration_s=episode.release_duration_s))
-    pulses = [] if dwell_direction is None else dwell_pulses(episode,dwell_direction)
+    pulses = [] if dwell_direction is None else dwell_pulses(episode,dwell_direction,radius=dwell_radius)
     if pulses:
         scope['dwell_test']=dict(direction=list(dwell_direction),rho=float(keys[0].rho),
             fraction=p.task_definition.configuration.disturbance.validation_fraction,
             pulses=[x.to_dict() for x in pulses])
+        if dwell_radius is not None:
+            scope['dwell_test']['common_radius']=dwell_radius
     wall, cpu = time.perf_counter(), time.process_time()
     trace,controller,scene,geometry=run_full_episode(episode,out/'native',disturbances=pulses,
         progress=lambda t,d: print(f'{t:.1f}/{d:.1f}',flush=True))

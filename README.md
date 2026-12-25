@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[접촉점·관절 자세 동시 최적화와 이동 베이스 PMI](docs/validation/pmi-target/README.md)** · 동일 외란의 원시 접촉 검산과 [수식 및 재현 명령](docs/validation/pmi-target/method.md)
+
 **[고정 제어기 외란 검증과 계획 단계 토크 여유](docs/validation/pmi-heldout/README.md)** · RBY1·RB5의 질량·마찰 변화, 주행과 3-Panda 작업 검증 · [수식 및 재현 절차](docs/validation/pmi-heldout/method.md)
 
 **[관절 포화 방지와 wrench margin 비교](docs/validation/pmi-margin/README.md)** · RBY1·RB5 지지 동작의 제어기 검증과 Sec. III-B 마진 제약 유무에 따른 동일 외란 비교를 담았습니다. [수식과 실행 방법](docs/validation/pmi-margin/method.md)
