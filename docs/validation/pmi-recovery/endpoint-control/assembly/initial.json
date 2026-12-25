@@ -1,0 +1,102 @@
+{
+  "reference": {
+    "max_arm_q_change_rad": 0.0,
+    "max_object_q_change": 0.0,
+    "independent": {
+      "passed": true,
+      "residuals": {
+        "momentum": 1.1572919218506919e-05,
+        "integration": 1.4351186905514624e-11,
+        "complementarity": 1.3422212697451547e-10,
+        "dissipation": 2.4974200423443834e-10,
+        "capability": 0.0,
+        "closure": 3.18382728802374e-11,
+        "rotation_closure": 3.747449971761283e-12,
+        "grasp_velocity": 5.746992589933039e-11,
+        "point_alignment": 9.295000036204363e-12,
+        "point_tangent_bounds": 0.0,
+        "limits": 0.0,
+        "endpoint_velocity": 4.1822848043860035e-13,
+        "quaternion_norm": 1.1546319456101628e-14,
+        "scc_closing_m_s": 1.081722969103695e-11,
+        "scc_cone_Ns": 0.0,
+        "scc_normal_J": 4.9956019094740295e-11,
+        "scc_friction_J": 2.4974200423443834e-10,
+        "scc_projection_Ns": 2.8579302535445765e-07,
+        "work_balance_J": 2.8156343338774776e-10,
+        "contact_chart_singularity": 0.0
+      },
+      "configuration_update": "contact_pmi_scc_centered",
+      "configuration_defect": {
+        "maximum_translation_component_m": 0.0,
+        "maximum_rotation_component_rad": 0.0,
+        "maximum_translation_norm_m": 0.0,
+        "maximum_rotation_norm_rad": 0.0,
+        "bounds": []
+      },
+      "contact_chart": {
+        "dependent_joint_midpoint_difference_rad": 1.6156661430954955e-07,
+        "minimum_native_singular_value": 0.10015417698176185
+      },
+      "independent": "native Pinocchio mass/bias/J and NumPy transforms",
+      "work": {
+        "max_body_defect_J": 2.8156343338774776e-10,
+        "sum_abs_body_defect_J": 8.241683861121425e-10,
+        "contact_work_J": -1.5264257373774078e-06,
+        "positive_contact_work_J": 8.2548128053531e-10,
+        "max_body_correction_J": 2.6576426719049362e-08,
+        "max_net_excess_J": 5.748361000160487e-10
+      }
+    }
+  },
+  "current": {
+    "max_arm_q_change_rad": 0.006286997261803595,
+    "max_object_q_change": 0.0,
+    "independent": {
+      "passed": false,
+      "residuals": {
+        "momentum": 26.439317756583566,
+        "integration": 0.00037136270205517796,
+        "complementarity": 5.998339161977275e-07,
+        "dissipation": 7.850646554185398e-05,
+        "capability": 0.0,
+        "closure": 1.2268378440982719e-05,
+        "rotation_closure": 2.892923207514832e-05,
+        "grasp_velocity": 2.399740882618297e-05,
+        "point_alignment": 3.944414271154691e-06,
+        "point_tangent_bounds": 0.0,
+        "limits": 0.0,
+        "endpoint_velocity": 4.1822848043860035e-13,
+        "quaternion_norm": 1.1546319456101628e-14,
+        "scc_closing_m_s": 4.0539577438697684e-07,
+        "scc_cone_Ns": 0.0,
+        "scc_normal_J": 2.1011161723375476e-06,
+        "scc_friction_J": 7.850646554185398e-05,
+        "scc_projection_Ns": 1.777219460552537e-05,
+        "work_balance_J": 0.005035109776200473,
+        "contact_chart_singularity": 0.0
+      },
+      "configuration_update": "contact_pmi_scc_centered",
+      "configuration_defect": {
+        "maximum_translation_component_m": 0.0,
+        "maximum_rotation_component_rad": 0.0,
+        "maximum_translation_norm_m": 0.0,
+        "maximum_rotation_norm_rad": 0.0,
+        "bounds": []
+      },
+      "contact_chart": {
+        "dependent_joint_midpoint_difference_rad": 0.0005863432049606487,
+        "minimum_native_singular_value": 0.10015417718228499
+      },
+      "independent": "native Pinocchio mass/bias/J and NumPy transforms",
+      "work": {
+        "max_body_defect_J": 0.005035109776200473,
+        "sum_abs_body_defect_J": 0.05495639752642309,
+        "contact_work_J": 6.787079092237056e-05,
+        "positive_contact_work_J": 7.523647006711376e-05,
+        "max_body_correction_J": 0.0050346970503564285,
+        "max_net_excess_J": 0.0
+      }
+    }
+  }
+}

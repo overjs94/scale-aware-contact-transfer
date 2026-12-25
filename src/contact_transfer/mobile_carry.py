@@ -14,7 +14,8 @@ from scipy.interpolate import CubicHermiteSpline
 from scipy.spatial.transform import Rotation
 
 from .contacts import contact_basis
-from .mobile_panel import base_reference, object_reference, targets
+from .system import reserved_effort
+from .mobile_panel import base_reference, object_reference, targets, planning_contact_bounds
 from .optimization import SolverSettings, solve
 from .urdf import origin
 
@@ -125,6 +126,13 @@ def _balance(robot, state, loads):
     return tau
 
 
+def drive_bounds(cfg, config, efforts):
+    """Tracking headroom applies to effort and contact bounds, never cost weights."""
+    r = config.get('tracking_reserve', {})
+    minimum,grip = planning_contact_bounds(cfg,r)
+    return reserved_effort(efforts,r.get('effort_fraction',0.)),minimum,grip
+
+
 def optimize_carry(plan, config, *, mesh_dir=Path('.cache/rby1'), settings=None):
     """Return a new plan. No optimized panel pose is ever prescribed in physics."""
     begin = process_time()
@@ -187,7 +195,7 @@ def optimize_carry(plan, config, *, mesh_dir=Path('.cache/rby1'), settings=None)
     nominal = np.array([0.,0.,.25,0.,0.,.25,.25,.25])
     efforts = c.rby.effort.copy()
     efforts[wheels] = np.minimum(efforts[wheels],d['control']['wheel_effort'])
-    grip = np.array(cfg['gripper_moment_bounds']+cfg['gripper_force_bounds'])
+    caps,minimum,grip = drive_bounds(cfg,config,efforts)
     wrenches, torques, ground = [], [], []
     cost = 0.
     for i,t in enumerate(times):
@@ -212,7 +220,7 @@ def optimize_carry(plan, config, *, mesh_dir=Path('.cache/rby1'), settings=None)
                 world = ca.vertcat(basis@w[:3],basis@w[3:])
             else:
                 opt.set_initial(w,basis.T@seed[3:])
-                opt.subject_to(opt.bounded(0,w[2],cfg['point_normal_max']))
+                opt.subject_to(opt.bounded(minimum,w[2],cfg['point_normal_max']))
                 opt.subject_to(ca.sumsqr(w[:2]) <= (cfg['point_mu']*w[2])**2)
                 world = ca.vertcat(ca.DM.zeros(3),basis@w)
             loads.append(world)
@@ -225,7 +233,7 @@ def optimize_carry(plan, config, *, mesh_dir=Path('.cache/rby1'), settings=None)
         opt.subject_to(reaction[[2,5,6,7]]>=0)
         tau = _balance(rob,state,loads) - G@(weight*reaction)
         opt.subject_to(tau[:6]/weight==0)
-        opt.subject_to(opt.bounded(-1,tau[6:]/efforts,1))
+        opt.subject_to(opt.bounded(-1,tau[6:]/caps,1))
         torques.append(tau[6:])
         ground.append(weight*reaction)
         wrenches.append(ca.vertcat(*loads))
@@ -273,6 +281,7 @@ def validate_drive(plan, *, mesh_dir=Path('.cache/rby1')):
     b = drive.audit['settings']
     limits = c.rby.effort.copy()
     limits[wheels] = np.minimum(limits[wheels],d['control']['wheel_effort'])
+    caps,minimum,grip = drive_bounds(cfg,b,limits)
     checks = {}
     def check(name, values):
         values = np.asarray(values)
@@ -293,7 +302,7 @@ def validate_drive(plan, *, mesh_dir=Path('.cache/rby1')):
     check('rolling_velocity',abs(v[:,wheels]*radius+drive.speed[:,None]))
     check('rolling_acceleration',abs(a[:,wheels]*radius+drive.acceleration[:,None]))
     check('velocity',abs(v)-c.rby.velocity)
-    check('effort',abs(plan.torque[idx,:n])-limits)
+    check('effort',abs(plan.torque[idx,:n])-caps)
     moving = [j for j,name in enumerate(c.rby.joint_names) if name.startswith('torso_') or '_arm_' in name]
     check('upper',q[:,moving]-c.rby.upper[moving])
     check('lower',c.rby.lower[moving]-q[:,moving])
@@ -325,11 +334,10 @@ def validate_drive(plan, *, mesh_dir=Path('.cache/rby1')):
             total += np.r_[m+np.cross(T[:3,3]-origin_world,f),f]
             flocal = axes[j].T @ f
             if j:
-                check('point',np.r_[abs(m),-flocal[2],flocal[2]-cfg['point_normal_max'],
+                check('point',np.r_[abs(m),minimum-flocal[2],flocal[2]-cfg['point_normal_max'],
                        np.linalg.norm(flocal[:2])-cfg['point_mu']*flocal[2]])
             else:
-                check('gripper',abs(np.r_[axes[j].T@m,flocal]) -
-                      np.r_[cfg['gripper_moment_bounds'],cfg['gripper_force_bounds']])
+                check('gripper',abs(np.r_[axes[j].T@m,flocal]) - grip)
         check('panel_balance',abs(total))
         f = drive.ground[i]
         check('ground_normal',-f[[2,5,6,7]])

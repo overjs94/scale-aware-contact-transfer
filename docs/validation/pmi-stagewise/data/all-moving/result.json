@@ -1,0 +1,276 @@
+{
+  "execution_passed": true,
+  "engine": "mujoco",
+  "duration_s": 30.581,
+  "object_tracking": {
+    "panel": {
+      "maximum_position_error_m": 0.003338603875376085,
+      "final_position_error_m": 0.0006651635571104041,
+      "maximum_rotation_error_rad": 0.013849574569660609,
+      "final_rotation_error_rad": 0.0007049657178060903
+    }
+  },
+  "task_metrics": {
+    "placed_on_jig": true,
+    "jig_support_final_N": [
+      3.154251877278053e-15,
+      -5.011659443760278e-16,
+      19.619999999999962
+    ],
+    "object_weight_N": 19.62,
+    "all_tools_released": true,
+    "robot_release_planned": true,
+    "final_position_error_m": 0.0006651635571104041,
+    "final_rotation_error_rad": 0.0007049657178060903
+  },
+  "task_passed": true,
+  "tracking_passed": true,
+  "maintained_contact_fraction": {
+    "edge_grip": 1.0,
+    "under_left": 1.0,
+    "under_right": 1.0
+  },
+  "geometric_holding_contact_fraction": {
+    "edge_grip": 1.0,
+    "under_left": 0.8621894240426182,
+    "under_right": 0.862495087550762
+  },
+  "required_loaded_contact_samples": {
+    "edge_grip": 22901,
+    "under_left": 19676,
+    "under_right": 19676
+  },
+  "contact_retention_definition": "P: stored planned normal reaction >0.1 N; G: attached holding gripper. Zero-force handoff remains in geometric_holding_contact_fraction.",
+  "contact_retention_passed": true,
+  "jaw_force": {
+    "edge_grip": {
+      "maximum_per_jaw_N": [
+        32.2920535406655,
+        19.316919303336956
+      ],
+      "all_time_maximum_per_jaw_N": [
+        32.2920535406655,
+        19.316919303336956
+      ],
+      "force_limit_window": "entire recorded execution including preparation and release",
+      "minimum_per_jaw_N": [
+        0.0,
+        0.0
+      ],
+      "positive_reaction_fraction": [
+        0.9999126675691018,
+        0.9998690013536526
+      ],
+      "limit_N": 40,
+      "limit_margin_N": 7.707946459334501,
+      "passed": true
+    }
+  },
+  "minimum_actuator_margin_Nm": 1.4257533203377584,
+  "sampled_interface_wrench_capability": {
+    "sample_dt_s": 0.05,
+    "raw_native_contacts": true,
+    "continuous_certificate": false,
+    "interfaces": {
+      "edge_grip": {
+        "samples": 459,
+        "failed_samples": 0,
+        "maximum_residual": 4.3517101033785366e-10,
+        "passed": true
+      },
+      "under_left": {
+        "samples": 459,
+        "failed_samples": 0,
+        "maximum_residual": 0.0,
+        "passed": true
+      },
+      "under_right": {
+        "samples": 459,
+        "failed_samples": 0,
+        "maximum_residual": 1.7763568394002505e-15,
+        "passed": true
+      }
+    },
+    "passed": true
+  },
+  "unexpected_loaded_contact_penetrations_m": {},
+  "reference_geometry": {
+    "passed": true,
+    "samples": 1457,
+    "continuous_certificate": false,
+    "reference_interpolation": "object_SE3_and_conditioned_joint_Hermite_with_dense_IK",
+    "reference_id": "72dc33b672ae9a65e3317b97256c6515178b852e346767b5146c8719e790d89f",
+    "reference_mesh": {
+      "minimum_spacing_s": 0.01666666666666572,
+      "maximum_joint_acceleration_rad_s2": 0.3811197627751458,
+      "optimized_node_velocities_preserved": true
+    },
+    "released_gripper_reference": "native URDF open configuration after stationary opening dwell",
+    "projection_limit_rad": 0.02,
+    "projection_max_rad": 1.5473753518957523e-05,
+    "compliant_pad_allowance_m": 0.001,
+    "unintended_clearance_m": 0.001,
+    "violations": []
+  },
+  "object_pose_prescribed": false,
+  "object_equality_constraints_used": 0,
+  "internal_gripper_equalities": 3,
+  "controller": "hybrid_feedback",
+  "arm_measured_force_feedback": true,
+  "arm_force_selection": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "joint_nullspace_impedance": {
+    "stiffness": 40.0,
+    "damping": 8.0
+  },
+  "arm_reaction_feedforward": true,
+  "measured_jaw_force_feedback": true,
+  "jaw_force_fraction": 0.45,
+  "jaw_force_target_N": {
+    "edge_grip": 18.0
+  },
+  "contacts_enabled": true,
+  "full_paper_pipeline_executed": false,
+  "effort_limit_events": [],
+  "online_allocation": null,
+  "jaw_force_target_semantics": "fixed preload",
+  "run_full_episode_timing": {
+    "wall_s": 198.07111608799983,
+    "cpu_s": 160.36124775899998
+  },
+  "torque_prediction": [
+    {
+      "steps": 30581,
+      "max_iterations": 2,
+      "mean_iterations": 2.0,
+      "max_impulse_residual": 1.7353062409681794e-17,
+      "observed_steps": 30580,
+      "velocity_prediction_rmse": 0.0003067531128441257,
+      "max_velocity_prediction_error": 0.033065707401963074
+    },
+    {
+      "steps": 30581,
+      "max_iterations": 2,
+      "mean_iterations": 2.0,
+      "max_impulse_residual": 7.369786191096577e-17,
+      "observed_steps": 30580,
+      "velocity_prediction_rmse": 0.00023461859646404902,
+      "max_velocity_prediction_error": 0.017797496214667616
+    },
+    {
+      "steps": 30581,
+      "max_iterations": 2,
+      "mean_iterations": 2.0,
+      "max_impulse_residual": 6.445523652898157e-17,
+      "observed_steps": 30580,
+      "velocity_prediction_rmse": 0.00030771833035743207,
+      "max_velocity_prediction_error": 0.04242876337664053
+    }
+  ],
+  "scope": {
+    "replacements": {
+      "0": {
+        "sha256": "0db191bbb5376381312b4ba76ce329f1cc0fb12b2002e8d0011d146c8d2132b7",
+        "backend": "ipopt",
+        "mode": "fixed_mode_dwell",
+        "configuration_update": "contact_pmi_scc_centered",
+        "seed": "smooth"
+      },
+      "1": {
+        "sha256": "f448230afdc433bb5ec9e1c2268f7fc20bb4524dbf63513f544be305005fbd9c",
+        "backend": "ipopt",
+        "mode": "motion_cost",
+        "configuration_update": "contact_pmi_scc_centered",
+        "seed": "explicit"
+      },
+      "2": {
+        "sha256": "2736aa06cc1875c315d4d3891b18753ff44a9f05f801d1d326e93baff795a7a7",
+        "backend": "ipopt",
+        "mode": "motion_cost",
+        "configuration_update": "contact_pmi_scc_centered",
+        "seed": "explicit"
+      },
+      "3": {
+        "sha256": "2b740619597ca32ca730d43a6675c2ea974b4e2fb11f3b4425f76a9dfc32df05",
+        "backend": "ipopt",
+        "mode": "motion_cost",
+        "configuration_update": "contact_pmi_scc_centered",
+        "seed": "explicit"
+      },
+      "4": {
+        "sha256": "f6be4e930d6db9575595374418260f2e1ad241c46bb87a86423bf2786b3ec531",
+        "backend": "ipopt",
+        "mode": "motion_cost",
+        "configuration_update": "contact_pmi_scc_centered",
+        "seed": "explicit"
+      },
+      "5": {
+        "sha256": "3cecfc8ec268f13801d348a4c4c361bd3afff7912ece7ec89b5a2865618d57d8",
+        "backend": "ipopt",
+        "mode": "fixed_mode_dwell",
+        "configuration_update": "contact_pmi_scc_centered",
+        "seed": "smooth"
+      },
+      "6": {
+        "sha256": "91cee7209b6077c100a7fa5999ec4accb1d1fb4e63ac4110f5860f1988b22122",
+        "backend": "ipopt",
+        "mode": "fixed_mode_dwell",
+        "configuration_update": "contact_pmi_scc_centered",
+        "seed": "smooth"
+      },
+      "7": {
+        "sha256": "af494279e7e337999f6f395daf23d90331fa427d3189d735c09f748e5405fd75",
+        "backend": "ipopt",
+        "mode": "fixed_mode_retreat",
+        "configuration_update": "contact_pmi_scc_centered",
+        "seed": "smooth"
+      }
+    },
+    "full_reoptimization": true,
+    "archived_indices": [],
+    "input_report_sha256": "87b05440674cc8fea6382ce5a8224d5ad8bd306c029bd68e8391574eef92a058"
+  },
+  "passive_objects": {
+    "object_equality_constraints_used": 0,
+    "object_actuators": 0,
+    "free_object_roots": 1,
+    "object_pose_prescribed": false,
+    "attachments": [],
+    "external_disturbances": []
+  },
+  "native": {
+    "scene_sha256": "5a4d877c27bbaddebf35e1962596cfd68211734ad4802fef23c128bc8d6bf3b4",
+    "compiled_model_sha256": "32513b571e98c38da08ca51f1740373e64156d485d7026f03000ef8f5d373f66",
+    "timestep": 0.001,
+    "controller_configuration": {
+      "mode": "hybrid_feedback",
+      "arm_reaction_feedforward": true,
+      "jaw_force_fraction": 0.45,
+      "jaw_force_target_N": {
+        "edge_grip": 18.0
+      },
+      "jaw_targets_dynamic": false,
+      "planning_gripper_fraction": 1.0,
+      "joint_nullspace_stiffness": 40.0,
+      "joint_nullspace_damping": 8.0,
+      "torque_integration": "pmi_root_eigen",
+      "release_duration_s": 0.12,
+      "pmi_arms": [
+        0,
+        1,
+        2
+      ]
+    },
+    "engine_version": "4.0.0",
+    "plan_id": "38ce07815d30b82e2ee0bcffff1f1860f91af13bfc056ceb61b99b5840d68601",
+    "case_id": "696181f1b18569813d0aa35626fa8ec3bb91c7ced5141e7b2bc81ea30fe32abf",
+    "contacts_enabled": true,
+    "initial_pose_sha256": "fa3e3dbcb34db258840d884dac671dcc7390da7efde5714dfca88a056c2bde64"
+  }
+}

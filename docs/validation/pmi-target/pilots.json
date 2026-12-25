@@ -1,0 +1,589 @@
+[
+  {
+    "stage": "fast",
+    "mode": "on",
+    "solver": "ipopt",
+    "label": "baseline",
+    "control": {
+      "admittance_time_constant_s": 0.2,
+      "guard": {
+        "normal_reference_min_N": 6.0,
+        "servo": {
+          "knee_fraction": 0.9,
+          "limit_fraction": 0.98,
+          "back_calculation_s": 0.004,
+          "recovery_s": 1.0
+        },
+        "force_mobility_m_per_Ns": 0.003
+      }
+    },
+    "execution_passed": false,
+    "continuous_passed": false,
+    "minimum_retention": 0.951,
+    "missed_by_contact": [
+      0,
+      0,
+      78,
+      196,
+      0,
+      0,
+      0
+    ],
+    "peak_moment_Nm": 1.4571698089146379,
+    "peak_moment_time_s": 5.998,
+    "min_external_normal_N": 0.0,
+    "max_effort_ratio": 0.9793008008116431,
+    "saturated_samples": 0,
+    "final_error_m": 0.003069900715477029,
+    "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+    "initial_pose": "14d87b0fed1a4fa8243e710f43dbf035fd777ebaee36047f0cd96def20fbe93a",
+    "plan_id": "de507a95776025a9465ad9b5dfe5913760ed0a0b40136690d6eeb2ae8a45eb27",
+    "trace_sha256": "7b93b1ecbe2df8c96543c1dfef5d5ad7c177856b1b96f4ea8a02bfd6c2a69cc8",
+    "result_sha256": "9adb347c0e8627b13d015c250e6130c79a91afcd0d74e6248ccd846667bd9a45",
+    "worst_requested_joint": "panda_elbow",
+    "peak_requested_ratio": 1.1171445543773224,
+    "shaped_servo_samples": 3981,
+    "min_support_margin_Nm": 0.20699199188356943,
+    "below_2N_ticks": 252,
+    "below_4N_ticks": 2234,
+    "point_minima_N": [
+      0.0,
+      0.0
+    ],
+    "point_ticks": 4000,
+    "windows": {
+      "early": {
+        "prefix": "180a3ad57926f92990974de0c0c5ffecb6baf96ea4db9b5ebd18aed99cd1af33",
+        "missed": [
+          0,
+          0,
+          219,
+          0
+        ]
+      },
+      "late": {
+        "prefix": "5491aca3a487bdba80e43b63df77b444ff7032d0b1bcf9c53562bd237d3153dc",
+        "missed": [
+          47,
+          97,
+          75,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "stage": "damped",
+    "mode": "on",
+    "solver": "ci-ddp-merit",
+    "label": "late",
+    "control": {
+      "admittance_time_constant_s": 0.4,
+      "guard": {
+        "normal_reference_min_N": 10.0,
+        "servo": {
+          "knee_fraction": 0.9,
+          "limit_fraction": 0.98,
+          "back_calculation_s": 0.004,
+          "recovery_s": 1.0
+        },
+        "force_mobility_m_per_Ns": 0.0004
+      }
+    },
+    "execution_passed": true,
+    "continuous_passed": true,
+    "minimum_retention": 1.0,
+    "missed_by_contact": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "peak_moment_Nm": 0.9040735398373382,
+    "peak_moment_time_s": 6.001,
+    "min_external_normal_N": 1.882889760911392,
+    "max_effort_ratio": 0.9793008741490212,
+    "saturated_samples": 0,
+    "final_error_m": 0.007121878569108153,
+    "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+    "initial_pose": "14d87b0fed1a4fa8243e710f43dbf035fd777ebaee36047f0cd96def20fbe93a",
+    "plan_id": "5a2ebbb631ec032696e34440de8769038dea94863a02729ac4b8ccc9e34353e4",
+    "trace_sha256": "391a23cf47b9f38b57a64c797036679b5aad30ebd7aa2aaa3e48bb48649628e6",
+    "result_sha256": "6bde1e5d5ad6b146b5d91dcb70e9ef6254705e5caeb96398006c6fba15068d70",
+    "worst_requested_joint": "panda_elbow",
+    "peak_requested_ratio": 1.1171487685181505,
+    "shaped_servo_samples": 4095,
+    "min_support_margin_Nm": 0.20699125850978817,
+    "below_2N_ticks": 13,
+    "below_4N_ticks": 1877,
+    "point_minima_N": [
+      9.737060909104637,
+      1.882889760911392
+    ],
+    "point_ticks": 4000,
+    "windows": {
+      "late": {
+        "prefix": "aa27917828cd3352a6d876f4270e1535d2df7fad87bf3b89dc46e5002a07ae99",
+        "missed": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "stage": "damped",
+    "mode": "off",
+    "solver": "ci-ddp-merit",
+    "label": "late",
+    "control": {
+      "admittance_time_constant_s": 0.4,
+      "guard": {
+        "normal_reference_min_N": 10.0,
+        "servo": {
+          "knee_fraction": 0.9,
+          "limit_fraction": 0.98,
+          "back_calculation_s": 0.004,
+          "recovery_s": 1.0
+        },
+        "force_mobility_m_per_Ns": 0.0004
+      }
+    },
+    "execution_passed": true,
+    "continuous_passed": false,
+    "minimum_retention": 0.99975,
+    "missed_by_contact": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "peak_moment_Nm": 0.8953173118389222,
+    "peak_moment_time_s": 6.001,
+    "min_external_normal_N": 1.9389979441985303,
+    "max_effort_ratio": 0.9792384188277538,
+    "saturated_samples": 0,
+    "final_error_m": 0.006503934919143472,
+    "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+    "initial_pose": "0c79a6f8f3c7127ae5bf94804c052f8f680550b2a1d13f5453b35b5a5433179c",
+    "plan_id": "f54ed275f443682b140bebca4f6b0ac975482fd975cb18f1ba64f80748d4a1cf",
+    "trace_sha256": "2d8cb2d4ca932fce5d752bb17f005b00ba20966316042bd6831f3debc57830ab",
+    "result_sha256": "82f336dfc1b047e645d0f486f115c063424e804bc17a719becc2fdc9cc21cbcd",
+    "worst_requested_joint": "panda_elbow",
+    "peak_requested_ratio": 1.1137104434282312,
+    "shaped_servo_samples": 4088,
+    "min_support_margin_Nm": 0.20761581172246224,
+    "below_2N_ticks": 6,
+    "below_4N_ticks": 1808,
+    "point_minima_N": [
+      0.0,
+      1.9389979441985303
+    ],
+    "point_ticks": 4000,
+    "windows": {
+      "late": {
+        "prefix": "d144b3d0ec8da0eb4756c0ba6fc7b00e7007e70531c9951e49d15803c67cf3e3",
+        "missed": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "stage": "balanced",
+    "mode": "on",
+    "solver": "ci-ddp-merit",
+    "label": "late",
+    "control": {
+      "admittance_time_constant_s": 0.26666666666666666,
+      "guard": {
+        "normal_reference_min_N": 12.0,
+        "servo": {
+          "knee_fraction": 0.9,
+          "limit_fraction": 0.98,
+          "back_calculation_s": 0.004,
+          "recovery_s": 1.0
+        },
+        "force_mobility_m_per_Ns": 0.0006
+      }
+    },
+    "execution_passed": true,
+    "continuous_passed": false,
+    "minimum_retention": 0.998,
+    "missed_by_contact": [
+      0,
+      0,
+      1,
+      8,
+      0,
+      0,
+      0
+    ],
+    "peak_moment_Nm": 0.9511575730202213,
+    "peak_moment_time_s": 5.862,
+    "min_external_normal_N": 0.0,
+    "max_effort_ratio": 0.9793008741490212,
+    "saturated_samples": 0,
+    "final_error_m": 0.006828900726983235,
+    "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+    "initial_pose": "14d87b0fed1a4fa8243e710f43dbf035fd777ebaee36047f0cd96def20fbe93a",
+    "plan_id": "5a2ebbb631ec032696e34440de8769038dea94863a02729ac4b8ccc9e34353e4",
+    "trace_sha256": "71963a6c6f1fa7b59f49cbda8f5972215ffe2a436822cc55f6d663c1dc8a35b2",
+    "result_sha256": "5a1c00815cb189b6b9c25264760140dceb913f442963c6adae14515dba82d722",
+    "worst_requested_joint": "panda_elbow",
+    "peak_requested_ratio": 1.1171487685181505,
+    "shaped_servo_samples": 4128,
+    "min_support_margin_Nm": 0.20699125850978817,
+    "below_2N_ticks": 12,
+    "below_4N_ticks": 1864,
+    "point_minima_N": [
+      0.0,
+      0.0
+    ],
+    "point_ticks": 4000,
+    "windows": {
+      "late": {
+        "prefix": "b92386baed43282c4b2dddc40ada4f655459d9f2876decb0066a83e7c3858305",
+        "missed": [
+          0,
+          0,
+          8,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "stage": "balanced",
+    "mode": "off",
+    "solver": "ci-ddp-merit",
+    "label": "late",
+    "control": {
+      "admittance_time_constant_s": 0.26666666666666666,
+      "guard": {
+        "normal_reference_min_N": 12.0,
+        "servo": {
+          "knee_fraction": 0.9,
+          "limit_fraction": 0.98,
+          "back_calculation_s": 0.004,
+          "recovery_s": 1.0
+        },
+        "force_mobility_m_per_Ns": 0.0006
+      }
+    },
+    "execution_passed": true,
+    "continuous_passed": false,
+    "minimum_retention": 0.99925,
+    "missed_by_contact": [
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0
+    ],
+    "peak_moment_Nm": 0.8928532503706673,
+    "peak_moment_time_s": 6.001,
+    "min_external_normal_N": 2.1881723967933646,
+    "max_effort_ratio": 0.9792384188277538,
+    "saturated_samples": 0,
+    "final_error_m": 0.006129152963544056,
+    "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+    "initial_pose": "0c79a6f8f3c7127ae5bf94804c052f8f680550b2a1d13f5453b35b5a5433179c",
+    "plan_id": "f54ed275f443682b140bebca4f6b0ac975482fd975cb18f1ba64f80748d4a1cf",
+    "trace_sha256": "c66054ab73fe76b53a7d1433b3f1b4fbad919c2a34447530e95f46b99a01eed1",
+    "result_sha256": "5f60b6a6173fb2626b9725030f13991c04fe0a7bd046b2451c95b2e1ec68c92b",
+    "worst_requested_joint": "panda_elbow",
+    "peak_requested_ratio": 1.1137104434282312,
+    "shaped_servo_samples": 4116,
+    "min_support_margin_Nm": 0.20761581172246224,
+    "below_2N_ticks": 0,
+    "below_4N_ticks": 1735,
+    "point_minima_N": [
+      0.0,
+      2.1881723967933646
+    ],
+    "point_ticks": 4000,
+    "windows": {
+      "late": {
+        "prefix": "931a2b1aea2479816eb3804315c9af92c9a8f27f7bdd483f8d1a5a061cbb4739",
+        "missed": [
+          3,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "stage": "normal",
+    "mode": "on",
+    "solver": "ci-ddp-merit",
+    "label": "late",
+    "control": {
+      "admittance_time_constant_s": 0.2,
+      "guard": {
+        "normal_reference_min_N": 10.0,
+        "servo": {
+          "knee_fraction": 0.9,
+          "limit_fraction": 0.98,
+          "back_calculation_s": 0.004,
+          "recovery_s": 1.0
+        },
+        "force_mobility_m_per_Ns": 0.0008,
+        "normal_only": true
+      }
+    },
+    "execution_passed": true,
+    "continuous_passed": false,
+    "minimum_retention": 0.99925,
+    "missed_by_contact": [
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    "peak_moment_Nm": 0.916256058637381,
+    "peak_moment_time_s": 6.001,
+    "min_external_normal_N": 0.0,
+    "max_effort_ratio": 0.9793008741490212,
+    "saturated_samples": 0,
+    "final_error_m": 0.0070615140164114265,
+    "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+    "initial_pose": "14d87b0fed1a4fa8243e710f43dbf035fd777ebaee36047f0cd96def20fbe93a",
+    "plan_id": "5a2ebbb631ec032696e34440de8769038dea94863a02729ac4b8ccc9e34353e4",
+    "trace_sha256": "f19dbdc226f47c054f99a639b174efba6d648190523c3d0388a4dd6e996cb30b",
+    "result_sha256": "bdc9598a3a41f6d602a2bb95da42bbdb61726d92e728d8cae5fe4bc1ca4895f4",
+    "worst_requested_joint": "panda_elbow",
+    "peak_requested_ratio": 1.1171487685181505,
+    "shaped_servo_samples": 3969,
+    "min_support_margin_Nm": 0.20699125850978817,
+    "below_2N_ticks": 8,
+    "below_4N_ticks": 1925,
+    "point_minima_N": [
+      9.745700473604696,
+      0.0
+    ],
+    "point_ticks": 4000,
+    "windows": {
+      "late": {
+        "prefix": "76a2a170bb0151b0fd714421124f859a4db8a2311e19703a91436d38ac965058",
+        "missed": [
+          3,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "stage": "normal",
+    "mode": "off",
+    "solver": "ci-ddp-merit",
+    "label": "late",
+    "control": {
+      "admittance_time_constant_s": 0.2,
+      "guard": {
+        "normal_reference_min_N": 10.0,
+        "servo": {
+          "knee_fraction": 0.9,
+          "limit_fraction": 0.98,
+          "back_calculation_s": 0.004,
+          "recovery_s": 1.0
+        },
+        "force_mobility_m_per_Ns": 0.0008,
+        "normal_only": true
+      }
+    },
+    "execution_passed": true,
+    "continuous_passed": false,
+    "minimum_retention": 0.999,
+    "missed_by_contact": [
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+    ],
+    "peak_moment_Nm": 0.9221456832517437,
+    "peak_moment_time_s": 6.001,
+    "min_external_normal_N": 1.8563931575063812,
+    "max_effort_ratio": 0.9792384188277538,
+    "saturated_samples": 0,
+    "final_error_m": 0.006071772347821627,
+    "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+    "initial_pose": "0c79a6f8f3c7127ae5bf94804c052f8f680550b2a1d13f5453b35b5a5433179c",
+    "plan_id": "f54ed275f443682b140bebca4f6b0ac975482fd975cb18f1ba64f80748d4a1cf",
+    "trace_sha256": "a7bdab49c55f6c5cf193f4ba460b87f45210b00ab1dfb5926d9127ec227ddacc",
+    "result_sha256": "802e8eb7413297cd8229f2c49cd14ef409cf6ec6cf69e88b0d4353c0c9909579",
+    "worst_requested_joint": "panda_elbow",
+    "peak_requested_ratio": 1.1137104434282312,
+    "shaped_servo_samples": 4109,
+    "min_support_margin_Nm": 0.20761581172246224,
+    "below_2N_ticks": 10,
+    "below_4N_ticks": 1756,
+    "point_minima_N": [
+      0.0,
+      1.8563931575063812
+    ],
+    "point_ticks": 4000,
+    "windows": {
+      "late": {
+        "prefix": "36fca95962fb9f75d34e468a1bccf752283580d9fee1cf006a0698d8cd50d385",
+        "missed": [
+          4,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "stage": "low",
+    "mode": "on",
+    "solver": "ci-ddp-merit",
+    "label": "late",
+    "control": {
+      "admittance_time_constant_s": 0.2,
+      "guard": {
+        "normal_reference_min_N": 10.0,
+        "servo": {
+          "knee_fraction": 0.9,
+          "limit_fraction": 0.98,
+          "back_calculation_s": 0.004,
+          "recovery_s": 1.0
+        },
+        "force_mobility_m_per_Ns": 0.0002
+      }
+    },
+    "execution_passed": true,
+    "continuous_passed": false,
+    "minimum_retention": 0.99925,
+    "missed_by_contact": [
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    "peak_moment_Nm": 0.8220286625529946,
+    "peak_moment_time_s": 6.001,
+    "min_external_normal_N": 0.0,
+    "max_effort_ratio": 0.9793008741490212,
+    "saturated_samples": 0,
+    "final_error_m": 0.007106080271944019,
+    "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+    "initial_pose": "14d87b0fed1a4fa8243e710f43dbf035fd777ebaee36047f0cd96def20fbe93a",
+    "plan_id": "5a2ebbb631ec032696e34440de8769038dea94863a02729ac4b8ccc9e34353e4",
+    "trace_sha256": "40d2102ba22358fc989e663f4889db424c6c0be7b5a6d8b0b91a347bbf88d7c7",
+    "result_sha256": "e9168c783740651a6743b0e7b170037a68da410f72f4567c2f0cd3529ceb4445",
+    "worst_requested_joint": "panda_elbow",
+    "peak_requested_ratio": 1.1171487685181505,
+    "shaped_servo_samples": 4035,
+    "min_support_margin_Nm": 0.20699125850978817,
+    "below_2N_ticks": 9,
+    "below_4N_ticks": 1986,
+    "point_minima_N": [
+      10.316113153815603,
+      0.0
+    ],
+    "point_ticks": 4000,
+    "windows": {
+      "late": {
+        "prefix": "6b11d15104378269f1fd2ce5fb68fe4dab7df26a919ede849063badb5c51b5ba",
+        "missed": [
+          3,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "stage": "low",
+    "mode": "off",
+    "solver": "ci-ddp-merit",
+    "label": "late",
+    "control": {
+      "admittance_time_constant_s": 0.2,
+      "guard": {
+        "normal_reference_min_N": 10.0,
+        "servo": {
+          "knee_fraction": 0.9,
+          "limit_fraction": 0.98,
+          "back_calculation_s": 0.004,
+          "recovery_s": 1.0
+        },
+        "force_mobility_m_per_Ns": 0.0002
+      }
+    },
+    "execution_passed": true,
+    "continuous_passed": false,
+    "minimum_retention": 0.99925,
+    "missed_by_contact": [
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    "peak_moment_Nm": 0.9256602183633988,
+    "peak_moment_time_s": 6.001,
+    "min_external_normal_N": 0.0,
+    "max_effort_ratio": 0.9792384188277538,
+    "saturated_samples": 0,
+    "final_error_m": 0.0068625536679949636,
+    "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+    "initial_pose": "0c79a6f8f3c7127ae5bf94804c052f8f680550b2a1d13f5453b35b5a5433179c",
+    "plan_id": "f54ed275f443682b140bebca4f6b0ac975482fd975cb18f1ba64f80748d4a1cf",
+    "trace_sha256": "ff3a75fec8bed19ff072d13093506afdb98459fd8394f51ff17ab18af3249fcd",
+    "result_sha256": "ed783b0c61c518df62d4a2b97adca2003d4b6eca61bb670881c3f4bae3c7a742",
+    "worst_requested_joint": "panda_elbow",
+    "peak_requested_ratio": 1.1137104434282312,
+    "shaped_servo_samples": 3995,
+    "min_support_margin_Nm": 0.20761581172246224,
+    "below_2N_ticks": 10,
+    "below_4N_ticks": 1924,
+    "point_minima_N": [
+      7.9774097127153,
+      0.0
+    ],
+    "point_ticks": 4000,
+    "windows": {
+      "late": {
+        "prefix": "0fc8cd0ac691355b3edc4e57f889c4e5d5e45c2f67bfe6afbcb5299349156633",
+        "missed": [
+          3,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+]

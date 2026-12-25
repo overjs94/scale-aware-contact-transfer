@@ -1,0 +1,139 @@
+{
+  "task": "panel",
+  "backend": "ipopt",
+  "case_id": "44ae109d59231692a50c6797e94ae02156d841fac6e9f1994f895a475db3dd1e",
+  "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+  "structure": [
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "restricted_cito",
+      "unresolved_cells": {
+        "jig_0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "jig_2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "jig_4": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "jig_6": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    }
+  ],
+  "scope": {
+    "fresh_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "interval_sha256": {
+      "0": "05841b7b511dade0d4b2eacfb507a27cd6dc0f9eb67010706ed1d1eec27c741a",
+      "1": "96765c8c9c226c9c9a77fc9a0b0770a9309e4db8fd4bb93ecb66cd0d3c303806",
+      "2": "56310e2ff59a3b528593f4800d019297f6656e961e587e7afdc1cc20c71388cb",
+      "3": "7ecbcca47957568763d6936538909114da578e6a91f0cfea3e9b947472244b48",
+      "4": "543e8c29c8cb24f423c2b9da6e57ba4036d6dbe893a518dd0bba62ceb0f9a985",
+      "5": "b401ac158687d9ae58becefa2556c6a41835e7c15ac1684c725b9d8ab5ba8704",
+      "6": "6c33f1d70ac716e743cc3d14f2b314a893bb76d1bbeed02bac2224ec70cfded6",
+      "7": "5efe2a06ce8c81aef0f35354d777c8fe08ed66306d96747476f2f6148696ce65"
+    },
+    "archived_indices": [],
+    "input_report_sha256": "f6ae6ac7e742bfc63bf41e35982c091f145d92ae6889d0694a94cdfcc3536f8b",
+    "full_reoptimization": true
+  },
+  "release_duration_s": 0.12
+}

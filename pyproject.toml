@@ -30,7 +30,7 @@ contact-transfer = "contact_transfer.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-contact_transfer = ["models/**/*.urdf", "models/**/*.json", "models/**/LICENSE*", "scenarios/**/*.urdf", "scenarios/**/*.json", "scenarios/**/*.srdf", "scenarios/**/LICENSE*"]
+contact_transfer = ["pmi_servo.cpp", "models/**/*.urdf", "models/**/*.json", "models/**/LICENSE*", "scenarios/**/*.urdf", "scenarios/**/*.json", "scenarios/**/*.srdf", "scenarios/**/LICENSE*"]
 
 [project.urls]
 Repository = "https://github.com/overjs94/scale-aware-contact-transfer"

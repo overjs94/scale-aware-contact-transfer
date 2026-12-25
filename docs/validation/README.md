@@ -1,5 +1,27 @@
 # Validation records
 
+[PMI insertion, contact retention and matched disturbances](pmi-continuity/README.md) · [Method and commands](pmi-continuity/method.md)
+
+[Strict PMI transition recovery](pmi-recovery/README.md) · [Endpoint controls and reproduction](pmi-recovery/method.md)
+
+[Joint target realization and rolling PMI](pmi-target/README.md) · [Equations and reproduction](pmi-target/method.md) · [Controller comparisons](pmi-target/summary.json)
+
+[Frozen-controller tests and planning headroom](pmi-heldout/README.md) · [Method and commands](pmi-heldout/method.md) · [Matched lift runs](pmi-heldout/trials/outcomes.csv) · [Planning comparison](pmi-heldout/reserved/paired.json)
+
+[Effort-aware handover and source wrench margin ablation](pmi-margin/README.md) · [Controller equations and evaluation](pmi-margin/method.md)
+
+[Integrated PMI timing and RBY1–RB5 handover](pmi-integrated/README.md) · [Reproduction and margin equations](pmi-integrated/protocol.md)
+
+[Independent IPOPT and CI-DDP insertion from the 65 mm archive](pmi-ipopt/README.md) · [Equations and reproduction](pmi-ipopt/method.md)
+
+[Strict PMI convergence and dwell reduction on three tasks](pmi-strict/README.md) · [Protocol](pmi-strict/protocol.md) · [Experiment settings](pmi-strict/protocol.json)
+
+[IJRR generalized-coordinate PMI, C++/Eigen timing and native replay](pmi-native/README.md) · [Equations](pmi-native/protocol.md)
+
+[PMI planning and predictive torque control in MuJoCo](pmi-control/README.md) · [Equations and controlled replays](pmi-control/protocol.md)
+
+[Panel integration and passive midpoint results](integration-65/README.md) · [Sec. IV equations and reproduction](integration-65/protocol.md) · [Independent audit](integration-65/audit.json)
+
 [Contact realization, solver recovery and mobile execution](realization/README.md) · [Reproduction protocol and equations](realization/protocol.md)
 
 [65 mm transition solvers, G/P/P recovery, disturbance tests and mobile handovers](transition-65/README.md) · [Reproduction protocol](transition-65/protocol.md)

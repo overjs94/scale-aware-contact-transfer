@@ -1,0 +1,761 @@
+{
+  "case_id": "f5db8d216ad8df6f9dff511c9982fd7c52bdcd3fbd33db3590ce5c12100d921b",
+  "plan_id": "ca96958a485951197c3bc07e10062b0ab45c9d8482387e346ebb2619404341a8",
+  "rho": 7.321829421614222,
+  "common_radius": 7.3197677080625,
+  "dt": 0.001,
+  "start_s": 2.75,
+  "end_s": 3.25,
+  "stop_s": 3.75,
+  "fraction": 0.5,
+  "trials": {
+    "no_pulse": {
+      "direction": null,
+      "pulses": [],
+      "min_torque_margin_Nm": 1.0224088991156144,
+      "missing_loaded_samples": [
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "tabletop_urdf_tabletop": {
+          "pulse": {
+            "peak_m": 0.0,
+            "peak_rad": 0.0,
+            "end_m": 0.0,
+            "end_rad": 0.0
+          },
+          "recovery": {
+            "peak_m": 0.0,
+            "peak_rad": 0.0,
+            "end_m": 0.0,
+            "end_rad": 0.0
+          }
+        },
+        "leg_urdf_leg": {
+          "pulse": {
+            "peak_m": 0.0,
+            "peak_rad": 0.0,
+            "end_m": 0.0,
+            "end_rad": 0.0
+          },
+          "recovery": {
+            "peak_m": 0.0,
+            "peak_rad": 0.0,
+            "end_m": 0.0,
+            "end_rad": 0.0
+          }
+        }
+      }
+    },
+    "original": {
+      "direction": [
+        1,
+        -2,
+        1
+      ],
+      "pulses": [
+        {
+          "body": "tabletop_urdf_tabletop",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.4177121627432938,
+            -2.3906261227272845,
+            0.9206730434539598
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.35442804068582345,
+            -0.5976565306818211,
+            0.23016826086348996
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        {
+          "body": "leg_urdf_leg",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            0.2988282653409105,
+            -0.597656530681821,
+            0.2988282653409105
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.07470706633522763,
+            -0.14941413267045525,
+            0.07470706633522763
+          ],
+          "frame": "force/moment world; application point body"
+        }
+      ],
+      "min_torque_margin_Nm": 1.0227453285843744,
+      "missing_loaded_samples": [
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "tabletop_urdf_tabletop": {
+          "pulse": {
+            "peak_m": 0.0011335666012567617,
+            "peak_rad": 0.0027703705674291305,
+            "end_m": 0.0010792456139528924,
+            "end_rad": 0.0027703705674291305
+          },
+          "recovery": {
+            "peak_m": 0.0010792456139528924,
+            "peak_rad": 0.003010310107765107,
+            "end_m": 0.0007839236875816349,
+            "end_rad": 0.0018705872962897835
+          }
+        },
+        "leg_urdf_leg": {
+          "pulse": {
+            "peak_m": 0.0002996478605464735,
+            "peak_rad": 0.0006550717777056523,
+            "end_m": 2.1071667817155046e-05,
+            "end_rad": 0.00022709196699272557
+          },
+          "recovery": {
+            "peak_m": 6.172091527157236e-05,
+            "peak_rad": 0.00022709196699272557,
+            "end_m": 6.2144521089431855e-06,
+            "end_rad": 0.00012686189113703683
+          }
+        }
+      }
+    },
+    "+x": {
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "pulses": [
+        {
+          "body": "tabletop_urdf_tabletop",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            2.863925288628049,
+            0.0,
+            -0.6087461122306038
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.7159813221570123,
+            0.0,
+            -0.15218652805765095
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        {
+          "body": "leg_urdf_leg",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            0.73197677080625,
+            0.0,
+            0.0
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.1829941927015625,
+            0.0,
+            0.0
+          ],
+          "frame": "force/moment world; application point body"
+        }
+      ],
+      "min_torque_margin_Nm": 1.0226954363516114,
+      "missing_loaded_samples": [
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "tabletop_urdf_tabletop": {
+          "pulse": {
+            "peak_m": 0.0006360865099213516,
+            "peak_rad": 0.0008593945748484383,
+            "end_m": 8.56954791679845e-05,
+            "end_rad": 0.0002188973603567565
+          },
+          "recovery": {
+            "peak_m": 9.141752481481783e-05,
+            "peak_rad": 0.0002424698076017357,
+            "end_m": 2.7090467294145836e-05,
+            "end_rad": 8.992099901346472e-05
+          }
+        },
+        "leg_urdf_leg": {
+          "pulse": {
+            "peak_m": 0.0002725608037189627,
+            "peak_rad": 0.0010405679056003465,
+            "end_m": 2.818125218726735e-05,
+            "end_rad": 0.0004924930521267497
+          },
+          "recovery": {
+            "peak_m": 2.818125218726735e-05,
+            "peak_rad": 0.0004924930521267497,
+            "end_m": 6.318357187076233e-06,
+            "end_rad": 0.00018317680075378924
+          }
+        }
+      }
+    },
+    "+y": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "pulses": [
+        {
+          "body": "tabletop_urdf_tabletop",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            0.0,
+            2.9279070832250005,
+            0.0
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.0,
+            0.7319767708062501,
+            0.0
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        {
+          "body": "leg_urdf_leg",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            0.0,
+            0.73197677080625,
+            0.0
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.0,
+            0.1829941927015625,
+            0.0
+          ],
+          "frame": "force/moment world; application point body"
+        }
+      ],
+      "min_torque_margin_Nm": 1.0196171917185843,
+      "missing_loaded_samples": [
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "tabletop_urdf_tabletop": {
+          "pulse": {
+            "peak_m": 0.000582223857959056,
+            "peak_rad": 0.00078351918029978,
+            "end_m": 0.00010062170960243044,
+            "end_rad": 0.0002784209935164076
+          },
+          "recovery": {
+            "peak_m": 0.00010335666573981049,
+            "peak_rad": 0.0002784209935164076,
+            "end_m": 3.4846031678026614e-05,
+            "end_rad": 7.505281293511949e-05
+          }
+        },
+        "leg_urdf_leg": {
+          "pulse": {
+            "peak_m": 0.0003373683599676877,
+            "peak_rad": 0.0009760499082018067,
+            "end_m": 5.947854047546081e-05,
+            "end_rad": 5.919616388104865e-05
+          },
+          "recovery": {
+            "peak_m": 7.993730906963484e-05,
+            "peak_rad": 0.00023689401863059292,
+            "end_m": 1.949762882371016e-06,
+            "end_rad": 2.4996770381930248e-05
+          }
+        }
+      }
+    },
+    "+z": {
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "pulses": [
+        {
+          "body": "tabletop_urdf_tabletop",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            0.6087461122306038,
+            0.0,
+            2.863925288628049
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.15218652805765095,
+            0.0,
+            0.7159813221570123
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        {
+          "body": "leg_urdf_leg",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            0.0,
+            0.0,
+            0.73197677080625
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.0,
+            0.0,
+            0.1829941927015625
+          ],
+          "frame": "force/moment world; application point body"
+        }
+      ],
+      "min_torque_margin_Nm": 1.022064670573986,
+      "missing_loaded_samples": [
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "tabletop_urdf_tabletop": {
+          "pulse": {
+            "peak_m": 0.002710514820280633,
+            "peak_rad": 0.007155219059736913,
+            "end_m": 0.0026699053147664483,
+            "end_rad": 0.007155219059736913
+          },
+          "recovery": {
+            "peak_m": 0.0026699053147664483,
+            "peak_rad": 0.007308516721844185,
+            "end_m": 0.0019382984712071761,
+            "end_rad": 0.004727276586307734
+          }
+        },
+        "leg_urdf_leg": {
+          "pulse": {
+            "peak_m": 0.00025019215628464353,
+            "peak_rad": 0.0005573245192051999,
+            "end_m": 9.927744850868228e-06,
+            "end_rad": 0.00014124310690762285
+          },
+          "recovery": {
+            "peak_m": 3.1113303647969594e-05,
+            "peak_rad": 0.00031114689884198304,
+            "end_m": 3.6787217736609925e-06,
+            "end_rad": 0.000139458387672498
+          }
+        }
+      }
+    },
+    "-x": {
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "pulses": [
+        {
+          "body": "tabletop_urdf_tabletop",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            -2.863925288628049,
+            0.0,
+            0.6087461122306038
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            -0.7159813221570123,
+            0.0,
+            0.15218652805765095
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        {
+          "body": "leg_urdf_leg",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            -0.73197677080625,
+            0.0,
+            0.0
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            -0.1829941927015625,
+            0.0,
+            0.0
+          ],
+          "frame": "force/moment world; application point body"
+        }
+      ],
+      "min_torque_margin_Nm": 1.0226512601783924,
+      "missing_loaded_samples": [
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "tabletop_urdf_tabletop": {
+          "pulse": {
+            "peak_m": 0.0006117167027316154,
+            "peak_rad": 0.0006675979370731374,
+            "end_m": 0.00013535002703937764,
+            "end_rad": 0.00019793269158552046
+          },
+          "recovery": {
+            "peak_m": 0.00014891000263948104,
+            "peak_rad": 0.00032858700301027994,
+            "end_m": 7.154647881849215e-05,
+            "end_rad": 0.0001403234858598153
+          }
+        },
+        "leg_urdf_leg": {
+          "pulse": {
+            "peak_m": 0.000274569967687797,
+            "peak_rad": 0.0010327354805429627,
+            "end_m": 2.7866507556545963e-05,
+            "end_rad": 0.0004917509138136904
+          },
+          "recovery": {
+            "peak_m": 2.7866507556545963e-05,
+            "peak_rad": 0.0004917509138136904,
+            "end_m": 5.685791744225717e-06,
+            "end_rad": 0.0001916117588817422
+          }
+        }
+      }
+    },
+    "-y": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "pulses": [
+        {
+          "body": "tabletop_urdf_tabletop",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            0.0,
+            -2.9279070832250005,
+            0.0
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.0,
+            -0.7319767708062501,
+            0.0
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        {
+          "body": "leg_urdf_leg",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            0.0,
+            -0.73197677080625,
+            0.0
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.0,
+            -0.1829941927015625,
+            0.0
+          ],
+          "frame": "force/moment world; application point body"
+        }
+      ],
+      "min_torque_margin_Nm": 1.0226561840455766,
+      "missing_loaded_samples": [
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "tabletop_urdf_tabletop": {
+          "pulse": {
+            "peak_m": 0.0006049459009968416,
+            "peak_rad": 0.0010260404587003574,
+            "end_m": 8.620093209575848e-05,
+            "end_rad": 0.00039933864306948455
+          },
+          "recovery": {
+            "peak_m": 0.00010877397239143236,
+            "peak_rad": 0.00039933864306948455,
+            "end_m": 3.8110939761347163e-05,
+            "end_rad": 8.070329806318103e-05
+          }
+        },
+        "leg_urdf_leg": {
+          "pulse": {
+            "peak_m": 0.00033181463196020155,
+            "peak_rad": 0.0009418130850540026,
+            "end_m": 3.488712671636877e-05,
+            "end_rad": 9.856764903010946e-05
+          },
+          "recovery": {
+            "peak_m": 7.445339551327294e-05,
+            "peak_rad": 0.0003358921652766497,
+            "end_m": 7.135653984350549e-06,
+            "end_rad": 0.00014260261999611955
+          }
+        }
+      }
+    },
+    "-z": {
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "pulses": [
+        {
+          "body": "tabletop_urdf_tabletop",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            -0.6087461122306038,
+            0.0,
+            -2.863925288628049
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            -0.15218652805765095,
+            0.0,
+            -0.7159813221570123
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        {
+          "body": "leg_urdf_leg",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            0.0,
+            0.0,
+            -0.73197677080625
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.0,
+            0.0,
+            -0.1829941927015625
+          ],
+          "frame": "force/moment world; application point body"
+        }
+      ],
+      "min_torque_margin_Nm": 1.0224359125909714,
+      "missing_loaded_samples": [
+        0,
+        0,
+        0
+      ],
+      "response": {
+        "tabletop_urdf_tabletop": {
+          "pulse": {
+            "peak_m": 0.00036557430730356185,
+            "peak_rad": 0.001373374287609971,
+            "end_m": 0.00033529707363648344,
+            "end_rad": 0.001249553201907699
+          },
+          "recovery": {
+            "peak_m": 0.00033529707363648344,
+            "peak_rad": 0.001249553201907699,
+            "end_m": 0.00013315342406293814,
+            "end_rad": 0.0004818835358454437
+          }
+        },
+        "leg_urdf_leg": {
+          "pulse": {
+            "peak_m": 9.601871533226735e-06,
+            "peak_rad": 3.308002317852024e-05,
+            "end_m": 2.0216422254230155e-06,
+            "end_rad": 1.1287790307244801e-05
+          },
+          "recovery": {
+            "peak_m": 2.0216422254230155e-06,
+            "peak_rad": 1.1287790307244801e-05,
+            "end_m": 2.7243430586954334e-07,
+            "end_rad": 4.906135389531098e-06
+          }
+        }
+      }
+    }
+  },
+  "required_loaded_samples": [
+    1000,
+    1000,
+    1000
+  ],
+  "bodies": [
+    "tabletop_urdf_tabletop",
+    "leg_urdf_leg"
+  ],
+  "engine_version": "4.0.0",
+  "compiled_model_sha256": "24fbdd9f6f2c90c32ffb834e59bb958e05b9ea3a82972158b793de880f030e9a",
+  "task": "assembly",
+  "source": "off",
+  "backend": "ipopt",
+  "plan_sha256": "d4e22edda1786d05007d7e4aa56710a4bf31a73f35bc31326a8be67b8653f891"
+}

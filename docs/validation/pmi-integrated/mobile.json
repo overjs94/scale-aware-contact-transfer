@@ -1,0 +1,67 @@
+{
+  "test": "tests/test_mobile_panel.py::test_wheel_driven_handover_extends_workspace_and_releases_into_jig",
+  "preset": "mobile_panel",
+  "original_pytest_deadline_s": 480,
+  "original_pytest_setup": "timeout",
+  "standalone_wall_s_rounded": 763,
+  "standalone_checks_passed": true,
+  "scope": "Existing mobile controller regression, separate from the docked PMI study",
+  "execution_sha256": "9f13c6c6d40a68dda5837103ba5b076218e1e47fc85f8feea44b329e9c09975f",
+  "metrics": {
+    "scenario": "mobile_panel",
+    "duration_seconds": 36.0,
+    "keyframes": 9,
+    "workspace_comparison": {
+      "tip_right": {
+        "fixed_base_target_distance_m": 1.8038502326189898,
+        "URDF_chain_radius_bound_m": 0.8104056080178097,
+        "provably_outside_fixed_base": true,
+        "comparison_scope": "same_fixed_torso_ready_posture"
+      },
+      "tip_left": {
+        "fixed_base_target_distance_m": 1.7661998032947066,
+        "URDF_chain_radius_bound_m": 0.8254056080178096,
+        "provably_outside_fixed_base": true,
+        "comparison_scope": "same_fixed_torso_ready_posture"
+      },
+      "panda": {
+        "fixed_base_target_distance_m": 1.2962738908394469,
+        "URDF_chain_radius_bound_m": 1.0512623327153459,
+        "provably_outside_fixed_base": true,
+        "comparison_scope": "counterfactual_Panda_keeps_same_panel_anchor"
+      }
+    },
+    "base_travel_m": 1.3992267584636418,
+    "maximum_base_roll_pitch_rad": 0.005245293593266975,
+    "wheel_ground_contact_fraction": [
+      1.0,
+      1.0
+    ],
+    "wheel_odometry_error_m": 0.00022968054990246678,
+    "fixture_supported": true,
+    "jig_support_final_N": 19.619999999999983,
+    "all_tools_released": true,
+    "carrying_contact_fraction": [
+      1.0,
+      1.0
+    ],
+    "unexpected_penetrations_m": {},
+    "minimum_torque_margin_Nm": 6.608610559340136,
+    "planner_scope": "supplied straight base/SE3 path; coupled nominal arm/object inertial wrench allocation",
+    "ground_reactions_optimized": false,
+    "full_geometry_certified": false,
+    "mobile_base_pose_prescribed": false,
+    "object_pose_prescribed": false,
+    "equality_constraints_used": 0,
+    "network_inference_executed": false,
+    "hardware_transmission_executed": false,
+    "limitations": [
+      "supplied initial grasp, straight corridor, SE3 path and handover schedule",
+      "synthetic source and grasp capability; assumed inner servos and 40 Nm wheel bound",
+      "official chassis support meshes skid at low friction; passive caster rolling not modeled",
+      "convex hulls of official arm OBJ and chassis pieces; native hand visual geometry has no collision model; no continuous geometry certificate",
+      "mechanical parent/grandparent self-collision exclusions"
+    ],
+    "execution_passed": true
+  }
+}

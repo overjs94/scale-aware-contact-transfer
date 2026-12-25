@@ -17,10 +17,17 @@ from .reference import subdivide_reference_times,conditioned_joint_spline
 
 
 class FullEpisode(CoupledEpisode):
-    def __init__(self,problem,keyframes,trajectories,contacts_by_interval,*,reference_dt=None,force_feedforward=True,jaw_force_fraction=None):
+    def __init__(self,problem,keyframes,trajectories,contacts_by_interval,*,reference_dt=None,force_feedforward=True,jaw_force_fraction=None,torque_integration=None,release_duration_s=None):
+        from .robotiq import release_duration
         policy=task_configuration(problem.task_definition).execution;reference_dt=policy.reference_dt_s if reference_dt is None else reference_dt;fraction=policy.jaw_force_fraction if jaw_force_fraction is None else jaw_force_fraction
         super().__init__(problem,tuple(keyframes),tuple(trajectories),contacts_by_interval=tuple(contacts_by_interval),control_mode=policy.control_mode,jaw_force_fraction=fraction)
         self.force_feedforward=force_feedforward;self.nodal_spline=self.spline;self.reference_dt=reference_dt
+        self.release_duration_s = release_duration(
+            policy.release_duration_s if release_duration_s is None else release_duration_s)
+        self.torque_integration = policy.torque_integration if torque_integration is None else torque_integration
+        from .configuration import TORQUE_INTEGRATIONS
+        if self.torque_integration not in TORQUE_INTEGRATIONS:
+            raise ValueError('Unsupported torque_integration')
         # Only interpolation is cached. Model/plan/code identity must match;
         # velocity bounds and native geometry remain fresh execution gates.
         cache=problem.directory/'dense-reference.npz';digest=hashlib.sha256()
@@ -186,6 +193,23 @@ def reference_geometry(episode,scene):
     return dict(passed=not failures,samples=len(states),continuous_certificate=False,reference_interpolation='object_SE3_and_conditioned_joint_Hermite_with_dense_IK',reference_id=episode.reference_identity,reference_mesh=episode.reference_mesh_diagnostics,released_gripper_reference='native URDF open configuration after stationary opening dwell',projection_limit_rad=task_configuration(p.task_definition).execution.reference_projection_limit_rad,projection_max_rad=episode.reference_projection_max_rad,compliant_pad_allowance_m=geometry.pad_compliance_allowance,unintended_clearance_m=geometry.clearance,violations=failures)
 
 
+def native_controller_scene(episode, scene, *, feedback=None):
+    """Fresh controller state and unactuated object checks for each native run."""
+    p = episode.problem
+    controller=FullContactController(episode,scene);names=[];actuators=[];modes=[]
+    controller.feedback = feedback
+    for r,spec in zip(controller.robots,p.specs):
+        for j,n in enumerate(r.joint_names):
+            names.append(spec['id']+'_'+n);actuators.append(spec['id']+'_motor_'+n if r.effort[j]>0 else None);modes.append('passive' if r.effort[j]==0 else 'position' if n in spec.get('gripper_profile',{}).get('drivers',{}) else 'torque')
+    objects=list(scene.object_roots.values());articulated={}
+    if p.task_definition.id=='box':objects.append(scene.object_frames['moving']);articulated[scene.object_frames['moving']]=scene.object_joints['articulation']
+    simulator=MujocoContactScene(scene.path,names,actuators,objects,actuator_modes=modes,articulated_object_joints=articulated)
+    from .full_scene import check_passive_objects
+    audit = check_passive_objects(simulator.model, scene.object_roots.values(),
+                                  [s['id']+'_' for s in p.specs if s.get('gripper_profile')])
+    return controller, simulator, audit
+
+
 def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),progress=None,allow_reduced_baseline=False,feedback=None):
     out=Path(output);out.mkdir(parents=True,exist_ok=True);p=episode.problem
     scene=build_scene(p,out/'scene.xml',timestep=p.case.data['simulation']['timestep'],contacts_enabled=contacts_enabled);geometry=reference_geometry(episode,scene)
@@ -195,17 +219,9 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
         check=validate_interval(p,r,contacts)
         if not check['passed'] and not allow_reduced_baseline:raise RuntimeError('Native independent interval rejected '+str(check))
         r.full_geometry_checked=True
-    controller=FullContactController(episode,scene);names=[];actuators=[];modes=[]
-    controller.feedback = feedback
-    for r,spec in zip(controller.robots,p.specs):
-        for j,n in enumerate(r.joint_names):
-            names.append(spec['id']+'_'+n);actuators.append(spec['id']+'_motor_'+n if r.effort[j]>0 else None);modes.append('passive' if r.effort[j]==0 else 'position' if n in spec.get('gripper_profile',{}).get('drivers',{}) else 'torque')
-    objects=list(scene.object_roots.values());articulated={}
-    if p.task_definition.id=='box':objects.append(scene.object_frames['moving']);articulated[scene.object_frames['moving']]=scene.object_joints['articulation']
-    simulator=MujocoContactScene(scene.path,names,actuators,objects,actuator_modes=modes,articulated_object_joints=articulated);case_id,plan_id=episode.identity();schedule=WrenchSchedule(disturbances)
-    from .full_scene import check_passive_objects
-    audit = check_passive_objects(simulator.model, scene.object_roots.values(),
-                                  [s['id']+'_' for s in p.specs if s.get('gripper_profile')])
+    controller, simulator, audit = native_controller_scene(episode, scene, feedback=feedback)
+    case_id, plan_id = episode.identity()
+    schedule = WrenchSchedule(disturbances)
     trace = simulator.run(controller, controller.reference, episode.duration,
                           initial_q=controller.reference(0)[0], case_id=case_id, plan_id=plan_id,
                           external_forces=schedule, progress=progress)
@@ -214,6 +230,15 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
                           reference_interpolation=geometry['reference_interpolation'],
                           contacts_enabled=contacts_enabled)
     trace.metadata['controller_configuration']=dict(mode=episode.control_mode,arm_reaction_feedforward=episode.force_feedforward,jaw_force_fraction=episode.jaw_force_fraction,jaw_force_target_N={f.id:episode.jaw_force_fraction*c.closing_force_per_finger for f,c in zip(p.task_definition.features,p.hardware_capabilities) if c.kind=='G'},jaw_targets_dynamic=controller.policy.adaptive_jaw_force,planning_gripper_fraction=p.task_definition.configuration.target.gripper_force_fraction,joint_nullspace_stiffness=task_configuration(p.task_definition).execution.joint_k,joint_nullspace_damping=task_configuration(p.task_definition).execution.joint_d)
+    trace.metadata['controller_configuration']['torque_integration'] = episode.torque_integration
+    trace.metadata['controller_configuration']['release_duration_s'] = episode.release_duration_s
+    trace.metadata['controller_configuration'].update(
+        point_force_filter_s=controller.policy.point_force_filter_s,
+        force_k=controller.policy.force_k if episode.control_mode == 'hybrid_feedback' else 0.,
+        force_i=controller.policy.force_i if episode.control_mode == 'hybrid_feedback' else 0.,
+        force_d=list(controller.policy.force_d))
+    trace.metadata['controller_configuration']['pmi_arms'] = [
+        i for i, servo in enumerate(controller.servos) if getattr(servo, 'midpoint', False)]
     # Positions alone cannot distinguish equal-DOF tools of different lengths.
     trace.metadata['arm_models'] = [
         dict(urdf_sha256=hashlib.sha256(r.path.read_bytes()).hexdigest(),

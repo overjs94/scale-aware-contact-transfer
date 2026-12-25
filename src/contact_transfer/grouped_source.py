@@ -81,7 +81,7 @@ def equilibrium_row_scale(load):
 
 
 def refine_functional_groups(obj,q,load,features,*,scale,policy,enabled,
-                             settings=None,conic_settings=None):
+                             settings=None,conic_settings=None,robustness_enabled=True):
     from .generalized_load import link_reaction_map
     from .multi_object import RigidCollection
     definition=json.loads(fixture_path(policy.site_file).read_text())
@@ -139,14 +139,22 @@ def refine_functional_groups(obj,q,load,features,*,scale,policy,enabled,
     warm=None
     if initial['certificate']:
         values=initial['reactions'];warm=dict(rho=.5*initial['rho'],reactions=values.mean(axis=0,keepdims=True)+.5*(values-values.mean(axis=0,keepdims=True)))
+    if not robustness_enabled and warm is not None:
+        warm=dict(rho=0.,reactions=warm['reactions'].mean(axis=0,keepdims=True))
     result=refine_contacts(patches,load,caps,coordinate_groups=labels,reaction_maps=maps,
+        robustness_enabled=robustness_enabled,
         position_radius=policy.position_radius_m if enabled else 0.,normal_radius=0.,
         geometry_weight=policy.geometry_weight,settings=settings,
         equilibrium_scale=row_scale,normalize_trust_region=True,initial_witness=warm,point_force_coordinates='scaled_tangent')
     native=[native_map(obj,q,frame,p,R) for frame,p,R in zip(frames,result.positions,result.rotations)]
     check=fixed_generalized_margin(native,load,caps,fixed_rho=result.rho,solver_settings=conic_settings)
-    witness=verify_vertex_witnesses(native,load,caps,result.rho,result.reactions)
-    if not witness['passed'] or result.rho<=1e-7:
+    if not robustness_enabled and result.rho!=0.:
+        raise ValueError('Nominal source must have zero optimized radius')
+    # At radius zero the nominal witness certifies every coincident vertex.
+    reactions=(result.reactions if robustness_enabled else
+               np.repeat(result.reactions,len(load.vertices),axis=0))
+    witness=verify_vertex_witnesses(native,load,caps,result.rho,reactions)
+    if not witness['passed'] or (robustness_enabled and result.rho<=1e-7):
         raise RuntimeError('Functional source rejected by independent native witness: '+json.dumps(dict(conic_status=check['status'],nlp_rho=result.rho,conic_rho=check['rho'],native=witness)))
     budgets={}
     for group,patch,limit in zip(labels,patches,limits):
@@ -156,7 +164,9 @@ def refine_functional_groups(obj,q,load,features,*,scale,policy,enabled,
         record=dict(synthetic_input=True,network_inference_executed=False,
             source_model='functional_group_sites',source_model_extension=True,
             source_refinement_enabled=enabled,source_contact_positions_optimized=enabled,
-            source_status='positive_margin',source_certificate=True,source_rho=result.rho,
+            source_status='positive_margin' if robustness_enabled else 'nominal_balance',
+            source_robustness_enabled=robustness_enabled,source_balance_cases=len(result.reactions),
+            source_certificate=True,source_rho=result.rho,
             source_nlp_primal_residual=result.primal_residual,source_equilibrium_scale=row_scale.tolist(),
             source_group_ids=ids,source_group_count=len(groups),source_site_count=len(patches),
             source_coordinate_groups=labels,source_anchor_indices=anchors,

@@ -1,0 +1,566 @@
+[
+  {
+    "source": "on",
+    "solver": "ipopt",
+    "condition": "early",
+    "plan_id": "de507a95776025a9465ad9b5dfe5913760ed0a0b40136690d6eeb2ae8a45eb27",
+    "no_pulse_sha256": "e11fed8144fec0af63bb711844ae6778e6dcd20bcaa3adec9c59e07bb33368f1",
+    "trace_sha256": "400b5e5f8e056fa4ba1bf93f104f6314b9e34a69572315fae8e44f0a0d0b296f",
+    "event": {
+      "body": "panel",
+      "start": 2.7,
+      "duration": 0.5,
+      "force_world_N": [
+        1.4696938456699071,
+        -2.9393876913398143,
+        1.4696938456699071
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        0.3674234614174768,
+        -0.7348469228349536,
+        0.3674234614174768
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.0005028797166581509,
+      "peak_rad": 0.0008184487446868126,
+      "end_m": 0.0004129930099172617,
+      "end_rad": 0.00048799915264875906
+    },
+    "recovery": {
+      "peak_m": 0.0004129930099172617,
+      "peak_rad": 0.000502726659123282,
+      "end_m": 2.5676561311122605e-05,
+      "end_rad": 5.799878765343736e-05
+    }
+  },
+  {
+    "source": "on",
+    "solver": "ipopt",
+    "condition": "late",
+    "plan_id": "de507a95776025a9465ad9b5dfe5913760ed0a0b40136690d6eeb2ae8a45eb27",
+    "no_pulse_sha256": "e11fed8144fec0af63bb711844ae6778e6dcd20bcaa3adec9c59e07bb33368f1",
+    "trace_sha256": "2417306f1964040076bdb62ad21f311c07779d9d5df7e9bb046e6d0f9ef6c2f9",
+    "event": {
+      "body": "panel",
+      "start": 5.2,
+      "duration": 0.5,
+      "force_world_N": [
+        -1.4696938456699071,
+        2.9393876913398143,
+        -1.4696938456699071
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        -0.3674234614174768,
+        0.7348469228349536,
+        -0.3674234614174768
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.0005250710606401542,
+      "peak_rad": 0.0006057001958885092,
+      "end_m": 0.0002955999441570642,
+      "end_rad": 0.000467738360714631
+    },
+    "recovery": {
+      "peak_m": 0.0002955999441570642,
+      "peak_rad": 0.000669826936036247,
+      "end_m": 0.00012564062432122175,
+      "end_rad": 0.00026534155992645426
+    }
+  },
+  {
+    "source": "on",
+    "solver": "ipopt",
+    "condition": "orthogonal",
+    "plan_id": "de507a95776025a9465ad9b5dfe5913760ed0a0b40136690d6eeb2ae8a45eb27",
+    "no_pulse_sha256": "e11fed8144fec0af63bb711844ae6778e6dcd20bcaa3adec9c59e07bb33368f1",
+    "trace_sha256": "3b6850dc9be805f1b04dc702e567735fe28a536e291fdc00aac6ce0c92b30dd2",
+    "event": {
+      "body": "panel",
+      "start": 4.25,
+      "duration": 0.5,
+      "force_world_N": [
+        2.078460969082653,
+        2.078460969082653,
+        2.078460969082653
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        0.5196152422706632,
+        0.5196152422706632,
+        0.5196152422706632
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.0004793540068623646,
+      "peak_rad": 0.0004466655811100279,
+      "end_m": 0.00022645136570416792,
+      "end_rad": 0.0003764729020472705
+    },
+    "recovery": {
+      "peak_m": 0.00022645136570416792,
+      "peak_rad": 0.00047880348482760604,
+      "end_m": 5.7026810409085805e-05,
+      "end_rad": 0.00015406896314088352
+    }
+  },
+  {
+    "source": "on",
+    "solver": "ci-ddp-merit",
+    "condition": "early",
+    "plan_id": "5a2ebbb631ec032696e34440de8769038dea94863a02729ac4b8ccc9e34353e4",
+    "no_pulse_sha256": "9fca19eae7923b9ebdc6148b78c0ed32b7d6956fd5fb9e0a370bbb3271b82e67",
+    "trace_sha256": "6777e535bb51ad59446cb04639e1f990c36d85d81d2b04e41c2d9e95b852968f",
+    "event": {
+      "body": "panel",
+      "start": 2.7,
+      "duration": 0.5,
+      "force_world_N": [
+        1.4696938456699071,
+        -2.9393876913398143,
+        1.4696938456699071
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        0.3674234614174768,
+        -0.7348469228349536,
+        0.3674234614174768
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.0005020266552695815,
+      "peak_rad": 0.000818628944306586,
+      "end_m": 0.00041322636638877006,
+      "end_rad": 0.000486017326540074
+    },
+    "recovery": {
+      "peak_m": 0.00041322636638877006,
+      "peak_rad": 0.0004946943526221856,
+      "end_m": 2.555609589583457e-05,
+      "end_rad": 9.659707134115946e-05
+    }
+  },
+  {
+    "source": "on",
+    "solver": "ci-ddp-merit",
+    "condition": "late",
+    "plan_id": "5a2ebbb631ec032696e34440de8769038dea94863a02729ac4b8ccc9e34353e4",
+    "no_pulse_sha256": "9fca19eae7923b9ebdc6148b78c0ed32b7d6956fd5fb9e0a370bbb3271b82e67",
+    "trace_sha256": "90399370a02100234f2e073ee56861364d3d8fa16a7848bf3eed6a248899e6bc",
+    "event": {
+      "body": "panel",
+      "start": 5.2,
+      "duration": 0.5,
+      "force_world_N": [
+        -1.4696938456699071,
+        2.9393876913398143,
+        -1.4696938456699071
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        -0.3674234614174768,
+        0.7348469228349536,
+        -0.3674234614174768
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.0005247677535500826,
+      "peak_rad": 0.0006048166218732881,
+      "end_m": 0.0002953116429884999,
+      "end_rad": 0.0004681608318245762
+    },
+    "recovery": {
+      "peak_m": 0.0002953116429884999,
+      "peak_rad": 0.0007267658073422577,
+      "end_m": 0.00013015398506564127,
+      "end_rad": 0.0003471615495890397
+    }
+  },
+  {
+    "source": "on",
+    "solver": "ci-ddp-merit",
+    "condition": "orthogonal",
+    "plan_id": "5a2ebbb631ec032696e34440de8769038dea94863a02729ac4b8ccc9e34353e4",
+    "no_pulse_sha256": "9fca19eae7923b9ebdc6148b78c0ed32b7d6956fd5fb9e0a370bbb3271b82e67",
+    "trace_sha256": "592c6f7b7ddcabe44005f82d27c429f5e9fe84e3dbf05c22a0a741aead6fbfdb",
+    "event": {
+      "body": "panel",
+      "start": 4.25,
+      "duration": 0.5,
+      "force_world_N": [
+        2.078460969082653,
+        2.078460969082653,
+        2.078460969082653
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        0.5196152422706632,
+        0.5196152422706632,
+        0.5196152422706632
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.0004777040952546732,
+      "peak_rad": 0.000448839662083843,
+      "end_m": 0.0002250963465693986,
+      "end_rad": 0.0003784909866736365
+    },
+    "recovery": {
+      "peak_m": 0.0002250963465693986,
+      "peak_rad": 0.0004871425341339568,
+      "end_m": 5.615703288004572e-05,
+      "end_rad": 0.00014889084110706585
+    }
+  },
+  {
+    "source": "off",
+    "solver": "ipopt",
+    "condition": "early",
+    "plan_id": "3c23db2f9576d8c5a6a7d57caf1e99fee9ad49d74e69fa03c50c8a1c4f7acf5d",
+    "no_pulse_sha256": "088b3e3d8271aaa49175a639aaeb7b09b7ec2e5b8f2c5eceae54e28ac508ef9e",
+    "trace_sha256": "9296015fb30c03072abcbc0b3923b916d6714c97a061f3853eb4cc3e0bda7f60",
+    "event": {
+      "body": "panel",
+      "start": 2.7,
+      "duration": 0.5,
+      "force_world_N": [
+        1.4696938456699071,
+        -2.9393876913398143,
+        1.4696938456699071
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        0.3674234614174768,
+        -0.7348469228349536,
+        0.3674234614174768
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.0005120402608653307,
+      "peak_rad": 0.0010470132065835077,
+      "end_m": 0.0002819065601540288,
+      "end_rad": 0.0003118245254471082
+    },
+    "recovery": {
+      "peak_m": 0.0002819065601540288,
+      "peak_rad": 0.00038078290177318176,
+      "end_m": 1.9514753309822395e-05,
+      "end_rad": 3.992825076716545e-05
+    }
+  },
+  {
+    "source": "off",
+    "solver": "ipopt",
+    "condition": "late",
+    "plan_id": "3c23db2f9576d8c5a6a7d57caf1e99fee9ad49d74e69fa03c50c8a1c4f7acf5d",
+    "no_pulse_sha256": "088b3e3d8271aaa49175a639aaeb7b09b7ec2e5b8f2c5eceae54e28ac508ef9e",
+    "trace_sha256": "37789616d4ce2925780994966cd83a9e7fa1744f14816c6335c7db227905cbc7",
+    "event": {
+      "body": "panel",
+      "start": 5.2,
+      "duration": 0.5,
+      "force_world_N": [
+        -1.4696938456699071,
+        2.9393876913398143,
+        -1.4696938456699071
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        -0.3674234614174768,
+        0.7348469228349536,
+        -0.3674234614174768
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.0005661027551398741,
+      "peak_rad": 0.0008665994612516185,
+      "end_m": 0.00023137553388696868,
+      "end_rad": 0.00041286243782595865
+    },
+    "recovery": {
+      "peak_m": 0.0002781970155477406,
+      "peak_rad": 0.0007877576961381725,
+      "end_m": 0.00021959972015510277,
+      "end_rad": 0.00052773787216045
+    }
+  },
+  {
+    "source": "off",
+    "solver": "ipopt",
+    "condition": "orthogonal",
+    "plan_id": "3c23db2f9576d8c5a6a7d57caf1e99fee9ad49d74e69fa03c50c8a1c4f7acf5d",
+    "no_pulse_sha256": "088b3e3d8271aaa49175a639aaeb7b09b7ec2e5b8f2c5eceae54e28ac508ef9e",
+    "trace_sha256": "54c23e63ecc61d880c58655a9ef6958475b66deb2b42d58b787144669e3a3147",
+    "event": {
+      "body": "panel",
+      "start": 4.25,
+      "duration": 0.5,
+      "force_world_N": [
+        2.078460969082653,
+        2.078460969082653,
+        2.078460969082653
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        0.5196152422706632,
+        0.5196152422706632,
+        0.5196152422706632
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.0004475451974511048,
+      "peak_rad": 0.00044080486054947645,
+      "end_m": 0.00022637849861484882,
+      "end_rad": 0.00036037202200230674
+    },
+    "recovery": {
+      "peak_m": 0.00022637849861484882,
+      "peak_rad": 0.0004444142956778454,
+      "end_m": 0.00010333222345059348,
+      "end_rad": 0.00034691953334703413
+    }
+  },
+  {
+    "source": "off",
+    "solver": "ci-ddp-merit",
+    "condition": "early",
+    "plan_id": "f54ed275f443682b140bebca4f6b0ac975482fd975cb18f1ba64f80748d4a1cf",
+    "no_pulse_sha256": "c0bd9e22d1a1d3a8066f2ab24664889b159a74adca98a3838904fab58e3ca805",
+    "trace_sha256": "7bb41bf8177294471a7ee19fc1929b1118a926e556a76ba0f6b5996fa622f72d",
+    "event": {
+      "body": "panel",
+      "start": 2.7,
+      "duration": 0.5,
+      "force_world_N": [
+        1.4696938456699071,
+        -2.9393876913398143,
+        1.4696938456699071
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        0.3674234614174768,
+        -0.7348469228349536,
+        0.3674234614174768
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.0005279235577769229,
+      "peak_rad": 0.000998257314786833,
+      "end_m": 0.000272694172017126,
+      "end_rad": 0.0004552258043490854
+    },
+    "recovery": {
+      "peak_m": 0.000272694172017126,
+      "peak_rad": 0.0004552258043490854,
+      "end_m": 1.735579586224141e-05,
+      "end_rad": 0.00014046572551003794
+    }
+  },
+  {
+    "source": "off",
+    "solver": "ci-ddp-merit",
+    "condition": "late",
+    "plan_id": "f54ed275f443682b140bebca4f6b0ac975482fd975cb18f1ba64f80748d4a1cf",
+    "no_pulse_sha256": "c0bd9e22d1a1d3a8066f2ab24664889b159a74adca98a3838904fab58e3ca805",
+    "trace_sha256": "5984bb608407925e8f5b409de54cef05af0cd7c200114e2468690ad478a80d7a",
+    "event": {
+      "body": "panel",
+      "start": 5.2,
+      "duration": 0.5,
+      "force_world_N": [
+        -1.4696938456699071,
+        2.9393876913398143,
+        -1.4696938456699071
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        -0.3674234614174768,
+        0.7348469228349536,
+        -0.3674234614174768
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.000566367937035263,
+      "peak_rad": 0.0008671911166797638,
+      "end_m": 0.0002312042375044325,
+      "end_rad": 0.00041277324711414383
+    },
+    "recovery": {
+      "peak_m": 0.00026002106170767297,
+      "peak_rad": 0.0007871955108451738,
+      "end_m": 0.00021955779987997017,
+      "end_rad": 0.0005589591621330817
+    }
+  },
+  {
+    "source": "off",
+    "solver": "ci-ddp-merit",
+    "condition": "orthogonal",
+    "plan_id": "f54ed275f443682b140bebca4f6b0ac975482fd975cb18f1ba64f80748d4a1cf",
+    "no_pulse_sha256": "c0bd9e22d1a1d3a8066f2ab24664889b159a74adca98a3838904fab58e3ca805",
+    "trace_sha256": "dceea756c7c5b76bbc646d18221fb11d3e5b76245f3688ba17d8e0eb1d392ef5",
+    "event": {
+      "body": "panel",
+      "start": 4.25,
+      "duration": 0.5,
+      "force_world_N": [
+        2.078460969082653,
+        2.078460969082653,
+        2.078460969082653
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        0.5196152422706632,
+        0.5196152422706632,
+        0.5196152422706632
+      ],
+      "frame": "force/moment world; application point body"
+    },
+    "pulse": {
+      "peak_m": 0.00044745617594115834,
+      "peak_rad": 0.0004408211061556024,
+      "end_m": 0.00022603344092635215,
+      "end_rad": 0.0003601714981052342
+    },
+    "recovery": {
+      "peak_m": 0.00022603344092635215,
+      "peak_rad": 0.000443233386996216,
+      "end_m": 0.00010418356917747878,
+      "end_rad": 0.00034557971441952836
+    }
+  }
+]

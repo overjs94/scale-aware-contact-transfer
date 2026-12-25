@@ -1,0 +1,556 @@
+{
+  "planned_peak_ratio": 0.99998310543881,
+  "planned_min_normal_N": 3.116218268352715,
+  "objective": 0.9326217371888641,
+  "cpu_s": 27.405155743,
+  "capacity": {
+    "reference": {
+      "bound_N": [
+        5.528338340126476,
+        5.528338340126476,
+        5.528338340126476
+      ],
+      "cells": [
+        {
+          "cell": 0,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 5.528338340126476,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 6.816769371198461e-14
+        },
+        {
+          "cell": 1,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.041664485574735,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 5.316413975720025e-12
+        },
+        {
+          "cell": 2,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.061457012441625,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 5.795364188543317e-14
+        },
+        {
+          "cell": 3,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.055955157120039,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 5.367928324062632e-14
+        },
+        {
+          "cell": 4,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.054282348143445,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 7.105427357601002e-15
+        },
+        {
+          "cell": 5,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.0533527647059735,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 1.0658141036401503e-14
+        },
+        {
+          "cell": 6,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.044679180278466,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 7.105427357601002e-15
+        },
+        {
+          "cell": 7,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.049107605504316,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 8.545941732052142e-14
+        }
+      ]
+    },
+    "mass": {
+      "bound_N": [
+        5.799709610085823,
+        5.799709610085823,
+        5.799709610085823
+      ],
+      "cells": [
+        {
+          "cell": 0,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 5.799709610085823,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 7.374656441072602e-14
+        },
+        {
+          "cell": 1,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.312551811861562,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 6.984191003311935e-12
+        },
+        {
+          "cell": 2,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.332490998778039,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 5.2285947923710885e-14
+        },
+        {
+          "cell": 3,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.326432038213907,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 8.228419573312606e-14
+        },
+        {
+          "cell": 4,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.324673468094486,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 1.4210854715202004e-14
+        },
+        {
+          "cell": 5,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.323742296255096,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 3.552713678800501e-15
+        },
+        {
+          "cell": 6,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.314340043792848,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 7.105427357601002e-15
+        },
+        {
+          "cell": 7,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.319351681990984,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 9.948156664760233e-14
+        }
+      ]
+    },
+    "friction": {
+      "bound_N": [
+        5.165271557288936,
+        5.165271557288936,
+        5.165271557288936
+      ],
+      "cells": [
+        {
+          "cell": 0,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 5.165271557288936,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 1.9373391779708982e-14
+        },
+        {
+          "cell": 1,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.027239394328915,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 2.6338042857787514e-11
+        },
+        {
+          "cell": 2,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.052619456555148,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 1.0658141036401503e-14
+        },
+        {
+          "cell": 3,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.047117625583949,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 7.105427357601002e-15
+        },
+        {
+          "cell": 4,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.045446642365159,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 7.105427357601002e-15
+        },
+        {
+          "cell": 5,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.04451874686469,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 7.105427357601002e-15
+        },
+        {
+          "cell": 6,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.0358477730377835,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 1.0658141036401503e-14
+        },
+        {
+          "cell": 7,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.040278970699449,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 8.210099267103033e-14
+        }
+      ]
+    },
+    "both": {
+      "bound_N": [
+        5.46201822827598,
+        5.46201822827598,
+        5.46201822827598
+      ],
+      "cells": [
+        {
+          "cell": 0,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 5.46201822827598,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 6.664113705312502e-14
+        },
+        {
+          "cell": 1,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.298126720601547,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 9.72555098521094e-15
+        },
+        {
+          "cell": 2,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.323653442891756,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 1.4210854715202004e-14
+        },
+        {
+          "cell": 3,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.317594506675134,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 1.183109328822124e-13
+        },
+        {
+          "cell": 4,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.315837762309254,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 1.0658141036401503e-14
+        },
+        {
+          "cell": 5,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.314908278412517,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 7.105427357601002e-15
+        },
+        {
+          "cell": 6,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.305508636551422,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 1.0658141036401503e-14
+        },
+        {
+          "cell": 7,
+          "vertices": 64,
+          "scale": [
+            0.15,
+            0.15,
+            0.15,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "rho": 6.310523047187353,
+          "status": "Solved",
+          "backend": "clarabel",
+          "primal_residual": 1.631972009787097e-13
+        }
+      ]
+    }
+  }
+}

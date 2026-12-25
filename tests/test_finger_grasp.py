@@ -69,3 +69,23 @@ def test_cito_uses_finger_resultants_and_explicit_holding_aperture(slider_urdf):
  result=solve_cito(sys,q,q,[contact],steps=4,duration=.4);np.testing.assert_allclose(result.apertures['holding'],.04,atol=1e-8)
  for P,h in zip(result.impulses['holding'],result.dt):assert cap.check(P/h)['feasible']
  assert result.gripper_velocity_residual<1e-6 and result.primal_residual<1e-6
+
+
+def test_rejected_conic_ray_never_becomes_a_force_witness(monkeypatch):
+ from types import SimpleNamespace
+ import clarabel
+ cap=FingerGrasp(.04,.008,.012,.6,40.)
+ real=clarabel.DefaultSolver
+ rejected=SimpleNamespace(status='NumericalError',x=np.full(24,1.e240))
+ def first_only(*args):
+  if len(args[3])==6+10+24:
+   return SimpleNamespace(solve=lambda:rejected)
+  return real(*args)
+ with np.errstate(over='raise',invalid='raise'):
+  monkeypatch.setattr(clarabel,'DefaultSolver',first_only)
+  result=cap.check(np.zeros(6))
+  assert result['feasible'] and result['mode']=='same_tolerance_wrench_box'
+  assert result['exact_equality_status']=='NumericalError'
+  monkeypatch.setattr(clarabel,'DefaultSolver',lambda *args:SimpleNamespace(solve=lambda:rejected))
+  result=cap.check(np.zeros(6))
+  assert not result['feasible'] and np.isinf(result['primal_residual'])

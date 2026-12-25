@@ -1,0 +1,1667 @@
+[
+  {
+    "key": 0,
+    "cpu_s": 7.920357428999999,
+    "rho": 1.7979793497243353,
+    "source": {
+      "origin": "synthetic_contracted_fixture",
+      "inference_executed": false,
+      "synthetic_input": true,
+      "source_robustness_enabled": true,
+      "source_optimized_rho": 0.5320674454071865,
+      "source_balance_cases": 64,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_group_ids": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "effective_source_refinement": {
+        "position_radius_m": 0.002,
+        "normal_radius": 0.0,
+        "geometry_weight": 1000.0,
+        "mu": 0.8,
+        "normal_max_N": 2.0
+      },
+      "source_object": {
+        "size": [
+          0.15,
+          0.1,
+          0.01
+        ],
+        "mass": 0.03125,
+        "com": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source_to_target_scale": 4.0,
+      "source_object_rotation_world": [
+        [
+          0.9781476007338058,
+          0.0,
+          0.20791169081775937
+        ],
+        [
+          0.0,
+          1.0000000000000002,
+          0.0
+        ],
+        [
+          -0.20791169081775937,
+          0.0,
+          0.9781476007338058
+        ]
+      ],
+      "source_positions_before_m": [
+        [
+          -0.075,
+          0.0,
+          0.0
+        ],
+        [
+          0.025,
+          -0.03,
+          -0.005
+        ],
+        [
+          0.025,
+          0.03,
+          -0.005
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.075,
+          2.240327647030848e-17,
+          0.0
+        ],
+        [
+          0.02300000011411292,
+          -0.030000660285586855,
+          -0.005
+        ],
+        [
+          0.02300000011411292,
+          0.030000660285586855,
+          -0.005
+        ]
+      ],
+      "source_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_rho_before": 0.44343227690736914,
+      "source_rho_after": 0.5320674462614228,
+      "source_certificate": true,
+      "source_status": "positive_margin",
+      "source_validation_residual": 1.0689879537117974e-11,
+      "target_positions_m": [
+        [
+          -0.3,
+          8.961310588123392e-17,
+          0.0
+        ],
+        [
+          0.09200000045645168,
+          -0.12000264114234742,
+          -0.02
+        ],
+        [
+          0.09200000045645168,
+          0.12000264114234742,
+          -0.02
+        ]
+      ],
+      "target_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_forces_transferred": false,
+      "target_mass_reused_from_source": false,
+      "source_problem_identity": "ct-source-v2:3228cbe2db5617dc3afa97b0f405071bf52846d7e6e81449e7437e99d3b7b42b",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 5.124789481669723e-13,
+        "capability": 4.131571973431392e-09,
+        "torque": 0.0,
+        "closure": 2.498001805406602e-16,
+        "rotation_closure": 0.0,
+        "rho_margin": 0.0
+      },
+      "frozen_conic": {
+        "rho": 1.7979793497683632,
+        "certificate": true,
+        "residual": 2.6979396494652974e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 15,
+            "wall_time_s": 0.07537062900001956
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 0.00013307054294392495,
+    "file_sha256": "ca5be22d7e2a2ae92733a6b4c6151315afd2f1540fd19109ef57d5d341dd85c3"
+  },
+  {
+    "key": 1,
+    "cpu_s": 0.22946564200000097,
+    "rho": 1.7979793497243353,
+    "source": {
+      "origin": "synthetic_contracted_fixture",
+      "inference_executed": false,
+      "synthetic_input": true,
+      "source_robustness_enabled": true,
+      "source_optimized_rho": 0.5320674454071865,
+      "source_balance_cases": 64,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_group_ids": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "effective_source_refinement": {
+        "position_radius_m": 0.002,
+        "normal_radius": 0.0,
+        "geometry_weight": 1000.0,
+        "mu": 0.8,
+        "normal_max_N": 2.0
+      },
+      "source_object": {
+        "size": [
+          0.15,
+          0.1,
+          0.01
+        ],
+        "mass": 0.03125,
+        "com": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source_to_target_scale": 4.0,
+      "source_object_rotation_world": [
+        [
+          0.9781476007338058,
+          0.0,
+          0.20791169081775937
+        ],
+        [
+          0.0,
+          1.0000000000000002,
+          0.0
+        ],
+        [
+          -0.20791169081775937,
+          0.0,
+          0.9781476007338058
+        ]
+      ],
+      "source_positions_before_m": [
+        [
+          -0.075,
+          0.0,
+          0.0
+        ],
+        [
+          0.025,
+          -0.03,
+          -0.005
+        ],
+        [
+          0.025,
+          0.03,
+          -0.005
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.075,
+          2.240327647030848e-17,
+          0.0
+        ],
+        [
+          0.02300000011411292,
+          -0.030000660285586855,
+          -0.005
+        ],
+        [
+          0.02300000011411292,
+          0.030000660285586855,
+          -0.005
+        ]
+      ],
+      "source_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_rho_before": 0.44343227690736914,
+      "source_rho_after": 0.5320674462614228,
+      "source_certificate": true,
+      "source_status": "positive_margin",
+      "source_validation_residual": 1.0689879537117974e-11,
+      "target_positions_m": [
+        [
+          -0.3,
+          8.961310588123392e-17,
+          0.0
+        ],
+        [
+          0.09200000045645168,
+          -0.12000264114234742,
+          -0.02
+        ],
+        [
+          0.09200000045645168,
+          0.12000264114234742,
+          -0.02
+        ]
+      ],
+      "target_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_forces_transferred": false,
+      "target_mass_reused_from_source": false,
+      "source_problem_identity": "ct-source-v2:3228cbe2db5617dc3afa97b0f405071bf52846d7e6e81449e7437e99d3b7b42b",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 5.124789481669723e-13,
+        "capability": 4.131571973431392e-09,
+        "torque": 0.0,
+        "closure": 2.498001805406602e-16,
+        "rotation_closure": 0.0,
+        "rho_margin": 0.0
+      },
+      "frozen_conic": {
+        "rho": 1.7979793497683632,
+        "certificate": true,
+        "residual": 2.6979396494652974e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 15,
+            "wall_time_s": 0.08069160399998054
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 0.00013307054294392495,
+    "file_sha256": "c83b4917ab0d5aa87a174c051c5ec6248878b3482f7ea9d2586ef88092a19641"
+  },
+  {
+    "key": 2,
+    "cpu_s": 1.6170700080000007,
+    "rho": 1.797979349750648,
+    "source": {
+      "origin": "synthetic_contracted_fixture",
+      "inference_executed": false,
+      "synthetic_input": true,
+      "source_robustness_enabled": true,
+      "source_optimized_rho": 0.5320674454071865,
+      "source_balance_cases": 64,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_group_ids": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "effective_source_refinement": {
+        "position_radius_m": 0.002,
+        "normal_radius": 0.0,
+        "geometry_weight": 1000.0,
+        "mu": 0.8,
+        "normal_max_N": 2.0
+      },
+      "source_object": {
+        "size": [
+          0.15,
+          0.1,
+          0.01
+        ],
+        "mass": 0.03125,
+        "com": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source_to_target_scale": 4.0,
+      "source_object_rotation_world": [
+        [
+          0.9781476007338058,
+          0.0,
+          0.20791169081775937
+        ],
+        [
+          0.0,
+          1.0000000000000002,
+          0.0
+        ],
+        [
+          -0.20791169081775937,
+          0.0,
+          0.9781476007338058
+        ]
+      ],
+      "source_positions_before_m": [
+        [
+          -0.075,
+          0.0,
+          0.0
+        ],
+        [
+          0.025,
+          -0.03,
+          -0.005
+        ],
+        [
+          0.025,
+          0.03,
+          -0.005
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.075,
+          2.240327647030848e-17,
+          0.0
+        ],
+        [
+          0.02300000011411292,
+          -0.030000660285586855,
+          -0.005
+        ],
+        [
+          0.02300000011411292,
+          0.030000660285586855,
+          -0.005
+        ]
+      ],
+      "source_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_rho_before": 0.44343227690736914,
+      "source_rho_after": 0.5320674462614228,
+      "source_certificate": true,
+      "source_status": "positive_margin",
+      "source_validation_residual": 1.0689879537117974e-11,
+      "target_positions_m": [
+        [
+          -0.3,
+          8.961310588123392e-17,
+          0.0
+        ],
+        [
+          0.09200000045645168,
+          -0.12000264114234742,
+          -0.02
+        ],
+        [
+          0.09200000045645168,
+          0.12000264114234742,
+          -0.02
+        ]
+      ],
+      "target_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_forces_transferred": false,
+      "target_mass_reused_from_source": false,
+      "source_problem_identity": "ct-source-v2:00e9511c27b2ff446dd18ac59a26069fb3597aaa18a2131dfe80470a13bb623a",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 4.04121180963557e-13,
+        "capability": 4.22881285544463e-09,
+        "torque": 0.0,
+        "closure": 1.9290125052862095e-15,
+        "rotation_closure": 0.0,
+        "rho_margin": 0.0
+      },
+      "frozen_conic": {
+        "rho": 1.7979793497649816,
+        "certificate": true,
+        "residual": 2.0383161825066054e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 15,
+            "wall_time_s": 0.05052823900001613
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 0.00013307054294392495,
+    "file_sha256": "28c905e0e6f9978f95068bf576f8b0363b0965c2cd6afd4f8e1f62642ab6977c"
+  },
+  {
+    "key": 3,
+    "cpu_s": 1.3563954900000024,
+    "rho": 3.1756901537333273,
+    "source": {
+      "origin": "synthetic_contracted_fixture",
+      "inference_executed": false,
+      "synthetic_input": true,
+      "source_robustness_enabled": true,
+      "source_optimized_rho": 1.115643835787116,
+      "source_balance_cases": 64,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_group_ids": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "effective_source_refinement": {
+        "position_radius_m": 0.002,
+        "normal_radius": 0.0,
+        "geometry_weight": 1000.0,
+        "mu": 0.8,
+        "normal_max_N": 2.0
+      },
+      "source_object": {
+        "size": [
+          0.15,
+          0.1,
+          0.01
+        ],
+        "mass": 0.03125,
+        "com": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source_to_target_scale": 4.0,
+      "source_object_rotation_world": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_positions_before_m": [
+        [
+          -0.075,
+          0.0,
+          0.0
+        ],
+        [
+          0.025,
+          -0.03,
+          -0.005
+        ],
+        [
+          0.025,
+          0.03,
+          -0.005
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.075,
+          1.4752718725101383e-17,
+          0.0
+        ],
+        [
+          0.023000057956779982,
+          -0.030015224701057577,
+          -0.005
+        ],
+        [
+          0.023000057956779982,
+          0.030015224701057577,
+          -0.005
+        ]
+      ],
+      "source_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_rho_before": 1.0534115692717418,
+      "source_rho_after": 1.115643836851567,
+      "source_certificate": true,
+      "source_status": "positive_margin",
+      "source_validation_residual": 2.8677928087805782e-11,
+      "target_positions_m": [
+        [
+          -0.3,
+          5.901087490040553e-17,
+          0.0
+        ],
+        [
+          0.09200023182711993,
+          -0.1200608988042303,
+          -0.02
+        ],
+        [
+          0.09200023182711993,
+          0.1200608988042303,
+          -0.02
+        ]
+      ],
+      "target_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_forces_transferred": false,
+      "target_mass_reused_from_source": false,
+      "source_problem_identity": "ct-source-v2:96c7bdc4f38fe135bbc9b9332b31f29ac045690219d3380fc79aad0218bd2bf8",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 9.604872452939617e-10,
+        "capability": 1.057409448890212e-08,
+        "torque": 0.0,
+        "closure": 1.5265566588595902e-16,
+        "rotation_closure": 0.0,
+        "rho_margin": 3.944400361888256e-11
+      },
+      "frozen_conic": {
+        "rho": 3.1756901536938833,
+        "certificate": true,
+        "residual": 8.620544278414854e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 17,
+            "wall_time_s": 0.06321438499998067
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 0.00013307054294392495,
+    "file_sha256": "6cb349ea4f41eede4d92ac637daf3ffcc4044cfcd74028bdef083ffb6ac9beb1"
+  },
+  {
+    "key": 4,
+    "cpu_s": 1.5548688300000002,
+    "rho": 3.1756901537333273,
+    "source": {
+      "origin": "synthetic_contracted_fixture",
+      "inference_executed": false,
+      "synthetic_input": true,
+      "source_robustness_enabled": true,
+      "source_optimized_rho": 1.115643835787116,
+      "source_balance_cases": 64,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_group_ids": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "effective_source_refinement": {
+        "position_radius_m": 0.002,
+        "normal_radius": 0.0,
+        "geometry_weight": 1000.0,
+        "mu": 0.8,
+        "normal_max_N": 2.0
+      },
+      "source_object": {
+        "size": [
+          0.15,
+          0.1,
+          0.01
+        ],
+        "mass": 0.03125,
+        "com": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source_to_target_scale": 4.0,
+      "source_object_rotation_world": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_positions_before_m": [
+        [
+          -0.075,
+          0.0,
+          0.0
+        ],
+        [
+          0.025,
+          -0.03,
+          -0.005
+        ],
+        [
+          0.025,
+          0.03,
+          -0.005
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.075,
+          1.4752718725101383e-17,
+          0.0
+        ],
+        [
+          0.023000057956779982,
+          -0.030015224701057577,
+          -0.005
+        ],
+        [
+          0.023000057956779982,
+          0.030015224701057577,
+          -0.005
+        ]
+      ],
+      "source_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_rho_before": 1.0534115692717418,
+      "source_rho_after": 1.115643836851567,
+      "source_certificate": true,
+      "source_status": "positive_margin",
+      "source_validation_residual": 2.8677928087805782e-11,
+      "target_positions_m": [
+        [
+          -0.3,
+          5.901087490040553e-17,
+          0.0
+        ],
+        [
+          0.09200023182711993,
+          -0.1200608988042303,
+          -0.02
+        ],
+        [
+          0.09200023182711993,
+          0.1200608988042303,
+          -0.02
+        ]
+      ],
+      "target_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_forces_transferred": false,
+      "target_mass_reused_from_source": false,
+      "source_problem_identity": "ct-source-v2:4f3eb018619d461658019c014fbf145f16af611bc33dd9400d1f6bd00a23d528",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 2.6560718513479742e-08,
+        "capability": 4.93003922130697e-08,
+        "torque": 0.0,
+        "closure": 3.3306690738754696e-15,
+        "rotation_closure": 0.0,
+        "rho_margin": 2.950795163769726e-11
+      },
+      "frozen_conic": {
+        "rho": 3.1756901537038194,
+        "certificate": true,
+        "residual": 1.5789591856218976e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 16,
+            "wall_time_s": 0.038008383999965645
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 0.00013307054294392495,
+    "file_sha256": "929d27b39600bea6be3315c89218787007ace2215ff50327e78afc6c2770610f"
+  },
+  {
+    "key": 5,
+    "cpu_s": 0.8074055820000012,
+    "rho": 5.44369942196179,
+    "source": {
+      "origin": "synthetic_contracted_fixture",
+      "inference_executed": false,
+      "synthetic_input": true,
+      "source_robustness_enabled": true,
+      "source_optimized_rho": 1.115643835787116,
+      "source_balance_cases": 64,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_group_ids": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "effective_source_refinement": {
+        "position_radius_m": 0.002,
+        "normal_radius": 0.0,
+        "geometry_weight": 1000.0,
+        "mu": 0.8,
+        "normal_max_N": 2.0
+      },
+      "source_object": {
+        "size": [
+          0.15,
+          0.1,
+          0.01
+        ],
+        "mass": 0.03125,
+        "com": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source_to_target_scale": 4.0,
+      "source_object_rotation_world": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_positions_before_m": [
+        [
+          -0.075,
+          0.0,
+          0.0
+        ],
+        [
+          0.025,
+          -0.03,
+          -0.005
+        ],
+        [
+          0.025,
+          0.03,
+          -0.005
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.075,
+          1.4752718725101383e-17,
+          0.0
+        ],
+        [
+          0.023000057956779982,
+          -0.030015224701057577,
+          -0.005
+        ],
+        [
+          0.023000057956779982,
+          0.030015224701057577,
+          -0.005
+        ]
+      ],
+      "source_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_rho_before": 1.0534115692717418,
+      "source_rho_after": 1.115643836851567,
+      "source_certificate": true,
+      "source_status": "positive_margin",
+      "source_validation_residual": 2.8677928087805782e-11,
+      "target_positions_m": [
+        [
+          -0.3,
+          5.901087490040553e-17,
+          0.0
+        ],
+        [
+          0.09200023182711993,
+          -0.1200608988042303,
+          -0.02
+        ],
+        [
+          0.09200023182711993,
+          0.1200608988042303,
+          -0.02
+        ]
+      ],
+      "target_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_forces_transferred": false,
+      "target_mass_reused_from_source": false,
+      "source_problem_identity": "ct-source-v2:892341e2b5215f8a95c63c0348b39fb150ff219e5cfc37e0d2dd7857f882533a",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 1.1759482276829658e-12,
+        "capability": 5.106905350884784e-13,
+        "torque": 0.0,
+        "closure": 2.3037127760972e-15,
+        "rotation_closure": 0.0,
+        "rho_margin": 5.583977724654687e-12
+      },
+      "frozen_conic": {
+        "rho": 5.443699421956206,
+        "certificate": true,
+        "residual": 7.105427357601002e-15,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 14,
+            "wall_time_s": 0.044068318000029194
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 0.00013307054294392495,
+    "file_sha256": "5b6e122fa97d5da0f5a1fbaee2691f4d3df71c8aa9bc82f4c0cd83d477de32ac"
+  },
+  {
+    "key": 6,
+    "cpu_s": 0.1908097330000018,
+    "rho": 5.443699421964215,
+    "source": {
+      "origin": "synthetic_contracted_fixture",
+      "inference_executed": false,
+      "synthetic_input": true,
+      "source_robustness_enabled": true,
+      "source_optimized_rho": 1.115643835787116,
+      "source_balance_cases": 64,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_group_ids": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "effective_source_refinement": {
+        "position_radius_m": 0.002,
+        "normal_radius": 0.0,
+        "geometry_weight": 1000.0,
+        "mu": 0.8,
+        "normal_max_N": 2.0
+      },
+      "source_object": {
+        "size": [
+          0.15,
+          0.1,
+          0.01
+        ],
+        "mass": 0.03125,
+        "com": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source_to_target_scale": 4.0,
+      "source_object_rotation_world": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_positions_before_m": [
+        [
+          -0.075,
+          0.0,
+          0.0
+        ],
+        [
+          0.025,
+          -0.03,
+          -0.005
+        ],
+        [
+          0.025,
+          0.03,
+          -0.005
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.075,
+          1.4752718725101383e-17,
+          0.0
+        ],
+        [
+          0.023000057956779982,
+          -0.030015224701057577,
+          -0.005
+        ],
+        [
+          0.023000057956779982,
+          0.030015224701057577,
+          -0.005
+        ]
+      ],
+      "source_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_rho_before": 1.0534115692717418,
+      "source_rho_after": 1.115643836851567,
+      "source_certificate": true,
+      "source_status": "positive_margin",
+      "source_validation_residual": 2.8677928087805782e-11,
+      "target_positions_m": [
+        [
+          -0.3,
+          5.901087490040553e-17,
+          0.0
+        ],
+        [
+          0.09200023182711993,
+          -0.1200608988042303,
+          -0.02
+        ],
+        [
+          0.09200023182711993,
+          0.1200608988042303,
+          -0.02
+        ]
+      ],
+      "target_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_forces_transferred": false,
+      "target_mass_reused_from_source": false,
+      "source_problem_identity": "ct-source-v2:892341e2b5215f8a95c63c0348b39fb150ff219e5cfc37e0d2dd7857f882533a",
+      "source_cache_hit": true,
+      "new_source_solver_executed": false
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 6.59738930153253e-12,
+        "capability": 0.0,
+        "torque": 0.0,
+        "closure": 2.3037127760972e-15,
+        "rotation_closure": 0.0,
+        "rho_margin": 2.183142555622908e-12
+      },
+      "frozen_conic": {
+        "rho": 5.443699421962032,
+        "certificate": true,
+        "residual": 7.105427357601002e-15,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 12,
+            "wall_time_s": 0.012963165000030585
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 0.00013307054294392495,
+    "file_sha256": "45c0282bde232b6c7093cd69d827d328a2796654d1ce99900458e080aef1b6ba"
+  },
+  {
+    "key": 7,
+    "cpu_s": 0.19605387100000016,
+    "rho": 5.443699421964215,
+    "source": {
+      "origin": "synthetic_contracted_fixture",
+      "inference_executed": false,
+      "synthetic_input": true,
+      "source_robustness_enabled": true,
+      "source_optimized_rho": 1.115643835787116,
+      "source_balance_cases": 64,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_group_ids": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "effective_source_refinement": {
+        "position_radius_m": 0.002,
+        "normal_radius": 0.0,
+        "geometry_weight": 1000.0,
+        "mu": 0.8,
+        "normal_max_N": 2.0
+      },
+      "source_object": {
+        "size": [
+          0.15,
+          0.1,
+          0.01
+        ],
+        "mass": 0.03125,
+        "com": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source_to_target_scale": 4.0,
+      "source_object_rotation_world": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_positions_before_m": [
+        [
+          -0.075,
+          0.0,
+          0.0
+        ],
+        [
+          0.025,
+          -0.03,
+          -0.005
+        ],
+        [
+          0.025,
+          0.03,
+          -0.005
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.075,
+          1.4752718725101383e-17,
+          0.0
+        ],
+        [
+          0.023000057956779982,
+          -0.030015224701057577,
+          -0.005
+        ],
+        [
+          0.023000057956779982,
+          0.030015224701057577,
+          -0.005
+        ]
+      ],
+      "source_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_rho_before": 1.0534115692717418,
+      "source_rho_after": 1.115643836851567,
+      "source_certificate": true,
+      "source_status": "positive_margin",
+      "source_validation_residual": 2.8677928087805782e-11,
+      "target_positions_m": [
+        [
+          -0.3,
+          5.901087490040553e-17,
+          0.0
+        ],
+        [
+          0.09200023182711993,
+          -0.1200608988042303,
+          -0.02
+        ],
+        [
+          0.09200023182711993,
+          0.1200608988042303,
+          -0.02
+        ]
+      ],
+      "target_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_forces_transferred": false,
+      "target_mass_reused_from_source": false,
+      "source_problem_identity": "ct-source-v2:892341e2b5215f8a95c63c0348b39fb150ff219e5cfc37e0d2dd7857f882533a",
+      "source_cache_hit": true,
+      "new_source_solver_executed": false
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 6.59738930153253e-12,
+        "capability": 0.0,
+        "torque": 0.0,
+        "closure": 0.0,
+        "rotation_closure": 0.0,
+        "rho_margin": 2.183142555622908e-12
+      },
+      "frozen_conic": {
+        "rho": 5.443699421962032,
+        "certificate": true,
+        "residual": 7.105427357601002e-15,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 12,
+            "wall_time_s": 0.03811797399998795
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 0.00013307054294392495,
+    "file_sha256": "f8135992d94ab26b4dee5bd19a577331df19959bc094708504ae6e36957904c8"
+  },
+  {
+    "key": 8,
+    "cpu_s": 0.5336523809999996,
+    "rho": 5.443699421963605,
+    "source": {
+      "origin": "synthetic_contracted_fixture",
+      "inference_executed": false,
+      "synthetic_input": true,
+      "source_robustness_enabled": true,
+      "source_optimized_rho": 1.115643835787116,
+      "source_balance_cases": 64,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_group_ids": [
+        "edge_grip",
+        "under_left",
+        "under_right"
+      ],
+      "effective_source_refinement": {
+        "position_radius_m": 0.002,
+        "normal_radius": 0.0,
+        "geometry_weight": 1000.0,
+        "mu": 0.8,
+        "normal_max_N": 2.0
+      },
+      "source_object": {
+        "size": [
+          0.15,
+          0.1,
+          0.01
+        ],
+        "mass": 0.03125,
+        "com": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source_to_target_scale": 4.0,
+      "source_object_rotation_world": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_positions_before_m": [
+        [
+          -0.075,
+          0.0,
+          0.0
+        ],
+        [
+          0.025,
+          -0.03,
+          -0.005
+        ],
+        [
+          0.025,
+          0.03,
+          -0.005
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.075,
+          1.4752718725101383e-17,
+          0.0
+        ],
+        [
+          0.023000057956779982,
+          -0.030015224701057577,
+          -0.005
+        ],
+        [
+          0.023000057956779982,
+          0.030015224701057577,
+          -0.005
+        ]
+      ],
+      "source_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_rho_before": 1.0534115692717418,
+      "source_rho_after": 1.115643836851567,
+      "source_certificate": true,
+      "source_status": "positive_margin",
+      "source_validation_residual": 2.8677928087805782e-11,
+      "target_positions_m": [
+        [
+          -0.3,
+          5.901087490040553e-17,
+          0.0
+        ],
+        [
+          0.09200023182711993,
+          -0.1200608988042303,
+          -0.02
+        ],
+        [
+          0.09200023182711993,
+          0.1200608988042303,
+          -0.02
+        ]
+      ],
+      "target_normals": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "source_forces_transferred": false,
+      "target_mass_reused_from_source": false,
+      "source_problem_identity": "ct-source-v2:892341e2b5215f8a95c63c0348b39fb150ff219e5cfc37e0d2dd7857f882533a",
+      "source_cache_hit": true,
+      "new_source_solver_executed": false
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 4.405364961712621e-13,
+        "capability": 0.0,
+        "torque": 0.0,
+        "closure": 0.0,
+        "rotation_closure": 0.0,
+        "rho_margin": 8.064660050877137e-13
+      },
+      "frozen_conic": {
+        "rho": 5.4436994219627985,
+        "certificate": true,
+        "residual": 8.86402062860725e-13,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 12,
+            "wall_time_s": 0.013636194000014257
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 0.00013307054294392495,
+    "file_sha256": "fe0abdcfa4bfc36b6dd15f93d948dca084288314e8065940bcc0b2b075c30fc0"
+  }
+]

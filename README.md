@@ -1,5 +1,41 @@
 # Scale-aware contact transfer
 
+**[PMI 삽입 수렴과 접촉 유지 검증](docs/validation/pmi-continuity/README.md)** · 3-Panda 전이 96구간, 다방향 외란 응답 및 RBY1·RB5-850E 비교
+
+**[PMI 전이 실패 구간 재검증](docs/validation/pmi-recovery/README.md)** · 새 키프레임의 초기화, 엄격한 수렴 판정과 MuJoCo 실행 · [재현 방법](docs/validation/pmi-recovery/method.md)
+
+**[접촉점·관절 자세 동시 최적화와 이동 베이스 PMI](docs/validation/pmi-target/README.md)** · 동일 외란의 원시 접촉 검산과 [수식 및 재현 명령](docs/validation/pmi-target/method.md)
+
+**[고정 제어기 외란 검증과 계획 단계 토크 여유](docs/validation/pmi-heldout/README.md)** · RBY1·RB5의 질량·마찰 변화, 주행과 3-Panda 작업 검증 · [수식 및 재현 절차](docs/validation/pmi-heldout/method.md)
+
+**[관절 포화 방지와 wrench margin 비교](docs/validation/pmi-margin/README.md)** · RBY1·RB5 지지 동작의 제어기 검증과 Sec. III-B 마진 제약 유무에 따른 동일 외란 비교를 담았습니다. [수식과 실행 방법](docs/validation/pmi-margin/method.md)
+
+**[PMI 미분 그래프 재사용과 RBY1·RB5 하중 인계](docs/validation/pmi-integrated/README.md)** · 조립 전 구간의 첫 계산과 반복 계산, 혼합 로봇의 외력 및 초기 위치 변화 실험을 비교했습니다.
+
+**[가구 삽입 IPOPT 독립 수렴 검증](docs/validation/pmi-ipopt/README.md)** · 두 솔버가 동일한 65 mm 기록에서 각각 출발합니다. [수식과 재현 절차](docs/validation/pmi-ipopt/method.md)
+
+**[3-Panda 엄격 수렴과 정지 구간 축소 비교](docs/validation/pmi-strict/README.md)** · 패널 안착과 가구 삽입의 공통 초기값 생성 비용을 포함해 CI-DDP와 IPOPT를 비교했습니다. [검증 절차와 수식](docs/validation/pmi-strict/protocol.md) · [실험 설정](docs/validation/pmi-strict/protocol.json)
+
+**[이전 박스 열기와 가구 조립 전 구간 PMI 비교](docs/validation/pmi-tasks/README.md)** · 3-Panda에서 CI-DDP와 IPOPT의 16개 구간별 시간·목적함수, 실패 내역과 MuJoCo 실행을 비교했습니다. 네 명목 실행은 모두 성공했습니다. 조립의 접촉 전환 한 구간은 최적성 허용치 완화가 필요했습니다.
+
+**[미분 그래프 재사용과 캐시 검증](docs/validation/pmi-reuse/README.md)** · 3-Panda 패널 안착 CITO를 20회 풀었습니다. 캐시를 끈 반복 실행과 비교해 솔버 CPU 시간이 CI-DDP는 45.3%, IPOPT는 50.7% 줄었습니다.
+
+**[관절 PMI 미분 가속과 안착 CITO 검증](docs/validation/pmi-implicit-sx/README.md)** · 3-Panda 패널 안착에서 미분 방식을 바꿔 CI-DDP의 평균 CPU 시간을 110.17초에서 37.60초로 단축했습니다. IPOPT 비교와 MuJoCo 실행 기록도 함께 공개합니다.
+
+**[CI-DDP 수렴 개선과 3-Panda 패널 검증](docs/validation/pmi-riccati/README.md)** · 원변수·승수를 함께 푸는 Riccati 재귀와 선 탐색 수정, 네 구간의 IPOPT 비교, MuJoCo 안착·릴리스 결과를 정리했습니다.
+
+**[PMI 미분 가속과 2F-85 릴리스 검증](docs/validation/pmi-stagewise/README.md)** · 이동·안착 두 구간의 IPOPT 합산 CPU 시간과 [그리퍼 토크·접촉력](docs/validation/pmi-stagewise/data/release/release.svg)을 비교했습니다.
+
+**[대칭형 관절 PMI와 평면 접촉 검증](docs/validation/pmi-centered/README.md)** · 관절 적분 오차, 연산 시간, 패널의 접촉과 안착을 비교했습니다.
+
+**[Lee 등의 T-RO 접촉식과 PMI 검증](docs/validation/pmi-scc/README.md)** · 대표 속도에 맞춘 접촉 조건, 3-Panda 패널의 구간별 검산 및 MuJoCo 비교를 정리했습니다.
+
+**[IJRR 관절 PMI와 Eigen 제어 검증](docs/validation/pmi-native/README.md)** · [관성행렬 제곱근 변환과 중점 제어 수식](docs/validation/pmi-native/protocol.md), 세 팔의 1 kHz 마감 측정, 계획 시간과 MuJoCo 실행을 정리했습니다.
+
+**[PMI 계획과 토크 제어의 MuJoCo 비교](docs/validation/pmi-control/README.md)** · 패널의 같은 9개 키프레임에서 계획 이산화와 토크 예측을 독립적으로 변경합니다. [수식과 재현 절차](docs/validation/pmi-control/protocol.md)에서 두 옵션, 접촉 일, 수렴 한도와 검증 범위를 확인할 수 있습니다.
+
+**[65 mm 패널의 적분법과 PMI 검증](docs/validation/integration-65/README.md)** · 동일한 키프레임 9개로 7가지 적분법을 비교했습니다. [수식과 재현 절차](docs/validation/integration-65/protocol.md)에 원고 식 (17)과의 차이, 접촉이 한 일, MuJoCo 실행 조건을 정리했습니다.
+
 **[65 mm 접촉 실현과 실행 검증](docs/validation/realization/README.md)** · RBY1과 RB5·Panda의 하중 인계, 접촉력 여유, 솔버별 실행 결과와 [전신 운반 수식](docs/validation/realization/protocol.md)을 정리했습니다.
 
 **[전환 솔버 비교와 65 mm 혼합 로봇 검증](docs/validation/transition-65/README.md)** · 패널·조립의 접촉 전환, G/P/P 수치 실패 복구, 외란 시험과 RBY1·RB5 인계를 정리했습니다.
@@ -7,7 +43,7 @@
 **[65 mm 공통 구형 팁 실험과 솔버 검증](docs/validation/short-tip/README.md)** · 세 과제의 새 계획, MuJoCo 결과, 재현 명령을 제공합니다. 기존 165 mm 실험은 당시 형상으로 보존했습니다.
 
 **[공저자용 보고서·수식 안내](docs/README.md)** ·
-[기술 보고서 PDF 5편](docs/reports/README.md) ·
+[기술 보고서 PDF 6편](docs/reports/README.md) ·
 [과제별 실험 데이터](docs/validation/README.md)
 
 논문 결과를 검토할 때는 [전체 시퀀스 비교 PDF](docs/reports/contact-transfer-sequence-cito.pdf)와

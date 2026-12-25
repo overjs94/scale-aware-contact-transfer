@@ -11,6 +11,7 @@ from hashlib import sha256
 import casadi as ca
 import numpy as np
 
+from .system import planning_effort
 from .full_static import enabled
 from .implicit_ddp import DDPLineSearchError
 from .full_validation import bias_object,numeric_contact,support_patch_contains,validate_interval
@@ -31,9 +32,15 @@ def dwell_blocks(contacts, steps):
     return np.array(starts), np.diff(starts + [steps])
 
 
-def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=None):
+def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=None,
+                     configuration_update='independent_midpoint'):
+    from .discretization import scheme, body_impulse, resting_update, root_arm_kernel
+    configuration_update=resting_update(configuration_update)
+    rule=scheme(configuration_update)
     from .full_trajectory import nominal_distribution
-    cfg,backend=settings.for_interval(custom)
+    # The reduced problem has no coupled midpoint kernel. Its own arm
+    # functions are differentiated directly, with the same interval solver.
+    cfg,backend=replace(settings,interval_derivatives='global').for_interval(custom)
     sys=p.system
     q=left.q
     if np.max(abs(q[sys.object_q]-right.q[sys.object_q]))>1e-8:
@@ -45,6 +52,7 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
         raise ValueError('Resting reduction requires fixed-base scalar joints')
     cols=np.array([j for i in moving for j in range(sys.q_slices[i].start,sys.q_slices[i].stop)],int)
     m=len(cols)
+    roots = {i:root_arm_kernel(sys.robots[i],retreat=True,direct_sylvester=rule.direct_sylvester,centered=rule.centered) for i in moving} if rule.mass_root else {}
     original_steps = n
     starts, counts = np.arange(n), np.ones(n, dtype=int)
     if settings.interval_policy == 'compact' and not m:
@@ -70,7 +78,8 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
         dq=(right.q[cols]-q[cols])[:,None]
         op.set_initial(Q[1:,:],q[cols,None]+dq*s**2*(3.-2.*s))
         op.set_initial(V,dq*6.*s*(1.-s)/duration)
-    op.subject_to(op.bounded(-ca.repmat(ca.DM(sys.effort),1,n),U,ca.repmat(ca.DM(sys.effort),1,n)))
+    effort_limit = ca.repmat(ca.DM(planning_effort(sys)),1,n)
+    op.subject_to(op.bounded(-effort_limit,U,effort_limit))
     rows={}
     j=0
     for i in moving:
@@ -132,9 +141,24 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
             if k<n-1:
                 op.subject_to(op.bounded(r.lower,b,r.upper))
                 op.subject_to(op.bounded(-r.velocity,vn,r.velocity))
-            equality(op,b-a-h*(v+vn)/2)
             sl=sys.v_slices[i]
-            residual[sl]+=sr.mass(a)@(vn-v)+h*(sr.bias(a,v)-gravity[sl])
+            if rule.mass_root:
+                momentum,speed=roots[i](a,b,v,vn,h)
+                equality(op,b-a-h*speed)
+                residual[sl]+=momentum-h*gravity[sl]
+                cost+=h*.1*ca.sumsqr(v/ca.DM(r.velocity))
+                continue
+            equality(op,b-a-h*(v+vn)/2 if rule.average_velocity else b-a-h*vn)
+            if rule.midpoint_dynamics:
+                mid,speed=(a+b)/2,(v+vn)/2
+                # A released scalar-joint arm has an exact midpoint update.
+                # Evaluate its energy difference on that constraint even for
+                # infeasible Newton iterates. Otherwise a trial position defect
+                # divided by near-zero speed corrupts the impulse Jacobian.
+                half=h*speed/2
+                residual[sl]+=body_impulse(sr,mid-half,mid+half,v,vn,mid,speed,h,rule)-h*gravity[sl]
+            else:
+                residual[sl]+=sr.mass(a)@(vn-v)+h*(sr.bias(a,v)-gravity[sl])
             cost+=h*.1*ca.sumsqr(v/ca.DM(r.velocity))
         if m and k<n-1:
             full=ca.MX(ca.DM(q))
@@ -171,8 +195,26 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
             cfg = replace(cfg, options={**cfg.options, 'ipopt.max_cpu_time':remaining})
             cfg, backend = cfg.for_interval()
             sol,primal=backend(op,Q,V,U,H,{},impulses,ends,cfg)
+        except RuntimeError:
+            if timings is not None and getattr(backend,'history',[]):
+                timings.update(solver_cpu_s=process_time()-cpu,solver_wall_s=perf_counter()-wall,
+                               last_iterate={k:float(x) for k,x in backend.history[-1].items()
+                                             if isinstance(x,(int,float)) and np.isfinite(x)})
+            raise
     if timings is not None:
         timings.update(solver_cpu_s=process_time()-cpu,solver_wall_s=perf_counter()-wall)
+        if backend is None:
+            stats = sol.stats()
+            timings['termination'] = stats.get('return_status')
+            if stats.get('iterations', {}).get('inf_du'):
+                timings['dual'] = float(stats['iterations']['inf_du'][-1])
+        elif getattr(backend, 'history', None):
+            last = backend.history[-1]
+            timings.update(termination=last.get('stop'), dual=last.get('dual'))
+            if retry is not None:
+                timings['unscaled_dual'] = last['dual']/retry['objective_scale']
+        if n != original_steps:
+            timings['dwell_block_sizes'] = counts.tolist()
     if getattr(backend,'batch_readout',False):
         sol.prepare([Q,V,U,H,cost,*(z for seq in impulses.values() for z in seq)])
     qfull=np.tile(q,(n+1,1))
@@ -191,9 +233,12 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
         ufull = np.repeat(ufull, counts, axis=0)
         P = {key: np.repeat(values, counts, axis=0) for key,values in P.items()}
     result=TrajectoryResult(qfull,vfull,ufull,dtfull,P,float(sol.value(cost)),primal,0.,0.,0.,False,())
-    result.configuration_update='independent_midpoint'
+    result.configuration_update=configuration_update
+    if rule.midpoint_contact:
+        result.grasp_velocity_model='pmi_midpoint'
     result.objective_mode='fixed_mode_retreat' if moving else 'fixed_mode_dwell'
-    result.continuation=dict(initial_seed='smooth',motion_iterations=[sol.stats().get('iter_count')],
+    result.continuation=dict(initial_seed='smooth',interval_derivatives=cfg.interval_derivatives,
+        motion_iterations=[sol.stats().get('iter_count')],
         interval_backend=cfg.backend if backend is None else getattr(backend,'backend_name',type(backend).__name__),
         structure=dict(formulation='fixed_mode_to',unresolved_cells={}),
         stationary_object=True,free_arms=moving,object_coordinates_constrained_in_simulator=False)

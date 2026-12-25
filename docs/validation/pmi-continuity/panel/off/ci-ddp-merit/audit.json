@@ -1,0 +1,48 @@
+{
+  "plan_id": "c778c26791dd21911f1740ce9d721f88b73b9618ce8fb9a0009bb265e081e004",
+  "execution_sha256": "e44421a5b018d6acd6dad58f61f35360349f8ca7a44d104be7b5d4fcf008db9f",
+  "duration_s": 30.581,
+  "execution_passed": true,
+  "actuator_limit_samples": 0,
+  "min_actuator_margin_Nm": 7.8140868307768745,
+  "minimum_contact_fraction": 0.9970501474926253,
+  "dwell": {
+    "direction": [
+      1.0,
+      -2.0,
+      1.0
+    ],
+    "rho": 1.6006671812013886,
+    "fraction": 0.5,
+    "pulses": [
+      {
+        "body": "object_urdf_panel",
+        "start": 2.75,
+        "duration": 0.5,
+        "force_world_N": [
+          0.38752686932839475,
+          -0.6534696403270775,
+          0.25166289150991905
+        ],
+        "point_body_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moment_world_Nm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "profile": "sin_squared",
+        "linear_impulse_Ns": [
+          0.09688171733209869,
+          -0.1633674100817694,
+          0.06291572287747976
+        ],
+        "frame": "force/moment world; application point body"
+      }
+    ],
+    "common_radius": 1.6006671812013886
+  }
+}

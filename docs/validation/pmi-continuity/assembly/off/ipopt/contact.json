@@ -1,0 +1,45 @@
+{
+  "plan_id": "ca96958a485951197c3bc07e10062b0ab45c9d8482387e346ebb2619404341a8",
+  "execution_sha256": "288560e86edf4609562ab1733776f19fc05a1566a3a8446e606e02319d50ec08",
+  "responses": [
+    {
+      "body": "tabletop_urdf_tabletop",
+      "samples": 501,
+      "peak_m": 0.00111560854600698,
+      "peak_rad": 0.002729021551754035,
+      "end_m": 0.001057613939914048,
+      "end_rad": 0.002729021551754035
+    },
+    {
+      "body": "leg_urdf_leg",
+      "samples": 501,
+      "peak_m": 0.00029984348384528767,
+      "peak_rad": 0.0006562241554811095,
+      "end_m": 2.0748484989026412e-05,
+      "end_rad": 0.00022747069664115816
+    }
+  ],
+  "loaded_contacts": {
+    "top_gripper": {
+      "required": 28281,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    },
+    "point_support": {
+      "required": 28281,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    },
+    "leg_gripper": {
+      "required": 25401,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    }
+  }
+}

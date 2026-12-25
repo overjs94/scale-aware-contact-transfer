@@ -242,6 +242,7 @@ class FullProblem:
     refine_enabled: bool=True
     source_settings: SolverSettings | None=None
     conic_settings: ConicSettings=field(default_factory=ConicSettings)
+    source_robustness: bool=True
     def branch_reference(self,k):
         """Task-data IK branch guide, not a force or trajectory certificate."""
         if not hasattr(self,'_branch_references'):
@@ -270,7 +271,8 @@ class FullProblem:
         if not hasattr(self,'_case'):self._case=SimpleNamespace(path=self.task_definition.original.path,panel=self.task_definition.object,full_robots=self.full_robots,data={'arms':list(self.specs),'simulation':{'timestep':self.task_definition.configuration.execution.physics_dt_s}})
         return self._case
     @classmethod
-    def create(cls,task,directory,types,assignment=(0,1,2),*,refine_source=True,source_settings=None,conic_settings=None,archived_tool=False):
+    def create(cls,task,directory,types,assignment=(0,1,2),*,refine_source=True,source_settings=None,conic_settings=None,archived_tool=False,source_robustness=True):
+        if type(source_robustness) is not bool:raise ValueError("Expected Boolean source robustness")
         out=Path(directory);out.mkdir(parents=True,exist_ok=True)
         if len(types)!=len(task.features) or sorted(assignment)!=list(range(len(task.arms))):raise ValueError('One tool and injective arm assignment per functional group required')
         robots=[];full=[];caps=[];frames=[];specs=[]
@@ -295,7 +297,7 @@ class FullProblem:
         system=MechanicalSystem([r.symbolic() for r in robots],obj,object_passive_bias=passive)
         from .online_wrench import operating_capabilities
         physical_caps=tuple(caps);caps=operating_capabilities(physical_caps,task.configuration.target.gripper_force_fraction)
-        result=cls(task,out,tuple(types),tuple(assignment),tuple(robots),tuple(full),caps,tuple(frames),tuple(specs),system,refine_source,source_settings,conic_settings or ConicSettings())
+        result=cls(task,out,tuple(types),tuple(assignment),tuple(robots),tuple(full),caps,tuple(frames),tuple(specs),system,refine_source,source_settings,conic_settings or ConicSettings(),source_robustness)
         result._hardware_capabilities=physical_caps
         return result
 
@@ -317,7 +319,7 @@ class FullProblem:
         if task.configuration.source.site_file:
             from .grouped_source import fixture_path
             source_hash=(source_hash,file_digest(fixture_path(task.configuration.source.site_file)))
-        identity=content_identity(dict(configuration=task.configuration,source_settings=self.source_settings,conic_settings=getattr(self,"conic_settings",None),source_file=source_hash,case=task.original.data,scale=task.scale,models=[model_manifest(o) for o in objects],features=[vars(f) for f in task.features],object_q=key['object_q'],enabled=self.refine_enabled,code={p.name:file_digest(p) for p in Path(__file__).parent.glob('*.py')}),namespace='source')
+        identity=content_identity(dict(configuration=task.configuration,source_robustness=self.source_robustness,source_settings=self.source_settings,conic_settings=getattr(self,"conic_settings",None),source_file=source_hash,case=task.original.data,scale=task.scale,models=[model_manifest(o) for o in objects],features=[vars(f) for f in task.features],object_q=key['object_q'],enabled=self.refine_enabled,code={p.name:file_digest(p) for p in Path(__file__).parent.glob('*.py')}),namespace='source')
         if not hasattr(task,'_source_cache'):task._source_cache={}
         if identity in task._source_cache:
             result=deepcopy(task._source_cache[identity]);result['record'].update(source_cache_hit=True,new_source_solver_executed=False);return result
@@ -328,7 +330,7 @@ class FullProblem:
     def _compute_source(self,key):
         task=self.task_definition;qo=key['object_q'];obj=task.object
         if 'source_file' in task.original.data and task.configuration.source.representation=='single_point':
-            cfg=task.configuration.source;result=refine_source_and_transfer(task.original.path.parent/task.original.data['source_file'],enabled=self.refine_enabled,geometry_weight=cfg.geometry_weight,position_radius=cfg.position_radius_m,normal_radius=cfg.normal_radius,object_rotation=Rotation.from_quat(qo[3:7]).as_matrix(),settings=self.source_settings);return dict(positions=np.array(result['target_positions_m']),normals=np.array(result['target_normals']),record=result)
+            cfg=task.configuration.source;result=refine_source_and_transfer(task.original.path.parent/task.original.data['source_file'],enabled=self.refine_enabled,geometry_weight=cfg.geometry_weight,position_radius=cfg.position_radius_m,normal_radius=cfg.normal_radius,object_rotation=Rotation.from_quat(qo[3:7]).as_matrix(),settings=self.source_settings,robustness_enabled=self.source_robustness);return dict(positions=np.array(result['target_positions_m']),normals=np.array(result['target_normals']),record=result)
         def scaled(part,name):
             masses={n:link.mass/task.scale**3 for n,link in part.tree.links.items() if link.mass>0}
             return source_urdf(SimpleNamespace(object=part),self.directory/f'source_{name}.urdf',task.scale,masses)
@@ -338,10 +340,10 @@ class FullProblem:
             from .grouped_source import refine_functional_groups
             return refine_functional_groups(src,qs,self.task_load(qs,source_object=src),task.features,
                 scale=task.scale,policy=task.configuration.source,enabled=self.refine_enabled,
-                settings=self.source_settings,conic_settings=self.conic_settings)
+                settings=self.source_settings,conic_settings=self.conic_settings,robustness_enabled=self.source_robustness)
         from .structural import free_body_span_failures
-        cfg=task.configuration.source;load=self.task_load(qs,source_object=src);structural=free_body_span_failures(src,task.features,('P',)*len(task.features),load);patches=[SurfacePatch.plane(f.surface/task.scale,f.normal,(cfg.patch_half_size_m,)*2) for f in task.features];source_model=src.symbolic();maps=[link_reaction_map(source_model,qs,f.frame) for f in task.features];prior=source_prior(patches,load,[Capability(mu=cfg.mu,normal_max=cfg.normal_max_N) for _ in patches],group_ids=[f.id for f in task.features],reaction_maps=maps,position_radius=cfg.position_radius_m if self.refine_enabled else 0.,normal_radius=cfg.normal_radius,geometry_weight=cfg.geometry_weight,failure_policy=cfg.failure_policy,structural_failures=structural,settings=self.source_settings or SolverSettings(max_iterations=400,options={'expand':False}));transfer=scale_prior(prior,task.scale)
-        return dict(positions=transfer['positions'],normals=transfer['normals'],record=dict(synthetic_input=True,network_inference_executed=False,source_refinement_enabled=self.refine_enabled,source_status=prior.source_status,source_certificate=prior.source_certificate,source_rho=prior.source_rho,source_failure=prior.failure_reason,source_failure_kind=prior.failure_kind,source_diagnostics=prior.diagnostics,source_geometry_fallback=not prior.source_certificate,source_forces_transferred=False,source_to_target_scale=task.scale))
+        cfg=task.configuration.source;load=self.task_load(qs,source_object=src);structural=free_body_span_failures(src,task.features,('P',)*len(task.features),load);patches=[SurfacePatch.plane(f.surface/task.scale,f.normal,(cfg.patch_half_size_m,)*2) for f in task.features];source_model=src.symbolic();maps=[link_reaction_map(source_model,qs,f.frame) for f in task.features];prior=source_prior(patches,load,[Capability(mu=cfg.mu,normal_max=cfg.normal_max_N) for _ in patches],group_ids=[f.id for f in task.features],reaction_maps=maps,position_radius=cfg.position_radius_m if self.refine_enabled else 0.,normal_radius=cfg.normal_radius,geometry_weight=cfg.geometry_weight,failure_policy=cfg.failure_policy,robustness_enabled=self.source_robustness,structural_failures=structural,settings=self.source_settings or SolverSettings(max_iterations=400,options={'expand':False}));transfer=scale_prior(prior,task.scale)
+        return dict(positions=transfer['positions'],normals=transfer['normals'],record=dict(synthetic_input=True,network_inference_executed=False,source_robustness_enabled=self.source_robustness,source_refinement_enabled=self.refine_enabled,source_status=prior.source_status,source_certificate=prior.source_certificate,source_rho=prior.source_rho,source_failure=prior.failure_reason,source_failure_kind=prior.failure_kind,source_diagnostics=prior.diagnostics,source_geometry_fallback=not prior.source_certificate,source_forces_transferred=False,source_to_target_scale=task.scale))
 
     def keyframe(self,k,previous=None,*,environment=(),settings=None):
         key=self.task_definition.keyframes[k];qo=key['object_q'];policy=self.task_definition.configuration.target

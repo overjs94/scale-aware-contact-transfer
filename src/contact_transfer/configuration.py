@@ -46,6 +46,9 @@ class TransitionPolicy:
     opening_dwell_s: float = .8
 
 
+TORQUE_INTEGRATIONS = ('sampled','pmi','pmi_eigen','pmi_root','pmi_root_eigen')
+
+
 @dataclass(frozen=True)
 class ExecutionPolicy:
     control_mode: str = 'impedance_feedforward'
@@ -62,6 +65,7 @@ class ExecutionPolicy:
     force_d: tuple = (2.,2.,2.,40.,40.,40.)
     admittance_mass: tuple = (.2,.2,.2,2.,2.,2.)
     admittance_damping: tuple = (4.,4.,4.,40.,40.,40.)
+    torque_integration: str = 'sampled'
     online_allocation: bool = False
     allocation_dt_s: float = .02
     disturbance_filter_s: float = .08
@@ -73,6 +77,8 @@ class ExecutionPolicy:
     jaw_reserve_factor: float = 1.25
     jaw_target_max_fraction: float = .8
     jaw_target_rate_N_s: float = 40.
+    release_duration_s: float = 0.
+    point_force_filter_s: float = .01
 
 
 @dataclass(frozen=True)
@@ -124,7 +130,9 @@ class TaskConfiguration:
         positive = [s.mu, s.normal_max_N, s.patch_half_size_m,
                     t.support_activation_distance_m, t.point_tangent_half_size_m,
                     t.opening_dwell_s, e.reference_dt_s, e.reference_projection_limit_rad,e.physics_dt_s,target.position_radius_m,target.first_point_patch_half_size_m,target.characteristic_length_m]
-        nonnegative = [s.position_radius_m, s.normal_radius, s.geometry_weight,e.joint_k,e.joint_d,e.force_k,e.force_i,target.normal_radius,target.posture_weight,target.rho_min]
+        if isinstance(e.point_force_filter_s, bool) or not isinstance(e.point_force_filter_s, (int, float)):
+            raise ValueError('Expected a finite point force filter time in seconds')
+        nonnegative = [e.point_force_filter_s, s.position_radius_m, s.normal_radius, s.geometry_weight,e.joint_k,e.joint_d,e.force_k,e.force_i,target.normal_radius,target.posture_weight,target.rho_min]
         if not np.isfinite(positive + nonnegative).all() or min(positive) <= 0 or min(nonnegative) < 0:
             raise ValueError('Invalid task policy bounds')
         if s.failure_policy not in {'error', 'geometric_prior'}:
@@ -133,8 +141,13 @@ class TaskConfiguration:
             raise ValueError('Unsupported source representation')
         if s.representation=='functional_group_sites' and (not isinstance(s.site_file,str) or not s.site_file):
             raise ValueError('Functional source groups require an explicit site_file')
-        if t.configuration_update not in {'independent_midpoint', 'contact_coordinate_midpoint', 'independent_se3'}:
+        from .discretization import SCHEMES
+        if t.configuration_update not in SCHEMES:
             raise ValueError('Unsupported configuration_update')
+        if not np.isfinite(e.release_duration_s) or e.release_duration_s < 0:
+            raise ValueError('release_duration_s must be finite and nonnegative')
+        if e.torque_integration not in TORQUE_INTEGRATIONS:
+            raise ValueError('Unsupported torque_integration')
         if e.control_mode not in {'impedance_feedforward', 'hybrid_feedback', 'hybrid_feedforward'}:
             raise ValueError('Unsupported control_mode')
         if not 0 < e.jaw_force_fraction <= 1:
@@ -172,7 +185,13 @@ class TaskConfiguration:
         if any(kind not in {'P','G'} for kind in self.default_types):raise ValueError('Full-task default types must be P/G')
 
     def to_dict(self):
-        return asdict(self)
+        data = asdict(self)
+        # Preserve existing schema-v1 task fingerprints for the original servo.
+        if self.execution.release_duration_s == 0.:
+            data['execution'].pop('release_duration_s')
+        if self.execution.torque_integration == 'sampled':
+            data['execution'].pop('torque_integration')
+        return data
 
 
 def _merge(base, override):

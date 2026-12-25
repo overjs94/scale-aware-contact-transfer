@@ -1,0 +1,73 @@
+{
+  "task": "assembly",
+  "backend": "ipopt",
+  "policy": "compact",
+  "input_report_sha256": "a4b7d54d2c1b9c581255d9ef83d13deecf4a7b311bfca7c54b045e632ad08962",
+  "derivatives": "implicit-sx",
+  "seed": "archived_motion",
+  "keyframes": 10,
+  "budget": 420.0,
+  "intervals": [
+    {
+      "index": 5,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "d04fd7c3db0148382f13fdeced625f1fdf0f402432bcadd71f289294a7ae40c2",
+      "passed": false,
+      "work_form": "bounded-projection",
+      "integration_scale": 100.0,
+      "tight_work": true,
+      "small_barrier": true,
+      "seed": "explicit",
+      "max_iterations": 240,
+      "nx": 2550,
+      "ng": 4262,
+      "initial_sha256": "32392c093b18a3b63612760fec749900f21270dd5f71d507762f175066907a98",
+      "derivative_cache": "disabled",
+      "derivative_key": null,
+      "derivative_lookup_cpu_s": 0.0,
+      "derivative_build_cpu_s": 33.343693748999996,
+      "arm_restoration": {
+        "cpu_s": 3.248080446000003,
+        "limit": 10,
+        "primal": [
+          0.01804937780555474,
+          2.076518644950065e-05,
+          1.4513937086901851e-05,
+          1.45532501841239e-05,
+          1.4630601517795494e-05,
+          1.4678519269506474e-05,
+          1.4664126027352786e-05,
+          1.4583379635835225e-05,
+          1.4504833840967013e-05,
+          1.5154343740303444e-05,
+          1.5889453938711107e-05
+        ],
+        "seed_sha256": "56dcb4eb2d99b4b917383610dc4cef0f06d1d871a65086917284cdd19cdbfd0d"
+      },
+      "termination": "Solved_To_Acceptable_Level",
+      "dual": 0.00038911125528751783,
+      "kkt": {
+        "primal": 8.431007003650848e-10,
+        "stationarity": 6.398094289444822e-05,
+        "dual_sign": 4.41558280597186e-06,
+        "complementarity": 0.002082888617231762
+      },
+      "total_cpu_s": 182.64283387600003,
+      "total_wall_s": 402.8264193089999,
+      "error": "ValueError: Strict restored KKT check failed {'primal': 8.431007003650848e-10, 'stationarity': 6.398094289444822e-05, 'dual_sign': 4.41558280597186e-06, 'complementarity': 0.002082888617231762}"
+    }
+  ],
+  "planned": false,
+  "strict": true,
+  "configuration_update": "contact_pmi_scc_centered",
+  "fixed_sites": true,
+  "max_num_dir": 16,
+  "tolerance": 1e-06,
+  "acceptance": 2e-06,
+  "independent_tolerance": 2e-05,
+  "max_motion_iterations": 240,
+  "total_cpu_s": 182.64283387600003,
+  "total_wall_s": 402.8264193089999
+}

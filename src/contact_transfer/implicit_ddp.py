@@ -19,6 +19,11 @@ def _norm(a):
     return float(np.max(np.abs(a), initial=0))
 
 
+def _updated_slacks(constraints, linear, narrow):
+    # Near a boundary keep the fraction-to-boundary interior estimate.
+    return np.where(constraints < (-1e-6 if narrow else -1e-10), -constraints, linear)
+
+
 def _indices(var, x):
     row, col = ca.jacobian(ca.vec(var), x).sparsity().get_triplet()
     if not np.array_equal(np.sort(row), np.arange(var.numel())):
@@ -161,12 +166,21 @@ class ImplicitDDP:
     """Interior-point constrained multiple-shooting DDP. No NLP fallback."""
     backend_name = 'ci-ddp'
     kkt_recovery = False
+    consistent_slack_merit = False
+    initial_barrier = 1e-5
+    narrow_barrier_floor = 1e-10
     direction = staticmethod(backward_forward)
     def __init__(self, *, verbose=False, feedback_filter=False, batch_readout=False,
-                 common_subexpressions=False, expand_graph=False):
+                 common_subexpressions=False, expand_graph=False, reuse_curvature=False, cost_curvature=False):
+        self.cost_curvature = cost_curvature
+        if sum([common_subexpressions,expand_graph,reuse_curvature,cost_curvature])>1:
+            raise ValueError('Choose a single derivative strategy')
+        if cost_curvature:
+            self.backend_name = "ci-ddp-cost"
+        self.reuse_curvature = reuse_curvature
+        if reuse_curvature:
+            self.backend_name = "ci-ddp-refresh"
         self.expand_graph = expand_graph
-        if common_subexpressions and expand_graph:
-            raise ValueError('Choose one graph transformation')
         if expand_graph:
             self.backend_name = 'ci-ddp-sx'
         self.common_subexpressions = common_subexpressions
@@ -176,8 +190,9 @@ class ImplicitDDP:
         self.feedback_filter = feedback_filter
         self.batch_readout = batch_readout
         self.history = []
+        self.phase_cpu_s = dict(jacobian=0., hessian=0., direction=0., line_search=0.)
 
-    def __call__(self, opti, Q, V, U, H, apertures, impulses, ends, settings):
+    def __call__(self, opti, Q, V, U, H, apertures, impulses, ends, settings, *, initial_dual=None):
         self.states, self.controls = stages(opti, Q, V, U, H, apertures, ends)
         self.opti = opti
         self.settings = settings
@@ -188,8 +203,18 @@ class ImplicitDDP:
             # Neither variables nor residual rows are re-ordered or condensed.
             f, g = ca.cse([f, g])
         lam = ca.MX.sym('lam', opti.ng)
-        J = ca.jacobian(g, x)
-        Hess = ca.hessian(f+ca.dot(lam, g), x)[0]
+        if settings.interval_derivatives != 'global':
+            # Same physical coordinates and multiplier order as the full NLP.
+            # The backward sweep uses both triangles of the Lagrangian Hessian.
+            p = ca.DM(opti.value(opti.p))
+            _, J = settings.options['jac_g'](x, p)
+            Hess = ca.triu2symm(settings.options['hess_lag'](x, p, 1., lam))
+        else:
+            J = ca.jacobian(g, x)
+            # Optional SQP approximation. Omit the constraint second derivatives
+            # only in the direction solve. The model, Jacobian, barrier and true
+            # KKT tests below still include every equality and inequality.
+            Hess = ca.hessian(f if self.cost_curvature else f+ca.dot(lam, g), x)[0]
         self.owner = _partition(self.states, self.controls, J, Hess)
         self.eval = ca.Function('cost_constraints', [x], [f, g])
         self.deriv = ca.Function('first', [x], [ca.gradient(f, x), J])
@@ -202,9 +227,9 @@ class ImplicitDDP:
         self.seed = _flat(opti.debug.value(x, opti.initial()))
         self.x = self.seed.copy()
         self.fields = Q, V, U, H, apertures, impulses
-        return self.solve()
+        return self.solve(initial_dual=initial_dual)
 
-    def solve(self, start=0, measurement=None):
+    def solve(self, start=0, measurement=None, *, initial_dual=None):
         started = process_time()
         x = self.x.copy()
         lo, hi = self.lo, self.hi
@@ -248,7 +273,7 @@ class ImplicitDDP:
 
         f, e, c = evaluate(x)
         s = np.maximum(-c, 1e-7)
-        mu = 1e-5
+        mu = self.initial_barrier
         # In a two-sided band narrower than the initial interior push,
         # the two positive slack estimates cannot be jointly feasible.
         # Track primal and dual fractions separately until the central
@@ -264,23 +289,41 @@ class ImplicitDDP:
         # Positive duration cost would produce a huge unconstrained Newton
         # step on an initially flat time variable. Balance its gradient with
         # the multiplier on the lower time bound, keeping the primal seed.
+        stamp = process_time()
         gf, J0 = self.deriv(x)
         initial_jacobian = J0.sparse().tocsc()
+        self.phase_cpu_s['jacobian'] += process_time()-stamp
         for d in (() if start else durations):
             indices = initial_jacobian[:, d].nonzero()[0]
             location = np.flatnonzero(np.isin(low, indices) & np.isfinite(hi[low]))
             if len(location) == 1:
                 z[len(up)+location[0]] = max(.01, float(gf[d]))
         y = np.zeros(len(e))
+        if initial_dual is not None:
+            # Opti stores one signed multiplier per row. CI-DDP uses
+            # nonnegative multipliers for both faces of a two-sided band.
+            # Push the inactive face into the interior without reusing
+            # the cold-start time multiplier or a previous feedback solve.
+            lam0 = _flat(initial_dual)
+            if start or lam0.shape != lo.shape or not np.isfinite(lam0).all():
+                raise ValueError('Expected finite signed multipliers for the full horizon')
+            y = lam0[eq].copy()
+            mu = 1e-9
+            s = np.maximum(-c, 1e-10)
+            z = np.maximum(signs*lam0[bounds], np.minimum(mu/s, 1e-6))
         reg = 0.
         acceptable = 0
         previous = np.inf
+        curvature = None
+        age = 0
         for it in range(self.settings.max_iterations+1):
             if it == 0:
                 grad, J = gf, initial_jacobian.tocsr()
             else:
+                stamp = process_time()
                 grad, J = self.deriv(x)
                 J = J.sparse().tocsr()
+                self.phase_cpu_s['jacobian'] += process_time()-stamp
             E = sparse.vstack([J[eq], fixed_jac], format='csr')
             A = J[bounds].multiply(signs[:, None]).tocsr()
             lam = np.zeros(len(self.lo))
@@ -311,15 +354,31 @@ class ImplicitDDP:
             if strict or 0 < options.get('ipopt.acceptable_iter',0) <= acceptable:
                 entry['stop'] = 'strict' if strict else 'acceptable'
                 self.x = x
+                self.multipliers = lam
                 return _Solution(self.opti, x, it), primal
             if process_time()-started > self.settings.options.get('ipopt.max_cpu_time', 180.):
                 raise RuntimeError('DDP CPU budget exhausted')
             if it == self.settings.max_iterations:
                 break
-            W = self.hessian(x, lam).sparse() + A.T @ A.multiply((z/s)[:, None])
+            # Modified Newton: lag only the smooth Lagrangian curvature.
+            # Always refresh the first derivatives, feasibility, linearized
+            # contact constraints, barrier curvature and acceptance tests.
+            refresh = (not self.reuse_curvature or it<2 or age>=3 or
+                       self.history[-2]['alpha']<.1 or self.history[-2]['mu']!=mu or
+                       _norm(dual)>1.15*self.history[-2]['dual'])
+            if refresh:
+                stamp = process_time()
+                curvature = self.hessian(x, lam).sparse()
+                self.phase_cpu_s['hessian'] += process_time()-stamp
+                age = 0
+            if self.reuse_curvature:
+                entry['curvature_age'] = age
+            age += 1
+            W = curvature + A.T @ A.multiply((z/s)[:, None])
             W = W.tocsr()
             rc = z*s-mu
             gradient = dual + A.T @ ((z*rp-rc)/s)
+            stamp = process_time()
             while True:
                 try:
                     step, dy = self.direction(self.states, self.controls, rows, W, gradient,
@@ -329,6 +388,7 @@ class ImplicitDDP:
                     reg = max(1e-9, reg*10)
                     if reg > 1e6:
                         raise RuntimeError('DDP curvature correction failed')
+            self.phase_cpu_s['direction'] += process_time()-stamp
             # The clock and measured restart state are hard equalities. Even
             # tiny proximal steps in these coordinates can upset the merit
             # test near active lower bounds. Keep them exact at every trial.
@@ -341,10 +401,16 @@ class ImplicitDDP:
             penalty = max(1., 1.1*_norm(y+dy), 1.1*_norm(z+dz))
             feas = np.abs(e).sum()+np.abs(rp).sum()
             slope = float(_flat(grad) @ step - mu*(ds/s).sum()-penalty*feas)
+            stamp = process_time()
             for _ in range(24):
                 trial = x+alpha*step
                 st = s+alpha*ds
                 ft, et, ct = evaluate(trial)
+                # Score the same positive slacks that will actually be
+                # installed. Otherwise a feasible inactive inequality can
+                # incur a large L1 penalty for a discarded linearized slack.
+                if self.consistent_slack_merit:
+                    st = _updated_slacks(ct, st, narrow)
                 violation = np.abs(et).sum()+np.abs(ct+st).sum()
                 merit = ft-f-mu*np.log(st/s).sum()+penalty*(violation-feas)
                 # A sensor update can be far from the previous trajectory.
@@ -367,7 +433,7 @@ class ImplicitDDP:
                 for _ in range(12):
                     trial, st = x+alpha*step, s+alpha*ds
                     ft, et, ct = evaluate(trial)
-                    st = np.where(ct < (-1e-6 if narrow else -1e-10), -ct, st)
+                    st = _updated_slacks(ct, st, narrow)
                     if (np.isfinite(ft) and _norm(et) <= tol and _norm(ct+st) <= tol
                             and ct.max(initial=0) <= tol and np.all(st > 0)):
                         zt = z+alpha*dz
@@ -387,9 +453,10 @@ class ImplicitDDP:
                     alpha *= .5
                 else:
                     raise DDPLineSearchError('DDP line search failed')
+            self.phase_cpu_s['line_search'] += process_time()-stamp
             entry.update(alpha=alpha, beta=beta, reg=reg)
             x, f, e, c, s = trial, ft, et, ct, st
-            s = np.where(c < (-1e-6 if narrow else -1e-10), -c, s)
+            s = _updated_slacks(c, s, narrow)
             z += (beta if narrow else min(2*alpha,beta))*dz
             y += alpha*dy
             reg = reg*.25 if reg > 1e-10 else 0.
@@ -398,5 +465,5 @@ class ImplicitDDP:
             # changes only the search direction, never the stopping gates.
             if (max(primal, complementarity) <= max(10*mu, 1e-6)
                     and (narrow or _norm(dual) <= max(10*mu, 1e-6) or alpha < .005)):
-                mu = max(1e-10 if narrow else 1e-9, .1*mu)
+                mu = max(self.narrow_barrier_floor if narrow else 1e-9, .1*mu)
         raise RuntimeError('DDP iteration budget exhausted')

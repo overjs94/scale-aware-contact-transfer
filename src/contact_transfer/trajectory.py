@@ -5,14 +5,18 @@ geometry oracle can add (candidate,node) pairs between restricted solves.
 Full mesh validation is an explicit callback, never an implicit success claim.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import casadi as ca
 import numpy as np
 
+from .system import planning_effort
 from .contacts import Capability, contact_basis
+from .discretization import (averaged_plane_map, force_state, midpoint_kernel,
+                             rigid_plane_port, scheme)
 from .lie import rotation_cost, rotation_error
-from .optimization import SolverSettings, equality, solve
+from .optimization import STAGEWISE_BACKENDS, SolverSettings, equality, solve
+from .signorini import check_point
 
 
 @dataclass
@@ -157,7 +161,7 @@ def contact_coordinate_charts(system,contacts,reference):
     """Choose well-conditioned dependent robot joints, retaining object coordinates.
 
     This is a local coordinate chart for the contact manifold, not a relaxed
-    integration equation. All momentum rows and instantaneous no-slip remain.
+    integration equation. All momentum rows and the selected velocity law remain.
     One maintained interface per fixed-base robot is supported.
     """
     from itertools import combinations
@@ -235,19 +239,46 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                friction_speed_model='auxiliary_cone',
                friction_speed_smoothing=1e-6,
                eliminate_endpoint_redundancy=False,
-               exact_gripper_velocity=False,
+               exact_gripper_velocity=False, fixed_sites=False,
                kinematic_tolerance=1e-7,
                characteristic_length=1., Kp=None, kR=1., Q_tau=None, Q_v=None,
                duration_weight=1.,
-               initial=None, collision_margins=None, full_geometry_validator=None,
+               initial=None, restored=None, collision_margins=None, full_geometry_validator=None,
                scene_constraints=None,
                failure_recording_path=None,
                interval_solver=None,
                timings=None,
                settings=None):
     settings, interval_solver = (settings or SolverSettings()).for_interval(interval_solver)
+    rule = scheme(configuration_update)
+    if settings.pmi_analytic_work:
+        if not rule.centered:
+            raise ValueError('Analytic free-body work requires centered PMI')
+        rule = replace(rule, analytic_rigid_work=True)
+    stagewise = settings.interval_derivatives != 'global'
+    implicit = settings.interval_derivatives == 'implicit-sx'
+    if settings.ipopt_predictor_iterations and (
+            settings.backend != 'ipopt' or not implicit
+            or (interval_solver is not None and getattr(interval_solver, 'backend_name', None) != 'ci-ddp-merit')
+            or feasibility_warm_start or len(relaxations) != 1 or objective_mode != 'motion_cost'):
+        raise ValueError('Staged IPOPT requires a single implicit-sx motion solve')
+    if restored is not None and (not implicit or settings.ipopt_predictor_iterations or
+            settings.backend != 'ipopt' or 'ipopt.max_iter' in settings.options or
+            (interval_solver is not None and getattr(interval_solver,'backend_name',None)!='ci-ddp-merit') or
+            settings.pmi_work_form=='direct' or initial is None or feasibility_warm_start
+            or len(relaxations)!=1 or objective_mode!='motion_cost'):
+        raise ValueError('Arm restoration requires one bounded, implicit PMI motion solve')
+    witnesses=[]
+    if implicit and not rule.centered:
+        raise ValueError('implicit-sx requires centered mass-root PMI')
+    backend = (settings.backend if interval_solver is None else
+               getattr(interval_solver, 'backend_name', type(interval_solver).__name__))
+    if stagewise and (not rule.mass_root or backend not in STAGEWISE_BACKENDS
+                      or settings.options.get('ipopt.hessian_approximation', 'exact')!='exact'
+                      or {'jac_g', 'hess_lag'} & settings.options.keys()):
+        raise ValueError('Stagewise derivatives require mass-root PMI and exact IPOPT, CI-DDP or sparse KKT derivatives')
     if chart_reconstruction_limit is not None and (
-            configuration_update!='contact_coordinate_midpoint'
+            not rule.chart
             or not np.isfinite(chart_reconstruction_limit) or chart_reconstruction_limit<=0):
         raise ValueError('A positive reconstruction limit requires contact coordinates')
     if steps < 2 or duration <= 0 or not relaxations or min(relaxations) < 0 or kinematic_tolerance <= 0:
@@ -256,9 +287,13 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         raise ValueError("fixed step falls outside dt_bounds")
     if characteristic_length <= 0 or kR <= 0 or duration_weight <= 0:
         raise ValueError("object length and orientation/duration weights must be positive")
-    if grasp_velocity_model not in {'instantaneous','pose_difference'}:raise ValueError('Unknown grasp velocity discretization')
+    if rule.midpoint_contact:
+        if grasp_velocity_model not in {'instantaneous','pmi_midpoint'}:
+            raise ValueError('The midpoint contact scheme requires its own velocity constraints')
+        grasp_velocity_model = 'pmi_midpoint'
+    elif grasp_velocity_model not in {'instantaneous','pose_difference'}:
+        raise ValueError('Unknown grasp velocity discretization')
     if objective_mode not in {'motion_cost','feasibility'}:raise ValueError('Unknown trajectory objective mode')
-    if configuration_update not in {'independent_se3','independent_midpoint','grasp_consistent','grasp_consistent_midpoint','contact_coordinate_midpoint'}:raise ValueError('Unknown configuration update')
     if contact_force_coordinates not in {'cartesian','scaled_tangent'}:raise ValueError('Unknown contact-force coordinates')
     if friction_speed_model not in {'auxiliary_cone','direct_norm','huber_norm'} or friction_speed_smoothing<=0:raise ValueError('Unknown friction speed representation or nonpositive smoothing')
     if configuration_update=='grasp_consistent' and grasp_velocity_model!='instantaneous':raise ValueError('Grasp-consistent update retains instantaneous no-slip')
@@ -281,9 +316,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     Kp = weight(Kp, 3, 20.)
     Qt, Qv = weight(Q_tau, system.nu, 1e-4), weight(Q_v, system.nv, 1e-3)
     q_start, q_goal = np.asarray(q_start, float).reshape(system.nq), np.asarray(q_goal, float).reshape(system.nq)
-    chart_mode=configuration_update=='contact_coordinate_midpoint'
-    charts=contact_coordinate_charts(system,contacts,initial.q if initial is not None else [q_start,q_goal]) if chart_mode else {}
-    if chart_mode:
+    chart_mode=rule.chart
+    fixed_sites=bool(fixed_sites or chart_mode)
+    charts=contact_coordinate_charts(system,contacts,initial.q if initial is not None else [q_start,q_goal]) if fixed_sites else {}
+    if fixed_sites:
         exact_gripper_velocity=True;exact_sticking_velocity=True
     opti = ca.Opti()
     Q, V = opti.variable(system.nq, steps+1), opti.variable(system.nv, steps+1)
@@ -291,7 +327,15 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     H = ca.DM.ones(steps)*duration/steps if fixed_dt else opti.variable(steps)
     if not fixed_dt:
         opti.subject_to(opti.bounded(dt_bounds[0], H, dt_bounds[1]))
-        opti.set_initial(H, duration/steps)
+        # Impulses and midpoint momentum are step-dependent. Preserve the
+        # timing of a supplied SCC warm start along with its q, v and tau.
+        if rule.midpoint_contact and initial is not None:
+            times = np.asarray(initial.dt,dtype=float).reshape(steps)
+            if not np.isfinite(times).all() or np.any(times <= 0):
+                raise ValueError("Positive finite warm-start steps required")
+            opti.set_initial(H, np.clip(times, *dt_bounds))
+        else:
+            opti.set_initial(H, duration/steps)
     eps = opti.parameter()
     eps_friction,eps_velocity=opti.parameter(),opti.parameter()
     equality(opti, Q[:, 0]-q_start)
@@ -375,16 +419,59 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                 opti.subject_to(opti.bounded(-system.object.velocity, vo, system.object.velocity))
         if collision_margins is not None:
             opti.subject_to(collision_margins(Q[:, l]) >= 0)
+    scc_checks = []
     stage_ends = []
+    kernel_calls = []
+    separate_work = settings.pmi_work_form != 'direct'
+    if (separate_work or settings.pmi_integration_scale != 1.) and not rule.centered:
+        raise ValueError('The work lift is only defined for centered mass-root PMI')
+    kernel = midpoint_kernel(system,contacts,rule,separate_work=separate_work) if rule.midpoint_dynamics else None
+    effort_limit = planning_effort(system) if system.nu else None
     for l in range(steps):
         h = H[l]
         if system.nu:
-            opti.subject_to(opti.bounded(-system.effort, U[:, l], system.effort))
+            opti.subject_to(opti.bounded(-effort_limit, U[:, l], effort_limit))
         generalized_impulse = ca.MX.zeros(system.nv)
-        for contact in contacts:
+        if kernel is not None:
+            args = [Q[:,l],Q[:,l+1],V[:,l],V[:,l+1],h]
+            outputs = kernel.call(args)
+            if stagewise:
+                kernel_calls.append((args, outputs))
+            inertia,*jacobians = outputs
+            if rule.mass_root:
+                center = force_state(system,*args,rule)[0] if rule.centered else Q[:,l]
+                root_velocity = jacobians.pop(0)
+                if separate_work:
+                    from .discretization import ZERO_POWER
+                    # The independent validator still evaluates the original
+                    # quotient. The cap restricts the feasible set at low speed.
+                    # Copy before slicing so the recorded kernel stays intact.
+                    inertia = ca.MX(inertia)
+                    for vs, port in zip(system.v_slices, jacobians, strict=True):
+                        coef = opti.variable()
+                        opti.subject_to(opti.bounded(-.10,coef,.10))
+                        norm, gap = port[-2], port[-1]
+                        opti.subject_to(ca.if_else(norm>ZERO_POWER, 100*(coef*norm-gap), coef)==0)
+                        inertia[vs] += coef*port[:-2]
+        for ci,contact in enumerate(contacts):
             gap, Jnext, closure = contact.geometry(system, Q[:, l+1])
-            _, Jnow, _ = contact.geometry(system, Q[:, l])
-            vel = Jnext@V[:, l+1]
+            gap_now, Jnow, _ = contact.geometry(system, Q[:, l])
+            Jforce=Jnow if kernel is None or rule.mass_root else jacobians[ci]
+            exact_plane = rule.centered and rigid_plane_port(system,contact)
+            if rule.centered:
+                Jforce = contact.geometry(system,center)[1]
+                if exact_plane:
+                    Jforce = averaged_plane_map(system,contact,center,root_velocity,h,Jforce)
+            if (rule.joint_secant and fixed_sites and contact.name in charts
+                    and chart_active(contact,l)):
+                # Integrate the work map of a maintained material contact.
+                # Constant local impulse components in the moving contact
+                # basis, with the same quadrature on both action and reaction.
+                Jforce = (Jnow + 4*Jforce + Jnext)/6
+            # Use the work-conjugate velocity for the velocity-level SCC.
+            # A fixed terminal velocity does not fix the final *cell* velocity.
+            endpoint_velocity = Jnext@V[:, l+1]
+            vel = Jforce@root_velocity if rule.midpoint_contact else endpoint_velocity
             cap = contact.capability
             terminal=eliminate_endpoint_redundancy and l==steps-1
             terminal_gap=None
@@ -396,18 +483,22 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     if np.max(abs(np.array(ca.DM(endR[:,:2].T@endT[:3,2]))))>1e-10 or float(ca.evalf(ca.dot(endR[:,2],endT[:3,2])))>-.5:raise ValueError('Terminal point tool lacks its prescribed surface-normal alignment')
             active = (contact.nodes is None or l in contact.nodes) and l not in contact.released_steps
             if cap.kind == "P":
+                if rule.midpoint_contact:
+                    # Linear one-step gap predictor. Preserve the separate
+                    # nonlinear endpoint geometry and finite-patch guards.
+                    un = vel[2]+gap_now/h
                 if not terminal and l not in contact.maintained_steps and l not in contact.sticking_steps:opti.subject_to(gap >= 0)
                 gap_records.append(gap)
                 if l in contact.maintained_steps or l in contact.sticking_steps:
                     if terminal:
                         if abs(terminal_gap)>1e-10:raise ValueError('Terminal maintained contact lacks exact closure; polish the keyframe')
-                    else:equality(opti, closure if chart_mode and contact.name in charts and chart_active(contact,l) else gap)
+                    else:equality(opti, closure if fixed_sites and contact.name in charts and chart_active(contact,l) else gap)
                     if contact.align_normal and contact.robot_index is not None and not terminal:
                         Tee = system.robots[contact.robot_index].fk(Q[system.q_slices[contact.robot_index],l+1],contact.frame)
                         normal = system.object_pose(Q[:,l+1],contact.object_frame)[:3,:3]@ca.DM(contact.normal)
                         Rc=system.object_pose(Q[:,l+1],contact.object_frame)[:3,:3]@contact.basis()
                         equality(opti,Rc[:,:2].T@Tee[:3,2]);opti.subject_to(ca.dot(Tee[:3,2],normal)<=-.5)
-                if contact.tangent_bounds is not None and active and contact.robot_index is not None and not (chart_mode and contact.name in charts and chart_active(contact,l)):
+                if contact.tangent_bounds is not None and active and contact.robot_index is not None and not (fixed_sites and contact.name in charts and chart_active(contact,l)):
                     Tee = system.robots[contact.robot_index].fk(Q[system.q_slices[contact.robot_index],l+1],contact.frame)
                     point = system.point_world(Q[:,l+1],contact.point_object,contact.object_frame)
                     R = system.object_pose(Q[:,l+1],contact.object_frame)[:3,:3]@contact.basis()
@@ -417,12 +508,16 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     # Exact equalities are useful for the coupled arm solve,
                     # but can overcount redundant rows in unactuated support
                     # problems. Keep the established bounded form by default.
-                    if chart_mode and contact.name in charts:
-                        constrained=ca.vertcat(vel,point_axis_velocity_jacobian(system,contact,Q[:,l+1])@V[:,l+1])
-                        if l<steps-1:equality(opti,constrained)
+                    if fixed_sites and contact.name in charts:
+                        if rule.midpoint_contact:
+                            axis = point_axis_velocity_jacobian(system,contact,center)@root_velocity
+                            constrained = ca.vertcat(vel[:2],un,axis)
+                        else:
+                            constrained=ca.vertcat(vel,point_axis_velocity_jacobian(system,contact,Q[:,l+1])@V[:,l+1])
+                        if l<steps-1 or rule.midpoint_contact:equality(opti,constrained)
                         grasp_velocities.append(constrained)
                     elif exact_sticking_velocity:
-                        if l<steps-1:equality(opti,vel[:2])
+                        if l<steps-1 or rule.midpoint_contact:equality(opti,vel[:2])
                     else:opti.subject_to(opti.bounded(-kinematic_tolerance,vel[:2],kinematic_tolerance))
                     grasp_velocities.append(vel[:2])
                 normal=ratio=None;coordinates=contact.force_coordinates or contact_force_coordinates
@@ -442,6 +537,31 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     if not (terminal and abs(terminal_gap)<=1e-10) and (not exact_sticking_velocity or (l not in contact.maintained_steps and l not in contact.sticking_steps)):
                         opti.subject_to(P[2]*gap <= eps)
                     comp.append(P[2]*gap)
+                    if rule.midpoint_contact:
+                        # Known sticking charts already impose un=0. A
+                        # candidate with unknown load must allow separation.
+                        if exact_plane:
+                            # Integrated plane work implies un=gap_next/h.
+                            # Positivity and maintained closure already hold.
+                            # Avoid a duplicate (and at the last knot often
+                            # identically zero) normal prediction constraint.
+                            if not terminal and l not in contact.maintained_steps and l not in contact.sticking_steps:
+                                opti.subject_to(P[2]*gap<=h*eps_friction)
+                            elif terminal and terminal_gap>1.e-10:
+                                opti.subject_to(P[2]*terminal_gap<=h*eps_friction)
+                        elif not (l in contact.sticking_steps and contact.name in charts):
+                            if l in contact.maintained_steps and contact.maintained_normal_min_N > 0:
+                                equality(opti,un)
+                            else:
+                                opti.subject_to(un>=0)
+                                opti.subject_to(P[2]*un<=eps_friction)
+                        if (settings.pmi_work_form == 'bounded-projection' and
+                                l not in contact.maintained_steps and l not in contact.sticking_steps):
+                            # beta=1 kg as in check_point. For nonnegative a,b
+                            # ab <= delta(a+b) implies min(a,b) <= 2 delta.
+                            # Retain the original SCC constraints and audit.
+                            opti.subject_to(1000*(P[2]*un-4e-7*(P[2]+un))<=0)
+                        scc_checks.append((P,vel[:2],un,cap.mu))
                     if getattr(contact,'patch_half_size',None) is not None:
                         tangent=contact.support_coordinates(system,Q[:,l+1])
                         for axis in range(2):
@@ -452,7 +572,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                         for axis in range(2):
                             for outside in [contact.plane_bounds[0][axis]-point[axis],point[axis]-contact.plane_bounds[1][axis]]:
                                 opti.subject_to(P[2]*outside<=eps);comp.append(ca.fmax(P[2]*outside,0))
-                    if terminal or l in contact.sticking_steps and exact_sticking_velocity:
+                    if (terminal and not rule.midpoint_contact) or (l in contact.sticking_steps and exact_sticking_velocity):
                         # vt=0 makes the entire Coulomb disk maximally
                         # dissipative. Eliminate the redundant speed cone at
                         # its singular apex rather than add a zero-gradient row.
@@ -472,7 +592,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                         seed=initial.impulses[contact.name][l]
                         if normal is not None:opti.set_initial(normal,seed[2]);opti.set_initial(ratio,seed[:2]/(cap.mu*seed[2]) if seed[2]>1e-12 else np.zeros(2))
                         else:opti.set_initial(P,seed)
-                generalized_impulse += Jnow.T@P
+                generalized_impulse += Jforce.T@P
             else:
                 attached = l in contact.attached_steps
                 if attached:
@@ -480,6 +600,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     a = apertures[contact.name][l+1] if contact.name in apertures else None
                     if hasattr(cap,'reaction_with_witness'):
                         P,witness,ratios=cap.reaction_with_witness(opti,scale=h,initial=warm_reaction,aperture=a,force_coordinates=contact.force_coordinates or contact_force_coordinates,return_auxiliary=True)
+                        if (restored is not None and warm_reaction is not None and
+                                (contact.force_coordinates or contact_force_coordinates)=='cartesian'):
+                            witnesses.append((witness,cap,restored.impulses[contact.name][l],
+                                              float(opti.debug.value(h,opti.initial()))))
                         objective+=witness_regularization*ca.sumsqr(witness)/h
                         objective+=h*contact.tangent_ratio_regularization*ca.sumsqr(ratios)
                     else:P = cap.reaction(opti, scale=h, initial=warm_reaction,aperture=a)
@@ -504,9 +628,9 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     # Exact closure plus its exact time derivative can produce
                     # redundant equalities after transcription. Keep closure
                     # exact and enforce velocity within an explicit tolerance.
-                    instantaneous_grasp_velocities.append(constrained_velocity)
-                    if grasp_velocity_model=='instantaneous':
-                        if not terminal:
+                    instantaneous_grasp_velocities.append(endpoint_velocity if cap.has_moment else endpoint_velocity[3:])
+                    if grasp_velocity_model in {'instantaneous','pmi_midpoint'}:
+                        if not terminal or rule.midpoint_contact:
                             if exact_gripper_velocity:equality(opti,constrained_velocity)
                             else:opti.subject_to(opti.bounded(-kinematic_tolerance-eps_velocity,constrained_velocity,kinematic_tolerance+eps_velocity))
                         grasp_velocities.append(constrained_velocity)
@@ -539,12 +663,17 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                         equality(opti, P)  # unload before release
                 else:
                     P = ca.DM.zeros(6)
-                generalized_impulse += Jnow.T@P
+                generalized_impulse += Jforce.T@P
             impulses[contact.name].append(P)
-        dyn = (system.mass(Q[:, l])@(V[:, l+1]-V[:, l]) -
-               h*(system.B@U[:, l]-system.bias(Q[:, l], V[:, l]))-generalized_impulse)
+        if rule.midpoint_dynamics:
+            dyn = inertia-h*(system.B@U[:,l])-generalized_impulse
+        else:
+            dyn = (system.mass(Q[:, l])@(V[:, l+1]-V[:, l]) -
+                   h*(system.B@U[:, l]-system.bias(Q[:, l], V[:, l]))-generalized_impulse)
         equality(opti, dyn)
-        integration_velocity=.5*(V[:,l]+V[:,l+1]) if configuration_update in {'independent_midpoint','grasp_consistent_midpoint','contact_coordinate_midpoint'} else V[:,l+1]
+        integration_velocity=.5*(V[:,l]+V[:,l+1]) if rule.average_velocity else V[:,l+1]
+        if rule.mass_root:
+            integration_velocity=root_velocity
         integrated=system.integrate(Q[:, l], h*integration_velocity)
         constrained_roots=constrained_object_roots(system,contacts,l) if configuration_update=='grasp_consistent_midpoint' else []
         root_name=system.object.tree.root if system.articulated_object else None
@@ -552,7 +681,9 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         if chart_mode:
             skipped={system.q_slices[c.robot_index].start+j for c in contacts if c.name in charts and chart_active(c,l) for j in charts[c.name]['dependent']}
             indices=[i for i in range(system.nq) if i not in skipped]
-            equality(opti,Q[indices,l+1]-integrated[indices])
+            # Near rest tiny pose residuals can dominate gravity work divided
+            # by kinetic energy. Scale only the independent integration rows.
+            equality(opti,settings.pmi_integration_scale*(Q[indices,l+1]-integrated[indices]))
             if skipped and chart_reconstruction_limit is not None:
                 # Exact closure is also satisfied on distant IK branches.
                 # Keep dependent joints local to the integrated prediction.
@@ -605,7 +736,6 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     feasibility_record=None
     iterations = []
     if feasibility_warm_start and interval_solver is None:
-        from dataclasses import replace
         opti.set_value(eps,relaxations[0]);opti.set_value(eps_friction,friction_relaxations[0]);opti.set_value(eps_velocity,velocity_relaxations[0]);opti.minimize(0)
         # Every feasible point globally minimizes the constant warm objective.
         # Stop this initializer on primal feasibility, without spending the
@@ -629,17 +759,44 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
             motion_solver_settings_unchanged=True, iterations=stats.get('iter_count'))
         opti.set_initial(opti.x, warm_sol.value(opti.x))
         opti.minimize(objective if objective_mode == 'motion_cost' else 0)
+    if stagewise:
+        from .stage_cache import interval_derivatives
+        derivatives = interval_derivatives(opti, kernel, kernel_calls, timings=timings,
+                                           implicit_system=(system, rule) if implicit else None)
+        settings = replace(settings, options={**settings.options, 'expand': False, **derivatives})
     for relaxation,friction_relaxation,velocity_relaxation in zip(relaxations,friction_relaxations,velocity_relaxations):
         opti.set_value(eps, relaxation)
         opti.set_value(eps_friction,friction_relaxation)
         opti.set_value(eps_velocity,velocity_relaxation)
         try:
-            if interval_solver is None:
+            if restored is not None:
+                from .pmi_restore import barrier_profile, restore
+                settings=barrier_profile(settings, interval_solver)
+                settings=restore(opti,settings,system,(Q,V,U),restored,witnesses,timings)
+            if settings.ipopt_predictor_iterations:
+                from .pmi_ipopt import staged_solve
+                def correct(remaining, dual):
+                    answer, _ = interval_solver(opti, Q, V, U, H, apertures, impulses,
+                                                stage_ends, remaining, initial_dual=dual)
+                    if interval_solver.history[-1].get('stop') != 'strict':
+                        raise RuntimeError('Strict CI-DDP correction required')
+                    return answer, interval_solver.multipliers
+                sol, residual, predictor_steps = staged_solve(
+                    opti, settings, timings, corrector=correct if interval_solver is not None else None)
+                iterations.append(predictor_steps)
+            elif interval_solver is None:
                 sol, residual = solve(opti, settings)
             else:
                 sol, residual = interval_solver(opti, Q, V, U, H, apertures, impulses,
                                                 stage_ends, settings or SolverSettings())
-        except RuntimeError:
+        except (RuntimeError, ValueError):
+            if timings is not None:
+                timings.update(solver_wall_s=perf_counter()-wall_start,
+                               solver_cpu_s=process_time()-cpu_start)
+                history=getattr(interval_solver,'history',[])
+                if history:
+                    timings['last_iterate']={k:float(x) for k,x in history[-1].items()
+                                             if isinstance(x,(int,float)) and np.isfinite(x)}
             if failure_recording_path is not None and interval_solver is None:
                 from pathlib import Path
                 import json
@@ -649,15 +806,49 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     arrays.update({'impulse_'+n:np.array([np.asarray(opti.debug.value(p)).reshape(-1) for p in ps]) for n,ps in impulses.items()});arrays.update({'aperture_'+n:np.asarray(opti.debug.value(a)).reshape(-1) for n,a in apertures.items()});arrays['metadata_json']=json.dumps(dict(accepted=False,purpose='warm start only; requires a successful solve and every independent gate',configuration_update=configuration_update,contact_force_coordinates=contact_force_coordinates,continuation=dict(gap=relaxation,friction=friction_relaxation,velocity=velocity_relaxation)));np.savez_compressed(path,**arrays)
                 except RuntimeError:pass
             raise
+        if timings is not None and rule.centered:
+            if interval_solver is None:
+                stats = sol.stats()
+                timings['termination'] = stats.get('return_status')
+                if stats.get('iterations', {}).get('inf_du'):
+                    timings['dual'] = float(stats['iterations']['inf_du'][-1])
+            elif getattr(interval_solver,'history',None):
+                last = interval_solver.history[-1]
+                timings.update(termination=last.get('stop'), dual=last.get('dual'))
+        if restored is not None:
+            from .pmi_ipopt import kkt_residuals
+            multipliers=None if interval_solver is None else interval_solver.multipliers
+            checks=kkt_residuals(opti,sol,multipliers)
+            if timings is not None:
+                timings['kkt']=checks
+            strict_stop = (sol.stats().get('return_status') == 'Solve_Succeeded'
+                           if interval_solver is None else interval_solver.history[-1].get('stop') == 'strict')
+            if not strict_stop or max(checks.values()) > settings.tolerance:
+                if timings is not None:
+                    timings.update(solver_wall_s=perf_counter()-wall_start,
+                                   solver_cpu_s=process_time()-cpu_start)
+                raise ValueError(f'Strict restored KKT check failed {checks}')
+            residual=checks['primal']
         iterations.append(sol.stats().get('iter_count'))
         opti.set_initial(opti.x, sol.value(opti.x))
     if timings is not None:
         timings.update(solver_wall_s=perf_counter()-wall_start,
                        solver_cpu_s=process_time()-cpu_start)
+        if hasattr(interval_solver, 'phase_cpu_s'):
+            timings['phase_cpu_s'] = interval_solver.phase_cpu_s.copy()
     if getattr(interval_solver, 'batch_readout', False):
         sol.prepare([Q,V,U,H,objective,*apertures.values(),*comp,*friction,*gap_records,
                      *grasp_velocities,*instantaneous_grasp_velocities,
+                     *(a for row in scc_checks for a in row[:3]),
                      *(p for ps in impulses.values() for p in ps)])
+    if rule.midpoint_contact:
+        scc_max = {}
+        for P,ut,un,mu in scc_checks:
+            errors=check_point(sol.value(P),sol.value(ut),float(sol.value(un)),mu)
+            for key,value in errors.items():
+                scc_max[key]=max(scc_max.get(key,0.),value)
+        if max(scc_max.values(),default=0.)>acceptance:
+            raise RuntimeError(f'Unrelaxed midpoint SCC rejected: {scc_max}')
     comp_res = max([abs(float(sol.value(x))) for x in comp], default=0.)
     fric_res = max([abs(float(sol.value(x))) for x in friction], default=0.)
     min_gap = min([float(sol.value(x)) for x in gap_records], default=0.)
@@ -675,12 +866,29 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     result.apertures={name:np.asarray(sol.value(a)).reshape(-1) for name,a in apertures.items()}
     result.continuation=dict(normal_gap_Ns_m=tuple(relaxations),friction_work_Nm=friction_relaxations,velocity_m_s_or_rad_s=velocity_relaxations,per_contact_force_coordinates={c.name:dict(coordinates=c.force_coordinates or contact_force_coordinates,tangent_ratio_regularization=c.tangent_ratio_regularization) for c in contacts})
     result.continuation['motion_iterations'] = iterations
+    if restored is not None:
+        result.continuation['arm_restoration']=True
+        if settings.pmi_restoration_profile != 'default':
+            result.continuation['restoration_profile']=settings.pmi_restoration_profile
+    if settings.ipopt_predictor_iterations:
+        result.continuation['ipopt_predictor_iterations'] = settings.ipopt_predictor_iterations
+    if settings.pmi_analytic_work:
+        result.continuation['pmi_analytic_work'] = True
+    if separate_work or settings.pmi_integration_scale != 1.:
+        result.continuation.update(pmi_work_form=settings.pmi_work_form,
+                                   pmi_integration_scale=settings.pmi_integration_scale)
+    if rule.midpoint_contact:
+        result.continuation['midpoint_scc'] = scc_max
+    if fixed_sites:
+        result.continuation['fixed_sites']=True
     if chart_reconstruction_limit is not None:
         result.continuation['chart_reconstruction_limit']=chart_reconstruction_limit
     result.continuation['structure'] = interval_structure(
         contacts,steps,exact_sticking_velocity=exact_sticking_velocity)
-    result.continuation['interval_backend'] = (settings.backend if interval_solver is None
-        else getattr(interval_solver, 'backend_name', type(interval_solver).__name__))
+    result.continuation['interval_derivatives'] = settings.interval_derivatives
+    result.continuation['interval_backend'] = backend
+    if hasattr(interval_solver, 'riccati_summary'):
+        result.continuation['riccati'] = interval_solver.riccati_summary()
     if getattr(interval_solver,'kkt_recovery',False):
         result.continuation['kkt_recovery_steps'] = sum(
             entry.get('kkt_recovery',False) for entry in interval_solver.history)

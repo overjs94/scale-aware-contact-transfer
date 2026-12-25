@@ -112,6 +112,12 @@ class Robot:
         return self.B.T @ pin.computeCoriolisMatrix(
             self.model, self.data, self._qpin(q), self._vpin(v)) @ self.B
 
+    def energy(self, q, v):
+        """Kinetic and potential energy from native inertias, in joules."""
+        qp = self._qpin(q)
+        return float(pin.computeKineticEnergy(self.model,self.data,qp,self._vpin(v)) +
+                     pin.computePotentialEnergy(self.model,self.data,qp))
+
     def gravity(self, q):
         return self.B.T @ pin.computeGeneralizedGravity(self.model, self.data, self._qpin(q))
 
