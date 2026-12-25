@@ -59,8 +59,8 @@ def check_restoration(plan, row, result):
     kkt = row.get('kkt', {})
     profile=row.get('restoration_profile','default')
     if (flag is not True or not report or not plan.get('strict')
-            or profile not in ('default','low','mu-based')
-            or (profile == 'mu-based' and plan['backend'] != 'ipopt')
+            or profile not in ('default','low','mu-based','regularized')
+            or (profile in ('mu-based','regularized') and plan['backend'] != 'ipopt')
             or profile != result.continuation.get('restoration_profile','default')
             or row.get('ipopt_predictor') or 'seed_file_sha256' in row
             or row.get('work_form') not in ('bounded', 'bounded-projection')

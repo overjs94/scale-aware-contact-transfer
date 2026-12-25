@@ -108,6 +108,10 @@ class CoupledContactController:
                 self.gripper_servos.append(RobotiqForceServo(
                     spec['gripper_profile'], release_duration_s=getattr(episode,'release_duration_s',0.)))
             else:self.gripper_servos.append(None)
+        point_filter = task_configuration(getattr(self.problem,'task_definition',None)).execution.point_force_filter_s
+        self.wrench_filter_s = np.array([
+            point_filter if cap.kind == 'P' else .01 for cap in self.problem.capabilities
+        ])[:, None]
         self.measured=np.zeros((len(self.robots),6));self.filtered=np.zeros_like(self.measured);self.jaw_measured=[np.zeros(2 if g else len(f)) for g,f in zip(self.gripper_servos,self.fingers)];self.previous_origins=None;self.object_R=np.eye(3);self.object_p=np.zeros(3);self.object_rotations=[np.eye(3) for _ in self.robots];self.object_positions=[np.zeros(3) for _ in self.robots];self.logs=[]
 
     def reference(self,t):
@@ -154,7 +158,7 @@ class CoupledContactController:
                         if link in names[tool]:self.jaw_measured[i][j]+=r.jacobian(qi,link,'world_aligned')[3:,finger]@F
         if self.previous_origins is not None:
             for i in range(len(origins)):self.filtered[i,:3]+=np.cross(self.previous_origins[i]-origins[i],self.filtered[i,3:])
-        self.filtered+=self.dt/(.01+self.dt)*(sums-self.filtered);self.previous_origins=np.array(origins)
+        self.filtered+=self.dt/(self.wrench_filter_s+self.dt)*(sums-self.filtered);self.previous_origins=np.array(origins)
         for i,R in enumerate(rotations):self.measured[i]=np.r_[R.T@self.filtered[i,:3],self.filtered[i,3:]]
 
     def command(self,q,v,qd,vd,ad):

@@ -19,7 +19,7 @@ from contact_transfer.paper_execution import CoupledEpisode
 from contact_transfer.robot import Robot
 
 
-def audit(root, task, mode, backend):
+def audit(root, task, mode, backend, *, point_control=None, dwell_direction=(1.0, -2.0, 1.0)):
     folder = root / task / mode / backend
     run = folder / "rollout"
     final = folder / "final"
@@ -49,7 +49,7 @@ def audit(root, task, mode, backend):
             trajectories.append(r)
         episode = CoupledEpisode(p, keys, trajectories)
         radius = min(read_json(root / task / m / "keys/keys.json")[0]["rho"] for m in ("off", "on"))
-        pulses = dwell_pulses(episode, [1.0, -2.0, 1.0], radius=radius)
+        pulses = dwell_pulses(episode, dwell_direction, radius=radius)
         expected = json.loads(json.dumps([x.to_dict() for x in pulses]))
         efforts = np.concatenate([Robot(r.path, base_pose=r.base_pose).effort for r in p.robots])
     result, _ = native(
@@ -63,6 +63,20 @@ def audit(root, task, mode, backend):
     )
     trace = ExecutionTrace.load(run / "native/execution.npz")
     same(result["passive_objects"], trace.metadata, result["passive_objects"].keys())
+    policy = p.task_definition.configuration.execution
+    expected_filter, expected_gain = (
+        (policy.point_force_filter_s, policy.force_k) if point_control is None else point_control
+    )
+    # Older executions used the fixed 10 ms filter and the task's configured gain.
+    control = trace.metadata["controller_configuration"]
+    if (point_control is not None or "point_force_filter_s" in control) and (
+        control.get("mode") != policy.control_mode
+        or control.get("point_force_filter_s") != expected_filter
+        or control.get("force_k") != (expected_gain if policy.control_mode == "hybrid_feedback" else 0.0)
+        or control.get("force_i") != (policy.force_i if policy.control_mode == "hybrid_feedback" else 0.0)
+        or control.get("force_d") != list(policy.force_d)
+    ):
+        raise ValueError("Unexpected point feedback configuration")
     events = effort_limit_events(trace.time, trace.torque, trace.metadata["joint_names"], efforts)
     active = efforts > 0.0
     margin = float(np.min(efforts[active] - abs(trace.torque[:, active])))
@@ -72,6 +86,7 @@ def audit(root, task, mode, backend):
         or margin != result["minimum_actuator_margin_Nm"]
         or scope["archived_indices"]
         or not scope["full_reoptimization"]
+        or scope["dwell_test"]["direction"] != list(dwell_direction)
         or scope["dwell_test"]["common_radius"] != radius
         or scope["dwell_test"]["pulses"] != expected
         or abs(trace.time[0]) > 1.0e-10

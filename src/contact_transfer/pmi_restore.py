@@ -157,7 +157,7 @@ def project(jac, p, x, lo, hi, cols, scales, steps, *, torque=None):
 
 
 def barrier_profile(settings, solver):
-    """Change interior initialization only, on this interval's solver instance."""
+    """Configure one interval's interior point and linear solver, preserving its gates."""
     profile = settings.pmi_restoration_profile
     if profile == "default":
         return settings
@@ -167,6 +167,28 @@ def barrier_profile(settings, solver):
         solver.initial_barrier = 1.0e-9
         solver.narrow_barrier_floor = 1.0e-12
         return settings
+    if profile == "regularized":
+        # Near-dependent terminal contact rows can produce very large multipliers.
+        # Change the factorization and the initialization, never the physical
+        # constraints, objective, acceptance tests or iteration budget.
+        options = dict(settings.options)
+        if settings.backend != "ipopt" or options.get("ipopt.linear_solver", "mumps") != "mumps":
+            raise ValueError("Regularized restoration requires IPOPT with MUMPS")
+        options.update(
+            {
+                "ipopt.linear_solver": "mumps",
+                "ipopt.mu_init": 1.0e-11,
+                "ipopt.bound_mult_init_val": 1.0e-3,
+                "ipopt.constr_mult_init_max": 0.0,
+                "ipopt.slack_bound_push": 1.0e-8,
+                "ipopt.slack_bound_frac": 0.1,
+                "ipopt.alpha_for_y": "min-dual-infeas",
+                "ipopt.jacobian_regularization_value": 1.0e-4,
+                "ipopt.min_hessian_perturbation": 1.0e-7,
+                "ipopt.mumps_pivtol": 1.0e-4,
+            }
+        )
+        return replace(settings, options=options)
     options = {**settings.options, "ipopt.mu_init": 1.0e-12}
     if profile == "mu-based":
         options["ipopt.bound_mult_init_method"] = "mu-based"

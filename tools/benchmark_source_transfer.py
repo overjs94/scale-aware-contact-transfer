@@ -160,8 +160,31 @@ def plan_arm(root, task, mode, backend):
         assemble(parts, folder / "final")
 
 
-def rollout(root, task, mode, backend):
+def control_variant(problem, point_control):
+    """Override point feedback only, after verification of the planned keys."""
+    if point_control is None:
+        return
+    seconds, gain = point_control
+    if not np.isfinite([seconds, gain]).all() or min(seconds, gain) < 0:
+        raise ValueError("Point filter time and proportional gain must be finite and nonnegative")
+    task = problem.task_definition
+    base = task.configuration
+    if base.execution.control_mode != "hybrid_feedback" or not any(
+        c.kind == "P" for c in problem.capabilities
+    ):
+        raise ValueError("A point contact with hybrid feedback is required")
+    task.configuration = replace(
+        base, execution=replace(base.execution, point_force_filter_s=seconds, force_k=gain)
+    )
+
+
+def rollout(root, task, mode, backend, *, point_control=None, dwell_direction=(1.0, -2.0, 1.0)):
     from replay_sequence import replay
+
+    def make_recorded(work):
+        data = recorded(root, task, mode, work)
+        control_variant(data[0], point_control)
+        return data
 
     folder = root / task / mode / backend
     radius = min(read_json(root / task / m / "keys/keys.json")[0]["rho"] for m in ("off", "on"))
@@ -169,10 +192,10 @@ def rollout(root, task, mode, backend):
         DEFAULT_ROOT,
         folder / "final",
         folder / "rollout",
-        recorded_factory=lambda work: recorded(root, task, mode, work),
+        recorded_factory=make_recorded,
         torque_integration="pmi_root_eigen",
         release_duration_s=0.12,
-        dwell_direction=[1.0, -2.0, 1.0],
+        dwell_direction=dwell_direction,
         dwell_radius=radius,
     )
 

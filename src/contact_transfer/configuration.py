@@ -78,6 +78,7 @@ class ExecutionPolicy:
     jaw_target_max_fraction: float = .8
     jaw_target_rate_N_s: float = 40.
     release_duration_s: float = 0.
+    point_force_filter_s: float = .01
 
 
 @dataclass(frozen=True)
@@ -129,7 +130,9 @@ class TaskConfiguration:
         positive = [s.mu, s.normal_max_N, s.patch_half_size_m,
                     t.support_activation_distance_m, t.point_tangent_half_size_m,
                     t.opening_dwell_s, e.reference_dt_s, e.reference_projection_limit_rad,e.physics_dt_s,target.position_radius_m,target.first_point_patch_half_size_m,target.characteristic_length_m]
-        nonnegative = [s.position_radius_m, s.normal_radius, s.geometry_weight,e.joint_k,e.joint_d,e.force_k,e.force_i,target.normal_radius,target.posture_weight,target.rho_min]
+        if isinstance(e.point_force_filter_s, bool) or not isinstance(e.point_force_filter_s, (int, float)):
+            raise ValueError('Expected a finite point force filter time in seconds')
+        nonnegative = [e.point_force_filter_s, s.position_radius_m, s.normal_radius, s.geometry_weight,e.joint_k,e.joint_d,e.force_k,e.force_i,target.normal_radius,target.posture_weight,target.rho_min]
         if not np.isfinite(positive + nonnegative).all() or min(positive) <= 0 or min(nonnegative) < 0:
             raise ValueError('Invalid task policy bounds')
         if s.failure_policy not in {'error', 'geometric_prior'}:

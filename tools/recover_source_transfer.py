@@ -145,11 +145,25 @@ def main():
     )
     parser.add_argument(
         "--barrier",
-        choices=("default", "low", "mu-based"),
+        choices=("default", "low", "mu-based", "regularized"),
         default="default",
-        help="Interior initialization for --restore. mu-based is IPOPT only",
+        help="Profile for --restore. mu-based and regularized require IPOPT",
     )
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument(
+        "--dwell-direction",
+        nargs=3,
+        type=float,
+        metavar=("X", "Y", "Z"),
+        help="Initial keyframe pulse in task coordinates. Default is 1 -2 1",
+    )
+    parser.add_argument(
+        "--point-control",
+        nargs=2,
+        type=float,
+        metavar=("FILTER_SECONDS", "FORCE_K"),
+        help="Set the point reaction filter time and proportional gain for a physical replay",
+    )
     parser.add_argument(
         "--replay-only", action="store_true", help="Audit a fresh rollout from an existing complete plan"
     )
@@ -157,9 +171,20 @@ def main():
     if any(not 0 < n < 240 for n in args.caps) or len(set(args.caps)) != len(args.caps):
         parser.error("Distinct predictor budgets within the total iteration limit required")
     if (args.barrier != "default" and not args.restore) or (
-        args.barrier == "mu-based" and args.backend != "ipopt"
+        args.barrier in ("mu-based", "regularized") and args.backend != "ipopt"
     ):
         parser.error("Select a supported barrier for arm restoration")
+    if args.point_control is not None:
+        if not (args.execute or args.replay_only):
+            parser.error("Point feedback settings require execution")
+        if not np.isfinite(args.point_control).all() or min(args.point_control) < 0:
+            parser.error("Point feedback settings must be finite and nonnegative")
+    if args.dwell_direction is not None and (
+        not (args.execute or args.replay_only)
+        or not np.isfinite(np.linalg.norm(args.dwell_direction))
+        or not np.linalg.norm(args.dwell_direction)
+    ):
+        parser.error("A finite nonzero pulse direction requires execution")
     case = (args.root, args.task, args.mode)
     if args.endpoint_control is not None:
         if (
@@ -189,8 +214,11 @@ def main():
     if args.execute or args.replay_only:
         from audit_source_transfer import audit
 
-        rollout(*case, args.backend)
-        if not audit(*case, args.backend)["execution_passed"]:
+        execution = dict(
+            point_control=args.point_control, dwell_direction=args.dwell_direction or (1.0, -2.0, 1.0)
+        )
+        rollout(*case, args.backend, **execution)
+        if not audit(*case, args.backend, **execution)["execution_passed"]:
             raise SystemExit(1)
 
 

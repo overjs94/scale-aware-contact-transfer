@@ -125,7 +125,7 @@ class SolverSettings:
     pmi_restoration_profile: str = "default"
 
     def __post_init__(self):
-        if self.pmi_restoration_profile not in ('default','low','mu-based'):
+        if self.pmi_restoration_profile not in ('default','low','mu-based','regularized'):
             raise ValueError('Unknown arm restoration barrier profile')
         if type(self.ipopt_predictor_iterations) is not int or self.ipopt_predictor_iterations < 0:
             raise ValueError('Nonnegative IPOPT predictor iteration count required')
