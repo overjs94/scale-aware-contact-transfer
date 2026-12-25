@@ -91,5 +91,6 @@ python tools/benchmark_joint_lift.py plan outputs/target
 python tools/benchmark_joint_lift.py run outputs/target --workers 2
 python tools/benchmark_joint_lift.py audit outputs/target --archive outputs/target-checked
 python tools/lift_controller_pilots.py outputs/target outputs/target-checked/pilots.json
+python tools/lift_orthogonal.py outputs/target outputs/target-checked/orthogonal --workers 2
 python tools/run_rolling_pmi.py outputs/rolling
 ```

@@ -147,3 +147,31 @@ def test_rolling_audit_has_same_physical_inputs(study):
     )
     assert run["passed"] and not run["saturated_samples"]
     assert settings["rolling_pmi"]["work_J"] < 1.0e-8
+
+
+def test_reserved_pulse_is_orthogonal_and_uses_the_frozen_plan(study):
+    from benchmark_lift_holdout import scenarios
+    from lift_orthogonal import heldout
+    from report_sequences import digest
+
+    path = ROOT / "orthogonal"
+    report = study.read_json(path / "summary.json")
+    cfg = heldout()
+    assert report["protocol"] == cfg
+    pulse = scenarios(cfg)["orthogonal"]["disturbances"][0]
+    assert np.dot(pulse.force_world_N, [1, -2, 1]) == pytest.approx(0)
+    assert np.linalg.norm(pulse.force_world_N) == pytest.approx(3.6)
+    assert {(x["source"], x["solver"]) for x in report["trials"]} == {
+        (m, s) for m in study.MODES for s in study.METHODS
+    }
+    for r in report["trials"]:
+        mode, solver = r["source"], r["solver"]
+        baseline = study.read_json(ROOT / "intermediate/mass" / mode / solver / "baseline/audit.json")
+        assert r["baseline_sha256"] == baseline["trace_sha256"]
+        study.same(r, baseline, ("plan_id", "initial_pose", "model"))
+        output = path / mode / solver / "result.json"
+        result = study.read_json(output)
+        study.same(result, cfg["control"], cfg["control"].keys())
+        assert digest(output) == r["result_sha256"]
+        assert r["continuous_passed"] and r["saturated_samples"] == 0 and r["separated"] == 0
+        np.testing.assert_allclose(result["external_disturbances"][0]["force_world_N"], pulse.force_world_N)
