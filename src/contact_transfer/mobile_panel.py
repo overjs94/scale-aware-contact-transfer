@@ -222,8 +222,10 @@ def planning_contact_bounds(cfg, reserve):
            or not np.isfinite(x) for x in (minimum,moment)):
         raise ValueError('Expected finite scalar contact bounds')
     grip=np.array(cfg['gripper_moment_bounds']+cfg['gripper_force_bounds'],float)
-    if not 0<=minimum<cfg['point_normal_max'] or not 0<=moment<min(grip[:3]):
-        raise ValueError('Invalid contact reserve')
+    if not 0 <= minimum < cfg['point_normal_max']:
+        raise ValueError(f"Point force reserve must be in [0, {cfg['point_normal_max']}) N")
+    if not 0 <= moment < min(grip[:3]):
+        raise ValueError(f"Gripper moment reserve must be in [0, {min(grip[:3])}) N m")
     grip[:3]-=moment
     return minimum,grip
 
