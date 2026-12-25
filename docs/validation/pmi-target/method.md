@@ -94,3 +94,34 @@ python tools/lift_controller_pilots.py outputs/target outputs/target-checked/pil
 python tools/lift_orthogonal.py outputs/target outputs/target-checked/orthogonal --workers 2
 python tools/run_rolling_pmi.py outputs/rolling
 ```
+
+## Three-Panda source comparison
+
+The separate [source runner](../../../tools/benchmark_source_transfer.py) loads the 65 mm task fixtures, object paths and previously selected tool assignments. The panel uses PPP. The box and assembly use GPG. Each P is a spherical point tool. Each G is a gripper. All assignments are held fixed. The source geometry cost coefficient is 1000 for both settings, so nominal refinement has a defined geometry preference even without a radius objective. ON and OFF have different source cache identities. At zero radius, one nominal equilibrium covers all coincident vertices. The native source audit expands this witness solely for verification.
+
+Each target is solved again and checked with native kinematics and dynamics. On a degenerate cone face the independent feasibility check can retry at the same radius with a different witness regularizer. The radius and acceptance criteria stay fixed. For assembly ON key 3 the maximum-radius solve returned a numerical error. The independent fixed-radius check returned Clarabel `AlmostSolved` with a primal residual of $1.80\times10^{-6}$, within the established $2\times10^{-6}$ conic gate. The NLP reactions remain in the trajectory input. A failed auxiliary witness is never used for execution.
+
+The initial guess for every interval comes from the same archived [strict centered CI-DDP solution](../pmi-strict/data/), adapted to each pair of new endpoints. At normalized knot time $s$ by index, add $(1-\alpha)\Delta q_0+\alpha\Delta q_1$, with $\alpha=3s^2-2s^3$. The velocity, torque and impulse guesses are retained. This is a warm start and may be off the new contact manifold. Both solvers receive the same arrays in each source treatment. The benchmark keeps the prior grids, work formulation, strict tolerance and 240 iteration limit. It omits cross-solver predictors to measure direct performance. The prior hybrid results and these direct comparisons use different initialization policies.
+
+A rejected interval prevents replay of the entire sequence. No previously solved interval fills a gap. The CPU total includes failed attempts. Batches have independent inputs. The separate box ON IPOPT batch for interval 3 ran in its own process concurrently with the other batch. The reproduction loop runs batches sequentially. There is no full objective or measured success rate for incomplete plans. The denominator for end-to-end success includes every attempted sequence. The conditional execution denominator includes only complete plans. For each task the load uses half the smaller positive initial target radius and the same normalized $(1,-2,1)$ direction. The physical pulse uses the task scales and body weights. The replay uses hybrid feedback, Eigen PMI torque prediction and a 120 ms release. Only generated C dynamics for the replay were compiled with `-O0` to reduce build time. The C++ servo used its standard optimization setting. Execution time is not a controller throughput measurement.
+
+```bash
+root=outputs/source-ablation
+mkdir -p "$root"
+printf '%s\n' '#!/bin/sh' 'exec cc "$@" -O0' > "$root/replay-cc"
+chmod +x "$root/replay-cc"
+for task in panel box assembly; do
+  for mode in on off; do
+    python tools/benchmark_source_transfer.py keys "$root" "$task" "$mode"
+  done
+  for mode in on off; do
+    for method in ci-ddp-merit ipopt; do
+      python tools/benchmark_source_transfer.py plan "$root" "$task" "$mode" "$method"
+      if test -f "$root/$task/$mode/$method/final/planning.json"; then
+        CC="$PWD/$root/replay-cc" python tools/benchmark_source_transfer.py rollout "$root" "$task" "$mode" "$method"
+      fi
+    done
+  done
+done
+python tools/audit_source_transfer.py "$root" outputs/source-checked
+```

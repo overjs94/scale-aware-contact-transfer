@@ -103,7 +103,7 @@ def compare_decisions(first,second,n):
 
 
 def native(folder,case,method,plan,control='feedforward',*,material=False,run_folder=None,
-           admittance_time_constant_s=.4,archive_root=None,expected_disturbances=()):
+           admittance_time_constant_s=.4,archive_root=None,expected_disturbances=(),realized_keys=None):
     mobile=case in ('mix','rby')
     replay=run_folder or folder/('material' if material else ('replay' if control=='feedforward' else control))
     result=read_json(replay/'result.json')
@@ -180,8 +180,9 @@ def native(folder,case,method,plan,control='feedforward',*,material=False,run_fo
                 raise ValueError('Unknown input archive for this solver run')
         selection=read_json(archive/'result.json')['selection']
         candidate=''.join(selection['selected_types'])+'_'+''.join(map(str,selection['selected_assignment']))
+        directory=archive/'planning'/candidate if realized_keys is None else realized_keys
         for k in range(plan['keyframes']):
-            with np.load(archive/'planning'/candidate/f'key{k}.npz',allow_pickle=False) as key:
+            with np.load(directory/f'key{k}.npz',allow_pickle=False) as key:
                 for name in ('positions','rotations'):
                     h.update(np.asarray(key[name],dtype='<f8').tobytes())
         if h.hexdigest()!=meta['plan_id']:

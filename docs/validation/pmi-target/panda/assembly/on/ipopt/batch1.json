@@ -1,0 +1,151 @@
+{
+  "task": "assembly",
+  "backend": "ipopt",
+  "policy": "compact",
+  "input_report_sha256": "a4b7d54d2c1b9c581255d9ef83d13deecf4a7b311bfca7c54b045e632ad08962",
+  "derivatives": "implicit-sx",
+  "seed": "archived_motion",
+  "keyframes": 10,
+  "budget": 420.0,
+  "intervals": [
+    {
+      "index": 3,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "2a606d6146f8ab5d78e719a614e0dabae400e87b54d71092d75846de0cb10be0",
+      "passed": true,
+      "work_form": "bounded",
+      "integration_scale": 100.0,
+      "seed": "explicit",
+      "max_iterations": 240,
+      "nx": 2406,
+      "ng": 3644,
+      "initial_sha256": "217bdc9b5607e548753cc74ea46baf0f1cc6438e23b41c7fa4afd8db5f97ecf8",
+      "derivative_cache": "disabled",
+      "derivative_key": null,
+      "derivative_lookup_cpu_s": 0.0,
+      "derivative_build_cpu_s": 17.923044522999987,
+      "termination": "Solve_Succeeded",
+      "dual": 9.291737664556551e-07,
+      "solver_wall_s": 37.89858900299987,
+      "solver_cpu_s": 33.36679754399998,
+      "total_cpu_s": 39.94694753600001,
+      "total_wall_s": 48.30285341100034,
+      "iterations": [
+        16
+      ],
+      "derivative_mode": "implicit-sx",
+      "actual_update": "contact_pmi_scc_centered",
+      "literal": {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.009055557674733442,
+          "object_translation_m": 0.002052960699873485,
+          "object_rotation_rad": 0.00012517652231422048,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_pmi_scc_centered",
+        "not_a_continuous_certificate": true
+      },
+      "objective": 0.584443288096946,
+      "method": "motion_cost",
+      "duration_s": 5.40001353724975,
+      "primal": 2.0877305015321035e-07,
+      "candidates": [
+        "top_gripper",
+        "point_support",
+        "leg_gripper"
+      ],
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 2.0882914508746353e-07,
+          "integration": 9.772183062750628e-13,
+          "complementarity": 5.943523076847513e-12,
+          "dissipation": 3.182896049071554e-11,
+          "capability": 0.0,
+          "closure": 2.519111585996825e-10,
+          "rotation_closure": 1.478443913132434e-09,
+          "grasp_velocity": 7.367016345918853e-10,
+          "point_alignment": 2.896586264212223e-12,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 3.762320512265786e-18,
+          "quaternion_norm": 4.440892098500626e-14,
+          "scc_closing_m_s": 3.5354762884135286e-12,
+          "scc_cone_Ns": 0.0,
+          "scc_normal_J": 1.7893978626240232e-11,
+          "scc_friction_J": 3.182896049071554e-11,
+          "scc_projection_Ns": 5.808686864838819e-12,
+          "work_balance_J": 8.647437696462923e-10,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_pmi_scc_centered",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 1.7456458282216758e-06,
+          "minimum_native_singular_value": 0.10015411336917421
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms",
+        "work": {
+          "max_body_defect_J": 8.647437696462923e-10,
+          "sum_abs_body_defect_J": 9.032023706525714e-09,
+          "contact_work_J": -5.726181597393071e-14,
+          "positive_contact_work_J": 2.4137774546085987e-09,
+          "max_body_correction_J": 1.0035189527898836e-05,
+          "max_net_excess_J": 3.012867852595894e-10
+        }
+      },
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      }
+    },
+    {
+      "index": 4,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "df353bda4f91a30c4c4dbd52823147d7e9f09f77b3731a24ca59356fa8aa5177",
+      "passed": false,
+      "work_form": "bounded",
+      "integration_scale": 100.0,
+      "seed": "explicit",
+      "max_iterations": 240,
+      "nx": 2406,
+      "ng": 3644,
+      "initial_sha256": "5174f2199a20b652f1db8d97d511119b71bd4dbfa0215836a55a1699804a6273",
+      "derivative_cache": "disabled",
+      "derivative_key": null,
+      "derivative_lookup_cpu_s": 0.0,
+      "derivative_build_cpu_s": 15.85327200399999,
+      "termination": "Solved_To_Acceptable_Level",
+      "dual": 0.00854351866066616,
+      "solver_wall_s": 76.25633971300022,
+      "solver_cpu_s": 75.25166020700001,
+      "total_cpu_s": 81.79353672399998,
+      "total_wall_s": 83.56436436400008,
+      "error": "ValueError: Strict convergence required at interval 4"
+    }
+  ],
+  "planned": false,
+  "strict": true,
+  "configuration_update": "contact_pmi_scc_centered",
+  "fixed_sites": true,
+  "max_num_dir": 16,
+  "tolerance": 1e-06,
+  "acceptance": 2e-06,
+  "independent_tolerance": 2e-05,
+  "max_motion_iterations": 240,
+  "total_cpu_s": 121.74048425999999,
+  "total_wall_s": 131.86721777500043
+}

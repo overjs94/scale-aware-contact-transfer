@@ -81,7 +81,7 @@ def validate_keyframe(problem,key,environment=(),tolerance=2e-5):
         # A maximum-margin SOCP can stall on a degenerate exposed cone face.
         # Certify the NLP's *same* rho with a strictly convex witness problem;
         # neither shrink rho nor accept a failed solver status.
-        check=fixed_generalized_margin(maps,problem.task_load(key.q[sys.object_q]),caps,torque_gravity=np.array(sys.B).T@b,torque_maps=torque_maps,effort=sys.effort,fixed_rho=key.rho)
+        check=fixed_generalized_margin(maps,problem.task_load(key.q[sys.object_q]),caps,torque_gravity=np.array(sys.B).T@b,torque_maps=torque_maps,effort=sys.effort,fixed_rho=key.rho,retry_feasibility=True)
     residuals['rho_margin']=max(0.,key.rho-check['rho']);residuals={k:float(max(0.,v)) for k,v in residuals.items()}
     return dict(passed=check['certificate'] and max(residuals.values())<=tolerance,residuals=residuals,frozen_conic=dict(rho=check['rho'],certificate=check['certificate'],residual=check['primal_residual'],status=check['status'],maximum_margin_status=maximum_status,fixed_rho_feasibility=check['fixed_rho_feasibility'],solver_attempts=check['solver_attempts']),independent='native Pinocchio, NumPy and frozen Clarabel')
 

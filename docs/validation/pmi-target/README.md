@@ -2,6 +2,8 @@
 
 [수식과 재현 명령](method.md) · [무외란·외란별 실행 기록](summary.json) · [고정 상태 SOCP 검산](certificates/) · [이동 실험](mobile/audit.json)
 
+**요약** 2.2 kg 패널을 지지하는 RBY1·RB5 최종 제어기에서 [기존 12회](summary.json)와 [추가 직교 외란 4회](orthogonal/summary.json) 모두 연속 접촉을 유지했다. 두 마진 조건의 성공률은 같았다. [3-Panda 비교](panda/summary.json)는 12개 계획 중 패널 3개만 전 구간을 통과했다. 박스와 가구 조립의 전이 수렴 문제가 남았다.
+
 ## 1. RBY1과 RB5-850E의 시작 자세 문제
 
 기존에는 팔의 역기구학 해에 접촉점을 고정했을 때 마진 OFF 조건에서 시작 자세를 유지할 수 없었다. [이전 검산](../pmi-heldout/README.md)에서 접촉력이 들어오기 전 중력 보상에만 RB5 관절 한계의 121.05%가 필요했다.
@@ -59,3 +61,41 @@ ON과 OFF의 차이는 축소 물체의 refinement에서 강건성 항과 하중
 | 안착과 릴리스 | 통과 | 통과 |
 
 중점의 공구 변환행렬 최대 성분 오차가 128셀 예비 계산에서 $6.17\times10^{-5}$여서 256셀로 세분화했다. 최종 오차는 $1.55\times10^{-5}$로 $2\times10^{-5}$ 이하다. 축소 로봇 모델의 최대 일·에너지 잔차는 $1.13\times10^{-13}$ J 이하였다. 두 실행에서 주행 정밀도는 사실상 같았다. [저장한 중점 계산](mobile/planning.json)은 미리 정한 직선 경로의 역동역학과 하중 분배를 다룬다. 선회, 이동 중 외란과 자유 이동 베이스의 통합 CITO는 이번 검증 범위 밖이다.
+
+## 4. 3-Panda에서 축소 접촉점부터 다시 푼 결과
+
+[전체 요약](panda/summary.json) · [재현 절차와 초기값](method.md#three-panda-source-comparison)
+
+기존 65 mm 도구 배치를 고정한 상태에서 축소 접촉점 정제, 목표 자세와 하중 분배, 모든 전이를 다시 풀었다. 배치 선택의 효과는 이 비교에서 분리했다. 각 조건에 동일한 형상 가중치 1000을 사용했고 마진 ON/OFF를 구분해 캐시했다. 두 솔버의 초기 궤적과 양 끝 자세를 대조했다. 성능 표의 CPU 시간은 개별 실패를 포함한 구간별 프로세스 시간의 합이다. 한 번씩 실행한 결과로 속도 순위를 일반화할 수 없다.
+
+| 작업 | 도구 | 키프레임 검산 | 처음 목표 자세의 반경 ON / OFF | 목표 자세 계산 CPU 초 ON / OFF |
+|---|---|---:|---:|---:|
+| 패널 | PPP | 18/18 | 1.797979 / 1.600667 | 14.41 / 14.71 |
+| 박스 | GPG | 16/16 | 18.708623 / 18.705916 | 42.08 / 33.51 |
+| 가구 조립 | GPG | 20/20 | 7.319768 / 7.321829 | 112.84 / 90.97 |
+
+목표 반경은 작업별 하중 스케일로 정규화한 값이다. 작업 간 절댓값 비교에는 사용할 수 없다. 각 작업의 초기 정지 구간 외란은 ON/OFF 중 작은 반경의 절반으로 통일했다. **54개 키프레임을 검산했지만 전체 전이에서는 79/96개 구간만 통과했다.** 전체 계획과 물리 실행까지 성공한 조합은 3/12개, 완전한 계획 중 MuJoCo 실행은 3/3개였다. 표에서 구간 번호는 0부터 시작한다. 하나라도 실패한 계획은 목적함수 전체 합과 물리 실행 결과를 비워 두었다.
+
+| 작업 | 축소 마진 | 전이 솔버 | 구간 통과 | CPU 초 | 목적함수 | 실패 구간 | MuJoCo |
+|---|---|---|---:|---:|---:|---|---|
+| 패널 | ON | [CI-DDP merit](panda/panel/on/ci-ddp-merit/final/planning.json) | 8/8 | 149.62 | 2.9192090 | 없음 | [통과](panda/panel/on/ci-ddp-merit/audit.json) |
+| 패널 | ON | [IPOPT](panda/panel/on/ipopt/final/planning.json) | 8/8 | 198.44 | 2.9192103 | 없음 | [통과](panda/panel/on/ipopt/audit.json) |
+| 패널 | OFF | [CI-DDP merit](panda/panel/off/ci-ddp-merit/final/planning.json) | 8/8 | 202.56 | 2.9190493 | 없음 | [통과](panda/panel/off/ci-ddp-merit/audit.json) |
+| 패널 | OFF | [IPOPT](panda/panel/off/ipopt/attempts.json) | 7/8 | 345.16 | — | 4 | 미실행 |
+| 박스 | ON | [CI-DDP merit](panda/box/on/ci-ddp-merit/attempts.json) | 5/7 | 277.92 | — | 4, 5 | 미실행 |
+| 박스 | ON | [IPOPT](panda/box/on/ipopt/attempts.json) | 5/7 | 654.11 | — | 4, 5 | 미실행 |
+| 박스 | OFF | [CI-DDP merit](panda/box/off/ci-ddp-merit/attempts.json) | 4/7 | 420.96 | — | 1, 4, 5 | 미실행 |
+| 박스 | OFF | [IPOPT](panda/box/off/ipopt/attempts.json) | 4/7 | 1015.10 | — | 3, 4, 5 | 미실행 |
+| 가구 조립 | ON | [CI-DDP merit](panda/assembly/on/ci-ddp-merit/attempts.json) | 8/9 | 527.53 | — | 5 | 미실행 |
+| 가구 조립 | ON | [IPOPT](panda/assembly/on/ipopt/attempts.json) | 7/9 | 443.91 | — | 4, 5 | 미실행 |
+| 가구 조립 | OFF | [CI-DDP merit](panda/assembly/off/ci-ddp-merit/attempts.json) | 8/9 | 534.48 | — | 5 | 미실행 |
+| 가구 조립 | OFF | [IPOPT](panda/assembly/off/ipopt/attempts.json) | 7/9 | 729.55 | — | 4, 5 | 미실행 |
+
+CI-DDP merit는 41/48개 구간에 성공했고 합산 CPU 시간은 2,113.06초였다. IPOPT는 38/48개 구간에 성공했고 합산 CPU 시간은 3,386.28초였다. 실패 시점과 종료 사유가 다르므로 이 합산 시간의 비율을 성공한 문제의 가속비로 해석할 수 없다. 두 솔버 모두 성공한 패널 ON에서만 전체 목적함수와 시간을 쌍으로 비교할 수 있다.
+
+- **패널**의 완전한 세 계획은 모두 30.581초 동안 안착과 릴리스를 통과했다. 최저 유지율은 99.626%이고 실제 포화 샘플은 0개였다. 마진 OFF에서 IPOPT가 4번 구간의 반복 한도를 소진했다.
+- **박스**에서 CI-DDP는 곡률 보정 또는 선 탐색에 실패했다. IPOPT도 4번 구간에서 반복 한도를 소진했다. 무게나 마찰 한계로 개방이 불가능하다는 판정은 할 수 없다.
+- **가구 조립**에서 CI-DDP는 ON과 OFF 모두 5번 삽입 구간에서 반복 한도를 소진했다. 마진 ON의 IPOPT는 4번에서 `Solved_To_Acceptable_Level`로 끝났고, 엄격한 성공 조건을 만족하지 않아 제외했다. 해당 반복의 dual 지표는 약 0.00854였다.
+- 조립 ON 키프레임 3의 독립 원뿔 검산은 최대 반경 해법이 수치 오류로 멈췄다. 동일 반경의 보조 SOCP는 `AlmostSolved`이고 원시 잔차가 약 1.80×10⁻⁶이었다. 기존 검산 한계 2×10⁻⁶ 안에 들어갔으며 전이의 엄격한 최적성 기준과 별도로 기록했다.
+
+[이전 실행](../pmi-heldout/README.md)은 보관된 전이 명령을 재생했다. 이번에는 새 접촉점과 끝 자세를 사용해 구간을 다시 풀고 교차 솔버 예측 단계를 제외했다. 이전의 박스 및 조립 성공을 새 실험에 합산하지 않았다. 다음 검증은 실패 구간에서 기존 끝 자세와 새 끝 자세, 공통 초기화와 예측 단계 유무를 교차해 원인을 분리하는 것이다.
