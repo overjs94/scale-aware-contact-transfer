@@ -1,0 +1,237 @@
+[
+  {
+    "id": "adaptive",
+    "passed": false,
+    "total_cpu_s": 73.89680035699999,
+    "kkt": {
+      "primal": 1.217487444193921e-09,
+      "stationarity": 3.6941113895668917e-07,
+      "dual_sign": 7.989501248573317e-08,
+      "complementarity": 3.507209994058404e-06
+    },
+    "error": "ValueError: Strict restored KKT check failed {'primal': 1.217487444193921e-09, 'stationarity': 3.6941113895668917e-07, 'dual_sign': 7.989501248573317e-08, 'complementarity': 3.507209994058404e-06}",
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-09,
+      "ipopt.bound_mult_init_val": 0.01,
+      "ipopt.constr_mult_init_max": 0.0,
+      "ipopt.slack_bound_push": 1e-07,
+      "ipopt.slack_bound_frac": 0.49,
+      "ipopt.alpha_for_y": "min-dual-infeas",
+      "ipopt.mu_strategy": "adaptive",
+      "ipopt.mu_min": 1e-12,
+      "ipopt.mu_max": 1e-09
+    }
+  },
+  {
+    "id": "baseline",
+    "passed": false,
+    "total_cpu_s": 111.18566676399999,
+    "kkt": {
+      "primal": 8.431007003650848e-10,
+      "stationarity": 6.398094289444822e-05,
+      "dual_sign": 4.41558280597186e-06,
+      "complementarity": 0.002082888617231762
+    },
+    "error": "ValueError: Strict restored KKT check failed {'primal': 8.431007003650848e-10, 'stationarity': 6.398094289444822e-05, 'dual_sign': 4.41558280597186e-06, 'complementarity': 0.002082888617231762}",
+    "ipopt_overrides": {}
+  },
+  {
+    "id": "central",
+    "passed": false,
+    "total_cpu_s": 294.554788818,
+    "kkt": null,
+    "error": "NLPRejectedError: NLP rejected [ipopt]: Maximum_Iterations_Exceeded",
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-09,
+      "ipopt.bound_mult_init_method": "mu-based",
+      "ipopt.constr_mult_init_max": 0.0,
+      "ipopt.alpha_for_y": "min-dual-infeas"
+    }
+  },
+  {
+    "id": "clean",
+    "passed": false,
+    "total_cpu_s": 241.722524781,
+    "kkt": null,
+    "error": "NLPRejectedError: NLP rejected [ipopt]: Maximum_Iterations_Exceeded",
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-10,
+      "ipopt.bound_mult_init_method": "mu-based",
+      "ipopt.recalc_y": "yes",
+      "ipopt.recalc_y_feas_tol": 1e-06,
+      "ipopt.alpha_for_y": "min-dual-infeas"
+    }
+  },
+  {
+    "id": "equilibrate",
+    "passed": false,
+    "total_cpu_s": 59.018866692,
+    "kkt": {
+      "primal": 9.34182509126913e-10,
+      "stationarity": 0.0003165642111115475,
+      "dual_sign": 5.875083286515848e-06,
+      "complementarity": 0.0014577302903236021
+    },
+    "error": "ValueError: Strict restored KKT check failed {'primal': 9.34182509126913e-10, 'stationarity': 0.0003165642111115475, 'dual_sign': 5.875083286515848e-06, 'complementarity': 0.0014577302903236021}",
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-09,
+      "ipopt.bound_mult_init_val": 0.001,
+      "ipopt.constr_mult_init_max": 0.0,
+      "ipopt.slack_bound_push": 1e-08,
+      "ipopt.slack_bound_frac": 0.1,
+      "ipopt.alpha_for_y": "min-dual-infeas"
+    }
+  },
+  {
+    "id": "fity",
+    "passed": false,
+    "total_cpu_s": 72.353065337,
+    "kkt": {
+      "primal": 3.9407410667990916e-10,
+      "stationarity": 4.395001977371609e-05,
+      "dual_sign": 4.084583187261349e-05,
+      "complementarity": 0.004422768425694569
+    },
+    "error": "ValueError: Strict restored KKT check failed {'primal': 3.9407410667990916e-10, 'stationarity': 4.395001977371609e-05, 'dual_sign': 4.084583187261349e-05, 'complementarity': 0.004422768425694569}",
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-09,
+      "ipopt.warm_start_init_point": "yes",
+      "ipopt.warm_start_mult_bound_push": 1e-08,
+      "ipopt.warm_start_slack_bound_push": 1e-07,
+      "ipopt.warm_start_slack_bound_frac": 0.49,
+      "ipopt.alpha_for_y": "min-dual-infeas"
+    },
+    "custom_start": true
+  },
+  {
+    "id": "inertia",
+    "passed": true,
+    "total_cpu_s": 47.917196269,
+    "kkt": {
+      "primal": 3.882708629054932e-07,
+      "stationarity": 1.1474153953144536e-07,
+      "dual_sign": 0.0,
+      "complementarity": 1.2493665047804445e-10
+    },
+    "error": null,
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-11,
+      "ipopt.bound_mult_init_val": 0.001,
+      "ipopt.constr_mult_init_max": 0.0,
+      "ipopt.slack_bound_push": 1e-08,
+      "ipopt.slack_bound_frac": 0.1,
+      "ipopt.alpha_for_y": "min-dual-infeas",
+      "ipopt.jacobian_regularization_value": 0.0001,
+      "ipopt.min_hessian_perturbation": 1e-07,
+      "ipopt.mumps_pivtol": 0.0001
+    }
+  },
+  {
+    "id": "probe",
+    "passed": false,
+    "total_cpu_s": 57.305336548,
+    "kkt": {
+      "primal": 9.34182509126913e-10,
+      "stationarity": 0.0003165642111115475,
+      "dual_sign": 5.875083286515848e-06,
+      "complementarity": 0.0014577302903236021
+    },
+    "error": "ValueError: Strict restored KKT check failed {'primal': 9.34182509126913e-10, 'stationarity': 0.0003165642111115475, 'dual_sign': 5.875083286515848e-06, 'complementarity': 0.0014577302903236021}",
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-09,
+      "ipopt.bound_mult_init_val": 0.001,
+      "ipopt.constr_mult_init_max": 0.0,
+      "ipopt.slack_bound_push": 1e-08,
+      "ipopt.slack_bound_frac": 0.1,
+      "ipopt.alpha_for_y": "min-dual-infeas"
+    }
+  },
+  {
+    "id": "prox",
+    "passed": false,
+    "total_cpu_s": 24.629109733,
+    "kkt": null,
+    "error": "NLPRejectedError: NLP rejected [ipopt]: solver raised before returning a status",
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-09,
+      "ipopt.bound_mult_init_val": 0.01,
+      "ipopt.constr_mult_init_max": 0.0,
+      "ipopt.slack_bound_push": 1e-07,
+      "ipopt.slack_bound_frac": 0.49,
+      "ipopt.alpha_for_y": "min-dual-infeas",
+      "ipopt.jacobian_regularization_value": 0.0001,
+      "ipopt.jacobian_regularization_exponent": 0.0,
+      "ipopt.perturb_always": "yes"
+    }
+  },
+  {
+    "id": "push",
+    "passed": false,
+    "total_cpu_s": 207.662474918,
+    "kkt": null,
+    "error": "NLPRejectedError: NLP rejected [ipopt]: Maximum_Iterations_Exceeded",
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-09,
+      "ipopt.bound_mult_init_val": 0.001,
+      "ipopt.constr_mult_init_max": 0.0,
+      "ipopt.slack_bound_push": 1e-08,
+      "ipopt.slack_bound_frac": 0.1,
+      "ipopt.alpha_for_y": "min-dual-infeas",
+      "ipopt.kappa_d": 0.0,
+      "ipopt.slack_move": 1e-14
+    }
+  },
+  {
+    "id": "regularized",
+    "passed": true,
+    "total_cpu_s": 62.467893601,
+    "kkt": {
+      "primal": 3.882708629054932e-07,
+      "stationarity": 1.1474153953144536e-07,
+      "dual_sign": 0.0,
+      "complementarity": 1.2493665047804445e-10
+    },
+    "error": null,
+    "integrated_profile": "regularized"
+  },
+  {
+    "id": "shift",
+    "passed": false,
+    "total_cpu_s": 38.158644309,
+    "kkt": null,
+    "error": "NLPRejectedError: NLP rejected [ipopt]: solver raised before returning a status",
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-09,
+      "ipopt.bound_mult_init_val": 0.001,
+      "ipopt.constr_mult_init_max": 0.0,
+      "ipopt.slack_bound_push": 1e-08,
+      "ipopt.slack_bound_frac": 0.1,
+      "ipopt.alpha_for_y": "min-dual-infeas",
+      "ipopt.jacobian_regularization_value": 1e-06,
+      "ipopt.perturb_always": "yes"
+    }
+  },
+  {
+    "id": "slack",
+    "passed": false,
+    "total_cpu_s": 167.83183969,
+    "kkt": {
+      "primal": 6.214411602361883e-10,
+      "stationarity": 0.0002715408668463716,
+      "dual_sign": 1.1398032879773052e-05,
+      "complementarity": 0.004361184519411882
+    },
+    "error": "ValueError: Strict restored KKT check failed {'primal': 6.214411602361883e-10, 'stationarity': 0.0002715408668463716, 'dual_sign': 1.1398032879773052e-05, 'complementarity': 0.004361184519411882}",
+    "ipopt_overrides": {
+      "ipopt.mu_init": 1e-09,
+      "ipopt.bound_mult_init_val": 0.001,
+      "ipopt.constr_mult_init_max": 0.0,
+      "ipopt.slack_bound_push": 1e-08,
+      "ipopt.slack_bound_frac": 0.1,
+      "ipopt.alpha_for_y": "min-dual-infeas",
+      "ipopt.linear_system_scaling": "slack-based",
+      "ipopt.linear_scaling_on_demand": "no",
+      "ipopt.mumps_pivtol": 1e-05
+    }
+  }
+]

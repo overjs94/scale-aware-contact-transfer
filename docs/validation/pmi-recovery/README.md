@@ -1,5 +1,7 @@
 # 새 목표 키프레임 사이의 PMI 전이 재검증
 
+> [후속 검증](../pmi-continuity/README.md)에서 남은 조립 OFF 구간을 복구하고 무외란 대조군을 추가했다. 아래에는 변경 전 결과를 보존했다.
+
 [수식과 재현 절차](method.md) · [최초 시도 12건](../pmi-target/panda/summary.json) · [재시도 도구](../../../tools/recover_source_transfer.py) · [기록 검증](../../../tests/test_pmi_recovery_records.py)
 
 ## 무엇을 다시 풀었나
