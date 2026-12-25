@@ -1,5 +1,7 @@
 # 접촉점과 관절 자세의 동시 최적화 및 MuJoCo 검증
 
+> [후속 전이 재검증](../pmi-recovery/README.md)에서 동일한 목표 키프레임과 수렴 허용치로 실패 구간을 다시 풀었다. 아래 표는 최초 시도의 결과다.
+
 [수식과 재현 명령](method.md) · [무외란·외란별 실행 기록](summary.json) · [고정 상태 SOCP 검산](certificates/) · [이동 실험](mobile/audit.json)
 
 **요약** 2.2 kg 패널을 지지하는 RBY1·RB5 최종 제어기에서 [기존 12회](summary.json)와 [추가 직교 외란 4회](orthogonal/summary.json) 모두 연속 접촉을 유지했다. 두 마진 조건의 성공률은 같았다. [3-Panda 비교](panda/summary.json)는 12개 계획 중 패널 3개만 전 구간을 통과했다. 박스와 가구 조립의 전이 수렴 문제가 남았다.

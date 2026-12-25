@@ -5,6 +5,20 @@ import numpy as np
 from .contacts import contact_basis
 from .lie import skew
 
+
+def _witness_residual(status, forces, wrench, B, L, b, C):
+    """Only a successful conic solve can supply a force witness."""
+    # Failed solves may return infeasibility rays of enormous magnitude.
+    if str(status) not in {"Solved", "AlmostSolved"} or not np.isfinite(forces).all():
+        return np.inf
+    cones = np.asarray([c @ forces for c in C])
+    return max(
+        float(np.max(abs(B @ forces - wrench))),
+        float(np.max(L @ forces - b)),
+        float(np.max(np.hypot(cones[:, 1], cones[:, 2]) - cones[:, 0])),
+    )
+
+
 @dataclass(frozen=True)
 class FingerGrasp:
  """Two opposing rectangular finger patches, four force sites on each patch.
@@ -62,7 +76,7 @@ class FingerGrasp:
   B,L,b,C=self.conic_matrices();n=25;eq=np.c_[B,np.zeros(6)];linear=np.c_[L,np.ones(len(b))];bounds=np.zeros((2,n));bounds[0,-1]=-1.;bounds[1,-1]=1.;cones=[]
   for c in C:
    block=np.c_[-c,np.array([1.,0.,0.])];cones.append(block)
-  A=sp.csc_matrix(np.vstack([eq,linear,bounds,*cones]));rhs=np.r_[wrench,b,0.,1.,np.zeros(24)];objective=np.r_[np.zeros(24),-1.];settings=clarabel.DefaultSettings();settings.verbose=False;settings.tol_feas=1e-10;settings.tol_gap_abs=1e-10;settings.tol_gap_rel=1e-10;solver=clarabel.DefaultSolver(sp.diags(np.r_[np.full(24,1e-8),0.],format='csc'),objective,A,rhs,[clarabel.ZeroConeT(6),clarabel.NonnegativeConeT(len(b)+2),*[clarabel.SecondOrderConeT(3) for _ in C]],settings);s=solver.solve();x=np.asarray(s.x);u=x[:24];res=max(float(np.max(abs(B@u-wrench))),float(np.max(L@u-b)),max(float(np.linalg.norm((c@u)[1:])-(c@u)[0]) for c in C));return dict(feasible=str(s.status) in {'Solved','AlmostSolved'} and res<1e-7,primal_residual=res,finger_forces=u.reshape(8,3),status=str(s.status),interior_margin=float(x[-1]))
+  A=sp.csc_matrix(np.vstack([eq,linear,bounds,*cones]));rhs=np.r_[wrench,b,0.,1.,np.zeros(24)];objective=np.r_[np.zeros(24),-1.];settings=clarabel.DefaultSettings();settings.verbose=False;settings.tol_feas=1e-10;settings.tol_gap_abs=1e-10;settings.tol_gap_rel=1e-10;solver=clarabel.DefaultSolver(sp.diags(np.r_[np.full(24,1e-8),0.],format='csc'),objective,A,rhs,[clarabel.ZeroConeT(6),clarabel.NonnegativeConeT(len(b)+2),*[clarabel.SecondOrderConeT(3) for _ in C]],settings);s=solver.solve();x=np.asarray(s.x);u=x[:24];res=_witness_residual(s.status,u,wrench,B,L,b,C);return dict(feasible=str(s.status) in {'Solved','AlmostSolved'} and res<1e-7,primal_residual=res,finger_forces=u.reshape(8,3),status=str(s.status),interior_margin=float(x[-1]))
  def reaction_with_witness(self,opti,scale=1.,initial=None,aperture=None,force_coordinates='cartesian',return_auxiliary=False):
   forces=[];ratios=[];warm=None
   try:initial_scale=float(scale)
@@ -110,11 +124,11 @@ class FingerGrasp:
   import clarabel
   import scipy.sparse as sp
   B,L,b,C=self.conic_matrices();A=sp.csc_matrix(np.vstack([B,L,*[-c for c in C]]));rhs=np.r_[wrench,b,np.zeros(24)];settings=clarabel.DefaultSettings();settings.verbose=False;settings.tol_feas=1e-10;settings.tol_gap_abs=1e-10;settings.tol_gap_rel=1e-10
-  solver=clarabel.DefaultSolver(sp.eye(24,format='csc')*1e-6,np.zeros(24),A,rhs,[clarabel.ZeroConeT(6),clarabel.NonnegativeConeT(len(b)),*[clarabel.SecondOrderConeT(3) for _ in C]],settings);s=solver.solve();u=np.asarray(s.x);res=max(float(np.max(abs(B@u-wrench))),float(np.max(L@u-b)),max(float(np.linalg.norm((c@u)[1:])-(c@u)[0]) for c in C));exact_status=str(s.status);mode='exact_wrench'
+  solver=clarabel.DefaultSolver(sp.eye(24,format='csc')*1e-6,np.zeros(24),A,rhs,[clarabel.ZeroConeT(6),clarabel.NonnegativeConeT(len(b)),*[clarabel.SecondOrderConeT(3) for _ in C]],settings);s=solver.solve();u=np.asarray(s.x);res=_witness_residual(s.status,u,wrench,B,L,b,C);exact_status=str(s.status);mode='exact_wrench'
   if exact_status not in {'Solved','AlmostSolved'} or res>=tolerance:
    # Exact equality can be infeasible for a numerically rounded boundary
    # wrench even when its distance to the cone is below the requested test
    # tolerance. Find an actual cone/capacity witness in that same tolerance
    # box. Still require successful termination and the original residual.
-   width=.5*tolerance;A=sp.csc_matrix(np.vstack([B,-B,L,*[-c for c in C]]));rhs=np.r_[wrench+width,-np.asarray(wrench)+width,b,np.zeros(24)];solver=clarabel.DefaultSolver(sp.eye(24,format='csc')*1e-6,np.zeros(24),A,rhs,[clarabel.NonnegativeConeT(12+len(b)),*[clarabel.SecondOrderConeT(3) for _ in C]],settings);s=solver.solve();u=np.asarray(s.x);res=max(float(np.max(abs(B@u-wrench))),float(np.max(L@u-b)),max(float(np.linalg.norm((c@u)[1:])-(c@u)[0]) for c in C));mode='same_tolerance_wrench_box'
+   width=.5*tolerance;A=sp.csc_matrix(np.vstack([B,-B,L,*[-c for c in C]]));rhs=np.r_[wrench+width,-np.asarray(wrench)+width,b,np.zeros(24)];solver=clarabel.DefaultSolver(sp.eye(24,format='csc')*1e-6,np.zeros(24),A,rhs,[clarabel.NonnegativeConeT(12+len(b)),*[clarabel.SecondOrderConeT(3) for _ in C]],settings);s=solver.solve();u=np.asarray(s.x);res=_witness_residual(s.status,u,wrench,B,L,b,C);mode='same_tolerance_wrench_box'
   return dict(feasible=str(s.status) in {'Solved','AlmostSolved'} and res<tolerance,primal_residual=res,finger_forces=u.reshape(8,3),status=str(s.status),exact_equality_status=exact_status,mode=mode,tolerance=tolerance)

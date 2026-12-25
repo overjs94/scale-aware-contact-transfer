@@ -1,4 +1,4 @@
-"""Optional two-phase IPOPT iteration on one centered PMI transcription."""
+"""Optional two-phase correction on one centered PMI transcription."""
 from dataclasses import replace
 from hashlib import sha256
 from time import process_time
@@ -32,12 +32,12 @@ def predictor_curvature(opti, jacobian):
     return ca.Function('hess_lag', [x, p, sigma, lam], [ca.triu(H)]), len(selected)
 
 
-def kkt_residuals(opti, sol):
+def kkt_residuals(opti, sol, multipliers=None):
     """Re-evaluate the original NLP with direct AD and signed Opti multipliers."""
     x, lam = opti.x, opti.lam_g
     gradient = ca.gradient(opti.f, x) + ca.jtimes(opti.g, x, lam, True)
     stationarity = ca.Function('stationarity', [x, opti.p, lam], [gradient])
-    y = np.asarray(sol.value(lam)).ravel()
+    y = np.asarray(sol.value(lam) if multipliers is None else multipliers).ravel()
     g, lo, hi = (np.asarray(sol.value(t)).ravel() for t in (opti.g, opti.lbg, opti.ubg))
     grad = np.asarray(stationarity(sol.value(x), sol.value(opti.p), y)).ravel()
     if not (np.isfinite(y).all() and np.isfinite(g).all() and np.isfinite(grad).all()):
@@ -54,8 +54,8 @@ def kkt_residuals(opti, sol):
                                           abs(up[b]*(hi[b]-g[b])).max(initial=0.))))
 
 
-def staged_solve(opti, settings, timings=None):
-    """Use an IPOPT iterate as a primal/dual seed, then restore the exact Hessian."""
+def _predict(opti, settings, timings):
+    """Run only the common predictor. Never return its iterate as a solution."""
     cap = settings.ipopt_predictor_iterations
     if settings.backend != 'ipopt' or not 0 < cap < settings.max_iterations:
         raise ValueError('Require IPOPT and a positive predictor budget below the total')
@@ -106,11 +106,31 @@ def staged_solve(opti, settings, timings=None):
         options['ipopt.max_cpu_time'] -= elapsed
         if options['ipopt.max_cpu_time'] <= 0:
             raise NLPRejectedError('ipopt', 'Maximum_CpuTime_Exceeded')
+    return steps, y, replace(settings, options=options, max_iterations=settings.max_iterations-steps,
+                             ipopt_predictor_iterations=0)
+
+
+def staged_solve(opti, settings, timings=None, *, corrector=None):
+    """Correct an IPOPT predictor with exact IPOPT or a CI-DDP merit sweep."""
+    steps, dual, remaining = _predict(opti, settings, timings)
+    if corrector is not None:
+        # CI-DDP splits the signed constraint multipliers and initializes slacks
+        # for its own interior-point iteration.
+        sol, multipliers = corrector(remaining, dual)
+        if sol.stats()['iter_count'] <= 0:
+            raise ValueError('No CI-DDP correction performed')
+        checks = kkt_residuals(opti, sol, multipliers)
+        if timings is not None:
+            timings.update(kkt=checks, predictor_transfer='primal_dual')
+        if max(checks.values()) > settings.tolerance:
+            raise ValueError(f'Strict CI-DDP KKT check failed {checks}')
+        return sol, checks['primal'], steps
+    options = remaining.options
     options.update({'ipopt.mu_init':5.e-10, 'ipopt.warm_start_init_point':'yes',
                     'ipopt.warm_start_mult_bound_push':1.e-9,
                     'ipopt.warm_start_slack_bound_push':1.e-10, 'ipopt.warm_start_slack_bound_frac':.1,
                     'ipopt.recalc_y':'yes', 'ipopt.recalc_y_feas_tol':1.e-4})
-    sol, residual = solve(opti, replace(settings, options=options, max_iterations=settings.max_iterations-steps))
+    sol, residual = solve(opti, remaining)
     if sol.stats()['return_status'] != 'Solve_Succeeded':
         raise NLPRejectedError('ipopt', sol.stats()['return_status'])
     checks = kkt_residuals(opti, sol)

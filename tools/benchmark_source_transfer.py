@@ -82,8 +82,6 @@ def optimize_keys(root, task, mode):
 
 
 def recorded(root, task, mode, work):
-    from contact_transfer.full_trajectory import interval_contacts
-
     keys = root / task / mode / "keys"
     rows = read_json(keys / "keys.json")
     p, original, _, _, _ = prepare(root, task, mode, work)
@@ -102,6 +100,13 @@ def recorded(root, task, mode, work):
         if key.source["source_robustness_enabled"] != (mode == "on"):
             raise ValueError("Wrong source objective")
         fresh.append(key)
+    return reference_seeds(p, task, original, fresh)
+
+
+def reference_seeds(p, task, original, fresh):
+    """Shift a common motion reference to the specified pair of endpoints."""
+    from contact_transfer.full_trajectory import interval_contacts
+
     # Use a single, unmodified reference solution for both backends and treatments.
     # Interpolate each endpoint displacement smoothly. Each solve is independent.
     folder = Path("docs/validation/pmi-strict/data") / task / "after/ci-ddp-merit"
@@ -115,6 +120,13 @@ def recorded(root, task, mode, work):
         seed.q += np.outer(1.0 - w, a) + np.outer(w, b)
         seed.q[[0, -1]] = np.stack([fresh[k].q, fresh[k + 1].q])
         cs = interval_contacts(p, k, fresh[k], len(seed.dt))
+        # Initializer metadata only. Keep the original material coordinates
+        # available when an attached gripper must balance a moved point tool.
+        seed.reference_sites = {
+            c.name: (c.point_object, c.basis())
+            for c in interval_contacts(p, k, original[k], len(seed.dt))
+            if c.robot_index is not None
+        }
         seeds.append(seed)
         contacts.append(cs)
     return p, fresh, seeds, contacts, None

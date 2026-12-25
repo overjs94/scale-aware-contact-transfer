@@ -1,5 +1,7 @@
 # Validation records
 
+[Strict PMI transition recovery](pmi-recovery/README.md) · [Endpoint controls and reproduction](pmi-recovery/method.md)
+
 [Joint target realization and rolling PMI](pmi-target/README.md) · [Equations and reproduction](pmi-target/method.md) · [Controller comparisons](pmi-target/summary.json)
 
 [Frozen-controller tests and planning headroom](pmi-heldout/README.md) · [Method and commands](pmi-heldout/method.md) · [Matched lift runs](pmi-heldout/trials/outcomes.csv) · [Planning comparison](pmi-heldout/reserved/paired.json)

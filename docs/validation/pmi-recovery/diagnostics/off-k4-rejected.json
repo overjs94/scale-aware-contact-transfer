@@ -1,0 +1,60 @@
+{
+  "task": "assembly",
+  "backend": "ipopt",
+  "policy": "compact",
+  "input_report_sha256": "a4b7d54d2c1b9c581255d9ef83d13deecf4a7b311bfca7c54b045e632ad08962",
+  "derivatives": "implicit-sx",
+  "seed": "archived_motion",
+  "keyframes": 10,
+  "budget": 420.0,
+  "intervals": [
+    {
+      "index": 4,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "b930d0ba77c1dd9e3243d2a976969fe4e15a5fe944124f08a2a8854dee3b253d",
+      "passed": false,
+      "work_form": "bounded",
+      "integration_scale": 100.0,
+      "seed": "explicit",
+      "max_iterations": 240,
+      "nx": 2406,
+      "ng": 3644,
+      "initial_sha256": "549a3aca6aca93112da0db3abf3adec41b299da515fb06e4ed1fbd52301fef61",
+      "derivative_cache": "disabled",
+      "derivative_key": null,
+      "derivative_lookup_cpu_s": 0.0,
+      "derivative_build_cpu_s": 18.881937019,
+      "ipopt_predictor": {
+        "limit": 30,
+        "iterations": 30,
+        "status": "Maximum_Iterations_Exceeded",
+        "cpu_s": 11.092294130999996,
+        "selected_rows": 1656,
+        "primal_sha256": "10a36d4494d639b9ca0e89ed35ec5bc2e9f7f1afc5d6c5520a36a999796b066d",
+        "dual_sha256": "d7c5c307363caa98f700bc0eaae35e150eb6d5b4fd157f8e005c024aeff325f1"
+      },
+      "kkt": {
+        "primal": 1.3615641947239965e-09,
+        "stationarity": 9.879365924518515e-07,
+        "dual_sign": 6.921990387563978e-08,
+        "complementarity": 2.0543185927086918e-06
+      },
+      "total_cpu_s": 40.822463039999995,
+      "total_wall_s": 40.86812735900003,
+      "error": "ValueError: Strict IPOPT KKT check failed {'primal': 1.3615641947239965e-09, 'stationarity': 9.879365924518515e-07, 'dual_sign': 6.921990387563978e-08, 'complementarity': 2.0543185927086918e-06}"
+    }
+  ],
+  "planned": false,
+  "strict": true,
+  "configuration_update": "contact_pmi_scc_centered",
+  "fixed_sites": true,
+  "max_num_dir": 16,
+  "tolerance": 1e-06,
+  "acceptance": 2e-06,
+  "independent_tolerance": 2e-05,
+  "max_motion_iterations": 240,
+  "total_cpu_s": 40.822463039999995,
+  "total_wall_s": 40.86812735900003
+}

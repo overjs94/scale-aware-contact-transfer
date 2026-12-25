@@ -23,13 +23,20 @@ def check_predictor(plan, row, result):
     cap = result.continuation.get('ipopt_predictor_iterations')
     phase = row.get('ipopt_predictor')
     if cap is None and phase is None:
+        if 'predictor_transfer' in row:
+            raise ValueError('Unverified IPOPT predictor transfer')
         return
     steps = result.continuation['motion_iterations']
     kkt = row.get('kkt', {})
-    if (not plan.get('strict') or plan['backend'] != 'ipopt' or not phase
+    hybrid = plan['backend'] == 'ci-ddp-merit'
+    if (not plan.get('strict') or plan['backend'] not in ('ipopt', 'ci-ddp-merit') or not phase
+            or (hybrid and (row.get('predictor_transfer') != 'primal_dual' or not steps or steps[-1] <= 0))
+            or (not hybrid and 'predictor_transfer' in row)
             or type(cap) is not int or not 0 < cap < row['max_iterations']
             or phase.get('limit') != cap or row.get('small_barrier') or 'seed_file_sha256' in row
-            or len(steps) != 2 or sum(steps) > row['max_iterations']
+            or len(steps) != 2 or any(type(n) is not int or n < 0 for n in steps)
+            or sum(steps) > row['max_iterations']
+            or row.get('iterations', steps) != steps
             or phase.get('iterations') != steps[0] or not 0 <= steps[0] <= cap
             or phase.get('status') not in ('Solve_Succeeded','Maximum_Iterations_Exceeded')
             or (phase['status'] == 'Maximum_Iterations_Exceeded' and steps[0] != cap)
@@ -40,9 +47,39 @@ def check_predictor(plan, row, result):
         raise ValueError('Unverified IPOPT predictor or final KKT residuals')
 
 
+def check_restoration(plan, row, result):
+    """A feasibility projection alone cannot qualify as a motion solve."""
+    report = row.get('arm_restoration')
+    flag = result.continuation.get('arm_restoration')
+    if report is None and flag is None:
+        if 'restoration_profile' in row or 'restoration_profile' in result.continuation:
+            raise ValueError('Missing arm restoration')
+        return
+    steps = result.continuation['motion_iterations']
+    kkt = row.get('kkt', {})
+    profile=row.get('restoration_profile','default')
+    if (flag is not True or not report or not plan.get('strict')
+            or profile not in ('default','low','mu-based')
+            or (profile == 'mu-based' and plan['backend'] != 'ipopt')
+            or profile != result.continuation.get('restoration_profile','default')
+            or row.get('ipopt_predictor') or 'seed_file_sha256' in row
+            or row.get('work_form') not in ('bounded', 'bounded-projection')
+            or report.get('limit') != 10 or len(steps) != 1 or steps != row.get('iterations')
+            or type(steps[0]) is not int or not 0 <= steps[0] <= row['max_iterations'] - report['limit']
+            or not 0 <= report.get('cpu_s',-1) <= row['solver_cpu_s']
+            or not 1 <= len(report.get('primal', [])) <= report['limit']+1
+            or any(not np.isfinite(v) or v<0 for v in report['primal'])
+            or len(report.get('seed_sha256','')) != 64
+            or set(kkt) != {'primal','stationarity','dual_sign','complementarity'}
+            or any(not 0 <= v <= plan['tolerance'] for v in kkt.values())
+            or kkt['primal'] != result.primal_residual):
+        raise ValueError('Unverified arm restoration or final KKT residuals')
+
+
 def check_update(plan,row,r):
     """Reject unlabelled substitutions of a different force or integration rule."""
     check_predictor(plan, row, r)
+    check_restoration(plan, row, r)
     update=plan.get('configuration_update')
     if update is None:
         if plan.get('strict'):

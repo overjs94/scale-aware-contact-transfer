@@ -243,7 +243,7 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                kinematic_tolerance=1e-7,
                characteristic_length=1., Kp=None, kR=1., Q_tau=None, Q_v=None,
                duration_weight=1.,
-               initial=None, collision_margins=None, full_geometry_validator=None,
+               initial=None, restored=None, collision_margins=None, full_geometry_validator=None,
                scene_constraints=None,
                failure_recording_path=None,
                interval_solver=None,
@@ -258,9 +258,17 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     stagewise = settings.interval_derivatives != 'global'
     implicit = settings.interval_derivatives == 'implicit-sx'
     if settings.ipopt_predictor_iterations and (
-            settings.backend != 'ipopt' or interval_solver is not None or not implicit
+            settings.backend != 'ipopt' or not implicit
+            or (interval_solver is not None and getattr(interval_solver, 'backend_name', None) != 'ci-ddp-merit')
             or feasibility_warm_start or len(relaxations) != 1 or objective_mode != 'motion_cost'):
         raise ValueError('Staged IPOPT requires a single implicit-sx motion solve')
+    if restored is not None and (not implicit or settings.ipopt_predictor_iterations or
+            settings.backend != 'ipopt' or 'ipopt.max_iter' in settings.options or
+            (interval_solver is not None and getattr(interval_solver,'backend_name',None)!='ci-ddp-merit') or
+            settings.pmi_work_form=='direct' or initial is None or feasibility_warm_start
+            or len(relaxations)!=1 or objective_mode!='motion_cost'):
+        raise ValueError('Arm restoration requires one bounded, implicit PMI motion solve')
+    witnesses=[]
     if implicit and not rule.centered:
         raise ValueError('implicit-sx requires centered mass-root PMI')
     backend = (settings.backend if interval_solver is None else
@@ -592,6 +600,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
                     a = apertures[contact.name][l+1] if contact.name in apertures else None
                     if hasattr(cap,'reaction_with_witness'):
                         P,witness,ratios=cap.reaction_with_witness(opti,scale=h,initial=warm_reaction,aperture=a,force_coordinates=contact.force_coordinates or contact_force_coordinates,return_auxiliary=True)
+                        if (restored is not None and warm_reaction is not None and
+                                (contact.force_coordinates or contact_force_coordinates)=='cartesian'):
+                            witnesses.append((witness,cap,restored.impulses[contact.name][l],
+                                              float(opti.debug.value(h,opti.initial()))))
                         objective+=witness_regularization*ca.sumsqr(witness)/h
                         objective+=h*contact.tangent_ratio_regularization*ca.sumsqr(ratios)
                     else:P = cap.reaction(opti, scale=h, initial=warm_reaction,aperture=a)
@@ -757,16 +769,27 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
         opti.set_value(eps_friction,friction_relaxation)
         opti.set_value(eps_velocity,velocity_relaxation)
         try:
+            if restored is not None:
+                from .pmi_restore import barrier_profile, restore
+                settings=barrier_profile(settings, interval_solver)
+                settings=restore(opti,settings,system,(Q,V,U),restored,witnesses,timings)
             if settings.ipopt_predictor_iterations:
                 from .pmi_ipopt import staged_solve
-                sol, residual, predictor_steps = staged_solve(opti, settings, timings)
+                def correct(remaining, dual):
+                    answer, _ = interval_solver(opti, Q, V, U, H, apertures, impulses,
+                                                stage_ends, remaining, initial_dual=dual)
+                    if interval_solver.history[-1].get('stop') != 'strict':
+                        raise RuntimeError('Strict CI-DDP correction required')
+                    return answer, interval_solver.multipliers
+                sol, residual, predictor_steps = staged_solve(
+                    opti, settings, timings, corrector=correct if interval_solver is not None else None)
                 iterations.append(predictor_steps)
             elif interval_solver is None:
                 sol, residual = solve(opti, settings)
             else:
                 sol, residual = interval_solver(opti, Q, V, U, H, apertures, impulses,
                                                 stage_ends, settings or SolverSettings())
-        except RuntimeError:
+        except (RuntimeError, ValueError):
             if timings is not None:
                 timings.update(solver_wall_s=perf_counter()-wall_start,
                                solver_cpu_s=process_time()-cpu_start)
@@ -792,6 +815,20 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
             elif getattr(interval_solver,'history',None):
                 last = interval_solver.history[-1]
                 timings.update(termination=last.get('stop'), dual=last.get('dual'))
+        if restored is not None:
+            from .pmi_ipopt import kkt_residuals
+            multipliers=None if interval_solver is None else interval_solver.multipliers
+            checks=kkt_residuals(opti,sol,multipliers)
+            if timings is not None:
+                timings['kkt']=checks
+            strict_stop = (sol.stats().get('return_status') == 'Solve_Succeeded'
+                           if interval_solver is None else interval_solver.history[-1].get('stop') == 'strict')
+            if not strict_stop or max(checks.values()) > settings.tolerance:
+                if timings is not None:
+                    timings.update(solver_wall_s=perf_counter()-wall_start,
+                                   solver_cpu_s=process_time()-cpu_start)
+                raise ValueError(f'Strict restored KKT check failed {checks}')
+            residual=checks['primal']
         iterations.append(sol.stats().get('iter_count'))
         opti.set_initial(opti.x, sol.value(opti.x))
     if timings is not None:
@@ -829,6 +866,10 @@ def solve_cito(system, q_start, q_goal, contacts, *, steps=12, duration=1.,
     result.apertures={name:np.asarray(sol.value(a)).reshape(-1) for name,a in apertures.items()}
     result.continuation=dict(normal_gap_Ns_m=tuple(relaxations),friction_work_Nm=friction_relaxations,velocity_m_s_or_rad_s=velocity_relaxations,per_contact_force_coordinates={c.name:dict(coordinates=c.force_coordinates or contact_force_coordinates,tangent_ratio_regularization=c.tangent_ratio_regularization) for c in contacts})
     result.continuation['motion_iterations'] = iterations
+    if restored is not None:
+        result.continuation['arm_restoration']=True
+        if settings.pmi_restoration_profile != 'default':
+            result.continuation['restoration_profile']=settings.pmi_restoration_profile
     if settings.ipopt_predictor_iterations:
         result.continuation['ipopt_predictor_iterations'] = settings.ipopt_predictor_iterations
     if settings.pmi_analytic_work:

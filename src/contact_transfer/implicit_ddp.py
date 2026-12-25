@@ -192,7 +192,7 @@ class ImplicitDDP:
         self.history = []
         self.phase_cpu_s = dict(jacobian=0., hessian=0., direction=0., line_search=0.)
 
-    def __call__(self, opti, Q, V, U, H, apertures, impulses, ends, settings):
+    def __call__(self, opti, Q, V, U, H, apertures, impulses, ends, settings, *, initial_dual=None):
         self.states, self.controls = stages(opti, Q, V, U, H, apertures, ends)
         self.opti = opti
         self.settings = settings
@@ -227,9 +227,9 @@ class ImplicitDDP:
         self.seed = _flat(opti.debug.value(x, opti.initial()))
         self.x = self.seed.copy()
         self.fields = Q, V, U, H, apertures, impulses
-        return self.solve()
+        return self.solve(initial_dual=initial_dual)
 
-    def solve(self, start=0, measurement=None):
+    def solve(self, start=0, measurement=None, *, initial_dual=None):
         started = process_time()
         x = self.x.copy()
         lo, hi = self.lo, self.hi
@@ -299,6 +299,18 @@ class ImplicitDDP:
             if len(location) == 1:
                 z[len(up)+location[0]] = max(.01, float(gf[d]))
         y = np.zeros(len(e))
+        if initial_dual is not None:
+            # Opti stores one signed multiplier per row. CI-DDP uses
+            # nonnegative multipliers for both faces of a two-sided band.
+            # Push the inactive face into the interior without reusing
+            # the cold-start time multiplier or a previous feedback solve.
+            lam0 = _flat(initial_dual)
+            if start or lam0.shape != lo.shape or not np.isfinite(lam0).all():
+                raise ValueError('Expected finite signed multipliers for the full horizon')
+            y = lam0[eq].copy()
+            mu = 1e-9
+            s = np.maximum(-c, 1e-10)
+            z = np.maximum(signs*lam0[bounds], np.minimum(mu/s, 1e-6))
         reg = 0.
         acceptable = 0
         previous = np.inf
@@ -342,6 +354,7 @@ class ImplicitDDP:
             if strict or 0 < options.get('ipopt.acceptable_iter',0) <= acceptable:
                 entry['stop'] = 'strict' if strict else 'acceptable'
                 self.x = x
+                self.multipliers = lam
                 return _Solution(self.opti, x, it), primal
             if process_time()-started > self.settings.options.get('ipopt.max_cpu_time', 180.):
                 raise RuntimeError('DDP CPU budget exhausted')

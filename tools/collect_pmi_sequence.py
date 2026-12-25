@@ -26,14 +26,26 @@ def collect(first, retries, out):
             [r['index'] for r in rows] != list(range(plan['keyframes'] - 1))):
         raise ValueError('Expected one initial attempt for every PMI interval')
     sources = [first] * len(rows)
+    return _retry(plan, sources, retries, out)
+
+
+def _retry(plan, sources, retries, out):
+    rows = plan['intervals']
     attempts = [[] for _ in rows]
     for folder in retries:
         batch = read_json(folder/'planning.json')
         same(plan, batch, FIELDS)
+        if plan.get('strict'):
+            same(plan, batch, ('strict', 'max_motion_iterations', 'independent_tolerance'))
         for row in batch['intervals']:
             k = row['index']
             if k < 0 or k >= len(rows) or rows[k]['passed']:
                 raise ValueError('Only failures can be retried')
+            if plan.get('strict'):
+                same(rows[k], row, ('max_iterations',))
+                for key, default in [('tight_work', False), ('analytic_work', False), ('integration_scale', 1.)]:
+                    if rows[k].get(key, default) != row.get(key, default):
+                        raise ValueError(f'Unmatched {key}')
             form = row.get('work_form', 'direct')
             if form != rows[k].get('work_form', 'direct'):
                 same(rows[k], row, COMPARABLE[:6])
@@ -51,7 +63,7 @@ def collect(first, retries, out):
     return _write(plan, sources, attempts, out)
 
 
-def assemble(parts, out, *, dwell=None):
+def assemble(parts, out, *, dwell=None, retries=()):
     """Combine disjoint strict batches. A dwell ablation shares all moving intervals."""
     if not parts:
         raise ValueError('Expected strict PMI batches')
@@ -81,7 +93,7 @@ def assemble(parts, out, *, dwell=None):
             same(row, rows[k], (*COMPARABLE[:6], 'method', 'candidates', 'duration_s'))
             rows[k], sources[k] = row, dwell
         plan.update(policy='auto', shared_non_dwell=True)
-    return _write(plan, sources, [[] for _ in rows], out)
+    return _retry(plan, sources, retries, out)
 
 
 def _write(plan, sources, attempts, out):

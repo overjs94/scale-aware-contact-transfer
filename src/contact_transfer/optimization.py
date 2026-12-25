@@ -122,8 +122,11 @@ class SolverSettings:
     pmi_tight_work: bool = False
     pmi_analytic_work: bool = False
     ipopt_predictor_iterations: int = 0
+    pmi_restoration_profile: str = "default"
 
     def __post_init__(self):
+        if self.pmi_restoration_profile not in ('default','low','mu-based'):
+            raise ValueError('Unknown arm restoration barrier profile')
         if type(self.ipopt_predictor_iterations) is not int or self.ipopt_predictor_iterations < 0:
             raise ValueError('Nonnegative IPOPT predictor iteration count required')
         if not np.isfinite(self.pmi_integration_scale) or self.pmi_integration_scale <= 0:

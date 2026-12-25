@@ -53,7 +53,7 @@ def motion_profile(args, settings, limit, row):
             'ipopt.acceptable_constr_viol_tol':settings.tolerance,
             'ipopt.acceptable_obj_change_tol':1.e-5, 'ipopt.acceptable_iter':1})
     predictor = getattr(args, 'ipopt_predictor_iterations', 0)
-    if predictor and (not args.strict or args.backend != 'ipopt' or args.small_barrier
+    if predictor and (not args.strict or args.backend not in ('ipopt', 'ci-ddp-merit') or args.small_barrier
                       or args.seed_directory is not None or not 0 < predictor < limit):
         raise ValueError('Staged IPOPT needs strict independent initialization and remaining iterations')
     return replace(settings, pmi_tight_work=tight, pmi_analytic_work=analytic,
@@ -63,9 +63,12 @@ def motion_profile(args, settings, limit, row):
                    options=options)
 
 
-def solve_intervals(args, *, recorded=None):
+def solve_intervals(args, *, recorded=None, restoration_reference=None):
     """Yield after each interval so paired runs can alternate solver order."""
     out = args.output
+    if restoration_reference is not None and (not args.strict or not args.matched_pmi or
+            args.seed_directory or args.ipopt_predictor_iterations or len(args.indices or ()) != 1):
+        raise ValueError('Restore one strict PMI motion from the common reference')
     out.mkdir(parents=True,exist_ok=False)
     if recorded is None:
         recorded = load_recorded_plan(args.root, args.task, model_directory=out/'models')
@@ -127,6 +130,11 @@ def solve_intervals(args, *, recorded=None):
                         raise ValueError('Incompatible archived seed')
                     row['seed_file_sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
                 profile = motion_profile(args, settings, limit, row)
+                if restoration_reference is not None:
+                    barrier = getattr(args, 'restoration_profile', 'default')
+                    if barrier != 'default':
+                        row['restoration_profile'] = barrier
+                        profile = replace(profile, pmi_restoration_profile=barrier)
             elif old[k].objective_mode not in ('fixed_mode_dwell','fixed_mode_retreat'):
                 raise ValueError('Unsupported archived interval mode')
             row.update(seed='explicit' if seed is not None else 'smooth',
@@ -134,7 +142,7 @@ def solve_intervals(args, *, recorded=None):
         wall,cpu = time.perf_counter(),time.process_time()
         try:
             result,contacts,check = solve_interval(p,k,left,right,profile,steps=row['steps'],timings=row,initial_guess=seed,
-                configuration_update=update,matched_integration=update is not None)
+                configuration_update=update,matched_integration=update is not None,restoration_reference=restoration_reference)
             row.update(total_cpu_s=time.process_time()-cpu,total_wall_s=time.perf_counter()-wall)
             if matched_pmi:
                 check = validate_interval(p,result,contacts,audit_work=True)

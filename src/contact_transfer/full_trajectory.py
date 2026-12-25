@@ -214,7 +214,7 @@ def panel_support_admissibility(problem,contacts):
     return constraints
 
 
-def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update=None,configuration_defect_bounds=(2e-5,5e-5),collision_margins=None,initial_guess=None,force_coordinates='cartesian',seed_method=None,interval_solver=None,timings=None,matched_integration=False,objective_mode='motion_cost'):
+def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update=None,configuration_defect_bounds=(2e-5,5e-5),collision_margins=None,initial_guess=None,force_coordinates='cartesian',seed_method=None,interval_solver=None,timings=None,matched_integration=False,objective_mode='motion_cost',restoration_reference=None):
     from .full_static import stationary_interval,released_arm_interval
     sys=problem.system;duration=problem.task_definition.keyframes[k+1]['time']-problem.task_definition.keyframes[k]['time'];contacts=interval_contacts(problem,k,left,steps)
     if configuration_update is None:configuration_update=task_configuration(problem.task_definition).transition.configuration_update
@@ -292,8 +292,12 @@ def solve_interval(problem,k,left,right,settings,*,steps=16,configuration_update
         raise ValueError('Tight work requires centered mass-root PMI')
     friction_schedule=gap_schedule[:-1]+(1e-10,) if settings.pmi_tight_work else gap_schedule
     velocity_schedule=(0.,) if direct_final else (1e-3,1e-5,0.)
+    restored=None
+    if restoration_reference is not None:
+        from .pmi_restore import transport
+        restored=transport(problem,restoration_reference,initial,contacts)
     result=solve_cito(
-        sys,left.q,right.q,contacts,steps=steps,duration=duration,
+        sys,left.q,right.q,contacts,steps=steps,duration=duration,restored=restored,
         dt_bounds=(duration/steps*.9,duration/steps*1.1),fixed_dt=False,
         initial=initial,desired_object_poses=desired,objective_mode=objective_mode,
         characteristic_length=task_configuration(problem.task_definition).target.characteristic_length_m,
