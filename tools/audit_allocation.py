@@ -45,6 +45,7 @@ def audit_decisions(folder, summary, episode):
     recorded = dict(summary["policy"])
     # These options had fixed values before the tracking variant.
     recorded.setdefault("allocation_profile", "knot")
+    recorded.setdefault("allocation_kernel", "sparse")
     recorded.setdefault("point_friction_fraction", 1.0)
     if recorded != json.loads(json.dumps(asdict(policy))):
         raise ValueError("Unexpected allocation settings")
@@ -85,10 +86,31 @@ def audit_decisions(folder, summary, episode):
                 row["status"] == "scheduled_support"
             ):
                 raise ValueError("Support decision differs from the planned load path")
+    corrections = []
+    compliant = policy.allocation_profile == "compliant"
     witnesses = []
     caps = p.hardware_capabilities
     rigid_points = p.task_definition.object.nv == 6 and all(c.kind == "P" for c in caps)
     for row in rows:
+        support = None
+        if compliant:
+            from contact_transfer.allocation_reference import measured_support
+
+            obj = p.task_definition.object
+            env = np.asarray(row["measured_environment"], float)
+            if env.shape != (obj.nv,) or not np.isfinite(env).all():
+                raise ValueError("Invalid measured support")
+            support = measured_support(
+                obj, env, p.task_definition.configuration.target.characteristic_length_m
+            )
+            if (support is None) != (row["support_weights"] is None) or (
+                support is not None
+                and (
+                    row["full_dynamics_equality_enforced"]
+                    or not np.array_equal(support, row["support_weights"])
+                )
+            ):
+                raise ValueError("Support scope mismatch")
         if not row["accepted"]:
             # A rejected optimization must have used the original command.
             if not np.array_equal(row["reactions"], episode.reactions(row["time"])):
@@ -96,10 +118,30 @@ def audit_decisions(folder, summary, episode):
             continue
         if row["status"] not in ("Solved", "AlmostSolved") or not 0 <= row["residual"] < 2.0e-5:
             raise ValueError("Uncertified allocation")
-        if rigid_points and row["full_dynamics_equality_enforced"]:
+        if compliant:
+            actual = np.asarray(row["achieved_rhs"], float)
+            requested = np.asarray(row["rhs"], float)
+            if (
+                actual.shape != (obj.nv,)
+                or requested.shape != actual.shape
+                or not np.isfinite([actual, requested]).all()
+            ):
+                raise ValueError("Invalid object wrench")
+            mask = np.ones(obj.nv, dtype=bool) if support is None else support == 0
+            delta = actual - requested
+            if np.max(abs((delta + np.asarray(row["unactuated_request"]))[mask]), initial=0) >= 2.0e-5:
+                raise ValueError("Unexpected balance error on a hard direction")
+            if support is not None:
+                corrections.append((row["time"], np.linalg.norm(np.sqrt(support) * delta)))
+        if rigid_points and (row["full_dynamics_equality_enforced"] or support is not None):
             i = episode.phase(row["time"])[0]
             witnesses.append(
-                check_point_witness(row, episode.keyframes[i], caps, policy.point_friction_fraction)
+                check_point_witness(
+                    row if support is None else dict(row, rhs=actual),
+                    episode.keyframes[i],
+                    caps,
+                    policy.point_friction_fraction,
+                )
             )
     rejected = [r["time"] for r in rows if not r["accepted"]]
     ms = np.array([r["wall_time_s"] * 1000 for r in rows])
@@ -115,7 +157,11 @@ def audit_decisions(folder, summary, episode):
         scheduled_support_updates=len(handoff),
         first_scheduled_support_s=min((r["time"] for r in handoff), default=None),
         no_holding_updates=len(inactive),
-        full_rank_point_witnesses=len(witnesses),
+        full_rank_point_witnesses=len(witnesses) - (len(corrections) if rigid_points else 0),
+        support_point_witnesses=len(corrections) if rigid_points else 0,
+        corrected_commands=len(corrections),
+        first_correction_s=min((x[0] for x in corrections), default=None),
+        peak_weighted_correction_N=max((x[1] for x in corrections), default=0.0),
         max_point_residual=max((w[0] for w in witnesses), default=None),
         min_point_friction_slack_N=min((w[1] for w in witnesses), default=None),
         allocation_wall_ms_p50=float(np.median(ms)) if len(ms) else None,

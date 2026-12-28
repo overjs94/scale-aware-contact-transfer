@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[지그 반력 기반 재분배와 새 외란 검증](docs/validation/pmi-handoff/README.md)** · 3-Panda 세 과제와 RBY1·RB5-850E 인계, [수식 및 재현 절차](docs/validation/pmi-handoff/method.md)
+
 **[패널 외란 대응과 지그 인계 검증](docs/validation/pmi-response/README.md)** · 3-Panda의 동일 계획 4개와 제어 설정 3가지, 1 ms 접촉력 검산 및 [재분배 수식](docs/validation/pmi-response/method.md)
 
 **[PMI 삽입 수렴과 접촉 유지 검증](docs/validation/pmi-continuity/README.md)** · 3-Panda 전이 96구간, 다방향 외란 응답 및 RBY1·RB5-850E 비교

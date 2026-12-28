@@ -1,0 +1,58 @@
+{
+  "mode": "on",
+  "plan_sha256": "5bc6036dd57e63035a2b9bbdb8ad79d9893cace88846af2392f4350a73ac2329",
+  "pulse": {
+    "body": "panel",
+    "start": 3.6,
+    "duration": 0.5,
+    "force_world_N": [
+      1.9242809417694557,
+      -0.9621404708847279,
+      -2.8864214126541836
+    ],
+    "point_body_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "moment_world_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "profile": "sin_squared",
+    "linear_impulse_Ns": [
+      0.48107023544236394,
+      -0.24053511772118197,
+      -0.7216053531635459
+    ],
+    "frame": "force/moment world; application point body"
+  },
+  "bounds_N": [
+    4.964787209071991,
+    4.964787209071991,
+    4.964787209071991
+  ],
+  "results": {
+    "original": {
+      "execution_sha256": "7870115da11590e0c59609d745b70174ea916b06a3193363faf64c6d1ad9dd19",
+      "passed": true,
+      "final_position_mm": 7.2120463964185015,
+      "final_rotation_mrad": 10.760133533677976,
+      "min_effort_margin": 0.20699199188356943,
+      "hits": 0
+    },
+    "eigen": {
+      "execution_sha256": "b50f7818dd15aea8904a3622603d782497b03d9e230465fc2716c23e57731717",
+      "passed": true,
+      "final_position_mm": 6.901418732558294,
+      "final_rotation_mrad": 10.352456355408206,
+      "min_effort_margin": 0.20699199188356943,
+      "hits": 0,
+      "attempts": 600,
+      "accepted": 600,
+      "max_balance_error": 2.028391343777969e-12,
+      "allocation_p95_ms": 6.568601800108805
+    }
+  }
+}

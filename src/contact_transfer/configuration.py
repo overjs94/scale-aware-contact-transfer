@@ -81,6 +81,7 @@ class ExecutionPolicy:
     point_force_filter_s: float = .01
     allocation_profile: str = "knot"
     point_friction_fraction: float = 1.
+    allocation_kernel: str = "sparse"
 
 
 @dataclass(frozen=True)
@@ -156,12 +157,18 @@ class TaskConfiguration:
             raise ValueError('jaw_force_fraction must be in (0, 1]')
         if not np.isfinite(target.gripper_force_fraction) or not 0<target.gripper_force_fraction<=1:
             raise ValueError('Target gripper operating fraction must be in (0,1]')
-        if e.allocation_profile not in ("knot", "tracking"):
+        if e.allocation_kernel not in ("sparse", "numpy", "eigen"):
+            raise ValueError("Unsupported allocation kernel")
+        if e.allocation_profile == "compliant" and e.allocation_kernel == "sparse":
+            raise ValueError("Compliant allocation requires numpy or eigen")
+        if e.allocation_profile not in ("knot", "tracking", "compliant"):
             raise ValueError("Unknown allocation profile")
         if (isinstance(e.point_friction_fraction, bool) or not isinstance(e.point_friction_fraction, (int,float))
                 or not 0 < e.point_friction_fraction <= 1):
             raise ValueError("Point friction fraction must be in (0,1]")
-        if not e.online_allocation and (e.allocation_profile != "knot" or e.point_friction_fraction != 1):
+        if not e.online_allocation and (
+            e.allocation_kernel != "sparse" or e.allocation_profile != "knot" or e.point_friction_fraction != 1
+        ):
             raise ValueError("Tracking and friction reserve require online allocation")
         if not isinstance(e.online_allocation,bool) or not isinstance(e.adaptive_jaw_force,bool):
             raise ValueError('Online allocation and adaptive jaw switches must be boolean')
@@ -196,6 +203,8 @@ class TaskConfiguration:
     def to_dict(self):
         data = asdict(self)
         # Preserve existing schema-v1 task fingerprints for the original servo.
+        if self.execution.allocation_kernel == "sparse":
+            data["execution"].pop("allocation_kernel")
         if self.execution.allocation_profile == "knot":
             data["execution"].pop("allocation_profile")
         if self.execution.point_friction_fraction == 1:

@@ -188,7 +188,8 @@ def allocation_variant(problem, allocation):
     if policy.control_mode != "hybrid_feedback":
         raise ValueError("Online allocation requires hybrid feedback in this comparison")
     dt, tau, *reserve = allocation
-    (fraction,) = reserve or [1.0]
+    compliant = len(reserve) == 1 and isinstance(reserve[0], str)
+    (fraction,) = [1.0] if compliant else reserve or [1.0]
     if not np.isfinite([dt, tau]).all() or dt < policy.physics_dt_s or tau <= 0:
         raise ValueError("Invalid allocation interval or observer time constant")
     task.configuration = replace(
@@ -198,7 +199,8 @@ def allocation_variant(problem, allocation):
             online_allocation=True,
             allocation_dt_s=dt,
             disturbance_filter_s=tau,
-            allocation_profile="tracking" if reserve else "knot",
+            allocation_profile="compliant" if compliant else "tracking" if reserve else "knot",
+            allocation_kernel=reserve[0] if compliant else "sparse",
             point_friction_fraction=fraction,
             allocation_grip_fraction=min(policy.jaw_force_fraction, policy.allocation_grip_fraction),
         ),

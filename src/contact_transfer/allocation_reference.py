@@ -73,3 +73,21 @@ def loaded_interfaces(active, capabilities, planned):
         bool(held and (cap.kind != "P" or w[5] > 1.0e-6))
         for held, cap, w in zip(active, capabilities, planned, strict=True)
     )
+
+
+def measured_support(obj, environment, length):
+    """Return balance penalty weights only for free roots with measured external support."""
+    if (
+        not np.isfinite(length)
+        or length <= 0
+        or np.shape(environment) != (obj.nv,)
+        or not np.isfinite(environment).all()
+    ):
+        raise ValueError("Expected finite generalized support and positive characteristic length")
+    weights = np.zeros(obj.nv)
+    roots = obj.v_slices.values() if hasattr(obj, "v_slices") else [slice(0, obj.nv)]
+    for vs in roots:
+        if np.linalg.norm(environment[vs][3:6]) > 0.1:
+            weights[vs.start : vs.start + 3] = 1 / length**2
+            weights[vs.start + 3 : vs.start + 6] = 1.0
+    return weights if np.any(weights) else None

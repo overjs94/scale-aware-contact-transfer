@@ -1,0 +1,133 @@
+{
+  "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+  "execution_sha256": "08e43cddb6d6d8138cae57944854945289834fc9ae3c824a5911e0d7a0c5671e",
+  "matching_prefix_s": 3.75,
+  "start_s": 2.0,
+  "allocation_attempts": 175,
+  "callbacks": {
+    "wall": {
+      "all": {
+        "samples": 1750,
+        "budget_ms": 1.0,
+        "mean_ms": 4.203601095428572,
+        "median_ms": 3.3381985,
+        "p95_ms": 7.830409249999999,
+        "p99_ms": 14.230687969999996,
+        "max_ms": 73.91287299999999,
+        "over_budget": 1750
+      },
+      "without_solve": {
+        "samples": 1575,
+        "budget_ms": 1.0,
+        "mean_ms": 3.79536593015873,
+        "median_ms": 3.2377789999999997,
+        "p95_ms": 6.338539799999999,
+        "p99_ms": 10.106286819999998,
+        "max_ms": 73.91287299999999,
+        "over_budget": 1575
+      },
+      "with_solve": {
+        "samples": 175,
+        "budget_ms": 1.0,
+        "mean_ms": 7.877717582857143,
+        "median_ms": 7.004446,
+        "p95_ms": 13.469671099999998,
+        "p99_ms": 19.819583439999974,
+        "max_ms": 25.755684,
+        "over_budget": 175
+      },
+      "reference": {
+        "samples": 1750,
+        "budget_ms": 1.0,
+        "mean_ms": 0.20144133885714285,
+        "median_ms": 0.142023,
+        "p95_ms": 0.4081727999999997,
+        "p99_ms": 0.9602186499999998,
+        "max_ms": 10.246129999999999,
+        "over_budget": 17
+      },
+      "observation": {
+        "samples": 1750,
+        "budget_ms": 1.0,
+        "mean_ms": 1.6151028291428569,
+        "median_ms": 1.3144869999999997,
+        "p95_ms": 2.8869211999999997,
+        "p99_ms": 5.247279449999999,
+        "max_ms": 44.524733999999995,
+        "over_budget": 1722
+      },
+      "command": {
+        "samples": 1750,
+        "budget_ms": 1.0,
+        "mean_ms": 2.3870569274285716,
+        "median_ms": 1.753529,
+        "p95_ms": 5.716341899999999,
+        "p99_ms": 10.191789639999994,
+        "max_ms": 64.460933,
+        "over_budget": 1750
+      }
+    },
+    "thread_cpu": {
+      "all": {
+        "samples": 1750,
+        "budget_ms": 1.0,
+        "mean_ms": 4.180876687428571,
+        "median_ms": 3.3424949999999995,
+        "p95_ms": 7.810608349999998,
+        "p99_ms": 14.057232439999998,
+        "max_ms": 73.908636,
+        "over_budget": 1750
+      },
+      "without_solve": {
+        "samples": 1575,
+        "budget_ms": 1.0,
+        "mean_ms": 3.773085406984127,
+        "median_ms": 3.240475,
+        "p95_ms": 6.3413286,
+        "p99_ms": 10.020091919999999,
+        "max_ms": 73.908636,
+        "over_budget": 1575
+      },
+      "with_solve": {
+        "samples": 175,
+        "budget_ms": 1.0,
+        "mean_ms": 7.850998211428572,
+        "median_ms": 7.012886,
+        "p95_ms": 13.474897199999997,
+        "p99_ms": 18.945942539999997,
+        "max_ms": 23.942588999999998,
+        "over_budget": 175
+      },
+      "reference": {
+        "samples": 1750,
+        "budget_ms": 1.0,
+        "mean_ms": 0.19864922285714284,
+        "median_ms": 0.1406605,
+        "p95_ms": 0.41187935,
+        "p99_ms": 0.9603582799999999,
+        "max_ms": 7.258589,
+        "over_budget": 17
+      },
+      "observation": {
+        "samples": 1750,
+        "budget_ms": 1.0,
+        "mean_ms": 1.6010768068571428,
+        "median_ms": 1.3167864999999999,
+        "p95_ms": 2.8895646499999996,
+        "p99_ms": 5.209437749999999,
+        "max_ms": 44.504233,
+        "over_budget": 1726
+      },
+      "command": {
+        "samples": 1750,
+        "budget_ms": 1.0,
+        "mean_ms": 2.381150657714286,
+        "median_ms": 1.7550584999999999,
+        "p95_ms": 5.71948595,
+        "p99_ms": 10.122101049999996,
+        "max_ms": 64.46643399999999,
+        "over_budget": 1750
+      }
+    }
+  }
+}

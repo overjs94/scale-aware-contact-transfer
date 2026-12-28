@@ -180,6 +180,11 @@ def main():
         metavar="FRICTION_FRACTION",
         help="Use the pose spline derivatives and retain the planned handoff with --allocation",
     )
+    parser.add_argument(
+        "--compliant-allocation",
+        choices=("numpy", "eigen"),
+        help="Allow measured support to adjust acceleration targets while maintaining force and effort constraints",
+    )
     args = parser.parse_args()
     if args.tracking_allocation is not None:
         if args.allocation is None or not 0 < args.tracking_allocation <= 1:
@@ -191,6 +196,10 @@ def main():
         or min(args.allocation) <= 0
     ):
         parser.error("Allocation requires execution and two positive finite times")
+    if args.compliant_allocation:
+        if args.allocation is None or args.tracking_allocation is not None:
+            parser.error("Compliant control needs --allocation without --tracking-allocation")
+        args.allocation.append(args.compliant_allocation)
     if any(not 0 < n < 240 for n in args.caps) or len(set(args.caps)) != len(args.caps):
         parser.error("Distinct predictor budgets within the total iteration limit required")
     if (args.barrier != "default" and not args.restore) or (

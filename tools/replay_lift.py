@@ -123,7 +123,7 @@ def joint_check(p, trace):
 
 
 def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittance_time_constant_s=None,
-        disturbances=(), initial_translation_offsets=None, guard=None, plant=None):
+        disturbances=(), initial_translation_offsets=None, guard=None, plant=None, allocation_kernel=None):
     if guard is not None and control != 'admittance':
         raise ValueError('The servo reserve requires admittance control')
     if admittance_time_constant_s is not None and (
@@ -155,7 +155,12 @@ def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittanc
     modes+=[case.data.get('fixed_support',{}).get('control','torque')]*case.panda.n
     scene=MujocoContactScene(out/'scene.xml',names,motors,['panel','rby_urdf_base'],actuator_modes=modes)
     options = {} if admittance_time_constant_s is None else dict(time_constant_s=admittance_time_constant_s)
-    if guard is not None:
+    if allocation_kernel is not None:
+        if guard is None or allocation_kernel not in ("numpy","eigen"):
+            raise ValueError("Expected a guarded position controller and a supported allocator")
+        from contact_transfer.lift_allocation import AllocatedLiftAdmittance
+        controller = AllocatedLiftAdmittance(plan,scene,problem=p,kernel=allocation_kernel,guard=guard,**options)
+    elif guard is not None:
         controller = GuardedLiftAdmittance(plan, scene, guard=guard, **options)
     else:
         controller={'feedforward':MobileController,'admittance':LiftAdmittance}[control](plan,scene,**options)
@@ -185,6 +190,11 @@ def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittanc
         trace.metadata['support_tools']=report['support_tools']
     if plant is not None:
         trace.metadata['plant'] = dict(plant)
+    if allocation_kernel is not None:
+        write_json(out/'allocation.json',controller.logs)
+        trace.metadata['online_allocation']=dict(kernel=allocation_kernel,period_s=.01,observer_s=.03,
+            attempts=len(controller.logs),accepted=sum(r['accepted'] for r in controller.logs),
+            log_sha256=hashlib.sha256((out/'allocation.json').read_bytes()).hexdigest())
     trace.save(out/'execution.npz')
     result=assess(p,trace)
     if control=='admittance':
@@ -197,7 +207,7 @@ def run(folder,out,config,control='feedforward',match_point_mu=False,*,admittanc
     result.update(control=control,envelopes=checks,tracking_contact_passed=result['execution_passed'],
                   native_point_mu=case.data.get('native_point_mu',.9))
     result['execution_passed']=result['tracking_contact_passed'] and all(v['passed'] for v in checks.values())
-    for key in ('initial_translation_offsets_world_m', 'external_disturbances', 'guard', 'servo_reserve'):
+    for key in ('initial_translation_offsets_world_m', 'external_disturbances', 'guard', 'servo_reserve','online_allocation'):
         if key in trace.metadata:
             result[key] = trace.metadata[key]
     if guard is not None:

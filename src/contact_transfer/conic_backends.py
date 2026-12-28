@@ -31,7 +31,7 @@ def conic_available(backend):
 
 
 def solve_conic(P, q, A, b, *, equality_rows, linear_rows, soc_dimensions,
-                settings=None, tolerance=1e-9):
+                settings=None, tolerance=1e-9, upper_triangle=False):
     settings = settings or ConicSettings()
     if not conic_available(settings.backend):
         raise SolverUnavailableError(f'Selected conic backend {settings.backend} is unavailable; install its optional extra')
@@ -45,7 +45,7 @@ def solve_conic(P, q, A, b, *, equality_rows, linear_rows, soc_dimensions,
         options.max_iter = settings.max_iterations or 150
         cones = [clarabel.ZeroConeT(equality_rows), clarabel.NonnegativeConeT(linear_rows),
                  *[clarabel.SecondOrderConeT(n) for n in soc_dimensions]]
-        result = clarabel.DefaultSolver(sparse.triu(P, format='csc'), q, A, b, cones, options).solve()
+        result = clarabel.DefaultSolver(P if upper_triangle else sparse.triu(P, format='csc'), q, A, b, cones, options).solve()
         x, status, iterations = result.x, str(result.status), result.iterations
     else:
         import scs

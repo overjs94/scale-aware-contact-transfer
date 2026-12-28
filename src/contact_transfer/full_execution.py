@@ -97,7 +97,7 @@ class FullContactController(CoupledContactController):
                 point_fraction=self.policy.point_friction_fraction,
             )
             self.allocator = WrenchAllocator(
-                caps, settings=self.problem.conic_settings, project_unactuated=True,
+                caps, settings=self.problem.conic_settings, project_unactuated=True, kernel=self.policy.allocation_kernel,
                 characteristic_length=self.problem.task_definition.configuration.target.characteristic_length_m,
             )
             self.disturbance=np.zeros(self.problem.task_definition.object.nv);self.previous_object_v=None
@@ -197,7 +197,12 @@ class FullContactController(CoupledContactController):
             _,J,_,_=numeric_contact(self.problem,c,state);X=np.c_[np.zeros((sys.nv,3)),J.T] if cap.kind=='P' else J.T
             maps.append(-X[sys.object_v]);tmaps.append(np.asarray(sys.B).T@X)
         rb=np.concatenate([robot.inverse_dynamics(q[a:b][indices],v[a:b][indices],ad[a:b][indices]) for robot,a,b,indices in zip(self.problem.robots,self.offsets[:-1],self.offsets[1:],self.reduced_indices)])
-        result=self.allocator.solve(maps,rhs,planned,tmaps,rb,sys.effort,active)
+        support = None
+        if self.policy.allocation_profile == "compliant":
+            from .allocation_reference import measured_support
+            support = measured_support(obj,environment,self.problem.task_definition.configuration.target.characteristic_length_m)
+        result=self.allocator.solve(maps,rhs,planned,tmaps,rb,sys.effort,active,
+                                    support=support,previous=planned if self.allocated is None else self.allocated)
         if result['accepted']:self.allocated=result['reactions']
         else:self.allocated=planned  # Explicit fallback, not a certified allocation.
         if self.policy.adaptive_jaw_force and result['accepted']:
@@ -207,6 +212,12 @@ class FullContactController(CoupledContactController):
                 target=min(target,self.policy.jaw_target_max_fraction*cap.closing_force_per_finger)
                 rate=self.policy.jaw_target_rate_N_s*self.policy.allocation_dt_s;self.jaw_targets[j]+=np.clip(target-self.jaw_targets[j],-rate,rate)
         self.allocation_logs.append(dict(time=self.t,accepted=result['accepted'],status=result['status'],residual=result['residual'],controlled_dynamics_rank=result['controlled_dynamics_rank'],object_dynamics_dimension=result['object_dynamics_dimension'],full_dynamics_equality_enforced=result['full_dynamics_equality_enforced'],unactuated_request=result['unactuated_request'].tolist(),wall_time_s=result['wall_time_s'],disturbance_estimate=self.disturbance.tolist(),rhs=rhs.tolist(),reactions=self.allocated.tolist(),jaw_required_N=result['jaw_required'].tolist(),jaw_target_N=self.jaw_targets.tolist(),active=active))
+        if self.policy.allocation_profile == "compliant":
+            self.allocation_logs[-1].update(
+                measured_environment=environment.tolist(),
+                support_weights=None if support is None else support.tolist(),
+                achieved_rhs=result["achieved"].tolist() if result["accepted"] else None,
+            )
         return self.allocated
 
     def jaw_target(self,arm,cap):
