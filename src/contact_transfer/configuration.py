@@ -79,6 +79,8 @@ class ExecutionPolicy:
     jaw_target_rate_N_s: float = 40.
     release_duration_s: float = 0.
     point_force_filter_s: float = .01
+    allocation_profile: str = "knot"
+    point_friction_fraction: float = 1.
 
 
 @dataclass(frozen=True)
@@ -154,6 +156,13 @@ class TaskConfiguration:
             raise ValueError('jaw_force_fraction must be in (0, 1]')
         if not np.isfinite(target.gripper_force_fraction) or not 0<target.gripper_force_fraction<=1:
             raise ValueError('Target gripper operating fraction must be in (0,1]')
+        if e.allocation_profile not in ("knot", "tracking"):
+            raise ValueError("Unknown allocation profile")
+        if (isinstance(e.point_friction_fraction, bool) or not isinstance(e.point_friction_fraction, (int,float))
+                or not 0 < e.point_friction_fraction <= 1):
+            raise ValueError("Point friction fraction must be in (0,1]")
+        if not e.online_allocation and (e.allocation_profile != "knot" or e.point_friction_fraction != 1):
+            raise ValueError("Tracking and friction reserve require online allocation")
         if not isinstance(e.online_allocation,bool) or not isinstance(e.adaptive_jaw_force,bool):
             raise ValueError('Online allocation and adaptive jaw switches must be boolean')
         if not np.isfinite([e.allocation_dt_s,e.disturbance_filter_s,e.object_acceleration_k,e.object_acceleration_d,e.allocation_grip_fraction,e.jaw_reserve_factor,e.jaw_target_max_fraction,e.jaw_target_rate_N_s]).all() or min(e.allocation_dt_s,e.disturbance_filter_s,e.jaw_target_rate_N_s)<=0 or min(e.object_acceleration_k,e.object_acceleration_d)<0:
@@ -187,6 +196,10 @@ class TaskConfiguration:
     def to_dict(self):
         data = asdict(self)
         # Preserve existing schema-v1 task fingerprints for the original servo.
+        if self.execution.allocation_profile == "knot":
+            data["execution"].pop("allocation_profile")
+        if self.execution.point_friction_fraction == 1:
+            data["execution"].pop("point_friction_fraction")
         if self.execution.release_duration_s == 0.:
             data['execution'].pop('release_duration_s')
         if self.execution.torque_integration == 'sampled':

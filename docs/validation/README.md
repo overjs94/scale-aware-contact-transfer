@@ -1,5 +1,7 @@
 # Validation records
 
+[Matched panel disturbance and load transfer](pmi-response/README.md) · [Online allocation and separation certificates](pmi-response/method.md) · [12 physical replays](pmi-response/summary.json)
+
 [PMI insertion, contact retention and matched disturbances](pmi-continuity/README.md) · [Method and commands](pmi-continuity/method.md)
 
 [Strict PMI transition recovery](pmi-recovery/README.md) · [Endpoint controls and reproduction](pmi-recovery/method.md)

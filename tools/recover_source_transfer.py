@@ -167,7 +167,30 @@ def main():
     parser.add_argument(
         "--replay-only", action="store_true", help="Audit a fresh rollout from an existing complete plan"
     )
+    parser.add_argument(
+        "--allocation",
+        nargs=2,
+        type=float,
+        metavar=("PERIOD_S", "FILTER_S"),
+        help="Enable measured-state conic force redistribution for the replay",
+    )
+    parser.add_argument(
+        "--tracking-allocation",
+        type=float,
+        metavar="FRICTION_FRACTION",
+        help="Use the pose spline derivatives and retain the planned handoff with --allocation",
+    )
     args = parser.parse_args()
+    if args.tracking_allocation is not None:
+        if args.allocation is None or not 0 < args.tracking_allocation <= 1:
+            parser.error("Tracking needs --allocation and a friction fraction in (0,1]")
+        args.allocation.append(args.tracking_allocation)
+    if args.allocation is not None and (
+        not (args.replay_only or args.execute)
+        or not np.isfinite(args.allocation).all()
+        or min(args.allocation) <= 0
+    ):
+        parser.error("Allocation requires execution and two positive finite times")
     if any(not 0 < n < 240 for n in args.caps) or len(set(args.caps)) != len(args.caps):
         parser.error("Distinct predictor budgets within the total iteration limit required")
     if (args.barrier != "default" and not args.restore) or (
@@ -217,6 +240,8 @@ def main():
         execution = dict(
             point_control=args.point_control, dwell_direction=args.dwell_direction or (1.0, -2.0, 1.0)
         )
+        if args.allocation is not None:
+            execution["allocation"] = args.allocation
         rollout(*case, args.backend, **execution)
         if not audit(*case, args.backend, **execution)["execution_passed"]:
             raise SystemExit(1)

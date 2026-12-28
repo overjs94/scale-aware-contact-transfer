@@ -178,12 +178,42 @@ def control_variant(problem, point_control):
     )
 
 
-def rollout(root, task, mode, backend, *, point_control=None, dwell_direction=(1.0, -2.0, 1.0)):
+def allocation_variant(problem, allocation):
+    """Select feedback on verified trajectories without modifying the plan or hardware limits."""
+    if allocation is None:
+        return
+    task = problem.task_definition
+    base = task.configuration
+    policy = base.execution
+    if policy.control_mode != "hybrid_feedback":
+        raise ValueError("Online allocation requires hybrid feedback in this comparison")
+    dt, tau, *reserve = allocation
+    (fraction,) = reserve or [1.0]
+    if not np.isfinite([dt, tau]).all() or dt < policy.physics_dt_s or tau <= 0:
+        raise ValueError("Invalid allocation interval or observer time constant")
+    task.configuration = replace(
+        base,
+        execution=replace(
+            policy,
+            online_allocation=True,
+            allocation_dt_s=dt,
+            disturbance_filter_s=tau,
+            allocation_profile="tracking" if reserve else "knot",
+            point_friction_fraction=fraction,
+            allocation_grip_fraction=min(policy.jaw_force_fraction, policy.allocation_grip_fraction),
+        ),
+    )
+
+
+def rollout(
+    root, task, mode, backend, *, point_control=None, dwell_direction=(1.0, -2.0, 1.0), allocation=None
+):
     from replay_sequence import replay
 
     def make_recorded(work):
         data = recorded(root, task, mode, work)
         control_variant(data[0], point_control)
+        allocation_variant(data[0], allocation)
         return data
 
     folder = root / task / mode / backend

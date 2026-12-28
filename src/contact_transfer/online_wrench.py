@@ -32,11 +32,18 @@ def reference_tangent(obj,q,qref,v,vref,aref):
     return error,velocity,acceleration
 
 
-def operating_capabilities(capabilities, fraction):
+def operating_capabilities(capabilities, fraction, *, point_fraction=1.):
     if not np.isfinite(fraction) or not 0 < fraction <= 1:
         raise ValueError('Operating fraction must be in (0,1]')
-    return tuple(replace(c, closing_force_per_finger=fraction*c.closing_force_per_finger)
-                 if c.kind == 'G' else c for c in capabilities)
+    if not np.isfinite(point_fraction) or not 0 < point_fraction <= 1:
+        raise ValueError("Point friction fraction must be in (0,1]")
+    def operating(c):
+        if c.kind == "G":
+            return replace(c, closing_force_per_finger=fraction*c.closing_force_per_finger)
+        if c.kind == "P" and point_fraction < 1:
+            return replace(c, mu=point_fraction*c.mu)
+        return c
+    return tuple(operating(c) for c in capabilities)
 
 
 class WrenchAllocator:

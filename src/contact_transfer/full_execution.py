@@ -92,7 +92,14 @@ class FullContactController(CoupledContactController):
         self.policy=task_configuration(episode.problem.task_definition).execution
         if self.policy.online_allocation:
             from .online_wrench import WrenchAllocator,operating_capabilities
-            self.allocator=WrenchAllocator(operating_capabilities(self.problem.hardware_capabilities,self.policy.allocation_grip_fraction),settings=self.problem.conic_settings,characteristic_length=self.problem.task_definition.configuration.target.characteristic_length_m,project_unactuated=True)
+            caps = operating_capabilities(
+                self.problem.hardware_capabilities, self.policy.allocation_grip_fraction,
+                point_fraction=self.policy.point_friction_fraction,
+            )
+            self.allocator = WrenchAllocator(
+                caps, settings=self.problem.conic_settings, project_unactuated=True,
+                characteristic_length=self.problem.task_definition.configuration.target.characteristic_length_m,
+            )
             self.disturbance=np.zeros(self.problem.task_definition.object.nv);self.previous_object_v=None
             self.geom_frames={geom:frame for frame,geoms in scene.object_geometries.items() for geom in geoms}
     def observe(self,mj,model,data,t):
@@ -146,6 +153,18 @@ class FullContactController(CoupledContactController):
         i,k,local=self.episode.phase(self.t)
         from .full_trajectory import phase_mode
         active=tuple(self.episode.attached(j,self.t) and phase_mode(self.episode.keyframes[i].phase,f)=='holding' for j,f in enumerate(self.problem.task_definition.features))
+        tracking = getattr(self.policy, "allocation_profile", "knot") == "tracking"
+        if tracking:
+            from .allocation_reference import loaded_interfaces, scheduled_support
+            groups = {spec["group_id"] for spec in self.problem.specs}
+            # Do not override support transfer or revive an unloaded tool.
+            if scheduled_support(self.episode.trajectories[i], k, groups):
+                self.last_active = None
+                if self.t + 1.e-10 >= self.next_allocation:
+                    self.allocation_scope_logs.append(dict(time=self.t,status="scheduled_support",qp_executed=False))
+                    self.next_allocation = self.t + self.policy.allocation_dt_s
+                return planned
+            active = loaded_interfaces(active, self.problem.capabilities, planned)
         if active!=self.last_active:self.next_allocation=self.t;self.last_active=active
         if not any(active):
             if np.max(abs(planned))>2e-5:raise RuntimeError('No holding interface, but the accepted plan requests robot reactions')
@@ -160,6 +179,12 @@ class FullContactController(CoupledContactController):
         from .trajectory import Contact
         obj=self.problem.task_definition.object;sys=self.problem.system;qo,vo,M,bias,environment=self.object_state
         qref=self.episode.object_reference_local(local);r=self.episode.trajectories[i];vr=r.v[k,sys.object_v];ar=(r.v[k+1,sys.object_v]-vr)/r.dt[k]
+        if tracking:
+            from .allocation_reference import object_rates
+            start = self.episode.offsets[i]+r.dt[:k].sum()
+            s = np.clip((local-start)/r.dt[k],0.,1.)
+            vr, ar = object_rates(obj, r.q[k,sys.object_q], r.q[k+1,sys.object_q],
+                                  vr, r.v[k+1,sys.object_v], r.dt[k], s)
         if self.t>=self.episode.preparation+self.episode.time[-1]:vr=np.zeros_like(vr);ar=np.zeros_like(ar)
         from .online_wrench import reference_tangent
         error,vr,ar=reference_tangent(obj,qo,qref,vo,vr,ar)
@@ -246,7 +271,18 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
     trace.metadata.update(reference_id=episode.reference_identity,reference_mesh=episode.reference_mesh_diagnostics)
     if controller.policy.online_allocation:
         from dataclasses import asdict
-        trace.metadata['online_allocation']=dict(policy=asdict(controller.policy),sensor_inputs='native object pose/velocity and all object contact wrenches; no applied-force/schedule input',passed_solves=sum(x['accepted'] for x in controller.allocation_logs),total_solves=len(controller.allocation_logs),no_holding_interface_updates=len(controller.allocation_scope_logs),offline_plan_reoptimized=False,hardware_validation=False)
+        trace.metadata['online_allocation'] = dict(
+            policy=asdict(controller.policy),
+            sensor_inputs='native object pose/velocity and all object contact wrenches; no applied-force/schedule input',
+            passed_solves=sum(x['accepted'] for x in controller.allocation_logs),
+            total_solves=len(controller.allocation_logs),
+            no_holding_interface_updates=sum(
+                x['status']=='not_required_no_holding_interface' for x in controller.allocation_scope_logs
+            ),
+            scheduled_support_updates=sum(x['status']=='scheduled_support' for x in controller.allocation_scope_logs),
+            offline_plan_reoptimized=False,
+            hardware_validation=False,
+        )
         (out/'allocation.json').write_text(json.dumps(controller.allocation_logs,separators=(',',':')))
         (out/'allocation-scope.json').write_text(json.dumps(controller.allocation_scope_logs,separators=(',',':')))
     if feedback is not None:

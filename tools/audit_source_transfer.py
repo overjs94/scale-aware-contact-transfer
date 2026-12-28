@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
-from benchmark_source_transfer import recorded
+from benchmark_source_transfer import allocation_variant, control_variant, recorded
 from replay_sequence import check_update, dwell_pulses
 from report_sequences import CASES, digest, native, read_json, same
 
@@ -19,7 +19,9 @@ from contact_transfer.paper_execution import CoupledEpisode
 from contact_transfer.robot import Robot
 
 
-def audit(root, task, mode, backend, *, point_control=None, dwell_direction=(1.0, -2.0, 1.0)):
+def audit(
+    root, task, mode, backend, *, point_control=None, dwell_direction=(1.0, -2.0, 1.0), allocation=None
+):
     folder = root / task / mode / backend
     run = folder / "rollout"
     final = folder / "final"
@@ -63,7 +65,12 @@ def audit(root, task, mode, backend, *, point_control=None, dwell_direction=(1.0
     )
     trace = ExecutionTrace.load(run / "native/execution.npz")
     same(result["passive_objects"], trace.metadata, result["passive_objects"].keys())
+    control_variant(p, point_control)
+    allocation_variant(p, allocation)
     policy = p.task_definition.configuration.execution
+    observed = trace.metadata.get("online_allocation")
+    if result.get("online_allocation") != observed or (observed is not None) != policy.online_allocation:
+        raise ValueError("Wrong allocation mode")
     expected_filter, expected_gain = (
         (policy.point_force_filter_s, policy.force_k) if point_control is None else point_control
     )
@@ -105,6 +112,10 @@ def audit(root, task, mode, backend, *, point_control=None, dwell_direction=(1.0
         ),
         dwell=scope["dwell_test"],
     )
+    if observed is not None:
+        from audit_allocation import audit_decisions
+
+        score["allocation"] = audit_decisions(run / "native", observed, episode)
     write_json(run / "audit.json", score)
     return score
 

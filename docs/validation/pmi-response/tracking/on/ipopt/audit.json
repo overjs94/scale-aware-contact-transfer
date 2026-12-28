@@ -1,0 +1,65 @@
+{
+  "plan_id": "c437c4184e69ec92b6c9076b76e860fccaf8bc395c13c967fabfd0d770ee7a48",
+  "execution_sha256": "f4c594dcdc45331116036a74c2669e0c8ff7125b8b5c2725eaa0c0ed815c4a31",
+  "duration_s": 30.581,
+  "execution_passed": true,
+  "actuator_limit_samples": 0,
+  "min_actuator_margin_Nm": 8.232301352750346,
+  "minimum_contact_fraction": 0.9996037511557258,
+  "dwell": {
+    "direction": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "rho": 1.7979793497243353,
+    "fraction": 0.5,
+    "pulses": [
+      {
+        "body": "object_urdf_panel",
+        "start": 2.75,
+        "duration": 0.5,
+        "force_world_N": [
+          -0.16639871004003876,
+          0.0,
+          -0.7828443814327412
+        ],
+        "point_body_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moment_world_Nm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "profile": "sin_squared",
+        "linear_impulse_Ns": [
+          -0.04159967751000969,
+          0.0,
+          -0.1957110953581853
+        ],
+        "frame": "force/moment world; application point body"
+      }
+    ],
+    "common_radius": 1.6006671812013886
+  },
+  "allocation": {
+    "log_sha256": "20b3a97446fdca251202c52e720f298f6d12e1f1a09b1bc2d16e240025dbf210",
+    "scope_sha256": "fcc7dcc348bd085a9ca0c0154ffe8bf67fe435ed28136dcb4c9f8bb595a8fa3f",
+    "solves": 1978,
+    "accepted": 1978,
+    "rejected": 0,
+    "first_rejection_s": null,
+    "scheduled_support_updates": 881,
+    "first_scheduled_support_s": 21.78,
+    "no_holding_updates": 0,
+    "full_rank_point_witnesses": 1978,
+    "max_point_residual": 9.777334497584889e-11,
+    "min_point_friction_slack_N": 0.3801344920527945,
+    "allocation_wall_ms_p50": 1.9477999999821805,
+    "allocation_wall_ms_p95": 11.242794450004112,
+    "allocation_calls_over_period": 109
+  }
+}

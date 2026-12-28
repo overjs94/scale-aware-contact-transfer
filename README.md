@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[패널 외란 대응과 지그 인계 검증](docs/validation/pmi-response/README.md)** · 3-Panda의 동일 계획 4개와 제어 설정 3가지, 1 ms 접촉력 검산 및 [재분배 수식](docs/validation/pmi-response/method.md)
+
 **[PMI 삽입 수렴과 접촉 유지 검증](docs/validation/pmi-continuity/README.md)** · 3-Panda 전이 96구간, 다방향 외란 응답 및 RBY1·RB5-850E 비교
 
 **[PMI 전이 실패 구간 재검증](docs/validation/pmi-recovery/README.md)** · 새 키프레임의 초기화, 엄격한 수렴 판정과 MuJoCo 실행 · [재현 방법](docs/validation/pmi-recovery/method.md)

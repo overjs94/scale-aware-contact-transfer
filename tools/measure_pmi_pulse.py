@@ -62,20 +62,15 @@ def measure(rollout):
     return dict(plan_id=score["plan_id"], execution_sha256=score["execution_sha256"], responses=bodies)
 
 
-def loaded_gaps(rollout):
-    """Locate losses on the same loaded samples as the original assessment."""
+def reconstruct(rollout):
+    """Load the verified plan, scene and matching physical trace for contact diagnostics."""
     from tempfile import TemporaryDirectory
 
     from benchmark_source_transfer import recorded
 
     from contact_transfer.execution import ExecutionTrace
-    from contact_transfer.full_assessment import (
-        measured_contact_flags,
-        planned_normal_reactions,
-    )
     from contact_transfer.full_recording import load_interval
     from contact_transfer.full_scene import build_scene
-    from contact_transfer.full_trajectory import phase_mode
     from contact_transfer.paper_execution import CoupledEpisode
 
     root = rollout.parents[3]
@@ -85,7 +80,12 @@ def loaded_gaps(rollout):
     meta = read_json(plan / "planning.json")
     if meta["task"] != task or meta["backend"] != backend or not meta["planned"]:
         raise ValueError("Expected a complete matching plan")
+    audit = read_json(rollout / "audit.json")
+    if digest(rollout / "native/execution.npz") != audit["execution_sha256"]:
+        raise ValueError("Trace differs from the audited execution")
     trace = ExecutionTrace.load(rollout / "native/execution.npz")
+    if trace.metadata["plan_id"] != audit["plan_id"]:
+        raise ValueError("Trace plan mismatch")
     with TemporaryDirectory() as tmp:
         problem, keys, _, contacts, _ = recorded(root, task, mode, Path(tmp) / "model")
         solutions = []
@@ -98,7 +98,20 @@ def loaded_gaps(rollout):
         scene = build_scene(
             problem, Path(tmp) / "scene.xml", timestep=trace.metadata["timestep"], contacts_enabled=True
         )
-        flags = measured_contact_flags(episode, trace, scene)
+    return episode, trace, scene, result
+
+
+def loaded_gaps(rollout):
+    """Locate losses on the same loaded samples as the original assessment."""
+    from contact_transfer.full_assessment import (
+        measured_contact_flags,
+        planned_normal_reactions,
+    )
+    from contact_transfer.full_trajectory import phase_mode
+
+    episode, trace, scene, result = reconstruct(rollout)
+    problem, keys = episode.problem, episode.keyframes
+    flags = measured_contact_flags(episode, trace, scene)
     clock = trace.time[:-1]
     pulse = np.zeros(len(clock), bool)
     dt = trace.metadata["timestep"]
