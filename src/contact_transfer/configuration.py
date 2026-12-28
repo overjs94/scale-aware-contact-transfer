@@ -82,6 +82,7 @@ class ExecutionPolicy:
     allocation_profile: str = "knot"
     point_friction_fraction: float = 1.
     allocation_kernel: str = "sparse"
+    separation_damping_Ns_m: float = 0.
 
 
 @dataclass(frozen=True)
@@ -157,6 +158,9 @@ class TaskConfiguration:
             raise ValueError('jaw_force_fraction must be in (0, 1]')
         if not np.isfinite(target.gripper_force_fraction) or not 0<target.gripper_force_fraction<=1:
             raise ValueError('Target gripper operating fraction must be in (0,1]')
+        if (not np.isfinite(e.separation_damping_Ns_m) or e.separation_damping_Ns_m < 0 or
+                (e.separation_damping_Ns_m and (not e.online_allocation or e.control_mode != "hybrid_feedback"))):
+            raise ValueError("Separation damping requires a nonnegative gain and online hybrid feedback")
         if e.allocation_kernel not in ("sparse", "numpy", "eigen"):
             raise ValueError("Unsupported allocation kernel")
         if e.allocation_profile == "compliant" and e.allocation_kernel == "sparse":
@@ -203,6 +207,8 @@ class TaskConfiguration:
     def to_dict(self):
         data = asdict(self)
         # Preserve existing schema-v1 task fingerprints for the original servo.
+        if self.execution.separation_damping_Ns_m == 0:
+            data["execution"].pop("separation_damping_Ns_m")
         if self.execution.allocation_kernel == "sparse":
             data["execution"].pop("allocation_kernel")
         if self.execution.allocation_profile == "knot":

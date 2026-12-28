@@ -1,5 +1,7 @@
 # Validation records
 
+[Matched robustness challenges and control timing](pmi-envelope/README.md) · [Protocol and equations](pmi-envelope/method.md) · [All 34 pairs](pmi-envelope/screen.json)
+
 [Measured support and transfer across embodiments](pmi-handoff/README.md) · [Equations and reproduction](pmi-handoff/method.md) · [Solver timing](pmi-handoff/kernel.json) · [Serial callbacks](pmi-handoff/loop.json)
 
 [Matched panel disturbance and load transfer](pmi-response/README.md) · [Online allocation and separation certificates](pmi-response/method.md) · [12 physical replays](pmi-response/summary.json)

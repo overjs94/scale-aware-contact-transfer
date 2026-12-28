@@ -102,6 +102,10 @@ def reconstruct(rollout):
 
 
 def loaded_gaps(rollout):
+    return trace_gaps(*reconstruct(rollout))
+
+
+def trace_gaps(episode, trace, scene, result):
     """Locate losses on the same loaded samples as the original assessment."""
     from contact_transfer.full_assessment import (
         measured_contact_flags,
@@ -109,7 +113,6 @@ def loaded_gaps(rollout):
     )
     from contact_transfer.full_trajectory import phase_mode
 
-    episode, trace, scene, result = reconstruct(rollout)
     problem, keys = episode.problem, episode.keyframes
     flags = measured_contact_flags(episode, trace, scene)
     clock = trace.time[:-1]

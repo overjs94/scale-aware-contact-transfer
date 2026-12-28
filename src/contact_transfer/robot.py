@@ -63,12 +63,23 @@ class Robot:
             self.B[:3, 3:6] = np.eye(3)
             self.B[3:6, :3] = np.eye(3)
         off = 6 if floating_base else 0
+        # Cache only the static URDF coordinate layout.
+        self._layout = []
         for j in self.tree.joints:
             if j.kind != "fixed":
                 pj = self.model.joints[self.model.getJointId(j.name)]
                 if pj.nv != 1:
                     raise ValueError(f"Unsupported multi-DoF URDF joint: {j.name}")
                 self.B[pj.idx_v, off:] = self.tree.mapping[j.name][0]
+                self._layout.append((pj.idx_q, pj.nq, *self.tree.mapping[j.name]))
+        self._neutral = pin.neutral(self.model)
+        self._direct = all(
+            n == 1 and b == 0 and np.count_nonzero(a) == 1 and a.max() == 1
+            for _, n, a, b in self._layout
+        )
+        if self._direct:
+            self._dest = np.array([i for i, *_ in self._layout], int)
+            self._src = np.array([a.argmax() for _, _, a, _ in self._layout], int)
         self.joint_names = self.tree.joint_names
         self.lower, self.upper = self.tree.lower.copy(), self.tree.upper.copy()
         self.effort, self.velocity = self.tree.effort.copy(), self.tree.velocity.copy()
@@ -84,22 +95,21 @@ class Robot:
         q = np.asarray(q, float).reshape(self.nq)
         if not np.isfinite(q).all():
             raise ValueError("q must be finite")
-        out = pin.neutral(self.model)
+        out = self._neutral.copy()
         if self.floating_base:
-            if not np.isclose(np.linalg.norm(q[3:7]), 1., atol=1e-7):
+            if abs(np.linalg.norm(q[3:7]) - 1.) > 1.e-7 + 1.e-5:
                 raise ValueError("floating-base quaternion must be normalized")
             out[:7] = q[:7]
         qj = q[7:] if self.floating_base else q
-        for j in self.tree.joints:
-            if j.kind == "fixed":
-                continue
-            pj = self.model.joints[self.model.getJointId(j.name)]
-            a, b = self.tree.mapping[j.name]
-            angle = float(a @ qj + b)
-            if pj.nq == 2:
-                out[pj.idx_q:pj.idx_q+2] = [np.cos(angle), np.sin(angle)]
-            else:
-                out[pj.idx_q] = angle
+        if self._direct:
+            out[self._dest] = qj[self._src]
+        else:
+            for index, size, a, b in self._layout:
+                angle = float(a @ qj + b)
+                if size == 2:
+                    out[index:index+2] = [np.cos(angle), np.sin(angle)]
+                else:
+                    out[index] = angle
         return out
 
     def _vpin(self, v):
@@ -150,13 +160,13 @@ class Robot:
         if not self.floating_base:
             J = np.vstack((self.base_pose[:3, :3] @ J[:3],
                            self.base_pose[:3, :3] @ J[3:]))
+        if convention == "world_aligned":
+            return np.vstack((J[3:], J[:3]))
         R = self.fk(q, frame)[:3, :3]
         if convention == "mixed":
             return np.vstack((R.T @ J[3:], J[:3]))
         if convention == "body":
             return np.vstack((R.T @ J[3:], R.T @ J[:3]))
-        if convention == "world_aligned":
-            return np.vstack((J[3:], J[:3]))
         raise ValueError("convention must be mixed, body or world_aligned")
 
     def integrate(self, q, delta):

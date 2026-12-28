@@ -1,0 +1,1039 @@
+{
+  "count": 7,
+  "passed": {
+    "on": 5,
+    "off": 3
+  },
+  "only": {
+    "on": [
+      "c15_900",
+      "c15_925"
+    ],
+    "off": []
+  },
+  "max_utilization": 0.958244301474925,
+  "pairs": [
+    {
+      "on": {
+        "name": "c15_900",
+        "mode": "on",
+        "plan_id": "eaa641e96f5dea433c9e9d0f90814e7cae5eca5717f5c5d6093ad27c5f99dbdd",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "f4e8dfd801a1d7ed2da24149bea2ac436ea3b6f902e86d60987dfe596d50d86f",
+        "prefix_sha256": "db23fe86752b0f17307a4c5bad8dfda379f87069a5adbb0aebaeed63a8348eb8",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.708637564651004,
+            1.4406004630812501,
+            1.1096022085068644
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.16644033127602964,
+            -0.21609006946218753,
+            0.2562956346976506
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.427159391162751,
+            0.36015011577031253,
+            0.2774005521267161
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.8957809425073432,
+          0.9005130834805604,
+          0.9036883807601992,
+          0.9058187488658973,
+          0.8978705499501882,
+          0.8962816910632329
+        ],
+        "peak_utilization": 0.9058187488658973,
+        "response": {
+          "peak_m": 0.0004143444934728105,
+          "peak_rad": 0.004101531933659867,
+          "end_m": 0.0004143444934728105,
+          "end_rad": 0.002920065713566781
+        },
+        "absolute": {
+          "peak_m": 0.0007408658737182874,
+          "peak_rad": 0.006045353063306094,
+          "end_m": 0.0002615204507631517,
+          "end_rad": 0.00408832458592727
+        },
+        "missed": 21,
+        "minimum_retention": 0.9905555555555555,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.6645352591003757e-15,
+          -2.6645352591003757e-15,
+          -2.6645352591003757e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.949908993647334,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": true,
+        "continuous_contact": false
+      },
+      "off": {
+        "name": "c15_900",
+        "mode": "off",
+        "plan_id": "c778c26791dd21911f1740ce9d721f88b73b9618ce8fb9a0009bb265e081e004",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "6eb0f3487d59538055196bc553607555787b1fe880ca7d6c9b908cbfc9be9bcc",
+        "prefix_sha256": "d087194f2b85a99330612a73124de1b7a7294c40268582075f9c155422e4af8e",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.708637564651004,
+            1.4406004630812501,
+            1.1096022085068644
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.16644033127602964,
+            -0.21609006946218753,
+            0.2562956346976506
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.427159391162751,
+            0.36015011577031253,
+            0.2774005521267161
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.8950141466335556,
+          0.9003933160041797,
+          0.9045670532474678,
+          0.90694189829794,
+          0.897625098152877,
+          0.8953912978568467
+        ],
+        "peak_utilization": 0.90694189829794,
+        "response": {
+          "peak_m": 0.0006305053533426697,
+          "peak_rad": 0.005340215607928945,
+          "end_m": 0.0006305053533426697,
+          "end_rad": 0.004195062727540279
+        },
+        "absolute": {
+          "peak_m": 0.0007303700812721914,
+          "peak_rad": 0.007257148797706934,
+          "end_m": 0.0004463698738748113,
+          "end_rad": 0.005307548907016076
+        },
+        "missed": 30,
+        "minimum_retention": 0.9872222222222222,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.6645352591003757e-15,
+          -2.6645352591003757e-15,
+          -3.552713678800501e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.939524388057631,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": false,
+        "continuous_contact": false
+      }
+    },
+    {
+      "on": {
+        "name": "c15_850",
+        "mode": "on",
+        "plan_id": "eaa641e96f5dea433c9e9d0f90814e7cae5eca5717f5c5d6093ad27c5f99dbdd",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "99d06d2c7f77e5fce532ce6aa688e2ea50b38f176da2581c55c950d129449087",
+        "prefix_sha256": "db23fe86752b0f17307a4c5bad8dfda379f87069a5adbb0aebaeed63a8348eb8",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.6137132555037257,
+            1.3605671040211804,
+            1.047957641367594
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.1571936462051391,
+            -0.20408506560317707,
+            0.24205698832555883
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.4034283138759314,
+            0.3401417760052951,
+            0.2619894103418985
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.8463768355768269,
+          0.8504880420440121,
+          0.8531215285872816,
+          0.8549410415685004,
+          0.8481815007789794,
+          0.8468553342679528
+        ],
+        "peak_utilization": 0.8549410415685004,
+        "response": {
+          "peak_m": 0.00034600603968765615,
+          "peak_rad": 0.0034459438775631,
+          "end_m": 0.00034600603968765615,
+          "end_rad": 0.0023645901847628324
+        },
+        "absolute": {
+          "peak_m": 0.0007408658737182874,
+          "peak_rad": 0.005394712153542143,
+          "end_m": 0.00019856934957797359,
+          "end_rad": 0.0035291762618539506
+        },
+        "missed": 17,
+        "minimum_retention": 0.9922222222222222,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.6645352591003757e-15,
+          -1.7763568394002505e-15,
+          -3.552713678800501e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.949908993647334,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": true,
+        "continuous_contact": false
+      },
+      "off": {
+        "name": "c15_850",
+        "mode": "off",
+        "plan_id": "c778c26791dd21911f1740ce9d721f88b73b9618ce8fb9a0009bb265e081e004",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "e359d52bce277c31b19fbdc91170377c023b16b9738663fcce12e7b1647f1d53",
+        "prefix_sha256": "d087194f2b85a99330612a73124de1b7a7294c40268582075f9c155422e4af8e",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.6137132555037257,
+            1.3605671040211804,
+            1.047957641367594
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.1571936462051391,
+            -0.20408506560317707,
+            0.24205698832555883
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.4034283138759314,
+            0.3401417760052951,
+            0.2619894103418985
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.8458924584997745,
+          0.8505666824800783,
+          0.8535234427407618,
+          0.8555280548673873,
+          0.8479968768259205,
+          0.8464473074139408
+        ],
+        "peak_utilization": 0.8555280548673873,
+        "response": {
+          "peak_m": 0.00046006979248836255,
+          "peak_rad": 0.004091856558050408,
+          "end_m": 0.00046006979248836255,
+          "end_rad": 0.0030361623675901343
+        },
+        "absolute": {
+          "peak_m": 0.0007303700812721914,
+          "peak_rad": 0.005991493302559551,
+          "end_m": 0.00029784301632835593,
+          "end_rad": 0.004159697935634611
+        },
+        "missed": 22,
+        "minimum_retention": 0.9905555555555555,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.6645352591003757e-15,
+          -2.6645352591003757e-15,
+          -3.552713678800501e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.939524388057631,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": true,
+        "continuous_contact": false
+      }
+    },
+    {
+      "on": {
+        "name": "c15_925",
+        "mode": "on",
+        "plan_id": "eaa641e96f5dea433c9e9d0f90814e7cae5eca5717f5c5d6093ad27c5f99dbdd",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "3e23ccf7d48210df704c1b2ab30b91c187ce9e10b095babb29971ca64ab80d46",
+        "prefix_sha256": "db23fe86752b0f17307a4c5bad8dfda379f87069a5adbb0aebaeed63a8348eb8",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.756099719224643,
+            1.4806171426112849,
+            1.1404244920764994
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.17106367381147491,
+            -0.22209257139169275,
+            0.26341495788369645
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.43902492980616076,
+            0.3701542856528212,
+            0.28510612301912486
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.9207481078040737,
+          0.9255274455528184,
+          0.9287070956462515,
+          0.9309621021361464,
+          0.9227457696771096,
+          0.9212626167001724
+        ],
+        "peak_utilization": 0.9309621021361464,
+        "response": {
+          "peak_m": 0.00040777657429821857,
+          "peak_rad": 0.003947889879406719,
+          "end_m": 0.00040777657429821857,
+          "end_rad": 0.002760137155527138
+        },
+        "absolute": {
+          "peak_m": 0.0007408658737182874,
+          "peak_rad": 0.0058795886609308325,
+          "end_m": 0.0002623246011297013,
+          "end_rad": 0.003926944999409558
+        },
+        "missed": 20,
+        "minimum_retention": 0.9911111111111112,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.6645352591003757e-15,
+          -2.6645352591003757e-15,
+          -3.552713678800501e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.949908993647334,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": true,
+        "continuous_contact": false
+      },
+      "off": {
+        "name": "c15_925",
+        "mode": "off",
+        "plan_id": "c778c26791dd21911f1740ce9d721f88b73b9618ce8fb9a0009bb265e081e004",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "57c44372623ac89d7bcbe0f2af3f267ddb52a80a428698d80706c0002134b2a8",
+        "prefix_sha256": "d087194f2b85a99330612a73124de1b7a7294c40268582075f9c155422e4af8e",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.756099719224643,
+            1.4806171426112849,
+            1.1404244920764994
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.17106367381147491,
+            -0.22209257139169275,
+            0.26341495788369645
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.43902492980616076,
+            0.3701542856528212,
+            0.28510612301912486
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.9191909945603837,
+          0.9254728503013522,
+          0.9303025953280932,
+          0.9330129227814531,
+          0.9222898569438728,
+          0.9196430316711276
+        ],
+        "peak_utilization": 0.9330129227814531,
+        "response": {
+          "peak_m": 0.000716773607601987,
+          "peak_rad": 0.0063126171675216836,
+          "end_m": 0.000716773607601987,
+          "end_rad": 0.0050539614708157606
+        },
+        "absolute": {
+          "peak_m": 0.0007303700812721914,
+          "peak_rad": 0.008221466444114207,
+          "end_m": 0.0005312972851714315,
+          "end_rad": 0.006172714696820142
+        },
+        "missed": 36,
+        "minimum_retention": 0.985,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.6645352591003757e-15,
+          -1.7763568394002505e-15,
+          -2.6645352591003757e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.939524388057631,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": false,
+        "continuous_contact": false
+      }
+    },
+    {
+      "on": {
+        "name": "c15_800",
+        "mode": "on",
+        "plan_id": "eaa641e96f5dea433c9e9d0f90814e7cae5eca5717f5c5d6093ad27c5f99dbdd",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "93231809a164be46b33cee917bf8759f22cf78ae7f7e2dc2e9ef064ce8d49ebd",
+        "prefix_sha256": "db23fe86752b0f17307a4c5bad8dfda379f87069a5adbb0aebaeed63a8348eb8",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.518788946356448,
+            1.2805337449611112,
+            0.9863130742283238
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.14794696113424857,
+            -0.1920800617441667,
+            0.22781834195346717
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.379697236589112,
+            0.3201334362402778,
+            0.24657826855708095
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.7966954676365221,
+          0.8004866188604657,
+          0.80280601945474,
+          0.804410343194193,
+          0.7983968862957767,
+          0.7971740159559958
+        ],
+        "peak_utilization": 0.804410343194193,
+        "response": {
+          "peak_m": 0.0003146841509244555,
+          "peak_rad": 0.003294714618229688,
+          "end_m": 0.0003146841509244555,
+          "end_rad": 0.0022484843156482066
+        },
+        "absolute": {
+          "peak_m": 0.0007408658737182874,
+          "peak_rad": 0.005228238828991444,
+          "end_m": 0.00017303753832198244,
+          "end_rad": 0.0034189867231806
+        },
+        "missed": 16,
+        "minimum_retention": 0.9927777777777778,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.220446049250313e-15,
+          -2.6645352591003757e-15,
+          -2.6645352591003757e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.949908993647334,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": true,
+        "continuous_contact": false
+      },
+      "off": {
+        "name": "c15_800",
+        "mode": "off",
+        "plan_id": "c778c26791dd21911f1740ce9d721f88b73b9618ce8fb9a0009bb265e081e004",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "4d77fb2696d7528c94be087b1b34d9ff297c25cf168f2b5ef2d0d831026c67a9",
+        "prefix_sha256": "d087194f2b85a99330612a73124de1b7a7294c40268582075f9c155422e4af8e",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.518788946356448,
+            1.2805337449611112,
+            0.9863130742283238
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.14794696113424857,
+            -0.1920800617441667,
+            0.22781834195346717
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.379697236589112,
+            0.3201334362402778,
+            0.24657826855708095
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.7960527564429614,
+          0.8003771059760618,
+          0.803552423422982,
+          0.8053025049972069,
+          0.7982505701919513,
+          0.7964194263285198
+        ],
+        "peak_utilization": 0.8053025049972069,
+        "response": {
+          "peak_m": 0.0004674364533858013,
+          "peak_rad": 0.00422883867598825,
+          "end_m": 0.0004674364533858013,
+          "end_rad": 0.003215680979035247
+        },
+        "absolute": {
+          "peak_m": 0.0007303700812721914,
+          "peak_rad": 0.006147526984640252,
+          "end_m": 0.00028388708160720794,
+          "end_rad": 0.004335010517837687
+        },
+        "missed": 22,
+        "minimum_retention": 0.99,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.6645352591003757e-15,
+          -2.6645352591003757e-15,
+          -3.552713678800501e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.939524388057631,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": true,
+        "continuous_contact": false
+      }
+    },
+    {
+      "on": {
+        "name": "c15_875",
+        "mode": "on",
+        "plan_id": "eaa641e96f5dea433c9e9d0f90814e7cae5eca5717f5c5d6093ad27c5f99dbdd",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "56635707e7433be1789d32b39eda1897547e1f82ac29365f4d4816cbb008f1e4",
+        "prefix_sha256": "db23fe86752b0f17307a4c5bad8dfda379f87069a5adbb0aebaeed63a8348eb8",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.6611754100773648,
+            1.4005837835512154,
+            1.0787799249372292
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.16181698874058437,
+            -0.21008756753268232,
+            0.24917631151160471
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.4152938525193412,
+            0.35014594588780384,
+            0.2696949812343073
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.8704903211839429,
+          0.875364156734451,
+          0.879124106045137,
+          0.8811951717565348,
+          0.8729291057274461,
+          0.8708414583877218
+        ],
+        "peak_utilization": 0.8811951717565348,
+        "response": {
+          "peak_m": 0.00048082025636512744,
+          "peak_rad": 0.004825902582083619,
+          "end_m": 0.00048082025636512744,
+          "end_rad": 0.00363286785569521
+        },
+        "absolute": {
+          "peak_m": 0.0007408658737182874,
+          "peak_rad": 0.006803076669267236,
+          "end_m": 0.00030155816172913936,
+          "end_rad": 0.004797763066304842
+        },
+        "missed": 25,
+        "minimum_retention": 0.9883333333333333,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.6645352591003757e-15,
+          -2.6645352591003757e-15,
+          -3.552713678800501e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.949908993647334,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": false,
+        "continuous_contact": false
+      },
+      "off": {
+        "name": "c15_875",
+        "mode": "off",
+        "plan_id": "c778c26791dd21911f1740ce9d721f88b73b9618ce8fb9a0009bb265e081e004",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "82a9874c0770001389c4260c3264fc4f14606bbd9464cef5ce368c4554721e56",
+        "prefix_sha256": "d087194f2b85a99330612a73124de1b7a7294c40268582075f9c155422e4af8e",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.6611754100773648,
+            1.4005837835512154,
+            1.0787799249372292
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.16181698874058437,
+            -0.21008756753268232,
+            0.24917631151160471
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.4152938525193412,
+            0.35014594588780384,
+            0.2696949812343073
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.870404430590608,
+          0.8754013020457113,
+          0.8791721603786792,
+          0.8814529478208608,
+          0.8727192545223013,
+          0.8707909069139128
+        ],
+        "peak_utilization": 0.8814529478208608,
+        "response": {
+          "peak_m": 0.0005391548750335323,
+          "peak_rad": 0.004931977595509965,
+          "end_m": 0.0005391548750335323,
+          "end_rad": 0.0037837566361585287
+        },
+        "absolute": {
+          "peak_m": 0.0007303700812721914,
+          "peak_rad": 0.00683650210432535,
+          "end_m": 0.0003552297172834318,
+          "end_rad": 0.00489995612141712
+        },
+        "missed": 26,
+        "minimum_retention": 0.9883333333333333,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -1.7763568394002505e-15,
+          -2.6645352591003757e-15,
+          -3.552713678800501e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.939524388057631,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": false,
+        "continuous_contact": false
+      }
+    },
+    {
+      "on": {
+        "name": "c15_750",
+        "mode": "on",
+        "plan_id": "eaa641e96f5dea433c9e9d0f90814e7cae5eca5717f5c5d6093ad27c5f99dbdd",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "b94924bf1a0eb3fcddd379bf059b9321f3eb67d2c964f3d8a0181cbfcc8f6344",
+        "prefix_sha256": "db23fe86752b0f17307a4c5bad8dfda379f87069a5adbb0aebaeed63a8348eb8",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.42386463720917,
+            1.2005003859010417,
+            0.9246685070890536
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.13870027606335802,
+            -0.18007505788515624,
+            0.21357969558137546
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.3559661593022925,
+            0.3001250964752604,
+            0.2311671267722634
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.7472882417980877,
+          0.7504731438029726,
+          0.7522302467335427,
+          0.753539069120457,
+          0.7486924110912229,
+          0.7477556719166281
+        ],
+        "peak_utilization": 0.753539069120457,
+        "response": {
+          "peak_m": 0.0002396114683450854,
+          "peak_rad": 0.0025481166096092177,
+          "end_m": 0.0002396114683450854,
+          "end_rad": 0.0015935305584336783
+        },
+        "absolute": {
+          "peak_m": 0.0007408658737182874,
+          "peak_rad": 0.004467494900431548,
+          "end_m": 0.0001312773621190288,
+          "end_rad": 0.0027609811682233806
+        },
+        "missed": 11,
+        "minimum_retention": 0.995,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.220446049250313e-15,
+          -2.6645352591003757e-15,
+          -4.440892098500626e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.949908993647334,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": true,
+        "continuous_contact": false
+      },
+      "off": {
+        "name": "c15_750",
+        "mode": "off",
+        "plan_id": "c778c26791dd21911f1740ce9d721f88b73b9618ce8fb9a0009bb265e081e004",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "94b1ea93a2e4dfe1947a57ac408e143b26af3589789f81b5624bc8f396844bf8",
+        "prefix_sha256": "d087194f2b85a99330612a73124de1b7a7294c40268582075f9c155422e4af8e",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.42386463720917,
+            1.2005003859010417,
+            0.9246685070890536
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.13870027606335802,
+            -0.18007505788515624,
+            0.21357969558137546
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.3559661593022925,
+            0.3001250964752604,
+            0.2311671267722634
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.7467984427723406,
+          0.7504751031834097,
+          0.7527145577007653,
+          0.7542451838176022,
+          0.7484706397080128,
+          0.7472656182262309
+        ],
+        "peak_utilization": 0.7542451838176022,
+        "response": {
+          "peak_m": 0.00036039603954136077,
+          "peak_rad": 0.0033336653531160906,
+          "end_m": 0.00036039603954136077,
+          "end_rad": 0.002393202229578025
+        },
+        "absolute": {
+          "peak_m": 0.0007303700812721914,
+          "peak_rad": 0.005234801791151729,
+          "end_m": 0.0002034546712112786,
+          "end_rad": 0.003514706644109302
+        },
+        "missed": 16,
+        "minimum_retention": 0.9927777777777778,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.6645352591003757e-15,
+          -2.6645352591003757e-15,
+          -2.6645352591003757e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.939524388057631,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": true,
+        "continuous_contact": false
+      }
+    },
+    {
+      "on": {
+        "name": "c15_950",
+        "mode": "on",
+        "plan_id": "eaa641e96f5dea433c9e9d0f90814e7cae5eca5717f5c5d6093ad27c5f99dbdd",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "633ce787040b4154e22e7019d4d8ba34860ebe419cd8d71ed02616aab402890d",
+        "prefix_sha256": "db23fe86752b0f17307a4c5bad8dfda379f87069a5adbb0aebaeed63a8348eb8",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.803561873798282,
+            1.5206338221413196,
+            1.1712467756461344
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.17568701634692016,
+            -0.2280950733211979,
+            0.27053428106974226
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.4508904684495705,
+            0.3801584555353299,
+            0.2928116939115336
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.9451944118733325,
+          0.9503481864998633,
+          0.9544348318140153,
+          0.9567527156404078,
+          0.9476817908690565,
+          0.9455281404431733
+        ],
+        "peak_utilization": 0.9567527156404078,
+        "response": {
+          "peak_m": 0.0005037139253263976,
+          "peak_rad": 0.004633280796279779,
+          "end_m": 0.0005037139253263976,
+          "end_rad": 0.003429157348023574
+        },
+        "absolute": {
+          "peak_m": 0.0007408658737182874,
+          "peak_rad": 0.006595092100174687,
+          "end_m": 0.0003423582408197202,
+          "end_rad": 0.0045920418559164565
+        },
+        "missed": 25,
+        "minimum_retention": 0.9888888888888889,
+        "force_violations": 0,
+        "friction_slack_N": [
+          -2.220446049250313e-15,
+          -2.6645352591003757e-15,
+          -3.552713678800501e-15
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.949908993647334,
+        "allocation_rejections": 0,
+        "updates": 190,
+        "response_ticks": 0,
+        "dwell_passed": false,
+        "continuous_contact": false
+      },
+      "off": {
+        "name": "c15_950",
+        "mode": "off",
+        "plan_id": "c778c26791dd21911f1740ce9d721f88b73b9618ce8fb9a0009bb265e081e004",
+        "model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+        "sample_sha256": "1653c7b07e2e1b536d47540e7361778616a731f164f14f469929b94a033ecaf3",
+        "prefix_sha256": "d087194f2b85a99330612a73124de1b7a7294c40268582075f9c155422e4af8e",
+        "mass_kg": 2.0,
+        "pulse": {
+          "body": "object_urdf_panel",
+          "start": 2.75,
+          "duration": 0.5,
+          "force_world_N": [
+            1.803561873798282,
+            1.5206338221413196,
+            1.1712467756461344
+          ],
+          "point_body_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_world_Nm": [
+            -0.17568701634692016,
+            -0.2280950733211979,
+            0.27053428106974226
+          ],
+          "profile": "sin_squared",
+          "linear_impulse_Ns": [
+            0.4508904684495705,
+            0.3801584555353299,
+            0.2928116939115336
+          ],
+          "frame": "force/moment world; application point body"
+        },
+        "component_utilization": [
+          0.9442110156909285,
+          0.9504615385195224,
+          0.9553020328023394,
+          0.958244301474925,
+          0.9470501096978619,
+          0.9446501725041405
+        ],
+        "peak_utilization": 0.958244301474925,
+        "response": {
+          "peak_m": 0.04251638767983976,
+          "peak_rad": 0.5344729179172967,
+          "end_m": 0.040379056974403964,
+          "end_rad": 0.5263667262894561
+        },
+        "absolute": {
+          "peak_m": 0.04214094307114812,
+          "peak_rad": 0.5361188350090752,
+          "end_m": 0.040125634133157055,
+          "end_rad": 0.5274919837589571
+        },
+        "missed": 1098,
+        "minimum_retention": 0.515,
+        "force_violations": 8,
+        "friction_slack_N": [
+          -4.440892098500626e-15,
+          -42.79425145036757,
+          -16.45557474677851
+        ],
+        "saturations": 0,
+        "min_torque_margin_Nm": 8.112990457717938,
+        "allocation_rejections": 32,
+        "updates": 190,
+        "response_ticks": 382,
+        "dwell_passed": false,
+        "continuous_contact": false
+      }
+    }
+  ]
+}

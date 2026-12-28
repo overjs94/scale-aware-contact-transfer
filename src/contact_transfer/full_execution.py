@@ -84,6 +84,7 @@ class FullEpisode(CoupledEpisode):
 
 class FullContactController(CoupledContactController):
     def __init__(self,episode,scene):
+        self._sensor_model = None
         self.scene=scene
         for s in episode.problem.specs:s['allowed_object_geoms']=scene.allowed_by_group[s['group_id']]
         super().__init__(episode)
@@ -103,14 +104,39 @@ class FullContactController(CoupledContactController):
             self.disturbance=np.zeros(self.problem.task_definition.object.nv);self.previous_object_v=None
             self.geom_frames={geom:frame for frame,geoms in scene.object_geometries.items() for geom in geoms}
     def observe(self,mj,model,data,t):
-        contacts=[]
+        if self._sensor_model is not model:
+            def lookup(kind, name):
+                index = mj.mj_name2id(model, kind, name)
+                if index < 0:
+                    raise ValueError(f"Missing observation channel {name}")
+                return index
+
+            self._addresses = np.array([
+                model.jnt_qposadr[lookup(mj.mjtObj.mjOBJ_JOINT, spec["id"]+"_"+name)]
+                for spec, r in zip(self.case.data["arms"], self.robots) for name in r.joint_names
+            ])
+            self._frames = {key: lookup(mj.mjtObj.mjOBJ_BODY, body)
+                            for key, body in self.scene.object_frames.items()}
+            self._geom_names = tuple(mj.mj_id2name(model, mj.mjtObj.mjOBJ_GEOM, g) or f"geom_{g}"
+                                     for g in range(model.ngeom))
+            self._sensor_model = model
+        addresses = self._addresses
+        contacts = []
+        value = np.empty(6)
         for idx in range(data.ncon):
-            c=data.contact[idx];value=np.zeros(6);mj.mj_contactForce(model,data,idx,value);R=c.frame.reshape(3,3);contacts.append(dict(pair=[mj.mj_id2name(model,mj.mjtObj.mjOBJ_GEOM,int(g)) for g in c.geom],position=c.pos,wrench=np.r_[R.T@value[3:],R.T@value[:3]],normal_force=float(value[0])))
-        addresses=[model.jnt_qposadr[mj.mj_name2id(model,mj.mjtObj.mjOBJ_JOINT,spec['id']+'_'+n)] for spec,r in zip(self.case.data['arms'],self.robots) for n in r.joint_names];frames={}
-        for frame,body in self.scene.object_frames.items():
-            idx=mj.mj_name2id(model,mj.mjtObj.mjOBJ_BODY,body);frames[frame]=np.r_[data.xpos[idx],data.xquat[idx][[1,2,3,0]]]
+            c = data.contact[idx]
+            mj.mj_contactForce(model, data, idx, value)
+            R = c.frame.reshape(3, 3)
+            contacts.append(dict(pair=[self._geom_names[g] for g in c.geom], position=c.pos,
+                                 wrench=np.concatenate((R.T@value[3:], R.T@value[:3])),
+                                 normal_force=float(value[0])))
+        frames = {frame: np.concatenate((data.xpos[idx], data.xquat[idx, [1,2,3,0]]))
+                  for frame, idx in self._frames.items()}
         self.observe_contacts(data.qpos[addresses],next(iter(frames.values())),contacts,frame_poses=frames)
         if self.policy.online_allocation:self.observe_object(mj,model,data,frames,contacts)
+        if self.policy.separation_damping_Ns_m:
+            from .separation import separating_speeds
+            self.gap_rates = separating_speeds(self,mj,model,data)
         if self.feedback is not None:
             self.feedback(self,mj,model,data,t)
 
@@ -122,23 +148,34 @@ class FullContactController(CoupledContactController):
         components=obj.bodies if isinstance(obj,RigidCollection) else {'object':obj}
         for name,component in components.items():
             body=mj.mj_name2id(model,mj.mjtObj.mjOBJ_BODY,self.scene.object_roots[name]);joint=model.body_jntadr[body];dof=model.jnt_dofadr[joint]
-            pose=np.r_[data.xpos[body],data.xquat[body][[1,2,3,0]]];R=Rotation.from_quat(pose[3:]).as_matrix()
+            pose=np.concatenate((data.xpos[body],data.xquat[body,[1,2,3,0]]));R=Rotation.from_quat(pose[3:]).as_matrix()
             joints=[mj.mj_name2id(model,mj.mjtObj.mjOBJ_JOINT,self.scene.object_joints[n]) for n in component.joint_names]
-            qs.extend(np.r_[pose,[data.qpos[model.jnt_qposadr[j]] for j in joints]])
-            vs.extend(np.r_[data.qvel[dof+3:dof+6],R.T@data.qvel[dof:dof+3],[data.qvel[model.jnt_dofadr[j]] for j in joints]])
+            qs.extend(pose)
+            qs.extend(data.qpos[model.jnt_qposadr[j]] for j in joints)
+            vs.extend(data.qvel[dof+3:dof+6])
+            vs.extend(R.T@data.qvel[dof:dof+3])
+            vs.extend(data.qvel[model.jnt_dofadr[j]] for j in joints)
         return np.array(qs),np.array(vs)
 
     def observe_object(self,mj,model,data,frames,contacts):
         """State/contact sensors only, including environmental and internal contacts."""
-        from .full_validation import numeric_object_point,bias_object
+        from .full_validation import cross,bias_object
         obj=self.problem.task_definition.object
         q,v=self.object_measurement(mj,model,data)
         total=np.zeros(obj.nv);environment=total.copy()
+        # One origin map per object link per tick. Keep point shifts and both
+        # sides of internal contacts, including the articulated joint row.
+        maps = {}
         for c in contacts:
             for side,geom in enumerate(c['pair']):
                 frame=self.geom_frames.get(geom)
                 if frame is None:continue
-                T=obj.fk(q,frame);point=T[:3,:3].T@(c['position']-T[:3,3]);_,J=numeric_object_point(obj,q,frame,point)
+                if frame not in maps:
+                    maps[frame] = obj.fk(q,frame), obj.jacobian(q,frame,"world_aligned")
+                T, origin = maps[frame]
+                point = T[:3,:3].T @ (c["position"]-T[:3,3])
+                J = origin.copy()
+                J[3:] -= cross(T[:3,:3] @ point) @ origin[:3]
                 generalized=J.T@(np.asarray(c['wrench'])*(1 if side==1 else -1));total+=generalized
                 if not c['pair'][1-side].startswith(tuple(s['id']+'_' for s in self.problem.specs)):environment+=generalized
         M=obj.mass(q);bias=bias_object(self.problem,q,v)
@@ -148,6 +185,25 @@ class FullContactController(CoupledContactController):
         self.previous_object_v=v.copy();self.object_state=(q,v,M,bias,environment)
 
     def desired_reactions(self,q,v,qd,vd,ad):
+        reference = self.allocated_reactions(q,v,qd,vd,ad)
+        if not getattr(self.policy, "separation_damping_Ns_m", 0.):
+            return reference
+        from .separation import point_correction
+        self.extra_normal = point_correction(reference,self.gap_rates,
+            self.problem.hardware_capabilities,self.policy.separation_damping_Ns_m)
+        # Preserve both the held allocation and its original SOCP witness.
+        applied = reference.copy()
+        applied[:,5] += self.extra_normal
+        return applied
+
+    def command(self,*args,**kwargs):
+        tau = super().command(*args,**kwargs)
+        if self.policy.separation_damping_Ns_m:
+            self.logs[-1].update(separation_N=self.extra_normal.tolist(),
+                                 separating_speed_m_s=self.gap_rates.tolist())
+        return tau
+
+    def allocated_reactions(self,q,v,qd,vd,ad):
         planned=super().desired_reactions(q,v,qd,vd,ad)
         if not self.policy.online_allocation or self.t<self.episode.preparation:return planned
         i,k,local=self.episode.phase(self.t)

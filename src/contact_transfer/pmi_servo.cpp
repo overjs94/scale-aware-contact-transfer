@@ -32,13 +32,18 @@ int step(Model model, int n, int a, const int* indices, int root,
     ConstVec K(gains,6),D(gains+6,6),Kf(gains+12,6),Ki(gains+18,6),
              Df(gains+24,6),fmax(gains+30,6),imax(gains+36,6),
              Kq(gains+42,n),Dq(gains+42+n,n),limit(gains+42+2*n,n);
-    Vec storage(32+13*n+2*n*n);
+    // Scratch space only. Every entry is replaced for every arm and tick.
+    // Dimensions can change between adjacent calls on a mixed workcell.
+    thread_local Vec storage;
+    storage.resize(32+13*n+2*n*n);
     double* m=storage.data();
     if (model(in,m) || !storage.allFinite()) return 2;
     ConstMat T(m,4,4), Td(m+16,4,4), J(m+32,6,n), Jd(m+32+6*n,6,n);
     ConstMat M(m+32+12*n,n,n), C(m+32+13*n+n*n,n,n);
     ConstVec bias(m+32+12*n+n*n,n);
-    Mat H=Mat::Zero(6,6), Hd=H;
+    thread_local Mat H, Hd;
+    H.setZero(6,6);
+    Hd.setZero(6,6);
     H.topLeftCorner(3,3)=Rc.transpose()*T.topLeftCorner(3,3);
     Hd.topLeftCorner(3,3)=Rc.transpose()*Td.topLeftCorner(3,3);
     H.bottomRightCorner(3,3)=Hd.bottomRightCorner(3,3)=Rc.transpose();
@@ -61,8 +66,14 @@ int step(Model model, int n, int a, const int* indices, int root,
     Mat X=mass.solve(Jc.transpose()), A=Jc*X;
     A.diagonal().array()+=1.e-8;
     Mat Nt=Mat::Identity(n,n)-Jc.transpose()*A.ldlt().solve(X.transpose());
-    Mat Ma(a,a),Ca(a,a),Ja(6,a),P(n,a);
-    Vec va(a),load(a);
+    thread_local Mat Ma, Ca, Ja, P;
+    thread_local Vec va, load;
+    Ma.resize(a,a);
+    Ca.resize(a,a);
+    Ja.resize(6,a);
+    P.resize(n,a);
+    va.resize(a);
+    load.resize(a);
     for (int i=0;i<a;i++) {
         const int k=indices[i];
         va[i]=v[k]; load[i]=external[k];
@@ -123,7 +134,8 @@ int step(Model model, int n, int a, const int* indices, int root,
         Vec free_d=Df;
         for (int i=0;i<6;i++) if (std::abs(f[i])>=fmax[i]) free_d[i]=0;
         Mat slope=base+Jc.transpose()*Sf*free_d.asDiagonal()*Ja;
-        Mat jac=Mat::Zero(a,a);
+        thread_local Mat jac;
+        jac.setZero(a,a);
         for (int i=0;i<a;i++)
             if (std::abs(raw[indices[i]])<limit[indices[i]]) jac.row(i)=slope.row(indices[i]);
         if (root) jac=2*Mat::Identity(a,a)+h*invR.transpose()*(jac+skew)*invR;

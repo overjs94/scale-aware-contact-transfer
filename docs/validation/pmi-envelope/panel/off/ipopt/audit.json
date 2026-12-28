@@ -1,0 +1,91 @@
+{
+  "execution_sha256": "e2e29ae4c0e87538097f640a8ed9e8d1dea891331abeb79e12d930d5c13d0c09",
+  "control_sha256": "3c72bebe6d3930321b6623f23bb55ea02ee9fa3598f7fd01d0aaaccce301d551",
+  "compiled_model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+  "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+  "external_disturbances": [
+    {
+      "body": "object_urdf_panel",
+      "start": 2.75,
+      "duration": 0.5,
+      "force_world_N": [
+        -0.16639871004003876,
+        0.0,
+        -0.7828443814327412
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        -0.04159967751000969,
+        0.0,
+        -0.1957110953581853
+      ],
+      "frame": "force/moment world; application point body"
+    }
+  ],
+  "first_response_s": 21.883,
+  "response_ticks": 2798,
+  "maximum_response_N": [
+    0.8660939720112592,
+    1.365200622729457,
+    1.3351601379865115
+  ],
+  "contacts": {
+    "edge_grip": {
+      "required": 22713,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    },
+    "under_left": {
+      "required": 19676,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    },
+    "under_right": {
+      "required": 19676,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    }
+  },
+  "forces": {
+    "edge_grip": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 3.552713678800501e-15,
+      "first_failure_s": null
+    },
+    "under_left": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 1.7763568394002505e-15,
+      "first_failure_s": null
+    },
+    "under_right": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 3.552713678800501e-15,
+      "first_failure_s": null
+    }
+  },
+  "peak_support_N": 27.671914954437195,
+  "peak_edge_N": 10.697150258099443,
+  "passed": true,
+  "matched_ticks": 21883,
+  "prior_execution_sha256": "08e43cddb6d6d8138cae57944854945289834fc9ae3c824a5911e0d7a0c5671e",
+  "original_plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa"
+}

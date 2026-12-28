@@ -1,0 +1,74 @@
+{
+  "plan_id": "1bb434e9b054840c08a4c6aed911dfcf3f5acebb3abbb6d2021bc449649060a6",
+  "execution_sha256": "f042ab448080a35f39f8b6e5b08e05f131df5b2e200c46463cfa7ff08d7d7cc8",
+  "control_sha256": "67673b21a58047e6f2a9c7e3235238a97e71e5aa7d94a8e8de7ca25b5e5f4ef1",
+  "jaw_ticks": 20001,
+  "sample_dt_s": 0.001,
+  "interfaces": {
+    "base_grasp": {
+      "samples": 17902,
+      "holding_ticks": 17901,
+      "loaded_terminal_state": true,
+      "failed_samples": 0,
+      "first_failure_s": null,
+      "max_accepted_residual": 1.6470664832013426e-09,
+      "original_samples": 359,
+      "peak_abs_moment_Nm": [
+        0.12884165408366482,
+        0.183020519949114,
+        0.47822289593817224
+      ],
+      "peak_abs_force_N": [
+        8.902158751969214,
+        1.6184599159707838,
+        0.7321617648258327
+      ],
+      "pad_max_N": [
+        24.065941604207826,
+        24.71421795285685
+      ],
+      "pad_min_loaded_N": [
+        23.431560799419287,
+        23.317749893906154
+      ],
+      "pad_limit_N": 40,
+      "pad_overload_ticks": 0,
+      "pad_contact_missing_ticks": 0,
+      "max_sensor_difference_N": 2.4868995751603507e-14,
+      "passed": true
+    },
+    "moving_manipulation": {
+      "samples": 17902,
+      "holding_ticks": 17901,
+      "loaded_terminal_state": true,
+      "failed_samples": 0,
+      "first_failure_s": null,
+      "max_accepted_residual": 4.881551163293807e-09,
+      "original_samples": 359,
+      "peak_abs_moment_Nm": [
+        0.21932419326349828,
+        0.3112009776079163,
+        0.42078546538953265
+      ],
+      "peak_abs_force_N": [
+        3.895151379369651,
+        3.1196906763236765,
+        2.3476754446205708
+      ],
+      "pad_max_N": [
+        24.762611381535905,
+        23.94144299805791
+      ],
+      "pad_min_loaded_N": [
+        23.756377278628182,
+        22.01775761429792
+      ],
+      "pad_limit_N": 40,
+      "pad_overload_ticks": 0,
+      "pad_contact_missing_ticks": 0,
+      "max_sensor_difference_N": 2.1316282072803006e-14,
+      "passed": true
+    }
+  },
+  "passed": true
+}

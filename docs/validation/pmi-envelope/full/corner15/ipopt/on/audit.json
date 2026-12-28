@@ -1,0 +1,269 @@
+{
+  "execution_sha256": "6a05c015085bbf6a1dbd228dc133fc465b9b5475f374aee48e55af2d4d415f5a",
+  "control_sha256": "2a792916781e194a16a937849ad9c3a8353de0153b2b1cbc7b2b2c9e42b64376",
+  "compiled_model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+  "plan_id": "c437c4184e69ec92b6c9076b76e860fccaf8bc395c13c967fabfd0d770ee7a48",
+  "external_disturbances": [
+    {
+      "body": "object_urdf_panel",
+      "start": 2.75,
+      "duration": 0.5,
+      "force_world_N": [
+        1.803561873798282,
+        1.5206338221413196,
+        1.1712467756461344
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        -0.17568701634692016,
+        -0.2280950733211979,
+        0.27053428106974226
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        0.4508904684495705,
+        0.3801584555353299,
+        0.2928116939115336
+      ],
+      "frame": "force/moment world; application point body"
+    }
+  ],
+  "first_response_s": 21.766000000000002,
+  "response_ticks": 2806,
+  "maximum_response_N": [
+    2.461731494743418,
+    4.0,
+    4.0
+  ],
+  "contacts": {
+    "edge_grip": {
+      "required": 22713,
+      "missing": 46,
+      "pulse_required": 500,
+      "pulse_missing": 20,
+      "missing_windows_s": [
+        [
+          2.858,
+          2.859
+        ],
+        [
+          2.888,
+          2.8890000000000002
+        ],
+        [
+          2.9050000000000002,
+          2.906
+        ],
+        [
+          2.912,
+          2.914
+        ],
+        [
+          2.923,
+          2.924
+        ],
+        [
+          2.9290000000000003,
+          2.93
+        ],
+        [
+          2.9330000000000003,
+          2.935
+        ],
+        [
+          2.945,
+          2.947
+        ],
+        [
+          2.954,
+          2.956
+        ],
+        [
+          2.962,
+          2.963
+        ],
+        [
+          2.969,
+          2.97
+        ],
+        [
+          2.974,
+          2.976
+        ],
+        [
+          2.989,
+          2.99
+        ],
+        [
+          2.997,
+          2.998
+        ],
+        [
+          3.005,
+          3.0060000000000002
+        ],
+        [
+          21.851,
+          21.852
+        ],
+        [
+          21.855,
+          21.856
+        ],
+        [
+          21.86,
+          21.862000000000002
+        ],
+        [
+          21.865000000000002,
+          21.867
+        ],
+        [
+          21.87,
+          21.872
+        ],
+        [
+          21.874,
+          21.875
+        ],
+        [
+          21.876,
+          21.878
+        ],
+        [
+          21.881,
+          21.883
+        ],
+        [
+          21.887,
+          21.889
+        ],
+        [
+          21.894000000000002,
+          21.896
+        ],
+        [
+          21.903,
+          21.904
+        ],
+        [
+          21.907,
+          21.908
+        ],
+        [
+          21.913,
+          21.914
+        ],
+        [
+          21.919,
+          21.92
+        ],
+        [
+          21.926000000000002,
+          21.927
+        ],
+        [
+          21.935,
+          21.936
+        ],
+        [
+          21.945,
+          21.946
+        ],
+        [
+          21.957,
+          21.958000000000002
+        ],
+        [
+          21.977,
+          21.978
+        ]
+      ]
+    },
+    "under_left": {
+      "required": 19676,
+      "missing": 5,
+      "pulse_required": 500,
+      "pulse_missing": 5,
+      "missing_windows_s": [
+        [
+          2.91,
+          2.911
+        ],
+        [
+          2.932,
+          2.9330000000000003
+        ],
+        [
+          2.951,
+          2.952
+        ],
+        [
+          2.972,
+          2.973
+        ],
+        [
+          2.996,
+          2.997
+        ]
+      ]
+    },
+    "under_right": {
+      "required": 19676,
+      "missing": 1,
+      "pulse_required": 500,
+      "pulse_missing": 1,
+      "missing_windows_s": [
+        [
+          2.955,
+          2.956
+        ]
+      ]
+    }
+  },
+  "forces": {
+    "edge_grip": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 5.329070518200751e-15,
+      "first_failure_s": null
+    },
+    "under_left": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 2.6645352591003757e-15,
+      "first_failure_s": null
+    },
+    "under_right": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 2.6645352591003757e-15,
+      "first_failure_s": null
+    }
+  },
+  "peak_support_N": 36.518190363053215,
+  "peak_edge_N": 19.269718071364846,
+  "passed": false,
+  "mode": "on",
+  "method": "ipopt",
+  "name": "corner15",
+  "design_sha256": "ac59acd6b2a4de8e9f2e515e97e78c7df0a7f4c68a357e6e254592e352c9b44d",
+  "component_utilization": [
+    0.945222498495224,
+    0.9504106948435793,
+    0.9543447697061017,
+    0.9566263261338291,
+    0.9477186239705979,
+    0.9456190998107914
+  ],
+  "prefix_sha256": "3ce6b0d565fc31c23290c993db4e605317c4c539c1ccb6dbdeb46c0878fa35b1",
+  "dwell_sha256": "0116d281094e962c83b561afff7ebea36b55499538fad8e73c90174f31655062",
+  "allocation_sha256": "15ebc969c0b63cfe22304cc67432ab34f8eb0b64708d6503a1bd59519593b78a",
+  "first_rejected_request_s": null,
+  "original_execution_passed": true,
+  "strict_continuity_passed": false
+}

@@ -97,11 +97,11 @@ class NativeServo:
 
     def command(self,s,q,v,qd,vd,ad,ld,lm,rotation,dt):
         n,idx=self.n,self.idx
-        self.parameters[:] = np.concatenate((s.motion_k,s.motion_d,s.force_k,s.force_i,s.force_d,
+        np.concatenate((s.motion_k,s.motion_d,s.force_k,s.force_i,s.force_d,
                                                s.feedback_limit,s.integral_limit,s.joint_k,s.joint_d,
-                                               s.robot.effort))
-        self.input[:] = np.concatenate((q,v,qd,vd,ad,ld,lm,np.asarray(rotation).reshape(9,order='F'),
-                                         s.selection.force.ravel(order='F'),s.integral,[dt]))
+                                               s.robot.effort), out=self.parameters)
+        np.concatenate((q,v,qd,vd,ad,ld,lm,np.asarray(rotation).reshape(9,order='F'),
+                                         s.selection.force.ravel(order='F'),s.integral,[dt]), out=self.input)
         code = self.fn(*self.args)
         if code==1:
             raise ValueError('Finite inputs, proper rotation and positive time step required')

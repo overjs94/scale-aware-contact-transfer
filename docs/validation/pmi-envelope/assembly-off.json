@@ -1,0 +1,74 @@
+{
+  "plan_id": "ca96958a485951197c3bc07e10062b0ab45c9d8482387e346ebb2619404341a8",
+  "execution_sha256": "25d2f0a2b9b8edd586aa26e1ab726122c33c1d7668c2b6a98501793b7d9e22d1",
+  "control_sha256": "6e5fc452a3ea3cca0ae0646e15941881d592f4a587f263b08d616bc2b46acd20",
+  "jaw_ticks": 30381,
+  "sample_dt_s": 0.001,
+  "interfaces": {
+    "top_gripper": {
+      "samples": 28282,
+      "holding_ticks": 28281,
+      "loaded_terminal_state": true,
+      "failed_samples": 0,
+      "first_failure_s": null,
+      "max_accepted_residual": 1.951941230871057e-08,
+      "original_samples": 566,
+      "peak_abs_moment_Nm": [
+        0.31776112323517847,
+        0.6406786707689399,
+        0.19392840315503168
+      ],
+      "peak_abs_force_N": [
+        4.836630688428064,
+        2.90427482855957,
+        6.084772237705417
+      ],
+      "pad_max_N": [
+        24.135273711516177,
+        28.383964983450173
+      ],
+      "pad_min_loaded_N": [
+        23.216431543797103,
+        27.74930891877917
+      ],
+      "pad_limit_N": 40,
+      "pad_overload_ticks": 0,
+      "pad_contact_missing_ticks": 0,
+      "max_sensor_difference_N": 2.1316282072803006e-14,
+      "passed": true
+    },
+    "leg_gripper": {
+      "samples": 25401,
+      "holding_ticks": 25401,
+      "loaded_terminal_state": false,
+      "failed_samples": 0,
+      "first_failure_s": null,
+      "max_accepted_residual": 8.551492847175268e-11,
+      "original_samples": 509,
+      "peak_abs_moment_Nm": [
+        0.028226590648625642,
+        0.13180715957420192,
+        0.05646880647240886
+      ],
+      "peak_abs_force_N": [
+        3.967121486557619,
+        0.39500252714025696,
+        1.3088431425868445
+      ],
+      "pad_max_N": [
+        28.002124957508943,
+        28.101108300666233
+      ],
+      "pad_min_loaded_N": [
+        27.63733522704217,
+        27.913517941512584
+      ],
+      "pad_limit_N": 40,
+      "pad_overload_ticks": 0,
+      "pad_contact_missing_ticks": 0,
+      "max_sensor_difference_N": 2.4868995751603507e-14,
+      "passed": true
+    }
+  },
+  "passed": true
+}
