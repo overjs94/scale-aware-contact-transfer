@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[PMI 제어 주기와 이동 중 외란 검증](docs/validation/pmi-cycle/README.md)** · 3-Panda 지그 반력, RBY1 직선 주행, [제어 수식 및 재현 절차](docs/validation/pmi-cycle/method.md)
+
 **[공통 마진에서의 ON/OFF 외란 비교](docs/validation/pmi-envelope/README.md)** · 패널 안착과 이탈, 1 ms 그리퍼 검산, [제어 수식·재현법](docs/validation/pmi-envelope/method.md)
 
 **[지그 반력 기반 재분배와 새 외란 검증](docs/validation/pmi-handoff/README.md)** · 3-Panda 세 과제와 RBY1·RB5-850E 인계, [수식 및 재현 절차](docs/validation/pmi-handoff/method.md)

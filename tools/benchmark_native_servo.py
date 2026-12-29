@@ -12,14 +12,10 @@ from contact_transfer.full_execution import FullEpisode
 from contact_transfer.full_recording import load_interval, write_json
 from contact_transfer.full_trajectory import interval_contacts
 from contact_transfer.native_servo import _kernel
+from contact_transfer.point_cycle import Arm
 from contact_transfer.paper_execution import CoupledContactController
 from export_full_recording import load_recorded_plan
 from report_sequences import digest, read_json
-
-
-class Arm(ct.Structure):
-    _fields_ = [('model',ct.c_void_p),('n',ct.c_int),('a',ct.c_int),('idx',ct.c_void_p),
-                ('root',ct.c_int),('gains',ct.c_void_p),('input',ct.c_void_p),('output',ct.c_void_p)]
 
 
 def statistics(times):

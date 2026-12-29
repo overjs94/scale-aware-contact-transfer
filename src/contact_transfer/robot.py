@@ -153,13 +153,31 @@ class Robot:
         T = self.data.oMf[self._frame(frame)].homogeneous.copy()
         return T if self.floating_base else self.base_pose @ T
 
-    def jacobian(self, q, frame, convention="mixed"):
+    def observer_terms(self, q, v, frames):
+        """Single conversion of a free object's state for all contact observations."""
+        if not self.floating_base:
+            raise ValueError("A free object is required")
         qp = self._qpin(q)
+        pin.framesForwardKinematics(self.model, self.data, qp)
+        maps = {}
+        for frame in frames:
+            pose = self.data.oMf[self._frame(frame)].homogeneous.copy()
+            J = self._world_jacobian(qp, frame)
+            maps[frame] = pose, np.vstack((J[3:], J[:3]))
+        M = self.B.T @ pin.crba(self.model, self.data, qp) @ self.B
+        b = self.B.T @ pin.nonLinearEffects(self.model, self.data, qp, self._vpin(v))
+        return maps, M, b
+
+    def _world_jacobian(self, qp, frame):
         J = np.array(pin.computeFrameJacobian(self.model, self.data, qp,
                     self._frame(frame), pin.LOCAL_WORLD_ALIGNED)).reshape(6,self.model.nv) @ self.B
         if not self.floating_base:
             J = np.vstack((self.base_pose[:3, :3] @ J[:3],
                            self.base_pose[:3, :3] @ J[3:]))
+        return J
+
+    def jacobian(self, q, frame, convention="mixed"):
+        J = self._world_jacobian(self._qpin(q),frame)
         if convention == "world_aligned":
             return np.vstack((J[3:], J[:3]))
         R = self.fk(q, frame)[:3, :3]

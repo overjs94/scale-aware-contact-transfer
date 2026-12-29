@@ -29,12 +29,14 @@ def prepare_panel(root, mode, method, out, gain):
     return ep
 
 
-def run(ep, out, pulses):
+def run(ep, out, pulses, *, point_cycle=False, allocation_lag_steps=0):
     native = out / "native"
     trace, controller, scene, geometry = run_full_episode(
         ep,
         native,
         disturbances=pulses,
+        point_cycle=point_cycle,
+        allocation_lag_steps=allocation_lag_steps,
         progress=lambda t, _: print(t, flush=True) if t % 5 == 0 else None,
     )
     report = assess(ep, trace, controller, scene, geometry=geometry)

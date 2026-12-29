@@ -1,6 +1,7 @@
 """Measure serial controller callbacks in a repeat of the audited panel dwell."""
 
 import argparse
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns, thread_time_ns
@@ -55,16 +56,18 @@ class TimedLoop:
         return call
 
     def command(self, *args):
-        n = len(self.controller.allocation_logs)
+        worker = getattr(self.controller, "worker", None)
+        n = len(self.controller.allocation_logs) if worker is None else worker.submitted
         out = self.timed(self.controller.command)(*args)
         if len(self.stages) != 3:
             raise ValueError("Incomplete controller cycle")
-        self.samples.append((self.controller.t, len(self.controller.allocation_logs) > n, self.stages))
+        calls = len(self.controller.allocation_logs) if worker is None else worker.submitted
+        self.samples.append((self.controller.t, calls > n, self.stages))
         self.stages = []
         return out
 
 
-def probe(root):
+def probe(root, *, point_cycle=False, paired=None):
     folder = root / "panel/off/ipopt"
     rollout = folder / "rollout"
     audit = read_json(rollout / "audit.json")
@@ -76,12 +79,51 @@ def probe(root):
         ep, _ = load_episode(root, "panel", "off", folder / "final", Path(tmp) / "build")
         allocation_variant(ep.problem, (0.01, 0.03, "eigen"))
         scene = build_scene(ep.problem, Path(tmp) / "scene.xml", timestep=0.001, contacts_enabled=True)
-        c, sim, _ = native_controller_scene(ep, scene)
-        case, plan = ep.identity()
-        schedule = WrenchSchedule(
-            dwell_pulses(ep, audit["dwell"]["direction"], radius=audit["dwell"]["common_radius"])
-        )
-        loop = TimedLoop(c)
+        if paired is None:
+            return _measure(ep, scene, audit, reference, point_cycle, 0)
+        # Rotate order across repeats. A delayed policy must reproduce its own
+        # independent full-length rollout, not the synchronous controller.
+        alt = read_json(paired / "audit.json")
+        path = paired / "native/execution.npz"
+        if (
+            alt["mode"] != "off"
+            or alt["method"] != "ipopt"
+            or alt["lag_steps"] <= 0
+            or alt["plan_id"] != audit["plan_id"]
+            or alt["external_disturbances"] != audit["dwell"]["pulses"]
+            or digest(path) != alt["execution_sha256"]
+        ):
+            raise ValueError("Invalid delayed reference")
+        delayed = ExecutionTrace.load(path)
+        if delayed.metadata["compiled_model_sha256"] != reference.metadata["compiled_model_sha256"]:
+            raise ValueError("Different delayed model")
+        modes = [(False, 0), (True, 0), (True, alt["lag_steps"])]
+        trials = []
+        for start in range(len(modes)):
+            for native, lag in modes[start:] + modes[:start]:
+                row = _measure(ep, scene, audit, delayed if lag else reference, native, lag)
+                if lag:
+                    row["execution_sha256"] = alt["execution_sha256"]
+                trials.append(row)
+                print(start, native, lag, row["callbacks"]["wall"]["all"], flush=True)
+        return trials
+
+
+def _measure(ep, scene, audit, reference, point_cycle, lag):
+    # Prior commits are imported by the historical envelope comparison.
+    options = {"point_cycle": True} if point_cycle else {}
+    c, sim, _ = native_controller_scene(ep, scene, **options)
+    timing = nullcontext()
+    if lag:
+        from contact_transfer.full_execution import allocation_schedule
+
+        timing = allocation_schedule(c, lag)
+    case, plan = ep.identity()
+    schedule = WrenchSchedule(
+        dwell_pulses(ep, audit["dwell"]["direction"], radius=audit["dwell"]["common_radius"])
+    )
+    loop = TimedLoop(c)
+    with timing as worker:
         trace = sim.run(
             loop,
             loop.reference,
@@ -117,7 +159,13 @@ def probe(root):
             observation=stats(phases[:, 1], 1.0),
             command=stats(phases[:, 2], 1.0),
         )
+        if lag:
+            result[clock]["with_submission"] = result[clock].pop("with_solve")
+            result[clock]["without_submission"] = result[clock].pop("without_solve")
     return dict(
+        lag_steps=lag,
+        worker=None if worker is None else worker.report(c.allocation_logs),
+        point_cycle=point_cycle,
         plan_id=plan,
         execution_sha256=audit["execution_sha256"],
         matching_prefix_s=3.75,
@@ -131,5 +179,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("root", type=Path)
     cli.add_argument("output", type=Path)
+    cli.add_argument("--point-cycle", action="store_true")
+    cli.add_argument("--paired", type=Path, help="Folder with an independent delayed full replay")
     args = cli.parse_args()
-    write_json(args.output, probe(args.root))
+    write_json(args.output, probe(args.root, point_cycle=args.point_cycle, paired=args.paired))

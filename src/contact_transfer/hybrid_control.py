@@ -132,6 +132,7 @@ class HybridTorqueImpedance:
    load += C@v[idx]
    y0 = R@v[idx]
    y = y0.copy()
+  prior_raw = None
   for iteration in range(1,13):
    if self.mass_root:
     w[idx] = invR@y
@@ -150,6 +151,22 @@ class HybridTorqueImpedance:
     defect = float(np.linalg.norm(residual,np.inf))
    if defect <= 1e-11:
     break
+   # A clipped Newton step can alternate between opposite actuator stops.
+   # Re-enter the unclipped region on the segment, then recheck the full
+   # impulse residual. An interpolated point is never accepted on its own.
+   state = y if self.mass_root else w[idx]
+   if prior_raw is not None:
+    flip = (abs(raw[idx]) >= limit[idx]) & (abs(prior_raw) >= limit[idx]) & (raw[idx]*prior_raw < 0.)
+    if np.any(flip):
+     alpha = np.min(prior_raw[flip]/(prior_raw[flip]-raw[idx][flip]))
+     trial = prior_state + alpha*(state-prior_state)
+     if self.mass_root: y = trial
+     else: w[idx] = trial
+     prior_raw = None
+     continue
+   prior_raw = None
+   if np.any(abs(command[idx]-raw[idx])>1e-9):
+    prior_raw, prior_state = raw[idx], state.copy()
    free_d = self.force_d*(abs(f)<self.feedback_limit)
    slope = fixed + Jc.T@Sf@(free_d[:,None]*coupling)
    free = (abs(raw[idx])<limit[idx])[:,None]*slope[idx]

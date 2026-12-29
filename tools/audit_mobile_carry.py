@@ -13,12 +13,12 @@ from contact_transfer.mobile_panel import MobileCase, MobilePlan
 from report_sequences import digest, read_json, same
 
 
-def audit(folder, *, coupled, feedback, control=None, reserve=None):
+def audit(folder, *, coupled, feedback, control=None, reserve=None, expected_pulses=()):
     with TemporaryDirectory() as tmp:
-        return _audit(folder,Path(tmp),coupled,feedback,control,reserve)
+        return _audit(folder,Path(tmp),coupled,feedback,control,reserve,expected_pulses)
 
 
-def _audit(folder,tmp,coupled,feedback,control,reserve):
+def _audit(folder,tmp,coupled,feedback,control,reserve,expected_pulses=()):
     case = read_json(folder/'case.json')
     settings = read_json(folder/'planning.json')
     report = read_json(folder/'report.json')
@@ -59,7 +59,8 @@ def _audit(folder,tmp,coupled,feedback,control,reserve):
                 or not np.isfinite(trace['q']).all() or not np.isfinite(trace['object_pose']).all()):
             raise ValueError('Incomplete mobile execution')
     if (meta['attachments'] or meta['mobile_base_pose_prescribed'] or meta['object_pose_prescribed']
-            or meta['external_disturbances'] or meta['plan_id'] != plan.plan_id()
+            or meta['external_disturbances'] != json.loads(json.dumps([p.to_dict() for p in expected_pulses]))
+            or meta['plan_id'] != plan.plan_id()
             or meta['case_id'] != sha256(json.dumps(case,sort_keys=True).encode()).hexdigest()
             or meta.get('point_admittance',False) != feedback
             or report.get('point_admittance',False) != feedback

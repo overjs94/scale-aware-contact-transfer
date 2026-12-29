@@ -1,0 +1,125 @@
+{
+  "execution_sha256": "84fc7a60f6fc0344ac47b91b1f93815fb112ab7d9c896b0f792015eb25d0fde8",
+  "control_sha256": "3c72bebe6d3930321b6623f23bb55ea02ee9fa3598f7fd01d0aaaccce301d551",
+  "compiled_model_sha256": "a28c6a3adf80fa7dda49e5e7bb8fd9966e42c9491da12cffb704e475aaace42d",
+  "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+  "external_disturbances": [
+    {
+      "body": "object_urdf_panel",
+      "start": 2.75,
+      "duration": 0.5,
+      "force_world_N": [
+        -0.16639871004003876,
+        0.0,
+        -0.7828443814327412
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        -0.04159967751000969,
+        0.0,
+        -0.1957110953581853
+      ],
+      "frame": "force/moment world; application point body"
+    }
+  ],
+  "first_response_s": 21.883,
+  "response_ticks": 2798,
+  "maximum_response_N": [
+    0.8660939720112592,
+    1.365200622729457,
+    1.3351601379865115
+  ],
+  "contacts": {
+    "edge_grip": {
+      "required": 22713,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    },
+    "under_left": {
+      "required": 19676,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    },
+    "under_right": {
+      "required": 19676,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    }
+  },
+  "forces": {
+    "edge_grip": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 3.552713678800501e-15,
+      "first_failure_s": null
+    },
+    "under_left": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 1.7763568394002505e-15,
+      "first_failure_s": null
+    },
+    "under_right": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 3.552713678800501e-15,
+      "first_failure_s": null
+    }
+  },
+  "peak_support_N": 27.671914954437195,
+  "peak_edge_N": 10.697150258099443,
+  "passed": true,
+  "mode": "off",
+  "method": "ipopt",
+  "reference_sha256": "e2e29ae4c0e87538097f640a8ed9e8d1dea891331abeb79e12d930d5c13d0c09",
+  "clock_samples": 30582,
+  "lag_steps": 0,
+  "max_absolute_difference": {
+    "q": 0.0,
+    "torque": 0.0,
+    "object_pose": 0.0
+  },
+  "worker": null,
+  "task": {
+    "placed_on_jig": true,
+    "jig_support_final_N": [
+      -1.4929202413229008e-15,
+      7.6200309574772e-16,
+      19.61999999999995
+    ],
+    "object_weight_N": 19.62,
+    "all_tools_released": true,
+    "robot_release_planned": true,
+    "final_position_error_m": 0.00011212265720183365,
+    "final_rotation_error_rad": 0.00019263280821730746
+  },
+  "tracking": {
+    "panel": {
+      "maximum_position_error_m": 0.0007346116251412065,
+      "final_position_error_m": 0.00011212265720183365,
+      "maximum_rotation_error_rad": 0.0026846403109554795,
+      "final_rotation_error_rad": 0.00019263280821730746
+    }
+  },
+  "execution_passed": true,
+  "minimum_actuator_margin_Nm": 8.939524388057631,
+  "effort_limit_events": [],
+  "accepted": 2301,
+  "attempted": 2301
+}

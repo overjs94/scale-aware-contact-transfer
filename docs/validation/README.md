@@ -1,5 +1,7 @@
 # Validation records
 
+[Point control timing, load transfer and rolling disturbances](pmi-cycle/README.md) · [Equations and reproduction](pmi-cycle/method.md) · [Timing records](pmi-cycle/paired.json)
+
 [Matched robustness challenges and control timing](pmi-envelope/README.md) · [Protocol and equations](pmi-envelope/method.md) · [All 34 pairs](pmi-envelope/screen.json)
 
 [Measured support and transfer across embodiments](pmi-handoff/README.md) · [Equations and reproduction](pmi-handoff/method.md) · [Solver timing](pmi-handoff/kernel.json) · [Serial callbacks](pmi-handoff/loop.json)

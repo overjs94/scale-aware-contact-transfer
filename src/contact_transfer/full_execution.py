@@ -1,5 +1,6 @@
 """Full-plan reference projection and native closed-loop execution, no object forcing."""
 from pathlib import Path
+from contextlib import contextmanager
 import hashlib,json
 import numpy as np
 from scipy.interpolate import CubicHermiteSpline
@@ -157,15 +158,19 @@ class FullContactController(CoupledContactController):
             vs.extend(data.qvel[model.jnt_dofadr[j]] for j in joints)
         return np.array(qs),np.array(vs)
 
+    def observation_terms(self, mj, model, data, frames, contacts):
+        from .full_validation import bias_object
+        q,v = self.object_measurement(mj,model,data)
+        return q,v,{},self.problem.task_definition.object.mass(q),bias_object(self.problem,q,v)
+
     def observe_object(self,mj,model,data,frames,contacts):
         """State/contact sensors only, including environmental and internal contacts."""
-        from .full_validation import cross,bias_object
+        from .full_validation import cross
         obj=self.problem.task_definition.object
-        q,v=self.object_measurement(mj,model,data)
+        q,v,maps,M,bias=self.observation_terms(mj,model,data,frames,contacts)
         total=np.zeros(obj.nv);environment=total.copy()
         # One origin map per object link per tick. Keep point shifts and both
         # sides of internal contacts, including the articulated joint row.
-        maps = {}
         for c in contacts:
             for side,geom in enumerate(c['pair']):
                 frame=self.geom_frames.get(geom)
@@ -178,7 +183,6 @@ class FullContactController(CoupledContactController):
                 J[3:] -= cross(T[:3,:3] @ point) @ origin[:3]
                 generalized=J.T@(np.asarray(c['wrench'])*(1 if side==1 else -1));total+=generalized
                 if not c['pair'][1-side].startswith(tuple(s['id']+'_' for s in self.problem.specs)):environment+=generalized
-        M=obj.mass(q);bias=bias_object(self.problem,q,v)
         if self.previous_object_v is not None:
             raw=M@((v-self.previous_object_v)/self.dt)+bias-total
             self.disturbance+=self.dt/(self.policy.disturbance_filter_s+self.dt)*(raw-self.disturbance)
@@ -203,12 +207,18 @@ class FullContactController(CoupledContactController):
                                  separating_speed_m_s=self.gap_rates.tolist())
         return tau
 
-    def allocated_reactions(self,q,v,qd,vd,ad):
+    def allocation_inputs(self,q,v,qd,vd,ad):
         planned=super().desired_reactions(q,v,qd,vd,ad)
-        if not self.policy.online_allocation or self.t<self.episode.preparation:return planned
+        if not self.policy.online_allocation or self.t<self.episode.preparation:return planned,None
         i,k,local=self.episode.phase(self.t)
         from .full_trajectory import phase_mode
         active=tuple(self.episode.attached(j,self.t) and phase_mode(self.episode.keyframes[i].phase,f)=='holding' for j,f in enumerate(self.problem.task_definition.features))
+        return planned,active
+
+    def allocated_reactions(self,q,v,qd,vd,ad):
+        planned,active=self.allocation_inputs(q,v,qd,vd,ad)
+        if active is None:return planned
+        i,k,local=self.episode.phase(self.t)
         tracking = getattr(self.policy, "allocation_profile", "knot") == "tracking"
         if tracking:
             from .allocation_reference import loaded_interfaces, scheduled_support
@@ -231,6 +241,14 @@ class FullContactController(CoupledContactController):
             return planned
         if self.t+1e-10<self.next_allocation:return self.allocated if self.allocated is not None else planned
         self.next_allocation=self.t+self.policy.allocation_dt_s
+        return self.dispatch_allocation(q,v,ad,planned,active)
+
+    def dispatch_allocation(self,q,v,ad,planned,active):
+        return self.solve_allocation(q,v,ad,planned,active)
+
+    def solve_allocation(self,q,v,ad,planned,active):
+        i,k,local=self.episode.phase(self.t)
+        tracking = getattr(self.policy, "allocation_profile", "knot") == "tracking"
         from .full_validation import numeric_contact
         from .trajectory import Contact
         obj=self.problem.task_definition.object;sys=self.problem.system;qo,vo,M,bias,environment=self.object_state
@@ -285,10 +303,17 @@ def reference_geometry(episode,scene):
     return dict(passed=not failures,samples=len(states),continuous_certificate=False,reference_interpolation='object_SE3_and_conditioned_joint_Hermite_with_dense_IK',reference_id=episode.reference_identity,reference_mesh=episode.reference_mesh_diagnostics,released_gripper_reference='native URDF open configuration after stationary opening dwell',projection_limit_rad=task_configuration(p.task_definition).execution.reference_projection_limit_rad,projection_max_rad=episode.reference_projection_max_rad,compliant_pad_allowance_m=geometry.pad_compliance_allowance,unintended_clearance_m=geometry.clearance,violations=failures)
 
 
-def native_controller_scene(episode, scene, *, feedback=None):
+def native_controller_scene(episode, scene, *, feedback=None, point_cycle=False):
     """Fresh controller state and unactuated object checks for each native run."""
     p = episode.problem
-    controller=FullContactController(episode,scene);names=[];actuators=[];modes=[]
+    if point_cycle:
+        if feedback is not None:
+            raise ValueError("A frozen point cycle cannot use a mutable plan callback")
+        from .point_cycle import PointCycle
+        controller = PointCycle(episode,scene)
+    else:
+        controller = FullContactController(episode,scene)
+    names=[];actuators=[];modes=[]
     controller.feedback = feedback
     for r,spec in zip(controller.robots,p.specs):
         for j,n in enumerate(r.joint_names):
@@ -302,7 +327,27 @@ def native_controller_scene(episode, scene, *, feedback=None):
     return controller, simulator, audit
 
 
-def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),progress=None,allow_reduced_baseline=False,feedback=None):
+@contextmanager
+def allocation_schedule(controller, lag_steps):
+    """Run blocking control by default. An explicit lag is a simulation experiment."""
+    if type(lag_steps) is not int or lag_steps < 0:
+        raise ValueError("Expected nonnegative integer allocation lag")
+    if lag_steps == 0:
+        yield None
+        return
+    from .point_cycle import PointCycle
+    from .allocation_worker import AllocationWorker
+    if not isinstance(controller, PointCycle) or controller.worker is not None:
+        raise ValueError("Split allocation requires a fresh native point cycle")
+    controller.worker = worker = AllocationWorker(controller,lag_steps)
+    try:
+        yield worker
+    finally:
+        controller.worker = None
+        worker.close(controller)
+
+
+def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),progress=None,allow_reduced_baseline=False,feedback=None,point_cycle=False,allocation_lag_steps=0):
     out=Path(output);out.mkdir(parents=True,exist_ok=True);p=episode.problem
     scene=build_scene(p,out/'scene.xml',timestep=p.case.data['simulation']['timestep'],contacts_enabled=contacts_enabled);geometry=reference_geometry(episode,scene)
     (out/'reference-geometry.json').write_text(json.dumps(geometry,indent=2)+'\n')
@@ -311,10 +356,11 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
         check=validate_interval(p,r,contacts)
         if not check['passed'] and not allow_reduced_baseline:raise RuntimeError('Native independent interval rejected '+str(check))
         r.full_geometry_checked=True
-    controller, simulator, audit = native_controller_scene(episode, scene, feedback=feedback)
+    controller, simulator, audit = native_controller_scene(episode, scene, feedback=feedback, point_cycle=point_cycle)
     case_id, plan_id = episode.identity()
     schedule = WrenchSchedule(disturbances)
-    trace = simulator.run(controller, controller.reference, episode.duration,
+    with allocation_schedule(controller, allocation_lag_steps) as worker:
+        trace = simulator.run(controller, controller.reference, episode.duration,
                           initial_q=controller.reference(0)[0], case_id=case_id, plan_id=plan_id,
                           external_forces=schedule, progress=progress)
     trace.metadata.update(object_pose_prescribed=False, **audit,
@@ -322,6 +368,10 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
                           reference_interpolation=geometry['reference_interpolation'],
                           contacts_enabled=contacts_enabled)
     trace.metadata['controller_configuration']=dict(mode=episode.control_mode,arm_reaction_feedforward=episode.force_feedforward,jaw_force_fraction=episode.jaw_force_fraction,jaw_force_target_N={f.id:episode.jaw_force_fraction*c.closing_force_per_finger for f,c in zip(p.task_definition.features,p.hardware_capabilities) if c.kind=='G'},jaw_targets_dynamic=controller.policy.adaptive_jaw_force,planning_gripper_fraction=p.task_definition.configuration.target.gripper_force_fraction,joint_nullspace_stiffness=task_configuration(p.task_definition).execution.joint_k,joint_nullspace_damping=task_configuration(p.task_definition).execution.joint_d)
+    if point_cycle:
+        trace.metadata["controller_configuration"]["point_cycle"] = True
+    if worker is not None:
+        trace.metadata["allocation_worker"] = worker.report(controller.allocation_logs)
     trace.metadata['controller_configuration']['torque_integration'] = episode.torque_integration
     trace.metadata['controller_configuration']['release_duration_s'] = episode.release_duration_s
     trace.metadata['controller_configuration'].update(

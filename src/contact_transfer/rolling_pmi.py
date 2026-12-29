@@ -77,7 +77,7 @@ def inverse(robot, L, q0, q1, qm, w, z0, z1, S0, S1, h):
     return y, abs(energy - h * v @ y), max(abs(L.T @ y - reduced))
 
 
-def allocate(plan, t, q, y, G, seed, bounds):
+def allocate(plan, t, q, y, G, seed, bounds, *, external=None):
     """Allocate physical world loads at two tools, two wheels and rear supports."""
     robot = plan.case.floating
     cfg = plan.case.data["optimization"]
@@ -97,6 +97,12 @@ def allocate(plan, t, q, y, G, seed, bounds):
     # Variable order is a local wrench, a local point force and 8 ground forces.
     H = np.hstack([*maps, G])
     E = np.vstack([np.hstack([*balance, np.zeros((6, 8))]), H[:6]])
+    # Robot reacts to the panel. An external wrench on the panel reduces
+    # what the robots supply. Coordinates are world axes at the panel origin.
+    if external is not None:
+        if np.shape(external) != (6,) or not np.isfinite(external).all():
+            raise ValueError("Expected a finite angular-first world wrench")
+        demand = demand - external
     b = np.r_[-demand, y[:6]]
     I = np.eye(17)
     A = np.vstack([I[:6], -I[:6], I[8], -I[8], -I[15:], H[6:], -H[6:]])
@@ -123,15 +129,22 @@ def allocate(plan, t, q, y, G, seed, bounds):
         linear_rows=len(A),
         soc_dimensions=[3] * 3,
     )
+    if status != "Solved" or x is None:
+        raise ValueError(f"Rolling reaction failure {status}")
     cone = (cones @ x).reshape(-1, 3)
     err = max(max(abs(E @ x - b)), max(A @ x - d), max(np.linalg.norm(cone[:, 1:], axis=1) - cone[:, 0]))
-    if status != "Solved" or not np.isfinite(x).all() or err > 1.0e-7:
+    if not np.isfinite(x).all() or err > 1.0e-7:
         raise ValueError(f"Rolling reaction failure {status} {err}")
     loads = np.stack((block_diag(axes[0], axes[0]) @ x[:6], np.r_[np.zeros(3), axes[1] @ x[6:9]]))
     return loads, y[6:] - H[6:] @ x, x[9:], err, closure
 
 
-def rolling_loads(plan, *, refinements=2, mesh_dir=Path(".cache/rby1")):
+def rolling_loads(plan, *, refinements=2, mesh_dir=Path(".cache/rby1"), verify_vertices=()):
+    """Optional vertex witnesses test feasibility without modifying nominal reactions."""
+    vertices = np.asarray(verify_vertices, dtype=float)
+    if vertices.size and (vertices.ndim != 2 or vertices.shape[1]!=6 or not np.isfinite(vertices).all()):
+        raise ValueError("Expected a finite matrix of world wrenches")
+    peak = 0.
     begin = process_time()
     validate_drive(plan, mesh_dir=mesh_dir)
     case = plan.case
@@ -189,6 +202,11 @@ def rolling_loads(plan, *, refinements=2, mesh_dir=Path(".cache/rby1")):
             grip, point = (1 - alpha) * plan.reactions[ix[i], :2] + alpha * plan.reactions[ix[i + 1], :2]
             ground = (1 - alpha) * drive.ground[i] + alpha * drive.ground[i + 1]
             loads, tau, reactions, err, closure = allocate(plan, t, qm, y, G, (grip, point, ground), bounds)
+            for vertex in vertices:
+                _, _, _, residual, _ = allocate(
+                    plan, t, qm, y, G, (grip, point, ground), bounds, external=vertex
+                )
+                peak = max(peak,residual)
             rows.append((t, loads, tau, reactions))
             errors.append([max(abs(xn - x - h * w)), work, dual, err, closure])
     peaks = np.max(errors, axis=0)
@@ -200,6 +218,9 @@ def rolling_loads(plan, *, refinements=2, mesh_dir=Path(".cache/rby1")):
     checks.update(
         cpu_s=process_time() - begin, cells=len(rows), refinements=refinements, seed_id=plan.plan_id()
     )
+    if len(vertices):
+        checks.update(vertices_world=vertices.tolist(), vertex_checks=len(rows)*len(vertices),
+                      max_vertex_residual=peak)
     return RollingLoads(*(np.stack(x) for x in zip(*rows)), checks)
 
 

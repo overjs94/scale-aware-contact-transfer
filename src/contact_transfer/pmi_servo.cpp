@@ -102,6 +102,8 @@ int step(Model model, int n, int a, const int* indices, int root,
     const Mat base=Jc.transpose()*Sm*Cm.asDiagonal()*Ja+P;
     Vec w=v, y=va, y0=va;
     if (root) { y=R*va; y0=y; }
+    Vec prior_raw, prior_state;
+    bool bracket=false;
     for (int iteration=1;iteration<=12;iteration++) {
         Vec wa=y;
         if (root) wa=invR*y;
@@ -131,6 +133,24 @@ int step(Model model, int n, int a, const int* indices, int root,
                       double(iteration),defect,double(sat),(Jc*mass.solve(posture)).norm();
             return result.allFinite() ? 0 : 4;
         }
+        // Opposite clipped endpoints can form a Newton two-cycle. Interpolate
+        // the first raw torque zero and re-evaluate the original residual.
+        if (bracket) {
+            double alpha=1.;
+            for (int i=0;i<a;i++) {
+                const int k=indices[i];
+                if (std::abs(prior_raw[k])>=limit[k] && std::abs(raw[k])>=limit[k] &&
+                    prior_raw[k]*raw[k]<0.)
+                    alpha=std::min(alpha,prior_raw[k]/(prior_raw[k]-raw[k]));
+            }
+            if (alpha<1.) {
+                y=prior_state+alpha*(y-prior_state);
+                bracket=false;
+                continue;
+            }
+        }
+        bracket=sat;
+        if (bracket) { prior_raw=raw; prior_state=y; }
         Vec free_d=Df;
         for (int i=0;i<6;i++) if (std::abs(f[i])>=fmax[i]) free_d[i]=0;
         Mat slope=base+Jc.transpose()*Sf*free_d.asDiagonal()*Ja;
@@ -188,4 +208,64 @@ extern "C" int ct_benchmark(Arm* arms, int count, int ticks, int window, int blo
         latency[t]=duration<double,std::micro>(end-release).count();
     }
     return 0;
+}
+
+// Rows are [signed arm (1-based), world position, world moment, world force].
+// Pair force is on geom 2. Shift the old filter state before mixing the sample.
+extern "C" int ct_filter_points(int count, int rows, const double* contacts,
+                                const double* origins, const double* previous,
+                                const double* alpha, double* filtered, double* sums) {
+    using namespace Eigen;
+    if (count < 1 || rows < 0) return 1;
+    std::fill_n(sums,6*count,0.);
+    for (int k=0;k<rows;k++) {
+        const double* c=contacts+10*k;
+        if (!std::isfinite(c[0]) || std::abs(c[0])>count || c[0]==0 ||
+            c[0]!=std::trunc(c[0])) return 1;
+        const int i=int(std::abs(c[0]))-1;
+        const double sign=c[0]>0 ? 1. : -1.;
+        const Vector3d F=sign*Map<const Vector3d>(c+7);
+        const Vector3d r=Map<const Vector3d>(c+1)-Map<const Vector3d>(origins+3*i);
+        Map<Six> sum(sums+6*i);
+        sum.head<3>()+=sign*Map<const Vector3d>(c+4)+r.cross(F);
+        sum.tail<3>()+=F;
+    }
+    for (int i=0;i<count;i++) {
+        Map<Six> value(filtered+6*i);
+        if (previous) {
+            const Vector3d dx=Map<const Vector3d>(previous+3*i)-Map<const Vector3d>(origins+3*i);
+            value.head<3>()+=dx.cross(value.tail<3>());
+        }
+        value+=alpha[i]*(Map<const Six>(sums+6*i)-value);
+        if (!value.allFinite()) return 1;
+    }
+    return 0;
+}
+
+// One live multi-arm command. State rows are [q;v;qd;vd;ad], each concatenated
+// across arms. No cross-tick predictor state is committed on partial failure.
+extern "C" int ct_point_step(Arm* arms, int count, int width, const double* state,
+                             const double* desired, const double* measured,
+                             const double* rotations, const int* normal,
+                             const double* integrals, double h, double* tau) {
+    int offset=0;
+    for (int j=0;j<count;j++) {
+        const auto& arm=arms[j];
+        if (arm.n<=0 || arm.n>width-offset) return 1;
+        for (int l=0;l<5;l++)
+            std::copy_n(state+width*l+offset,arm.n,arm.input+l*arm.n);
+        double* x=arm.input+5*arm.n;
+        std::copy_n(desired+6*j,6,x);
+        std::copy_n(measured+6*j,6,x+6);
+        std::copy_n(rotations+9*j,9,x+12);
+        std::fill_n(x+21,36,0.);
+        x[56]=normal[j] ? 1. : 0.;
+        std::copy_n(integrals+6*j,6,x+57);
+        x[63]=h;
+        int code=ct_step(arm.model,arm.n,arm.a,arm.indices,arm.root,arm.gains,arm.input,arm.output);
+        if (code) return code;
+        std::copy_n(arm.output,arm.n,tau+offset);
+        offset+=arm.n;
+    }
+    return offset==width ? 0 : 1;
 }
