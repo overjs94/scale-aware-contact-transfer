@@ -96,6 +96,28 @@ def support_patch_contains(problem,c,q,tolerance=2e-5):
     return True
 
 
+def retreat_violation(problem, states):
+    """Native FK audit of lateral TCP excursion relative to the endpoint line."""
+    cell = getattr(problem.task_definition, "workcell", None)
+    maximum = 0.
+    if cell is None:
+        return maximum
+    for i, robot in enumerate(problem.robots):
+        radius = cell.slots[problem.assignment[i]].get("retreat_radius_m")
+        if radius is None:
+            continue
+        positions = np.array([robot.fk(q, problem.frames[i])[:3, 3]
+                              for q in states[:, problem.system.q_slices[i]]])
+        offsets = positions - positions[0]
+        direction = offsets[-1]
+        length = np.linalg.norm(direction)
+        if length > 1e-8:
+            axis = direction / length
+            offsets = offsets - np.outer(offsets @ axis, axis)
+        maximum = max(maximum, np.linalg.norm(offsets, axis=1).max() - radius)
+    return maximum
+
+
 def validate_interval(problem,r,contacts,tolerance=2e-5,*,audit_work=False):
     return _validate_horizon(problem,r,contacts,tolerance,0,audit_work=audit_work)
 
@@ -350,6 +372,8 @@ def _validate_horizon(problem,r,contacts,tolerance,start_step,*,audit_work=False
             for c in contacts:
                 if c.robot_index is not None:continue
                 gap,J,_,_=numeric_contact(problem,c,r.q[k]);after,Jafter,_,_=numeric_contact(problem,c,r.q[k+1]);res['support_Hermite_control_gap']=max(res['support_Hermite_control_gap'],-gap-h*(J@r.v[k])[2]/3,-after+h*(Jafter@r.v[k+1])[2]/3)
+    if r.objective_mode=='fixed_mode_retreat' and getattr(problem.task_definition,'workcell',None):
+        res['retreat_radius_m']=retreat_violation(problem,r.q)
     res['endpoint_velocity']=np.max(abs(r.v[[0,-1] if start_step==0 else [-1]]))
     if not np.isfinite(list(res.values())).all():
         raise ValueError('Nonfinite dynamics residual')
@@ -384,7 +408,9 @@ class Geometry:
     def intended(self,pair):
         for s in self.problem.specs:
             if any(n.startswith(s['id']+'_') and any(t in n for t in ['_tool_collision_','_left_pad_collision_','_right_pad_collision_']) for n in pair) and any(n in self.scene.allowed_by_group[s['group_id']] for n in pair):return True
-        if any('_panda_link0_collision_' in n for n in pair) and any(n=='floor' or n.endswith('pedestal') for n in pair):return True
+        for spec,robot in zip(self.problem.specs,self.problem.full_robots):
+            root=spec['id']+'_'+robot.tree.root+'_collision_'
+            if any(n.startswith(root) for n in pair) and any(n in ('floor',spec['id']+'_pedestal') for n in pair):return True
         object_geom=set(sum(self.scene.object_geometries.values(),[]))
         if any(n in object_geom for n in pair) and any(n.startswith('jig_') or n.startswith('top_cradle_') or n=='leg_cradle' or n=='floor' for n in pair):return True
         if self.problem.task_definition.id=='assembly' and all(n in object_geom for n in pair):return True

@@ -1,5 +1,7 @@
 # Scale-aware contact transfer
 
+**[설정 기반 다중 로봇 검증](docs/validation/workcells/README.md)** · 3-Panda와 도킹한 RBY1 + RB5-850E, 패널·박스·가구 조립, [장착·공구·제어 설정](configs/workcells/README.md)
+
 **[PMI 제어 주기와 이동 중 외란 검증](docs/validation/pmi-cycle/README.md)** · 3-Panda 지그 반력, RBY1 직선 주행, [제어 수식 및 재현 절차](docs/validation/pmi-cycle/method.md)
 
 **[공통 마진에서의 ON/OFF 외란 비교](docs/validation/pmi-envelope/README.md)** · 패널 안착과 이탈, 1 ms 그리퍼 검산, [제어 수식·재현법](docs/validation/pmi-envelope/method.md)

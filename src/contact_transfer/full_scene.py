@@ -87,12 +87,23 @@ def check_passive_objects(model, roots, gripper_prefixes):
 def build_scene(problem,path,*,timestep=None,contacts_enabled=True):
     task=problem.task_definition;timestep=task_configuration(task).execution.physics_dt_s if timestep is None else timestep;root=ET.Element('mujoco',model='full_'+task.id);ET.SubElement(root,'compiler',angle='radian',inertiafromgeom='false',fusestatic='false');ET.SubElement(root,'option',timestep=str(timestep),gravity='0 0 -9.81',integrator='implicitfast',cone='elliptic',impratio='100',iterations='100',tolerance='1e-10');assets=ET.SubElement(root,'asset');world=ET.SubElement(root,'worldbody');act=ET.SubElement(root,'actuator');contact=ET.SubElement(root,'contact')
     meshes={p.name:p.resolve() for directory in ['.cache/panda_meshes','.cache/robotiq_2f85/assets'] for p in Path(directory).glob('*.stl')};robot_geoms=[]
-    for robot,spec in zip(problem.full_robots,problem.specs):
+    cell=getattr(task,'workcell',None)
+    if cell:
+        from .workcell import mesh_files,configure_scene
+        for i,(body,directory) in enumerate(cell.mounts):
+            append_urdf_robot(world,act,body,f'dock{i}_',mesh_files=mesh_files(directory),assets=assets,robot_collisions=True)
+    for reduced,robot,spec in zip(problem.robots,problem.full_robots,problem.specs):
+        srdf=task.original.path.parent/'panda.srdf'
+        if cell:
+            slot=cell.slots[spec['physical_arm']]
+            srdf=slot['srdf']
+            meshes=mesh_files(slot['meshes'])
         prefix=spec['id']+'_';robot_geoms.append(append_urdf_robot(world,act,robot,prefix,mesh_files=meshes,assets=assets,robot_collisions=True));apply_gripper(root,world,act,contact,robot,prefix,spec.get('gripper_profile'))
-        for pair in ET.parse(task.original.path.parent/'panda.srdf').findall('disable_collisions'):
+        if cell:configure_scene(reduced,slot,prefix,act,contact)
+        for pair in ET.parse(srdf).findall('disable_collisions') if srdf else ():
             a,b=pair.get('link1'),pair.get('link2')
             if a in robot.tree.links and b in robot.tree.links:ET.SubElement(contact,'exclude',body1=prefix+('urdf_'+a if a==robot.tree.root else a),body2=prefix+('urdf_'+b if b==robot.tree.root else b))
-        if robot.base_pose[2,3]>0:
+        if robot.base_pose[2,3]>0 and (not cell or slot['pedestal']):
             z=robot.base_pose[2,3];ET.SubElement(world,'geom',name=prefix+'pedestal',type='box',pos=_text([*robot.base_pose[:2,3],z/2]),size=_text([.15,.15,z/2]),contype='1',conaffinity='3')
     roots={};frames={};joints={};geometries={};qo=task.keyframes[0]['object_q']
     components=task.object.bodies if isinstance(task.object,RigidCollection) else {'object':task.object}
@@ -134,7 +145,7 @@ def build_scene(problem,path,*,timestep=None,contacts_enabled=True):
             R,p=origin(g);fixtures.append(dict(name=f'jig_{i}',position=p.tolist(),size=np.fromstring(g.find('geometry/box').get('size'),sep=' ').tolist(),quaternion_xyzw=Rotation.from_matrix(R).as_quat().tolist()))
     elif task.id=='assembly' and task.include_fixtures:
         for f in task.fixtures:ET.SubElement(world,'geom',name=f['name'],type='box',size=_text(np.asarray(f['size'])/2),pos=_text(f['position']),quat=_text(np.array(f['quaternion_xyzw'])[[3,0,1,2]]),contype='1',conaffinity='3');fixtures.append(f)
-    ET.SubElement(world,'geom',name='floor',type='plane',size='3 3 .1',contype='1',conaffinity='3');out=Path(path);out.parent.mkdir(parents=True,exist_ok=True);ET.indent(root);out.write_bytes(ET.tostring(root,encoding='utf-8',xml_declaration=True));return FullScene(out,roots,frames,joints,geometries,allowed,tuple(fixtures))
+    ET.SubElement(world,'geom',name='floor',pos=_text([0,0,cell.floor if cell else 0.]),type='plane',size='3 3 .1',contype='1',conaffinity='3');out=Path(path);out.parent.mkdir(parents=True,exist_ok=True);ET.indent(root);out.write_bytes(ET.tostring(root,encoding='utf-8',xml_declaration=True));return FullScene(out,roots,frames,joints,geometries,allowed,tuple(fixtures))
 
 
 def support_contacts(problem,phase,steps):

@@ -114,7 +114,10 @@ class CoupledContactController:
                 kwargs.update(midpoint=integration!='sampled',arm_indices=self.reduced_indices[-1],
                               mass_root=integration in ('pmi_root','pmi_root_eigen'),
                               backend='eigen' if integration in ('pmi_eigen','pmi_root_eigen') else 'python')
-            self.servos.append(cls(r,frame,selection,**kwargs))
+            if cls is HybridPositionAdmittance and 'servo' in spec:
+                from .workcell import PositionReference
+                self.servos.append(PositionReference(r,frame,self.reduced_indices[-1],spec['servo'],selection))
+            else:self.servos.append(cls(r,frame,selection,**kwargs))
             if spec.get('gripper_profile'):
                 from .robotiq import RobotiqForceServo
                 self.gripper_servos.append(RobotiqForceServo(

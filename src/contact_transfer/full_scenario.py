@@ -131,6 +131,7 @@ class FullTask:
     gripper_force_coordinates: str='cartesian'
     include_fixtures: bool=True
     configuration: TaskConfiguration | None=None
+    workcell: object | None=None
     def __post_init__(self):
         if self.configuration is None:self.configuration=load_task_configuration(self.id)
         policy=self.configuration.allowed_contact_types
@@ -144,7 +145,14 @@ class FullTask:
                 raise ValueError(f'No compatible physical interface for {feature.id}')
             feature.allowed_types=allowed
     @classmethod
-    def load(cls,id,directory,*,configuration=None):
+    def load(cls,id,directory,*,configuration=None,workcell=None):
+        task=cls._load_task(id,directory,configuration=configuration)
+        if workcell is not None:
+            from .workcell import configure
+            return configure(task,workcell,directory)
+        return task
+    @classmethod
+    def _load_task(cls,id,directory,*,configuration=None):
         out=Path(directory);out.mkdir(parents=True,exist_ok=True);config=load_task_configuration(id,configuration)
         if id=='panel':
             c=PanelCase.load();features=[];raw=load_source(c.path.parent/c.data['source_file'])
@@ -256,7 +264,9 @@ class FullProblem:
                 row=[]
                 for i,(feature,robot,frame,cap) in enumerate(zip(self.task_definition.features,self.robots,self.frames,self.capabilities)):
                     To=self.task_definition.object.fk(goal['object_q'],feature.frame);target=To.copy();target[:3,3]+=To[:3,:3]@feature.surface;target[:3,:3]=To[:3,:3]@(contact_basis(feature.normal)@np.diag([1.,-1.,-1.]) if cap.kind=='G' else feature.tool_rotation);mode=phase_mode(goal['phase'],feature)
-                    if mode=='released':target[:3,3]+=To[:3,:3]@feature.normal*goal.get('retreat_m',.06);fit=release_ik(robot,frame,target,seeds[i])
+                    hint=self.specs[i].get('posture_hints',{}).get(str(index))
+                    if hint is not None:fit=np.asarray(hint)
+                    elif mode=='released':target[:3,3]+=To[:3,:3]@feature.normal*goal.get('retreat_m',.06);fit=release_ik(robot,frame,target,seeds[i])
                     elif cap.kind=='P':fit=point_pose_ik(robot,frame,target[:3,3],To[:3,:3]@feature.normal,seeds[i])
                     else:fit=numerical_pose_ik(robot,frame,target,seeds[i])
                     seeds[i]=fit;row.extend(fit)
@@ -275,14 +285,19 @@ class FullProblem:
         if type(source_robustness) is not bool:raise ValueError("Expected Boolean source robustness")
         out=Path(directory);out.mkdir(parents=True,exist_ok=True)
         if len(types)!=len(task.features) or sorted(assignment)!=list(range(len(task.arms))):raise ValueError('One tool and injective arm assignment per functional group required')
+        cell=getattr(task,'workcell',None)
         robots=[];full=[];caps=[];frames=[];specs=[]
         for i,(f,kind,hardware) in enumerate(zip(task.features,types,assignment)):
             if kind not in f.allowed_types:raise RuntimeError(f'{kind} has no accessible local feature at {f.id}')
             arm=task.arms[hardware];spec=dict(id=f'arm{i}',physical_arm=hardware,group_id=f.id,kind=kind,controller='torque',model='franka_panda',object_frame=f.frame,q_initial=task.seeds[hardware].tolist())
+            if cell:spec.update(cell.spec(hardware,kind))
             if kind=='P':
-                r,profile=mount_point(arm,out/f'point_{i}.urdf',archived=archived_tool);spec.update(point_tool_profile=profile,locked_joints={},tool_frame='tip');cap=Capability(mu=.8,normal_max=40.);frame='tip';full.append(r)
+                r,profile=mount_point(arm,out/f'point_{i}.urdf',archived=archived_tool,ee_frame='tool_flange' if cell else 'panda_link8');spec.update(point_tool_profile=profile,locked_joints={},tool_frame='tip');cap=Capability(mu=.8,normal_max=40.);frame='tip';full.append(r)
             else:
                 r,profile=compiled_gripper(task,arm,f,out/f'gripper{i}');tcp=f.surface-profile['minimum_inset_m']*f.normal if f.edge_pinch else f.tcp-.001*f.tool_rotation[:,2]
+                if cell:
+                    from .workcell import graft_gripper
+                    r=graft_gripper(r,arm,out/f'gripper_{i}_mounted.urdf')
                 profile['feature_approach_clearance_m']=0. if f.edge_pinch else .001
                 Ttcp=np.eye(4);Ttcp[:3,:3]=f.tool_rotation;Ttcp[:3,3]=tcp;R=contact_basis(f.normal);Ti=np.eye(4);Ti[:3,:3]=R@np.diag([1.,-1.,-1.]);Ti[:3,3]=f.surface;Tti=np.linalg.inv(Ttcp)@Ti
                 tree=ET.parse(r.path);ET.SubElement(tree.getroot(),'link',name='paper_interface');j=ET.SubElement(tree.getroot(),'joint',name='paper_interface_mount',type='fixed');ET.SubElement(j,'parent',link='tip');ET.SubElement(j,'child',link='paper_interface');ET.SubElement(j,'origin',xyz=' '.join(map(str,Tti[:3,3])),rpy=' '.join(map(str,Rotation.from_matrix(Tti[:3,:3]).as_euler('xyz'))));path=out/f'gripper_{i}_interface.urdf';ET.indent(tree);tree.write(path,encoding='utf-8',xml_declaration=True);r=Robot(path,base_pose=arm.base_pose);full.append(r)
@@ -352,6 +367,8 @@ class FullProblem:
             from .full_static import fixed_posture_keyframe
             return fixed_posture_keyframe(self,k,previous,environment,retreat)
         same_posture_reference=self.task_definition.posture_reference_rule=='hardware_seed'
+        if previous is not None and any(s.get('posture_hints',{}).get(str(k))!=s.get('posture_hints',{}).get(str(k-1)) for s in self.specs):
+            same_posture_reference=False
         if previous is not None and self.task_definition.posture_reference_rule=='sequential_ik_branch':same_posture_reference=previous.posture_reference is not None and np.array_equal(self.branch_reference(k)[:self.system.object_q.start],previous.posture_reference)
         if same_posture_reference and previous is not None and key['phase']==previous.phase and retreat==getattr(previous,'retreat_m',.06 if previous.phase in {'released','release_leg'} else 0.) and np.array_equal(qo,previous.q[self.system.object_q]) and set(c.name for c in environment)==set(previous.environment_reactions):
             # Identical task pose, transferred prior, force mode and environment
@@ -370,7 +387,11 @@ class FullProblem:
             mode=contact_phase_mode(key['phase'],f);released=mode=='released';unload=mode=='unloaded'
             if released:goal[:3,3]+=T[:3,:3]@n*retreat
             seed=previous.q[self.system.q_slices[i]] if previous is not None else spec['q_initial']
-            if released:fit=release_ik(r,frame,goal,seed)
+            # A posture hint need not fit the unrefined anchor. The target
+            # optimization enforces the actual interface and limits.
+            hint=spec.get('posture_hints',{}).get(str(k))
+            if hint is not None and not released:fit=np.asarray(hint)
+            elif released:fit=release_ik(r,frame,goal,seed)
             elif cap.kind=='P':fit=point_pose_ik(r,frame,goal[:3,3],T[:3,:3]@n,seed)
             else:
                 try:fit=numerical_pose_ik(r,frame,goal,seed)
@@ -380,6 +401,7 @@ class FullProblem:
         seed=np.r_[initial,qo];reference=seed.copy();bounds=None
         for i,(f,spec,qs) in enumerate(zip(self.task_definition.features,self.specs,self.system.q_slices)):
             if contact_phase_mode(key['phase'],f)!='released':reference[qs]=previous.q[qs] if previous is not None and self.task_definition.posture_reference_rule=='previous_keyframe' else spec['q_initial']
+            if str(k) in spec.get('posture_hints',{}):reference[qs]=spec['posture_hints'][str(k)]
         if self.task_definition.posture_reference_rule=='sequential_ik_branch':
             reference=self.branch_reference(k);radius=self.task_definition.posture_trust_radius_rad;bounds=(reference[:self.system.object_q.start]-radius,reference[:self.system.object_q.start]+radius);seed[:self.system.object_q.start]=np.clip(seed[:self.system.object_q.start],bounds[0]+1e-6,bounds[1]-1e-6)
         target_settings=(settings or SolverSettings(tolerance=1e-7,max_iterations=800,options={'expand':False})).for_target()

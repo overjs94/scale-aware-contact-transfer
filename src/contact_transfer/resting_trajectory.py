@@ -53,6 +53,20 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
     cols=np.array([j for i in moving for j in range(sys.q_slices[i].start,sys.q_slices[i].stop)],int)
     m=len(cols)
     roots = {i:root_arm_kernel(sys.robots[i],retreat=True,direct_sylvester=rule.direct_sylvester,centered=rule.centered) for i in moving} if rule.mass_root else {}
+    # Torque minimization alone may take a long detour after release.
+    # When configured, bound lateral TCP excursion about the release line.
+    corridors={}
+    cell=getattr(getattr(p,'task_definition',None),'workcell',None)
+    if cell:
+        for i in moving:
+            radius=cell.slots[p.assignment[i]].get('retreat_radius_m')
+            if radius is None:continue
+            sl=sys.q_slices[i]
+            start=p.robots[i].fk(q[sl],p.frames[i])[:3,3]
+            end=p.robots[i].fk(right.q[sl],p.frames[i])[:3,3]
+            axis=end-start
+            projector=np.eye(3)-np.outer(axis,axis)/max(axis@axis,1e-16)
+            corridors[i]=(start,projector,radius)
     original_steps = n
     starts, counts = np.arange(n), np.ones(n, dtype=int)
     if settings.interval_policy == 'compact' and not m:
@@ -139,6 +153,10 @@ def resting_interval(p,left,right,cs,duration,n,settings,*,timings=None,custom=N
             a,b=Q[1+idx,k],Q[1+idx,k+1]
             v,vn=V[idx,k],V[idx,k+1]
             if k<n-1:
+                if i in corridors:
+                    origin,P,radius=corridors[i]
+                    delta=sr.fk(b,p.frames[i])[:3,3]-origin
+                    op.subject_to(ca.sumsqr(ca.DM(P)@delta/radius)<=1.)
                 op.subject_to(op.bounded(r.lower,b,r.upper))
                 op.subject_to(op.bounded(-r.velocity,vn,r.velocity))
             sl=sys.v_slices[i]

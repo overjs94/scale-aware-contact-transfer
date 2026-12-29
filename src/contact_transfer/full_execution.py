@@ -18,7 +18,7 @@ from .reference import subdivide_reference_times,conditioned_joint_spline
 
 
 class FullEpisode(CoupledEpisode):
-    def __init__(self,problem,keyframes,trajectories,contacts_by_interval,*,reference_dt=None,force_feedforward=True,jaw_force_fraction=None,torque_integration=None,release_duration_s=None):
+    def __init__(self,problem,keyframes,trajectories,contacts_by_interval,*,reference_dt=None,force_feedforward=True,jaw_force_fraction=None,torque_integration=None,release_duration_s=None,point_reference="site"):
         from .robotiq import release_duration
         policy=task_configuration(problem.task_definition).execution;reference_dt=policy.reference_dt_s if reference_dt is None else reference_dt;fraction=policy.jaw_force_fraction if jaw_force_fraction is None else jaw_force_fraction
         super().__init__(problem,tuple(keyframes),tuple(trajectories),contacts_by_interval=tuple(contacts_by_interval),control_mode=policy.control_mode,jaw_force_fraction=fraction)
@@ -31,11 +31,18 @@ class FullEpisode(CoupledEpisode):
             raise ValueError('Unsupported torque_integration')
         # Only interpolation is cached. Model/plan/code identity must match;
         # velocity bounds and native geometry remain fresh execution gates.
+        if point_reference not in ("site", "center", "plane") or (point_reference!="site" and not getattr(problem.task_definition,"workcell",None)):
+            raise ValueError("Unknown or unsupported point reference")
+        self.point_reference = point_reference
+        self.sphere_max = dict(tangent_m=0., axis_rad=0.)
         cache=problem.directory/'dense-reference.npz';digest=hashlib.sha256()
         for name in ['full_execution.py','full_trajectory.py','contracted.py','reference.py']:digest.update(Path(__file__).with_name(name).read_bytes())
+        if getattr(problem.task_definition,'workcell',None):
+            digest.update(Path(__file__).with_name('workcell.py').read_bytes())
         for part in self.identity():digest.update(part.encode())
         digest.update(str(reference_dt).encode());identity=digest.hexdigest();loaded=False
-        if cache.exists():
+        if point_reference!="site":identity=hashlib.sha256((identity+"/"+point_reference).encode()).hexdigest()
+        if point_reference=="site" and cache.exists():
             with np.load(cache,allow_pickle=False) as a:
                 if str(a['identity'])==identity:
                     times=a['times'].copy();Q=a['q'].copy();objects=a['object_q'].copy();largest=float(a['projection_max_rad']);loaded=True
@@ -50,7 +57,20 @@ class FullEpisode(CoupledEpisode):
                 if c.capability.kind=='G':target[:3,:3]=To[:3,:3]@R@np.diag([1.,-1.,-1.])
                 else:
                     current=r.fk(seed[qs],frame)[:3,:3];target[:3,:3]=Rotation.align_vectors(np.array([-To[:3,:3]@R[:,2]]),np.array([current[:,2]]))[0].as_matrix()@current
-                q[qs]=numerical_pose_ik(r,frame,target,seed[qs])
+                if point_reference!="site" and c.capability.kind=='P':
+                    from .workcell import project_sphere
+                    radius = problem.specs[j]["point_tool_profile"]["radius_m"]
+                    q[qs] = project_sphere(r, target, seed[qs], radius, mode=point_reference)
+                    center = r.fk(q[qs], "tool")[:3, 3]
+                    delta = center + radius*target[:3, 2] - target[:3, 3]
+                    axis = r.fk(q[qs], frame)[:3, 2]
+                    tilt = np.arccos(np.clip(axis @ target[:3, 2], -1., 1.))
+                    self.sphere_max["axis_rad"] = max(self.sphere_max["axis_rad"], float(tilt))
+                    self.sphere_max["tangent_m"] = max(self.sphere_max["tangent_m"], float(np.linalg.norm(delta)))
+                elif getattr(problem.task_definition,'workcell',None):
+                    from .workcell import project_reference
+                    q[qs]=project_reference(r,frame,target,seed[qs],point=c.capability.kind=='P')
+                else:q[qs]=numerical_pose_ik(r,frame,target,seed[qs])
             largest=max(largest,float(np.max(abs(q-seed))));Q.append(q);objects.append(qo)
         self.reference_times=times;self.reference_q=np.array(Q);self.reference_objects=np.array(objects)
         self.spline,velocity,self.reference_mesh_diagnostics=conditioned_joint_spline(times,self.reference_q,node_indices,self.v[:,:problem.system.object_v.start])
@@ -59,7 +79,7 @@ class FullEpisode(CoupledEpisode):
         if largest>policy.reference_projection_limit_rad:raise RuntimeError(f'Reference IK projection {largest:.4g} rad exceeds {policy.reference_projection_limit_rad} rad; refine trajectory grid')
         for r,qs in zip(problem.robots,problem.system.q_slices):
             if np.max(abs(velocity[:,qs])-r.velocity)>1e-4:raise RuntimeError('Projected reference exceeds robot velocity limits')
-        if not loaded:np.savez_compressed(cache,identity=identity,times=times,q=self.reference_q,object_q=self.reference_objects,projection_max_rad=largest)
+        if not loaded and point_reference=="site":np.savez_compressed(cache,identity=identity,times=times,q=self.reference_q,object_q=self.reference_objects,projection_max_rad=largest)
         self.reference_cache_hit=loaded
     def object_reference_local(self,t):
         i,k,local=self.phase(t+self.preparation);r=self.trajectories[i];offset=self.offsets[i]+np.r_[0,np.cumsum(r.dt)][k];s=np.clip((local-offset)/r.dt[k],0,1);sys=self.problem.system
@@ -309,6 +329,8 @@ def native_controller_scene(episode, scene, *, feedback=None, point_cycle=False)
     if point_cycle:
         if feedback is not None:
             raise ValueError("A frozen point cycle cannot use a mutable plan callback")
+        if any(spec['controller']!='torque' for spec in p.specs):
+            raise ValueError('Native point cycle requires torque actuators')
         from .point_cycle import PointCycle
         controller = PointCycle(episode,scene)
     else:
@@ -317,7 +339,7 @@ def native_controller_scene(episode, scene, *, feedback=None, point_cycle=False)
     controller.feedback = feedback
     for r,spec in zip(controller.robots,p.specs):
         for j,n in enumerate(r.joint_names):
-            names.append(spec['id']+'_'+n);actuators.append(spec['id']+'_motor_'+n if r.effort[j]>0 else None);modes.append('passive' if r.effort[j]==0 else 'position' if n in spec.get('gripper_profile',{}).get('drivers',{}) else 'torque')
+            names.append(spec['id']+'_'+n);actuators.append(spec['id']+'_motor_'+n if r.effort[j]>0 else None);modes.append('passive' if r.effort[j]==0 else 'position' if n in spec.get('gripper_profile',{}).get('drivers',{}) else spec['controller'])
     objects=list(scene.object_roots.values());articulated={}
     if p.task_definition.id=='box':objects.append(scene.object_frames['moving']);articulated[scene.object_frames['moving']]=scene.object_joints['articulation']
     simulator=MujocoContactScene(scene.path,names,actuators,objects,actuator_modes=modes,articulated_object_joints=articulated)
@@ -350,6 +372,9 @@ def allocation_schedule(controller, lag_steps):
 def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),progress=None,allow_reduced_baseline=False,feedback=None,point_cycle=False,allocation_lag_steps=0):
     out=Path(output);out.mkdir(parents=True,exist_ok=True);p=episode.problem
     scene=build_scene(p,out/'scene.xml',timestep=p.case.data['simulation']['timestep'],contacts_enabled=contacts_enabled);geometry=reference_geometry(episode,scene)
+    if getattr(episode,'point_reference','site') != 'site':
+        geometry.update(point_reference=episode.point_reference,sphere_max=episode.sphere_max,
+                        diagnostic_only=episode.point_reference=='plane',reference_interpolation=f'sphere_{episode.point_reference}_and_rigid_grasp_IK')
     (out/'reference-geometry.json').write_text(json.dumps(geometry,indent=2)+'\n')
     if not geometry['passed']:raise RuntimeError('Projected reference geometry rejected; see reference-geometry.json')
     for r,contacts in zip(episode.trajectories,episode.contacts_by_interval):
@@ -382,6 +407,12 @@ def run_full_episode(episode,output,*,contacts_enabled=True,disturbances=(),prog
     trace.metadata['controller_configuration']['pmi_arms'] = [
         i for i, servo in enumerate(controller.servos) if getattr(servo, 'midpoint', False)]
     # Positions alone cannot distinguish equal-DOF tools of different lengths.
+    if getattr(p.task_definition,'workcell',None):
+        trace.metadata['workcell_sha256']=p.task_definition.workcell.identity
+        trace.metadata['arm_servos']=[s['servo'] for s in p.specs]
+        if all(s['controller']=='position' for s in p.specs):
+            for field in ('torque_integration','joint_nullspace_stiffness','joint_nullspace_damping','force_k','force_i','force_d'):
+                trace.metadata['controller_configuration'][field]=None
     trace.metadata['arm_models'] = [
         dict(urdf_sha256=hashlib.sha256(r.path.read_bytes()).hexdigest(),
              base_pose=r.base_pose.tolist()) for r in p.full_robots]
