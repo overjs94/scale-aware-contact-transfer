@@ -1,0 +1,69 @@
+{
+  "plan_id": "c437c4184e69ec92b6c9076b76e860fccaf8bc395c13c967fabfd0d770ee7a48",
+  "execution_sha256": "f4300618ea747f95d131e799cf5fdfbbc6bcc6dd66925420dd79b3ebfc3ddcf8",
+  "duration_s": 30.581,
+  "execution_passed": true,
+  "actuator_limit_samples": 0,
+  "min_actuator_margin_Nm": 8.949908993647334,
+  "minimum_contact_fraction": 0.9999559723506362,
+  "dwell": {
+    "direction": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "rho": 1.7979793497243353,
+    "fraction": 0.5,
+    "pulses": [
+      {
+        "body": "object_urdf_panel",
+        "start": 2.75,
+        "duration": 0.5,
+        "force_world_N": [
+          -0.16639871004003876,
+          0.0,
+          -0.7828443814327412
+        ],
+        "point_body_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moment_world_Nm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "profile": "sin_squared",
+        "linear_impulse_Ns": [
+          -0.04159967751000969,
+          0.0,
+          -0.1957110953581853
+        ],
+        "frame": "force/moment world; application point body"
+      }
+    ],
+    "common_radius": 1.6006671812013886
+  },
+  "allocation": {
+    "log_sha256": "b67a9b1f799c92e96710b52276c019da162296f03a07105c3367d6a806a8c5b5",
+    "scope_sha256": "5fd5d9f13879a24315486b5cf28e58d42f21504b4de033f10b86c4a6321c785a",
+    "solves": 2301,
+    "accepted": 2301,
+    "rejected": 0,
+    "first_rejection_s": null,
+    "scheduled_support_updates": 0,
+    "first_scheduled_support_s": null,
+    "no_holding_updates": 558,
+    "full_rank_point_witnesses": 1988,
+    "support_point_witnesses": 313,
+    "corrected_commands": 313,
+    "first_correction_s": 21.88,
+    "peak_weighted_correction_N": 5.064405058879572,
+    "max_point_residual": 6.066258606551855e-13,
+    "min_point_friction_slack_N": 1.2571818697914246e-10,
+    "allocation_wall_ms_p50": 1.6648619998704817,
+    "allocation_wall_ms_p95": 7.299405000139814,
+    "allocation_calls_over_period": 83
+  }
+}

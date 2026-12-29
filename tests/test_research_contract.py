@@ -102,6 +102,13 @@ def test_framework_badge_excludes_fixed_path_and_disabled_refinement(tmp_path,mo
     episode=SimpleNamespace(problem=p,keyframes=[key],trajectories=[r],contacts_by_interval=[()])
     monkeypatch.setattr('contact_transfer.equation_contract.literal_integration',lambda p,r:dict(passed=True))
     assert audit_episode(episode)['full_framework_stage_execution']
+    assert not audit_episode(episode)['full_paper_pipeline_executed']
+    monkeypatch.setattr('contact_transfer.equation_contract.literal_integration',
+                        lambda p,r:dict(passed=True,optimized_configuration_update=r.configuration_update))
+    r.configuration_update='contact_pmi'
+    assert not audit_episode(episode)['full_paper_pipeline_executed']
+    r.configuration_update='independent_se3'
+    assert audit_episode(episode)['full_paper_pipeline_executed']
     r.objective_mode='fixed_path_allocation'
     assert not audit_episode(episode)['full_framework_stage_execution']
     assert not audit_episode(episode)['full_paper_pipeline_executed']

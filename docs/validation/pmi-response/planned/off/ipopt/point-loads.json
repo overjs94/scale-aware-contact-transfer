@@ -1,0 +1,25 @@
+{
+  "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+  "execution_sha256": "156cd46e803026dbd19e8ced16702b452d2e98a76f43084d1cfcfa46b319eb06",
+  "sample_dt_s": 0.001,
+  "interfaces": {
+    "edge_grip": {
+      "samples": 22901,
+      "failed_samples": 4089,
+      "maximum_residual": 69.93734503631256,
+      "first_failure_s": 20.892
+    },
+    "under_left": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 1.3322676295501878e-15,
+      "first_failure_s": null
+    },
+    "under_right": {
+      "samples": 22901,
+      "failed_samples": 0,
+      "maximum_residual": 2.6645352591003757e-15,
+      "first_failure_s": null
+    }
+  }
+}

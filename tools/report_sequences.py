@@ -103,7 +103,7 @@ def compare_decisions(first,second,n):
 
 
 def native(folder,case,method,plan,control='feedforward',*,material=False,run_folder=None,
-           admittance_time_constant_s=.4):
+           admittance_time_constant_s=.4,archive_root=None,expected_disturbances=(),realized_keys=None):
     mobile=case in ('mix','rby')
     replay=run_folder or folder/('material' if material else ('replay' if control=='feedforward' else control))
     result=read_json(replay/'result.json')
@@ -137,16 +137,28 @@ def native(folder,case,method,plan,control='feedforward',*,material=False,run_fo
         mu=data['optimization']['point_mu'] if material else .9
         if result.get('native_point_mu',.9)!=mu:
             raise ValueError('Wrong material profile')
-        checks=measured_envelopes(data,plan['source'],ExecutionTrace.load(f))
+        physical=ExecutionTrace.load(f)
+        checks=measured_envelopes(data,plan['source'],physical)
         tracking=result.get('tracking_contact_passed',result['execution_passed'])
         result.update(control=control,envelopes=checks,tracking_contact_passed=tracking,native_point_mu=mu,
                       execution_passed=tracking and all(v['passed'] for v in checks.values()))
+        if 'guard' in meta or 'guard' in result:
+            from contact_transfer.transfer_lift import setup
+            from replay_lift import joint_check
+            from run_sequence import SUPPORT
+            same(result,meta,('guard','servo_reserve'))
+            with TemporaryDirectory() as tmp:
+                problem=setup(Path(tmp),SUPPORT[case],plan['config'])
+                measured=joint_check(problem,physical)
+            if result.get('joint_check')!=measured:
+                raise ValueError('Unmatched joint effort report')
+            result['execution_passed'] &= measured['passed']
     else:
         inp=read_json(replay/'input.json')
         same(inp,meta,('case_id','plan_id'))
         if (inp['backend']!=method or inp['task']!=case or not meta['contacts_enabled']
                 or meta['object_equality_constraints_used'] or meta['object_actuators']
-                or meta['external_disturbances'] or meta['free_object_roots']<1):
+                or meta['external_disturbances']!=list(expected_disturbances) or meta['free_object_roots']<1):
             raise ValueError('Wrong execution profile')
         # Recompute FullEpisode.identity from the trajectories and archived
         # keyframe interface positions and rotations used by the controller.
@@ -160,15 +172,17 @@ def native(folder,case,method,plan,control='feedforward',*,material=False,run_fo
                 h.update(r.impulses[key].tobytes())
         archive=Path('docs/validation/research_2026-11-24/plans')/case/'full'
         if 'input_report_sha256' in plan:
-            sources = (Path('docs/validation/short-tip/plans')/case/'full', archive)
+            sources = ((Path(archive_root)/case/'full',) if archive_root is not None else
+                       (Path('docs/validation/short-tip/plans')/case/'full', archive))
             archive = next((src for src in sources if (src/'result.json').is_file()
                             and digest(src/'result.json') == plan['input_report_sha256']), None)
             if archive is None:
                 raise ValueError('Unknown input archive for this solver run')
         selection=read_json(archive/'result.json')['selection']
         candidate=''.join(selection['selected_types'])+'_'+''.join(map(str,selection['selected_assignment']))
+        directory=archive/'planning'/candidate if realized_keys is None else realized_keys
         for k in range(plan['keyframes']):
-            with np.load(archive/'planning'/candidate/f'key{k}.npz',allow_pickle=False) as key:
+            with np.load(directory/f'key{k}.npz',allow_pickle=False) as key:
                 for name in ('positions','rotations'):
                     h.update(np.asarray(key[name],dtype='<f8').tobytes())
         if h.hexdigest()!=meta['plan_id']:

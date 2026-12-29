@@ -8,7 +8,7 @@ from scipy.interpolate import CubicHermiteSpline
 from scipy.spatial.transform import Rotation
 from .robot import Robot
 from .configuration import task_configuration
-from .hybrid_control import HybridTorqueImpedance,HybridPositionAdmittance,HybridSelection,contact_coordinates
+from .hybrid_control import HybridTorqueImpedance,HybridPositionAdmittance,HybridSelection
 from .panel_fixture import build_panel_scene
 from .contact_simulation import MujocoContactScene
 from .lie import inverse
@@ -33,12 +33,17 @@ class CoupledEpisode:
         self.q=np.concatenate([r.q if i==0 else r.q[1:] for i,r in enumerate(self.trajectories)])
         self.v=np.concatenate([r.v if i==0 else r.v[1:] for i,r in enumerate(self.trajectories)])
         sys=self.problem.system
+        self._grid = tuple(np.r_[0.,np.cumsum(r.dt)] for r in self.trajectories)
         self.spline=CubicHermiteSpline(self.time,self.q[:,:sys.object_q.start],self.v[:,:sys.object_v.start])
         dt=self.problem.case.data['simulation']['timestep'];self.duration=np.ceil((self.preparation+self.time[-1]+self.final_hold)/dt)*dt
 
     def phase(self,t):
-        local=np.clip(t-self.preparation,0.,self.time[-1]);i=min(np.searchsorted(self.offsets,local,side='right')-1,len(self.trajectories)-1);i=max(i,0);r=self.trajectories[i];times=np.r_[0.,np.cumsum(r.dt)];k=min(max(np.searchsorted(times,local-self.offsets[i],side='right')-1,0),len(r.dt)-1)
-        return i,k,float(local)
+        # Offsets and per-interval clocks describe the same frozen plan.
+        local = min(max(t-self.preparation, 0.), self.time[-1])
+        i = min(max(self.offsets.searchsorted(local, side="right")-1, 0), len(self.trajectories)-1)
+        times = self._grid[i]
+        k = min(max(times.searchsorted(local-self.offsets[i], side="right")-1, 0), len(times)-2)
+        return i, k, float(local)
 
     def reactions(self,t):
         if t<self.preparation:return self.keyframes[0].reactions.mean(axis=0)
@@ -80,6 +85,13 @@ class CoupledEpisode:
         return case_id,plan.hexdigest()
 
 
+def _cross3(a, b):
+    # Fixed xyz vectors. Avoid broadcasting and axis dispatch per contact.
+    x, y, z = a
+    u, v, w = b
+    return np.array([y*w-z*v, z*u-x*w, x*v-y*u])
+
+
 class CoupledContactController:
     """P: normal force/tangential motion; G: pose impedance + jaw-force loop.
 
@@ -97,27 +109,49 @@ class CoupledContactController:
             policy=task_configuration(getattr(self.problem,'task_definition',None)).execution
             joint_k=np.zeros(r.n);joint_d=np.zeros(r.n);joint_k[self.reduced_indices[-1]]=policy.joint_k;joint_d[self.reduced_indices[-1]]=policy.joint_d
             kwargs=dict(mass=policy.admittance_mass,damping=policy.admittance_damping) if cls is HybridPositionAdmittance else dict(joint_k=joint_k,joint_d=joint_d,motion_k=policy.motion_k,motion_d=policy.motion_d,force_d=policy.force_d,force_k=policy.force_k if episode.control_mode=='hybrid_feedback' else 0.,force_i=policy.force_i if episode.control_mode=='hybrid_feedback' else 0.)
-            self.servos.append(cls(r,frame,selection,**kwargs))
+            if cls is HybridTorqueImpedance:
+                integration = getattr(episode,'torque_integration',policy.torque_integration)
+                kwargs.update(midpoint=integration!='sampled',arm_indices=self.reduced_indices[-1],
+                              mass_root=integration in ('pmi_root','pmi_root_eigen'),
+                              backend='eigen' if integration in ('pmi_eigen','pmi_root_eigen') else 'python')
+            if cls is HybridPositionAdmittance and 'servo' in spec:
+                from .workcell import PositionReference
+                self.servos.append(PositionReference(r,frame,self.reduced_indices[-1],spec['servo'],selection))
+            else:self.servos.append(cls(r,frame,selection,**kwargs))
             if spec.get('gripper_profile'):
                 from .robotiq import RobotiqForceServo
-                self.gripper_servos.append(RobotiqForceServo(spec['gripper_profile']))
+                self.gripper_servos.append(RobotiqForceServo(
+                    spec['gripper_profile'], release_duration_s=getattr(episode,'release_duration_s',0.)))
             else:self.gripper_servos.append(None)
+        point_filter = task_configuration(getattr(self.problem,'task_definition',None)).execution.point_force_filter_s
+        self.wrench_filter_s = np.array([
+            point_filter if cap.kind == 'P' else .01 for cap in self.problem.capabilities
+        ])[:, None]
+        self._selection = (HybridSelection(np.zeros(6)), HybridSelection.normal())
+        self._observed_tools = None
+        self._locked_reference = np.array([
+            reduced.tree.locked.get(n,0.) for r,reduced in zip(self.robots,self.problem.robots)
+            for n in r.joint_names
+        ], dtype=float)
+        self._scatter = tuple(self.offsets[j]+np.asarray(indices,int)
+                              for j,indices in enumerate(self.reduced_indices))
         self.measured=np.zeros((len(self.robots),6));self.filtered=np.zeros_like(self.measured);self.jaw_measured=[np.zeros(2 if g else len(f)) for g,f in zip(self.gripper_servos,self.fingers)];self.previous_origins=None;self.object_R=np.eye(3);self.object_p=np.zeros(3);self.object_rotations=[np.eye(3) for _ in self.robots];self.object_positions=[np.zeros(3) for _ in self.robots];self.logs=[]
 
     def reference(self,t):
         self.t=t;i,k,local=self.episode.phase(t);sys=self.problem.system
         red=[self.episode.spline(local,n) for n in [0,1,2]]
         if t<self.episode.preparation or t>=self.episode.preparation+self.episode.time[-1]:red[1][:]=0;red[2][:]=0
-        out=[[],[],[]]
-        for r,reduced,indices,qs in zip(self.robots,self.problem.robots,self.reduced_indices,sys.q_slices):
-            q=np.array([reduced.tree.locked.get(n,0.) for n in r.joint_names]);v=np.zeros(r.n);a=v.copy();q[indices]=red[0][qs];v[indices]=red[1][qs];a[indices]=red[2][qs]
-            for target,value in zip(out,[q,v,a]):target.extend(value)
+        out = (self._locked_reference.copy(),np.zeros_like(self._locked_reference),
+               np.zeros_like(self._locked_reference))
+        for indices,qs in zip(self._scatter,sys.q_slices):
+            for target,value in zip(out,red):
+                target[indices] = value[qs]
         for arm,(a,b,fingers,cap) in enumerate(zip(self.offsets[:-1],self.offsets[1:],self.fingers,self.problem.capabilities)):
             name=self.case.data['arms'][arm]['group_id'];r=self.episode.trajectories[i]
             if fingers and name in r.apertures and not self.case.data['arms'][arm].get('gripper_profile'):
                 times=np.r_[0.,np.cumsum(r.dt)];now=np.clip(local-self.episode.offsets[i],0.,times[-1]);gap=np.interp(now,times,r.apertures[name])
                 for finger in fingers:out[0][a+finger]+=.5*(gap-cap.aperture_required)
-        return tuple(np.asarray(v) for v in out)
+        return out
 
     def observe(self,mj,model,data,t):
         body=mj.mj_name2id(model,mj.mjtObj.mjOBJ_BODY,'panel');contacts=[]
@@ -131,14 +165,20 @@ class CoupledContactController:
     def observe_contacts(self,q,object_pose,contacts,frame_poses=None):
         """Engine-neutral observer: world [moment;force] ON pair's second geom."""
         self.object_R=Rotation.from_quat(object_pose[3:]).as_matrix();self.object_p=np.array(object_pose[:3]);sums=np.zeros_like(self.measured);origins=[];rotations=[];self.jaw_measured=[np.zeros(2 if g else len(f)) for g,f in zip(self.gripper_servos,self.fingers)]
+        transforms = []
+        rotations_by_pose = {id(object_pose): self.object_R}
         for i,(r,frame,spec,a,b,fingers) in enumerate(zip(self.robots,self.problem.frames,self.case.data['arms'],self.offsets[:-1],self.offsets[1:],self.fingers)):
-            pose=(frame_poses or {}).get(spec.get('object_frame'),object_pose);self.object_rotations[i]=Rotation.from_quat(pose[3:]).as_matrix();self.object_positions[i]=np.asarray(pose[:3])
-            qi=q[a:b];T=r.fk(qi,frame);origins.append(T[:3,3]);rotations.append(T[:3,:3])
+            pose=(frame_poses or {}).get(spec.get('object_frame'),object_pose)
+            if id(pose) not in rotations_by_pose:
+                rotations_by_pose[id(pose)]=Rotation.from_quat(pose[3:]).as_matrix()
+            self.object_rotations[i]=rotations_by_pose[id(pose)]
+            self.object_positions[i]=np.asarray(pose[:3])
+            qi=q[a:b];T=r.fk(qi,frame);transforms.append(T);origins.append(T[:3,3]);rotations.append(T[:3,:3])
             for c in contacts:
                 names=c['pair'];tool=next((j for j,n in enumerate(names) if n.startswith(spec['id']+'_')),None)
                 if tool is None or names[1-tool] not in spec.get('allowed_object_geoms',['panel_collision_0']):continue
                 if not any(tag in names[tool] for tag in ['_tool_collision_','_panda_leftfinger_collision_','_panda_rightfinger_collision_','_left_pad_collision_','_right_pad_collision_']):continue
-                value=np.asarray(c['wrench']);sign=1 if tool==1 else -1;F=sign*value[3:];M=sign*value[:3]+np.cross(np.asarray(c['position'])-T[:3,3],F);sums[i]+=np.r_[M,F]
+                value=np.asarray(c['wrench']);sign=1 if tool==1 else -1;F=sign*value[3:];M=sign*value[:3]+_cross3(c['position']-T[:3,3],F);sums[i,:3]+=M;sums[i,3:]+=F
                 if self.gripper_servos[i]:
                     for j,link in enumerate(['left_pad','right_pad']):
                         if '_'+link+'_collision_' in names[tool]:self.jaw_measured[i][j]+=c['normal_force']
@@ -146,19 +186,24 @@ class CoupledContactController:
                     for j,finger in enumerate(fingers):
                         link='panda_leftfinger' if 'joint1' in r.joint_names[finger] else 'panda_rightfinger'
                         if link in names[tool]:self.jaw_measured[i][j]+=r.jacobian(qi,link,'world_aligned')[3:,finger]@F
+        self._observed_tools = (q.copy(), transforms)
         if self.previous_origins is not None:
-            for i in range(len(origins)):self.filtered[i,:3]+=np.cross(self.previous_origins[i]-origins[i],self.filtered[i,3:])
-        self.filtered+=self.dt/(.01+self.dt)*(sums-self.filtered);self.previous_origins=np.array(origins)
-        for i,R in enumerate(rotations):self.measured[i]=np.r_[R.T@self.filtered[i,:3],self.filtered[i,3:]]
+            for i in range(len(origins)):self.filtered[i,:3]+=_cross3(self.previous_origins[i]-origins[i],self.filtered[i,3:])
+        self.filtered+=self.dt/(self.wrench_filter_s+self.dt)*(sums-self.filtered);self.previous_origins=np.array(origins)
+        for i,R in enumerate(rotations):
+            self.measured[i,:3]=R.T@self.filtered[i,:3]
+            self.measured[i,3:]=self.filtered[i,3:]
 
     def command(self,q,v,qd,vd,ad):
         i,k,_=self.episode.phase(self.t);reactions=self.desired_reactions(q,v,qd,vd,ad);out=[];force_error=[];jaw=[];saturation=[]
+        observed, self._observed_tools = self._observed_tools, None
+        reuse = observed is not None and np.array_equal(observed[0], q)
         for j,(r,servo,spec,cap,frame,point,R,a,b,fingers) in enumerate(zip(self.robots,self.servos,self.case.data['arms'],self.problem.capabilities,self.problem.frames,self.episode.keyframes[i].positions,self.episode.keyframes[i].rotations,self.offsets[:-1],self.offsets[1:],self.fingers)):
-            T=r.fk(q[a:b],frame);object_R=self.object_rotations[j];object_p=self.object_positions[j];Rc=object_R@R;w=reactions[j];F=Rc@w[3:];M=Rc@w[:3]
+            T=observed[1][j] if reuse else r.fk(q[a:b],frame);object_R=self.object_rotations[j];object_p=self.object_positions[j];Rc=object_R@R;w=reactions[j];F=Rc@w[3:];M=Rc@w[:3]
             active=self.episode.attached(j,self.t)
-            servo.selection=HybridSelection.normal() if cap.kind=='P' and active and self.episode.control_mode!='impedance_feedforward' else HybridSelection(np.zeros(6))
+            servo.selection=self._selection[int(cap.kind=='P' and active and self.episode.control_mode!='impedance_feedforward')]
             if cap.kind=='G':M+=np.cross(object_p+object_R@point-T[:3,3],F)
-            desired=np.r_[T[:3,:3].T@M,F]
+            desired=np.concatenate((T[:3,:3].T@M,F))
             inputs=dict(reaction_desired=desired,reaction_measured=self.measured[j],contact_rotation_world=Rc,dt=self.dt)
             if isinstance(servo,HybridPositionAdmittance):tau=servo.command(q[a:b],qd[a:b],vd[a:b],**inputs)
             else:tau=servo.command(q[a:b],v[a:b],qd[a:b],vd[a:b],ad[a:b],**inputs)
@@ -181,7 +226,11 @@ class CoupledContactController:
                         tau[finger]=r.gravity(q[a:b])[finger]+common+(center_torque if z==0 else -center_torque)
                     else:tau[finger]=r.gravity(q[a:b])[finger]+3000*(qd[a+finger]-q[a+finger])-10*v[a+finger]
                 tau=np.clip(tau,-r.effort,r.effort)
-            out.extend(tau);force_error.append(contact_coordinates(T[:3,:3],Rc)@(self.measured[j]-desired));jaw.append(self.jaw_measured[j].tolist());saturation.append(servo.last.get('saturated',False))
+            out.extend(tau)
+            # Logging uses the same mixed power-dual map already checked by the servo.
+            error = self.measured[j] - desired
+            force_error.append(np.concatenate(((Rc.T@T[:3,:3])@error[:3], Rc.T@error[3:])))
+            jaw.append(self.jaw_measured[j].tolist());saturation.append(servo.last.get('saturated',False))
         self.logs.append(dict(time=self.t,force_error=np.asarray(force_error).tolist(),jaw_force=jaw,saturated=saturation))
         return np.asarray(out)
 

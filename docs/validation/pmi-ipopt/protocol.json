@@ -1,0 +1,39 @@
+{
+  "assembly": {
+    "dwell": [
+      0,
+      6,
+      7
+    ],
+    "batches": [
+      {
+        "indices": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "indices": [
+          3,
+          4
+        ],
+        "work_form": "bounded",
+        "integration_scale": 100
+      },
+      {
+        "indices": [
+          5
+        ],
+        "work_form": "bounded-projection",
+        "integration_scale": 100,
+        "tight_work": true,
+        "analytic_work": true,
+        "ipopt_predictor_iterations": 20
+      }
+    ]
+  }
+}

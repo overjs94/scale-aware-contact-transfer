@@ -23,10 +23,25 @@ def encoding(cap):
     return B, np.r_[np.eye(n), -np.eye(n)], np.tile(cap.bounds, 2), []
 
 
+class SupportedPoint:
+    """Preserve the planner's minimum normal force at every SOCP vertex."""
+    kind = 'P'
+
+    def __init__(self, contact):
+        self.contact = contact
+
+    def conic_matrices(self):
+        B, L, b, cones = encoding(self.contact.capability)
+        if len(cones) != 1 or np.any(cones[0][1]):
+            raise ValueError('Expected an unshifted Coulomb cone')
+        b[1] = -self.contact.maintained_normal_min_N
+        return B, L, b, [cones[0][0]]
+
+
 def fixed_generalized_margin(maps, task, capabilities, *, torque_gravity=None,
                              torque_maps=None, effort=None, rho_min=0., tolerance=2e-6,
                              fixed_rho=None, torque_weight=None, witness_weight=1e-6,
-                             solver_settings=None):
+                             solver_settings=None, retry_feasibility=False):
     started = perf_counter()
     settings = solver_settings or ConicSettings()
     caps = tuple(capabilities)
@@ -86,6 +101,10 @@ def fixed_generalized_margin(maps, task, capabilities, *, torque_gravity=None,
     assembled = perf_counter()
     attempts = []
     schedule = [(1e-9, 0.), (1e-8, 0.), (1e-8, 1e-10)] if fixed_rho is None else [(1e-9, 2*witness_weight), (1e-8, 2*witness_weight)]
+    if retry_feasibility and fixed_rho is not None and torque_weight is None and witness_weight > 0:
+        # Near a cone face, retry the same feasibility problem at the same
+        # radius. Only the nonessential witness norm coefficient changes.
+        schedule.extend([(1e-9, 0.), (1e-9, 2*witness_weight*100)])
     for optimality_tolerance, regularization in schedule:
         penalty = np.concatenate([np.full(entry[0].shape[1], regularization if torque_weight is None or cap.kind == 'G' else 0.)
                                   for cap, entry in zip(caps, enc)]) if enc else np.zeros(0)

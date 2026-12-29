@@ -1,0 +1,260 @@
+{
+  "execution_passed": true,
+  "engine": "mujoco",
+  "duration_s": 20.001,
+  "object_tracking": {
+    "base": {
+      "maximum_position_error_m": 0.0017992528519351783,
+      "final_position_error_m": 0.0013086342339137767,
+      "maximum_rotation_error_rad": 0.002819497334036974,
+      "final_rotation_error_rad": 0.0009549223677189359
+    },
+    "moving": {
+      "maximum_position_error_m": 0.0018674419614024343,
+      "final_position_error_m": 0.001453651097959764,
+      "maximum_rotation_error_rad": 0.0037130304285616918,
+      "final_rotation_error_rad": 0.0018199247190124346
+    }
+  },
+  "task_metrics": {
+    "final_hinge_angle_rad": 1.0480673692043678,
+    "target_hinge_angle_rad": 1.0471975511965976,
+    "hinge_error_rad": 0.0008698180077701956,
+    "floating_box": true,
+    "passive_hinge": true
+  },
+  "task_passed": true,
+  "tracking_passed": true,
+  "maintained_contact_fraction": {
+    "base_grasp": 1.0,
+    "base_support": 1.0,
+    "moving_manipulation": 1.0
+  },
+  "geometric_holding_contact_fraction": {
+    "base_grasp": 1.0,
+    "base_support": 1.0,
+    "moving_manipulation": 1.0
+  },
+  "required_loaded_contact_samples": {
+    "base_grasp": 17901,
+    "base_support": 17901,
+    "moving_manipulation": 17901
+  },
+  "contact_retention_definition": "P: stored planned normal reaction >0.1 N; G: attached holding gripper. Zero-force handoff remains in geometric_holding_contact_fraction.",
+  "contact_retention_passed": true,
+  "jaw_force": {
+    "base_grasp": {
+      "maximum_per_jaw_N": [
+        24.058041620704067,
+        23.72654347233301
+      ],
+      "all_time_maximum_per_jaw_N": [
+        24.058041620704067,
+        23.943232262959683
+      ],
+      "force_limit_window": "entire recorded execution including preparation and release",
+      "minimum_per_jaw_N": [
+        23.596825148879386,
+        23.328266438122128
+      ],
+      "positive_reaction_fraction": [
+        1.0,
+        1.0
+      ],
+      "limit_N": 40,
+      "limit_margin_N": 15.941958379295933,
+      "passed": true
+    },
+    "moving_manipulation": {
+      "maximum_per_jaw_N": [
+        24.548818911564076,
+        23.465717081001433
+      ],
+      "all_time_maximum_per_jaw_N": [
+        24.725165733712835,
+        23.941330705884823
+      ],
+      "force_limit_window": "entire recorded execution including preparation and release",
+      "minimum_per_jaw_N": [
+        23.915928014877036,
+        22.474616271213677
+      ],
+      "positive_reaction_fraction": [
+        1.0,
+        1.0
+      ],
+      "limit_N": 40,
+      "limit_margin_N": 15.274834266287165,
+      "passed": true
+    }
+  },
+  "minimum_actuator_margin_Nm": 1.2460108697199388,
+  "sampled_interface_wrench_capability": {
+    "sample_dt_s": 0.05,
+    "raw_native_contacts": true,
+    "continuous_certificate": false,
+    "interfaces": {
+      "base_grasp": {
+        "samples": 359,
+        "failed_samples": 0,
+        "maximum_residual": 2.6645352591003757e-15,
+        "passed": true
+      },
+      "base_support": {
+        "samples": 359,
+        "failed_samples": 0,
+        "maximum_residual": 0.0,
+        "passed": true
+      },
+      "moving_manipulation": {
+        "samples": 359,
+        "failed_samples": 0,
+        "maximum_residual": 3.9968028886505635e-15,
+        "passed": true
+      }
+    },
+    "passed": true
+  },
+  "unexpected_loaded_contact_penetrations_m": {},
+  "reference_geometry": {
+    "passed": true,
+    "samples": 913,
+    "continuous_certificate": false,
+    "reference_interpolation": "object_SE3_and_conditioned_joint_Hermite_with_dense_IK",
+    "reference_id": "e919588df0fdf0db7865e703d561b4a6dcf75fe5150d5ea1adb21bc9490f956e",
+    "reference_mesh": {
+      "minimum_spacing_s": 0.015625,
+      "maximum_joint_acceleration_rad_s2": 3.8431707375628457,
+      "optimized_node_velocities_preserved": true
+    },
+    "released_gripper_reference": "native URDF open configuration after stationary opening dwell",
+    "projection_limit_rad": 0.02,
+    "projection_max_rad": 8.035001713202483e-05,
+    "compliant_pad_allowance_m": 0.001,
+    "unintended_clearance_m": 0.001,
+    "violations": []
+  },
+  "object_pose_prescribed": false,
+  "object_equality_constraints_used": 0,
+  "internal_gripper_equalities": 6,
+  "controller": "hybrid_feedback",
+  "arm_measured_force_feedback": true,
+  "arm_force_selection": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "joint_nullspace_impedance": {
+    "stiffness": 40.0,
+    "damping": 8.0
+  },
+  "arm_reaction_feedforward": true,
+  "measured_jaw_force_feedback": true,
+  "jaw_force_fraction": 0.6,
+  "jaw_force_target_N": {
+    "base_grasp": 24.0,
+    "moving_manipulation": 24.0
+  },
+  "contacts_enabled": true,
+  "full_paper_pipeline_executed": false,
+  "effort_limit_events": [],
+  "online_allocation": null,
+  "jaw_force_target_semantics": "fixed preload",
+  "run_full_episode_timing": {
+    "wall_s": 867.624926597,
+    "cpu_s": 251.90906666400002
+  },
+  "torque_prediction": [
+    {
+      "steps": 20001,
+      "max_iterations": 2,
+      "mean_iterations": 2.0,
+      "max_impulse_residual": 2.3467023193147606e-17,
+      "observed_steps": 20000,
+      "velocity_prediction_rmse": 0.00032213680731578404,
+      "max_velocity_prediction_error": 0.018147137345097146
+    },
+    {
+      "steps": 20001,
+      "max_iterations": 2,
+      "mean_iterations": 2.0,
+      "max_impulse_residual": 1.767982616587872e-17,
+      "observed_steps": 20000,
+      "velocity_prediction_rmse": 0.00014172890984731753,
+      "max_velocity_prediction_error": 0.010534916261788908
+    },
+    {
+      "steps": 20001,
+      "max_iterations": 2,
+      "mean_iterations": 2.0,
+      "max_impulse_residual": 7.450940720853039e-17,
+      "observed_steps": 20000,
+      "velocity_prediction_rmse": 0.00018754261984006823,
+      "max_velocity_prediction_error": 0.012735797004719156
+    }
+  ],
+  "scope": {
+    "fresh_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "interval_sha256": {
+      "0": "98869376556c66864e61272e4089c7fea9818c3d73c6fcdda7ab410846c25c5d",
+      "1": "aeebe9401ece71bc275d13cd0295d2a5f7e1175517cd99782d93f59c16a27deb",
+      "2": "910ed278c023d430df4c467f069984348c8b4146939c4e9ec8f50551769b6897",
+      "3": "d66b3b3d26c8f4c617517dee12756ff565ffc3a9caa949138aad10e0cd083b94",
+      "4": "2622ed9413ed5c69770adf4549ce064a1589960ceaeda1c200571d50ddb3e033",
+      "5": "602e6b3cbeba16dae9861b1c0910d2739f162d5e78d3bacb40f2854a14023c33",
+      "6": "180f5f6b3f0d288cb5b7903cf0e51538458cae4a77669c9af42abfb8e056cbfc"
+    },
+    "archived_indices": [],
+    "input_report_sha256": "26da037a6a08cd66c5fb3ad1190ccf1f7aeefe5c8cc08cd0cca6b8a8e3f15faf",
+    "full_reoptimization": true
+  },
+  "passive_objects": {
+    "object_equality_constraints_used": 0,
+    "object_actuators": 0,
+    "free_object_roots": 1,
+    "object_pose_prescribed": false,
+    "attachments": [],
+    "external_disturbances": []
+  },
+  "native": {
+    "scene_sha256": "df0042ce70a3f0129e3ff5a3512efc23705feeebd75c98180f49ff815677bda6",
+    "compiled_model_sha256": "584338bf3c523f888f9c116e928eeef2ad385ae3756e826cfb8da0cc77591503",
+    "timestep": 0.001,
+    "controller_configuration": {
+      "mode": "hybrid_feedback",
+      "arm_reaction_feedforward": true,
+      "jaw_force_fraction": 0.6,
+      "jaw_force_target_N": {
+        "base_grasp": 24.0,
+        "moving_manipulation": 24.0
+      },
+      "jaw_targets_dynamic": false,
+      "planning_gripper_fraction": 1.0,
+      "joint_nullspace_stiffness": 40.0,
+      "joint_nullspace_damping": 8.0,
+      "torque_integration": "pmi_root_eigen",
+      "release_duration_s": 0.12,
+      "pmi_arms": [
+        0,
+        1,
+        2
+      ]
+    },
+    "engine_version": "4.0.0",
+    "plan_id": "0ae5466f9fa460da205b43c6f0e736eda0fd3406f90bb0fbfe1286fa11261609",
+    "case_id": "5ba824dc2c9d0ce0aab7526b05f4d0d4ca050691fcd313a1ceb522d9fcf00807",
+    "contacts_enabled": true,
+    "initial_pose_sha256": "240bfd13a22407fe0dd87e7d5a8b082d49e15dfa221ae2e0df40b3cf66dff379"
+  }
+}

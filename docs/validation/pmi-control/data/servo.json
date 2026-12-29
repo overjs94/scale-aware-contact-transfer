@@ -1,0 +1,31 @@
+{
+  "execution_sha256": "fb9a688036d1a4b1432381da2fb7f52ccd97da2aed39009af78820a1581fbf89",
+  "control_sha256": "899f76ba0d74422f18fad1294e53c8bba63418ef79960437d8ed59a5be0740b9",
+  "starts_s": [
+    4.0,
+    14.0,
+    22.0
+  ],
+  "steps_per_window": 80,
+  "arms": 3,
+  "rounds": 4,
+  "cost": "sum over torque arms per tick, CPU ms, no sensing or simulation",
+  "measured_cpu_ms": {
+    "sampled": [
+      10.992596666666666,
+      14.322831775,
+      15.529657112499999,
+      9.932667954166668
+    ],
+    "pmi": [
+      9.978133745833333,
+      10.202437175,
+      15.221270654166666,
+      14.761903745833333
+    ]
+  },
+  "median_cpu_ms": {
+    "sampled": 12.657714220833332,
+    "pmi": 12.482170460416667
+  }
+}

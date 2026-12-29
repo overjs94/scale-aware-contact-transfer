@@ -23,14 +23,22 @@ def parse_args(argv=None):
                      help="execution uses the original controller. Lift-only variants add "
                           "admittance or admittance with matched point friction (material).")
     cli.add_argument("--output", required=True, type=Path, help="New output directory")
+    cli.add_argument("--strict-pmi", action="store_true",
+                     help="Use strict centered PMI and compact stationary handover intervals")
     cli.add_argument("--lift-config", type=Path, help="Handover planning and control settings")
+    cli.add_argument("--servo-guard", type=Path,
+                     help="JSON with servo fractions and support normal preload for a lift")
     cli.add_argument("--shared-tool", action="store_true",
                      help="Use the canonical sphere on both lift supports, replacing the left hand")
     cli.add_argument("--admittance-time-constant-s", type=float,
                      help="Shared point admittance time constant for admittance or material mode")
     args = cli.parse_args(argv)
+    if args.strict_pmi and (args.task not in SUPPORT or args.backend not in ('ipopt','ci-ddp-merit')):
+        cli.error("--strict-pmi requires a handover task and IPOPT or CI-DDP merit")
     if args.lift_config and args.task not in SUPPORT:
         cli.error("--lift-config requires a handover task")
+    if args.servo_guard and (args.task not in SUPPORT or args.mode == 'execution'):
+        cli.error("--servo-guard requires lift admittance or material mode")
     tau = args.admittance_time_constant_s
     if tau is not None and (args.mode == "execution" or not math.isfinite(tau) or tau <= 0):
         cli.error("A positive finite time constant requires admittance or material mode")
@@ -50,10 +58,22 @@ def run(args):
         if args.shared_tool:
             config["shared_tool"] = True
         folder.mkdir(parents=True, exist_ok=False)
-        problem = setup(folder, SUPPORT[args.task], config)
-        plan = optimize_lift(problem, args.backend, folder)
+        if args.strict_pmi:
+            import casadi as ca
+            previous = ca.GlobalOptions.getMaxNumDir()
+            try:
+                ca.GlobalOptions.setMaxNumDir(16)
+                problem = setup(folder, SUPPORT[args.task], config)
+                plan = optimize_lift(problem, args.backend, folder, strict_pmi=True)
+            finally:
+                ca.GlobalOptions.setMaxNumDir(previous)
+        else:
+            problem = setup(folder, SUPPORT[args.task], config)
+            plan = optimize_lift(problem, args.backend, folder)
         if plan["planned"]:
             override = {}
+            if args.servo_guard:
+                override["guard"] = json.loads(args.servo_guard.read_text())
             if args.admittance_time_constant_s is not None:
                 override["admittance_time_constant_s"] = args.admittance_time_constant_s
             return replay_lift(folder, folder / "replay", config,

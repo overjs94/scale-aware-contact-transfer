@@ -1,0 +1,54 @@
+{
+  "plan_id": "c778c26791dd21911f1740ce9d721f88b73b9618ce8fb9a0009bb265e081e004",
+  "execution_sha256": "e6e865bff23c43cb44e77c518b78265b7a0cf28aad42cf051990a74e95d0ad5c",
+  "responses": [
+    {
+      "body": "object_urdf_panel",
+      "samples": 501,
+      "peak_m": 0.00018075058205524865,
+      "peak_rad": 0.00022438594375705052,
+      "end_m": 0.00018075058205524865,
+      "end_rad": 0.00022438594375705052
+    }
+  ],
+  "loaded_contacts": {
+    "edge_grip": {
+      "required": 22713,
+      "missing": 5,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": [
+        [
+          22.055,
+          22.057000000000002
+        ],
+        [
+          22.071,
+          22.072
+        ],
+        [
+          22.079,
+          22.080000000000002
+        ],
+        [
+          22.097,
+          22.098
+        ]
+      ]
+    },
+    "under_left": {
+      "required": 19676,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    },
+    "under_right": {
+      "required": 19676,
+      "missing": 0,
+      "pulse_required": 500,
+      "pulse_missing": 0,
+      "missing_windows_s": []
+    }
+  }
+}

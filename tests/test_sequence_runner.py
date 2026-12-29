@@ -78,3 +78,17 @@ def test_handover_material_and_controller_are_separate(runner, monkeypatch, tmp_
                                    control=control, match_point_mu=matched)
     with pytest.raises(FileExistsError):
         runner.run(args)
+
+
+def test_strict_lift_uses_same_solver_and_restores_direction_limit(runner, tmp_path, monkeypatch):
+    import casadi as ca
+    limit = ca.GlobalOptions.getMaxNumDir()
+    for name, value in (("setup", None), ("optimize_lift", {"planned": True}), ("replay_lift", True)):
+        monkeypatch.setattr(runner, name, Mock(return_value=value))
+    args = runner.parse_args(["--task","mix","--strict-pmi","--mode","material",
+                              "--backend","ci-ddp-merit","--output",str(tmp_path/"fresh")])
+    assert runner.run(args)
+    runner.optimize_lift.assert_called_once_with(None, "ci-ddp-merit", tmp_path/"fresh", strict_pmi=True)
+    assert ca.GlobalOptions.getMaxNumDir() == limit
+    with pytest.raises(SystemExit):
+        runner.parse_args(["--task","mix","--backend","ci-ddp","--strict-pmi","--output",str(tmp_path)])

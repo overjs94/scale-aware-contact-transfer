@@ -1,0 +1,4418 @@
+[
+  {
+    "key": 0,
+    "cpu_s": 18.431893673,
+    "rho": 18.70862315104915,
+    "source": {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_robustness_enabled": true,
+      "source_balance_cases": 16,
+      "source_certificate": true,
+      "source_rho": 14.258952608104321,
+      "source_nlp_primal_residual": 3.042078991021835e-14,
+      "source_equilibrium_scale": [
+        0.0047900390625,
+        0.0047900390625,
+        0.0047900390625,
+        0.05,
+        0.05,
+        0.38320312500000003,
+        0.0047900390625
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          0.0
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          0.002
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.01
+        ],
+        [
+          0.098,
+          -0.005,
+          0.008
+        ],
+        [
+          0.098,
+          -0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.012
+        ],
+        [
+          0.098,
+          0.005,
+          0.008
+        ],
+        [
+          0.098,
+          0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.012
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.07987484379587301,
+          -0.005,
+          -0.0004840825594219846
+        ],
+        [
+          -0.08187484379587301,
+          -0.005,
+          -0.0024840825594219847
+        ],
+        [
+          -0.08187484379587301,
+          -0.005,
+          0.0015159174405780153
+        ],
+        [
+          -0.077874843795873,
+          -0.005,
+          -0.0024840825594219847
+        ],
+        [
+          -0.077874843795873,
+          -0.005,
+          0.0015159174405780153
+        ],
+        [
+          -0.08187484379587301,
+          0.005,
+          -0.0024840825594219847
+        ],
+        [
+          -0.08187484379587301,
+          0.005,
+          0.0015159174405780153
+        ],
+        [
+          -0.077874843795873,
+          0.005,
+          -0.0024840825594219847
+        ],
+        [
+          -0.077874843795873,
+          0.005,
+          0.0015159174405780153
+        ],
+        [
+          0.024999999983553425,
+          2.658102666767325e-13,
+          -0.025
+        ],
+        [
+          0.1001022899299889,
+          0.005,
+          0.00951057506246923
+        ],
+        [
+          0.0981022899299889,
+          -0.005,
+          0.0075105750624692305
+        ],
+        [
+          0.0981022899299889,
+          -0.005,
+          0.01151057506246923
+        ],
+        [
+          0.1021022899299889,
+          -0.005,
+          0.0075105750624692305
+        ],
+        [
+          0.1021022899299889,
+          -0.005,
+          0.01151057506246923
+        ],
+        [
+          0.0981022899299889,
+          0.005,
+          0.0075105750624692305
+        ],
+        [
+          0.0981022899299889,
+          0.005,
+          0.01151057506246923
+        ],
+        [
+          0.1021022899299889,
+          0.005,
+          0.0075105750624692305
+        ],
+        [
+          0.1021022899299889,
+          0.005,
+          0.01151057506246923
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.0047900390625,
+        0.0047900390625,
+        0.0047900390625,
+        0.05,
+        0.05,
+        0.38320312500000003,
+        0.0047900390625
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 1.4988010832439613e-15,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 14.258952608104321,
+        "residual": 1.4988010832439613e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 14.258952608104355,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:59de7e8ffd1137de9e0626b943034a012c3f30a30894e2ee6956f7103907e2b6",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 1.8118839761882555e-13,
+        "capability": 3.1489579724446866e-14,
+        "torque": 0.0,
+        "closure": 2.393918396847994e-16,
+        "rotation_closure": 3.4265849926611245e-16,
+        "rho_margin": 2.7623059395409655e-10
+      },
+      "frozen_conic": {
+        "rho": 18.70862315077292,
+        "certificate": true,
+        "residual": 9.634888442633383e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 17,
+            "wall_time_s": 0.05283833300001106
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 9.036801527906313e-05,
+    "file_sha256": "15838cbbdea326085795295c40de8c5c4ef06ab38a42326f0ef8e1475e98467d"
+  },
+  {
+    "key": 1,
+    "cpu_s": 0.4448126469999991,
+    "rho": 18.70862315104915,
+    "source": {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_robustness_enabled": true,
+      "source_balance_cases": 16,
+      "source_certificate": true,
+      "source_rho": 14.258952608104321,
+      "source_nlp_primal_residual": 3.042078991021835e-14,
+      "source_equilibrium_scale": [
+        0.0047900390625,
+        0.0047900390625,
+        0.0047900390625,
+        0.05,
+        0.05,
+        0.38320312500000003,
+        0.0047900390625
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          0.0
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          0.002
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.01
+        ],
+        [
+          0.098,
+          -0.005,
+          0.008
+        ],
+        [
+          0.098,
+          -0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.012
+        ],
+        [
+          0.098,
+          0.005,
+          0.008
+        ],
+        [
+          0.098,
+          0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.012
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.07987484379587301,
+          -0.005,
+          -0.0004840825594219846
+        ],
+        [
+          -0.08187484379587301,
+          -0.005,
+          -0.0024840825594219847
+        ],
+        [
+          -0.08187484379587301,
+          -0.005,
+          0.0015159174405780153
+        ],
+        [
+          -0.077874843795873,
+          -0.005,
+          -0.0024840825594219847
+        ],
+        [
+          -0.077874843795873,
+          -0.005,
+          0.0015159174405780153
+        ],
+        [
+          -0.08187484379587301,
+          0.005,
+          -0.0024840825594219847
+        ],
+        [
+          -0.08187484379587301,
+          0.005,
+          0.0015159174405780153
+        ],
+        [
+          -0.077874843795873,
+          0.005,
+          -0.0024840825594219847
+        ],
+        [
+          -0.077874843795873,
+          0.005,
+          0.0015159174405780153
+        ],
+        [
+          0.024999999983553425,
+          2.658102666767325e-13,
+          -0.025
+        ],
+        [
+          0.1001022899299889,
+          0.005,
+          0.00951057506246923
+        ],
+        [
+          0.0981022899299889,
+          -0.005,
+          0.0075105750624692305
+        ],
+        [
+          0.0981022899299889,
+          -0.005,
+          0.01151057506246923
+        ],
+        [
+          0.1021022899299889,
+          -0.005,
+          0.0075105750624692305
+        ],
+        [
+          0.1021022899299889,
+          -0.005,
+          0.01151057506246923
+        ],
+        [
+          0.0981022899299889,
+          0.005,
+          0.0075105750624692305
+        ],
+        [
+          0.0981022899299889,
+          0.005,
+          0.01151057506246923
+        ],
+        [
+          0.1021022899299889,
+          0.005,
+          0.0075105750624692305
+        ],
+        [
+          0.1021022899299889,
+          0.005,
+          0.01151057506246923
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.0047900390625,
+        0.0047900390625,
+        0.0047900390625,
+        0.05,
+        0.05,
+        0.38320312500000003,
+        0.0047900390625
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 1.4988010832439613e-15,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 14.258952608104321,
+        "residual": 1.4988010832439613e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 14.258952608104355,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:59de7e8ffd1137de9e0626b943034a012c3f30a30894e2ee6956f7103907e2b6",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 1.8118839761882555e-13,
+        "capability": 3.1489579724446866e-14,
+        "torque": 0.0,
+        "closure": 2.393918396847994e-16,
+        "rotation_closure": 3.4265849926611245e-16,
+        "rho_margin": 2.7623059395409655e-10
+      },
+      "frozen_conic": {
+        "rho": 18.70862315077292,
+        "certificate": true,
+        "residual": 9.634888442633383e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 17,
+            "wall_time_s": 0.07926029700001891
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 9.036801527906313e-05,
+    "file_sha256": "130fb3529d2631b0f43dd45e30cebed18de97baa3abb00b229d89b8fd188ec39"
+  },
+  {
+    "key": 2,
+    "cpu_s": 3.0342951040000017,
+    "rho": 18.44323565942563,
+    "source": {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_robustness_enabled": true,
+      "source_balance_cases": 16,
+      "source_certificate": true,
+      "source_rho": 14.194251556886426,
+      "source_nlp_primal_residual": 5.797846022730567e-13,
+      "source_equilibrium_scale": [
+        0.0001669917649129932,
+        0.0001669917649129932,
+        0.0001669917649129932,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.004771811517714855
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          0.0
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          0.002
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.01
+        ],
+        [
+          0.098,
+          -0.005,
+          0.008
+        ],
+        [
+          0.098,
+          -0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.012
+        ],
+        [
+          0.098,
+          0.005,
+          0.008
+        ],
+        [
+          0.098,
+          0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.012
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.07987618455977011,
+          -0.005,
+          -0.00048442722521488597
+        ],
+        [
+          -0.08187618455977011,
+          -0.005,
+          -0.002484427225214886
+        ],
+        [
+          -0.08187618455977011,
+          -0.005,
+          0.001515572774785114
+        ],
+        [
+          -0.0778761845597701,
+          -0.005,
+          -0.002484427225214886
+        ],
+        [
+          -0.0778761845597701,
+          -0.005,
+          0.001515572774785114
+        ],
+        [
+          -0.08187618455977011,
+          0.005,
+          -0.002484427225214886
+        ],
+        [
+          -0.08187618455977011,
+          0.005,
+          0.001515572774785114
+        ],
+        [
+          -0.0778761845597701,
+          0.005,
+          -0.002484427225214886
+        ],
+        [
+          -0.0778761845597701,
+          0.005,
+          0.001515572774785114
+        ],
+        [
+          0.024999999983546805,
+          2.468576016910051e-13,
+          -0.025
+        ],
+        [
+          0.10010104883059505,
+          0.005,
+          0.009510317313889901
+        ],
+        [
+          0.09810104883059505,
+          -0.005,
+          0.007510317313889901
+        ],
+        [
+          0.09810104883059505,
+          -0.005,
+          0.011510317313889901
+        ],
+        [
+          0.10210104883059505,
+          -0.005,
+          0.007510317313889901
+        ],
+        [
+          0.10210104883059505,
+          -0.005,
+          0.011510317313889901
+        ],
+        [
+          0.09810104883059505,
+          0.005,
+          0.007510317313889901
+        ],
+        [
+          0.09810104883059505,
+          0.005,
+          0.011510317313889901
+        ],
+        [
+          0.10210104883059505,
+          0.005,
+          0.007510317313889901
+        ],
+        [
+          0.10210104883059505,
+          0.005,
+          0.011510317313889901
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.0001669917649129932,
+        0.0001669917649129932,
+        0.0001669917649129932,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.004771811517714855
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 2.3314683517128287e-15,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 14.194251556886426,
+        "residual": 2.3314683517128287e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 14.19425155688646,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:2f4691115b26b5e81027bd70b061c62d91133bc972809a6de7bb472af1812b5b",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 1.474287358860238e-11,
+        "capability": 3.984939631330101e-13,
+        "torque": 0.0,
+        "closure": 4.440892098500626e-16,
+        "rotation_closure": 7.947782172388521e-16,
+        "rho_margin": 0.0
+      },
+      "frozen_conic": {
+        "rho": 18.443235660143756,
+        "certificate": true,
+        "residual": 7.967244641804427e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 20,
+            "wall_time_s": 0.08304416900000433
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 9.036801527906313e-05,
+    "file_sha256": "6a4b6764b24e7f7dae397c4b0494897f6196deac27ad0992800508eeddf74111"
+  },
+  {
+    "key": 3,
+    "cpu_s": 0.3779929190000004,
+    "rho": 18.44323565942563,
+    "source": {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_robustness_enabled": true,
+      "source_balance_cases": 16,
+      "source_certificate": true,
+      "source_rho": 14.194251556886426,
+      "source_nlp_primal_residual": 5.797846022730567e-13,
+      "source_equilibrium_scale": [
+        0.0001669917649129932,
+        0.0001669917649129932,
+        0.0001669917649129932,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.004771811517714855
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          0.0
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          0.002
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.01
+        ],
+        [
+          0.098,
+          -0.005,
+          0.008
+        ],
+        [
+          0.098,
+          -0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.012
+        ],
+        [
+          0.098,
+          0.005,
+          0.008
+        ],
+        [
+          0.098,
+          0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.012
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.07987618455977011,
+          -0.005,
+          -0.00048442722521488597
+        ],
+        [
+          -0.08187618455977011,
+          -0.005,
+          -0.002484427225214886
+        ],
+        [
+          -0.08187618455977011,
+          -0.005,
+          0.001515572774785114
+        ],
+        [
+          -0.0778761845597701,
+          -0.005,
+          -0.002484427225214886
+        ],
+        [
+          -0.0778761845597701,
+          -0.005,
+          0.001515572774785114
+        ],
+        [
+          -0.08187618455977011,
+          0.005,
+          -0.002484427225214886
+        ],
+        [
+          -0.08187618455977011,
+          0.005,
+          0.001515572774785114
+        ],
+        [
+          -0.0778761845597701,
+          0.005,
+          -0.002484427225214886
+        ],
+        [
+          -0.0778761845597701,
+          0.005,
+          0.001515572774785114
+        ],
+        [
+          0.024999999983546805,
+          2.468576016910051e-13,
+          -0.025
+        ],
+        [
+          0.10010104883059505,
+          0.005,
+          0.009510317313889901
+        ],
+        [
+          0.09810104883059505,
+          -0.005,
+          0.007510317313889901
+        ],
+        [
+          0.09810104883059505,
+          -0.005,
+          0.011510317313889901
+        ],
+        [
+          0.10210104883059505,
+          -0.005,
+          0.007510317313889901
+        ],
+        [
+          0.10210104883059505,
+          -0.005,
+          0.011510317313889901
+        ],
+        [
+          0.09810104883059505,
+          0.005,
+          0.007510317313889901
+        ],
+        [
+          0.09810104883059505,
+          0.005,
+          0.011510317313889901
+        ],
+        [
+          0.10210104883059505,
+          0.005,
+          0.007510317313889901
+        ],
+        [
+          0.10210104883059505,
+          0.005,
+          0.011510317313889901
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.0001669917649129932,
+        0.0001669917649129932,
+        0.0001669917649129932,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.004771811517714855
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 2.3314683517128287e-15,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 14.194251556886426,
+        "residual": 2.3314683517128287e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 14.19425155688646,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:2f4691115b26b5e81027bd70b061c62d91133bc972809a6de7bb472af1812b5b",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 1.474287358860238e-11,
+        "capability": 3.984939631330101e-13,
+        "torque": 0.0,
+        "closure": 4.440892098500626e-16,
+        "rotation_closure": 7.947782172388521e-16,
+        "rho_margin": 0.0
+      },
+      "frozen_conic": {
+        "rho": 18.443235660143756,
+        "certificate": true,
+        "residual": 7.967244641804427e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 20,
+            "wall_time_s": 0.0803172249999875
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 9.036801527906313e-05,
+    "file_sha256": "9905db2041d2a73f40cd1ebba3242642268b32e50d7efa31ffbf0cb6a6797c4d"
+  },
+  {
+    "key": 4,
+    "cpu_s": 2.9192335739999997,
+    "rho": 15.150593332802591,
+    "source": {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_robustness_enabled": true,
+      "source_balance_cases": 16,
+      "source_certificate": true,
+      "source_rho": 8.668440814852296,
+      "source_nlp_primal_residual": 3.7231521009002536e-12,
+      "source_equilibrium_scale": [
+        0.00026357005024837694,
+        0.00026357005024837694,
+        0.00026357005024837694,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.004341249702553485
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          0.0
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          0.002
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.01
+        ],
+        [
+          0.098,
+          -0.005,
+          0.008
+        ],
+        [
+          0.098,
+          -0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.012
+        ],
+        [
+          0.098,
+          0.005,
+          0.008
+        ],
+        [
+          0.098,
+          0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.012
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.07972487639901604,
+          -0.005,
+          -0.00041750090282558134
+        ],
+        [
+          -0.08172487639901604,
+          -0.005,
+          -0.002417500902825581
+        ],
+        [
+          -0.08172487639901604,
+          -0.005,
+          0.0015824990971744187
+        ],
+        [
+          -0.07772487639901604,
+          -0.005,
+          -0.002417500902825581
+        ],
+        [
+          -0.07772487639901604,
+          -0.005,
+          0.0015824990971744187
+        ],
+        [
+          -0.08172487639901604,
+          0.005,
+          -0.002417500902825581
+        ],
+        [
+          -0.08172487639901604,
+          0.005,
+          0.0015824990971744187
+        ],
+        [
+          -0.07772487639901604,
+          0.005,
+          -0.002417500902825581
+        ],
+        [
+          -0.07772487639901604,
+          0.005,
+          0.0015824990971744187
+        ],
+        [
+          0.02499999998433073,
+          -1.2019261168615188e-13,
+          -0.025
+        ],
+        [
+          0.10008069992107449,
+          0.005,
+          0.009506555452273895
+        ],
+        [
+          0.09808069992107449,
+          -0.005,
+          0.007506555452273895
+        ],
+        [
+          0.09808069992107449,
+          -0.005,
+          0.011506555452273895
+        ],
+        [
+          0.10208069992107449,
+          -0.005,
+          0.007506555452273895
+        ],
+        [
+          0.10208069992107449,
+          -0.005,
+          0.011506555452273895
+        ],
+        [
+          0.09808069992107449,
+          0.005,
+          0.007506555452273895
+        ],
+        [
+          0.09808069992107449,
+          0.005,
+          0.011506555452273895
+        ],
+        [
+          0.10208069992107449,
+          0.005,
+          0.007506555452273895
+        ],
+        [
+          0.10208069992107449,
+          0.005,
+          0.011506555452273895
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.00026357005024837694,
+        0.00026357005024837694,
+        0.00026357005024837694,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.004341249702553485
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 3.2751579226442118e-15,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 8.668440814852296,
+        "residual": 3.2751579226442118e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 8.668440814852538,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:f53a57141fe1eb5fbe5d5794a2db7fc16dc76048aa1d7e2e6931242c82c60040",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 1.7825740883381513e-11,
+        "capability": 7.42304006627075e-12,
+        "torque": 0.0,
+        "closure": 2.220446049250313e-16,
+        "rotation_closure": 3.9170633197867943e-16,
+        "rho_margin": 0.0
+      },
+      "frozen_conic": {
+        "rho": 15.150593333016873,
+        "certificate": true,
+        "residual": 5.969802430172422e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 17,
+            "wall_time_s": 0.05276059400000577
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 9.036801527906313e-05,
+    "file_sha256": "5d851c5dcbf0a230f4fe5c16ee679417aeadd0bb4324a453e2819955a0cc0c56"
+  },
+  {
+    "key": 5,
+    "cpu_s": 13.470959459,
+    "rho": 12.611877760279539,
+    "source": {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_robustness_enabled": true,
+      "source_balance_cases": 16,
+      "source_certificate": true,
+      "source_rho": 6.481828421653229,
+      "source_nlp_primal_residual": 2.40038649394856e-13,
+      "source_equilibrium_scale": [
+        0.0014489835608148668,
+        0.0014489835608148668,
+        0.0014489835608148668,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.0031558361919869953
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          0.0
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          0.002
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.01
+        ],
+        [
+          0.098,
+          -0.005,
+          0.008
+        ],
+        [
+          0.098,
+          -0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.012
+        ],
+        [
+          0.098,
+          0.005,
+          0.008
+        ],
+        [
+          0.098,
+          0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.012
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.08037102758379691,
+          -0.005,
+          0.0003351694073576877
+        ],
+        [
+          -0.08237102758379691,
+          -0.005,
+          -0.0016648305926423124
+        ],
+        [
+          -0.08237102758379691,
+          -0.005,
+          0.0023351694073576877
+        ],
+        [
+          -0.07837102758379691,
+          -0.005,
+          -0.0016648305926423124
+        ],
+        [
+          -0.07837102758379691,
+          -0.005,
+          0.0023351694073576877
+        ],
+        [
+          -0.08237102758379691,
+          0.005,
+          -0.0016648305926423124
+        ],
+        [
+          -0.08237102758379691,
+          0.005,
+          0.0023351694073576877
+        ],
+        [
+          -0.07837102758379691,
+          0.005,
+          -0.0016648305926423124
+        ],
+        [
+          -0.07837102758379691,
+          0.005,
+          0.0023351694073576877
+        ],
+        [
+          0.024999999986961178,
+          -1.2486336627392093e-13,
+          -0.025
+        ],
+        [
+          0.09998040803753974,
+          0.005,
+          0.010499616005767858
+        ],
+        [
+          0.09798040803753974,
+          -0.005,
+          0.008499616005767858
+        ],
+        [
+          0.09798040803753974,
+          -0.005,
+          0.012499616005767858
+        ],
+        [
+          0.10198040803753974,
+          -0.005,
+          0.008499616005767858
+        ],
+        [
+          0.10198040803753974,
+          -0.005,
+          0.012499616005767858
+        ],
+        [
+          0.09798040803753974,
+          0.005,
+          0.008499616005767858
+        ],
+        [
+          0.09798040803753974,
+          0.005,
+          0.012499616005767858
+        ],
+        [
+          0.10198040803753974,
+          0.005,
+          0.008499616005767858
+        ],
+        [
+          0.10198040803753974,
+          0.005,
+          0.012499616005767858
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.0014489835608148668,
+        0.0014489835608148668,
+        0.0014489835608148668,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.0031558361919869953
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 4.718447854656915e-15,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 6.481828421653229,
+        "residual": 4.718447854656915e-15,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 6.481828421653392,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:9c1aa8a3703588d8687bf83e006ede4f214949ca563a669143465a99be4377f2",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 6.77496055700999e-07,
+        "capability": 0.0,
+        "torque": 0.0,
+        "closure": 2.220446049250313e-16,
+        "rotation_closure": 5.175156682012517e-16,
+        "rho_margin": 0.0
+      },
+      "frozen_conic": {
+        "rho": 12.611877760576078,
+        "certificate": true,
+        "residual": 1.4730829889231245e-09,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 16,
+            "wall_time_s": 0.06359139999995023
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 9.036801527906313e-05,
+    "file_sha256": "65b34762c430f8970b4f5d1e90903a2510116ad87616b04a2d48ea28fa96c386"
+  },
+  {
+    "key": 6,
+    "cpu_s": 3.000928126000005,
+    "rho": 12.278344581990742,
+    "source": {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_robustness_enabled": true,
+      "source_balance_cases": 16,
+      "source_certificate": true,
+      "source_rho": 7.057843317942664,
+      "source_nlp_primal_residual": 3.366960200135502e-13,
+      "source_equilibrium_scale": [
+        0.0018573662173508058,
+        0.0018573662173508058,
+        0.0018573662173508058,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.0027474535354510563
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          0.0
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          0.002
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.01
+        ],
+        [
+          0.098,
+          -0.005,
+          0.008
+        ],
+        [
+          0.098,
+          -0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.012
+        ],
+        [
+          0.098,
+          0.005,
+          0.008
+        ],
+        [
+          0.098,
+          0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.012
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.08039596255588799,
+          -0.005,
+          0.00030530911189259114
+        ],
+        [
+          -0.08239596255588799,
+          -0.005,
+          -0.0016946908881074088
+        ],
+        [
+          -0.08239596255588799,
+          -0.005,
+          0.0023053091118925913
+        ],
+        [
+          -0.07839596255588799,
+          -0.005,
+          -0.0016946908881074088
+        ],
+        [
+          -0.07839596255588799,
+          -0.005,
+          0.0023053091118925913
+        ],
+        [
+          -0.08239596255588799,
+          0.005,
+          -0.0016946908881074088
+        ],
+        [
+          -0.08239596255588799,
+          0.005,
+          0.0023053091118925913
+        ],
+        [
+          -0.07839596255588799,
+          0.005,
+          -0.0016946908881074088
+        ],
+        [
+          -0.07839596255588799,
+          0.005,
+          0.0023053091118925913
+        ],
+        [
+          0.02499999995932836,
+          3.430962701411741e-11,
+          -0.025
+        ],
+        [
+          0.09997834173559406,
+          0.005,
+          0.01049953069717838
+        ],
+        [
+          0.09797834173559405,
+          -0.005,
+          0.00849953069717838
+        ],
+        [
+          0.09797834173559405,
+          -0.005,
+          0.01249953069717838
+        ],
+        [
+          0.10197834173559406,
+          -0.005,
+          0.00849953069717838
+        ],
+        [
+          0.10197834173559406,
+          -0.005,
+          0.01249953069717838
+        ],
+        [
+          0.09797834173559405,
+          0.005,
+          0.00849953069717838
+        ],
+        [
+          0.09797834173559405,
+          0.005,
+          0.01249953069717838
+        ],
+        [
+          0.10197834173559406,
+          0.005,
+          0.00849953069717838
+        ],
+        [
+          0.10197834173559406,
+          0.005,
+          0.01249953069717838
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.0018573662173508058,
+        0.0018573662173508058,
+        0.0018573662173508058,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.0027474535354510563
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 1.4932499681208355e-14,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 7.057843317942664,
+        "residual": 1.4932499681208355e-14,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 7.057843317943058,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:1b63db97c8e5bf84713288945b07628dfe5537a8e4b5eee5b6a346cec6ceb4ca",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 2.8457236567192012e-12,
+        "capability": 2.4858535452310093e-08,
+        "torque": 0.0,
+        "closure": 3.3306690738754696e-16,
+        "rotation_closure": 7.483125702382193e-16,
+        "rho_margin": 0.0
+      },
+      "frozen_conic": {
+        "rho": 12.278344582112382,
+        "certificate": true,
+        "residual": 1.8331114404190885e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 15,
+            "wall_time_s": 0.06670293399997718
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 9.036801527906313e-05,
+    "file_sha256": "30f46fdf1fec0280d9f9f80c8c3eafdb80392d06c01b4fa75e104690f57f1129"
+  },
+  {
+    "key": 7,
+    "cpu_s": 0.39845484099999595,
+    "rho": 12.278344581990742,
+    "source": {
+      "synthetic_input": true,
+      "network_inference_executed": false,
+      "source_model": "functional_group_sites",
+      "source_model_extension": true,
+      "source_refinement_enabled": true,
+      "source_contact_positions_optimized": true,
+      "source_status": "positive_margin",
+      "source_robustness_enabled": true,
+      "source_balance_cases": 16,
+      "source_certificate": true,
+      "source_rho": 7.057843317942664,
+      "source_nlp_primal_residual": 3.366960200135502e-13,
+      "source_equilibrium_scale": [
+        0.0018573662173508058,
+        0.0018573662173508058,
+        0.0018573662173508058,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.0027474535354510563
+      ],
+      "source_group_ids": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "source_group_count": 3,
+      "source_site_count": 19,
+      "source_coordinate_groups": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "source_anchor_indices": [
+        0,
+        9,
+        10
+      ],
+      "source_positions_before_m": [
+        [
+          -0.08,
+          -0.005,
+          0.0
+        ],
+        [
+          -0.082,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          -0.005,
+          0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.082,
+          0.005,
+          0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          -0.002
+        ],
+        [
+          -0.078,
+          0.005,
+          0.002
+        ],
+        [
+          0.025,
+          0.0,
+          -0.025
+        ],
+        [
+          0.1,
+          0.005,
+          0.01
+        ],
+        [
+          0.098,
+          -0.005,
+          0.008
+        ],
+        [
+          0.098,
+          -0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          -0.005,
+          0.012
+        ],
+        [
+          0.098,
+          0.005,
+          0.008
+        ],
+        [
+          0.098,
+          0.005,
+          0.012
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.008
+        ],
+        [
+          0.10200000000000001,
+          0.005,
+          0.012
+        ]
+      ],
+      "source_positions_after_m": [
+        [
+          -0.08039596255588799,
+          -0.005,
+          0.00030530911189259114
+        ],
+        [
+          -0.08239596255588799,
+          -0.005,
+          -0.0016946908881074088
+        ],
+        [
+          -0.08239596255588799,
+          -0.005,
+          0.0023053091118925913
+        ],
+        [
+          -0.07839596255588799,
+          -0.005,
+          -0.0016946908881074088
+        ],
+        [
+          -0.07839596255588799,
+          -0.005,
+          0.0023053091118925913
+        ],
+        [
+          -0.08239596255588799,
+          0.005,
+          -0.0016946908881074088
+        ],
+        [
+          -0.08239596255588799,
+          0.005,
+          0.0023053091118925913
+        ],
+        [
+          -0.07839596255588799,
+          0.005,
+          -0.0016946908881074088
+        ],
+        [
+          -0.07839596255588799,
+          0.005,
+          0.0023053091118925913
+        ],
+        [
+          0.02499999995932836,
+          3.430962701411741e-11,
+          -0.025
+        ],
+        [
+          0.09997834173559406,
+          0.005,
+          0.01049953069717838
+        ],
+        [
+          0.09797834173559405,
+          -0.005,
+          0.00849953069717838
+        ],
+        [
+          0.09797834173559405,
+          -0.005,
+          0.01249953069717838
+        ],
+        [
+          0.10197834173559406,
+          -0.005,
+          0.00849953069717838
+        ],
+        [
+          0.10197834173559406,
+          -0.005,
+          0.01249953069717838
+        ],
+        [
+          0.09797834173559405,
+          0.005,
+          0.00849953069717838
+        ],
+        [
+          0.09797834173559405,
+          0.005,
+          0.01249953069717838
+        ],
+        [
+          0.10197834173559406,
+          0.005,
+          0.00849953069717838
+        ],
+        [
+          0.10197834173559406,
+          0.005,
+          0.01249953069717838
+        ]
+      ],
+      "source_site_frames": [
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "base",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving",
+        "moving"
+      ],
+      "source_normals": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "source_normal_limits_N": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        2.0,
+        0.4,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "source_friction": 0.8,
+      "source_E": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          -2.245405449496085e-18,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.245405449496085e-18,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_D": [
+        [
+          0.05,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001
+        ]
+      ],
+      "source_equilibrium_row_scale": [
+        0.0018573662173508058,
+        0.0018573662173508058,
+        0.0018573662173508058,
+        0.05,
+        0.05,
+        0.3817449214171884,
+        0.0027474535354510563
+      ],
+      "source_coordinates_normalized": true,
+      "source_initial_conic_status": "Solved",
+      "source_warm_start_used": true,
+      "source_point_force_coordinates": "scaled_tangent",
+      "source_native_vertex_witness": {
+        "passed": true,
+        "tolerance": 2e-06,
+        "residuals": {
+          "equilibrium": 1.4932499681208355e-14,
+          "circular_friction": 0.0,
+          "normal_bounds": 0.0,
+          "point_moments": 0.0
+        },
+        "vertices_checked": 16,
+        "mechanics": "native Pinocchio point maps and unscaled NumPy circular-cone checks"
+      },
+      "source_normal_budgets_by_group_and_outward_normal_N": {
+        "base_grasp": {
+          "0.0,-1.0,0.0": 2.0,
+          "0.0,1.0,0.0": 2.0
+        },
+        "base_support": {
+          "0.0,0.0,-1.0": 2.0
+        },
+        "moving_manipulation": {
+          "0.0,1.0,0.0": 2.0,
+          "0.0,-1.0,0.0": 2.0
+        }
+      },
+      "source_independent_validation": {
+        "certificate": true,
+        "rho": 7.057843317942664,
+        "residual": 1.4932499681208355e-14,
+        "status": "VerifiedNLPVertexWitnesses",
+        "conic_solver_certificate": true,
+        "conic_solver_status": "Solved",
+        "conic_solver_rho": 7.057843317943058,
+        "mechanics": "native Pinocchio/NumPy verification of every successful NLP vertex witness; independent conic solve reported separately"
+      },
+      "source_geometry_fallback": false,
+      "source_forces_transferred": false,
+      "source_to_target_scale": 4.0,
+      "source_definition_origin": "authored_synthetic_functional_hand_sites",
+      "source_problem_identity": "ct-source-v2:1b63db97c8e5bf84713288945b07628dfe5537a8e4b5eee5b6a346cec6ceb4ca",
+      "source_cache_hit": false,
+      "new_source_solver_executed": true
+    },
+    "validation": {
+      "passed": true,
+      "residuals": {
+        "equilibrium": 2.8457236567192012e-12,
+        "capability": 2.4858535452310093e-08,
+        "torque": 0.0,
+        "closure": 3.3306690738754696e-16,
+        "rotation_closure": 7.483125702382193e-16,
+        "rho_margin": 0.0
+      },
+      "frozen_conic": {
+        "rho": 12.278344582112382,
+        "certificate": true,
+        "residual": 1.8331114404190885e-10,
+        "status": "Solved",
+        "maximum_margin_status": "Solved",
+        "fixed_rho_feasibility": false,
+        "solver_attempts": [
+          {
+            "status": "Solved",
+            "witness_regularization": 0.0,
+            "backend": "clarabel",
+            "solver_tolerance": 1e-09,
+            "iterations": 15,
+            "wall_time_s": 0.07291964400002371
+          }
+        ]
+      },
+      "independent": "native Pinocchio, NumPy and frozen Clarabel"
+    },
+    "delta": 9.036801527906313e-05,
+    "file_sha256": "2851fcb324921b64b94a1d7cb29369b675e94fc5b9528e8dad9a63ef906942cd"
+  }
+]

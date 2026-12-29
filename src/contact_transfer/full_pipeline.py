@@ -106,8 +106,12 @@ class FullPlanner:
             required=SimpleNamespace(nominal=required.nominal,E=np.zeros((len(required.nominal),0)))
         for failure in free_body_span_failures(self.task.object,self.task.features,p.types,required):
             raise RuntimeError(f'Structurally insufficient contact-type wrench span on free {failure["body"]}: maximum rank {failure["maximum_rank"]}<{failure["required_rank"]} before assembly')
-        for key in self.task.keyframes:
+        for index,key in enumerate(self.task.keyframes):
             for i,(f,r,frame,spec) in enumerate(zip(self.task.features,p.robots,p.frames,p.specs)):
+                # A fixed nominal site can be unreachable even when its
+                # permitted patch is feasible. A supplied branch hint goes
+                # straight to the coupled target solve and independent gates.
+                if str(index) in spec.get('posture_hints',{}):continue
                 T=self.task.object.fk(key['object_q'],f.frame);goal=np.eye(4);goal[:3,3]=T[:3,3]+T[:3,:3]@f.surface
                 from .contacts import contact_basis
                 goal[:3,:3]=T[:3,:3]@(contact_basis(f.normal)@np.diag([1.,-1.,-1.]) if p.types[i]=='G' else Rotation.align_vectors(np.array([-f.normal]),np.array([f.tool_rotation[:,2]]))[0].as_matrix()@f.tool_rotation)
@@ -237,7 +241,9 @@ class FullPlanner:
         same_friction_model=r.friction_speed_model=='huber_norm' and r.friction_speed_smoothing==1e-6
         sticking_only=all(c.robot_index is not None and (c.capability.kind!='P' or len(c.sticking_steps)==len(r.dt)) for c in contacts)
         moving_object=np.max(abs(left.q[p.system.object_q]-right.q[p.system.object_q]))>1e-8
-        expected_update=task_configuration(self.task).transition.configuration_update if moving_object else 'independent_midpoint'
+        from .discretization import resting_update
+        update=task_configuration(self.task).transition.configuration_update
+        expected_update=update if moving_object else resting_update(update)
         if r.configuration_update!=expected_update or not r.full_geometry_checked or not (same_friction_model or sticking_only):return None
         for robot in p.full_robots:
             other=folder/robot.path.name
@@ -303,8 +309,8 @@ class FullPlanner:
         write_json(self.directory/'selection.json',report);return episode,report
 
 
-def run_task(task_id,directory,*,variants=ABLATIONS,steps=16,max_steps=64,settings=None,progress=print,web_directory=None,keyframe_archive=None,interval_archive=None,accepted_full=None,configuration=None,conic_settings=None,source_settings=None,selection_search='bounded'):
-    out=Path(directory);task=FullTask.load(task_id,out/'task',configuration=configuration);write_json(out/'resolved-task-configuration.json',task.configuration.to_dict());results={};full_episode,full_selection=(None,None) if accepted_full is None else accepted_full;recordings=[]
+def run_task(task_id,directory,*,variants=ABLATIONS,steps=16,max_steps=64,settings=None,progress=print,web_directory=None,keyframe_archive=None,interval_archive=None,accepted_full=None,configuration=None,conic_settings=None,source_settings=None,selection_search='bounded',workcell=None):
+    out=Path(directory);task=FullTask.load(task_id,out/'task',configuration=configuration,workcell=workcell);write_json(out/'resolved-task-configuration.json',task.configuration.to_dict());results={};full_episode,full_selection=(None,None) if accepted_full is None else accepted_full;recordings=[]
     if accepted_full is not None and (out/'ablation-results.json').exists():results=__import__('json').loads((out/'ablation-results.json').read_text())['variants']
     for variant in variants:
         folder=out/variant;folder.mkdir(parents=True,exist_ok=True);start=perf_counter()

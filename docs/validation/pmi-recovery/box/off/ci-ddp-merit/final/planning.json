@@ -1,0 +1,915 @@
+{
+  "task": "box",
+  "backend": "ci-ddp-merit",
+  "policy": "compact",
+  "input_report_sha256": "26da037a6a08cd66c5fb3ad1190ccf1f7aeefe5c8cc08cd0cca6b8a8e3f15faf",
+  "derivatives": "implicit-sx",
+  "seed": "archived_motion",
+  "keyframes": 8,
+  "budget": 420.0,
+  "intervals": [
+    {
+      "index": 0,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "df89e035838b329fce81ab9dbd268888e7712df3e9d3a9f7d9159c6ee800f7fe",
+      "passed": true,
+      "seed": "smooth",
+      "max_iterations": 1000,
+      "initial_sha256": "999d469f393adeac29a676cee0c16b857e117e9c86b841404ab2946bd8baf4d8",
+      "nx": 74,
+      "ng": 103,
+      "solver_cpu_s": 0.17549055599999974,
+      "solver_wall_s": 0.4469486789998882,
+      "termination": "strict",
+      "dual": 3.9968720065390595e-13,
+      "dwell_block_sizes": [
+        16
+      ],
+      "total_cpu_s": 0.636889119999978,
+      "total_wall_s": 1.601248510000005,
+      "iterations": [
+        17
+      ],
+      "derivative_mode": "global",
+      "actual_update": "contact_pmi_scc_centered",
+      "literal": {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_pmi_scc_centered",
+        "not_a_continuous_certificate": true
+      },
+      "objective": 0.2169272970272546,
+      "method": "fixed_mode_dwell",
+      "duration_s": 2.0,
+      "primal": 3.1077289075476244e-09,
+      "candidates": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 3.1077287410141707e-09,
+          "integration": 0.0,
+          "complementarity": 0.0,
+          "dissipation": 0.0,
+          "capability": 0.0,
+          "closure": 4.440892098500626e-16,
+          "rotation_closure": 4.1269385070131367e-16,
+          "grasp_velocity": 0.0,
+          "point_alignment": 2.0831316991809023e-16,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 0.0,
+          "quaternion_norm": 0.0,
+          "scc_closing_m_s": 0.0,
+          "scc_cone_Ns": 0.0,
+          "scc_normal_J": 0.0,
+          "scc_friction_J": 0.0,
+          "scc_projection_Ns": 0.0,
+          "work_balance_J": 0.0,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_pmi_scc_centered",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 0.0,
+          "minimum_native_singular_value": null
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms",
+        "work": {
+          "max_body_defect_J": 0.0,
+          "sum_abs_body_defect_J": 0.0,
+          "contact_work_J": 0.0,
+          "positive_contact_work_J": 0.0,
+          "max_body_correction_J": 0.0,
+          "max_net_excess_J": 0.0
+        }
+      },
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "solution_sha256": "aa1f6465c685b62b0308854754587d56b7e7333f09a33cc8aa0527e472dd9212",
+      "failed_attempts": []
+    },
+    {
+      "index": 1,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "d5411b8fc391fe42d1eb819b5e62e80830b1fc3d848201c0898c0429233ff10f",
+      "passed": true,
+      "seed": "explicit",
+      "max_iterations": 240,
+      "nx": 2171,
+      "ng": 3380,
+      "initial_sha256": "c6fb9f54efee55df58e19722701fdcbdb439688e400a2055c1f1ef9c2b7963ec",
+      "derivative_cache": "disabled",
+      "derivative_key": null,
+      "derivative_lookup_cpu_s": 0.0,
+      "derivative_build_cpu_s": 27.287490469999998,
+      "ipopt_predictor": {
+        "limit": 30,
+        "iterations": 30,
+        "status": "Maximum_Iterations_Exceeded",
+        "cpu_s": 11.263440021000001,
+        "selected_rows": 1637,
+        "primal_sha256": "812ab25942d922477d77b2c42d1b52a7c601f22c8e95865a0493b8ae92e7c5e3",
+        "dual_sha256": "a6c37350eab0cfe4b16e20780a4442cf13490f9b1dbcf3a0596d984e4067b3ec"
+      },
+      "kkt": {
+        "primal": 2.2440001079537808e-08,
+        "stationarity": 4.294345011531083e-12,
+        "dual_sign": 0.0,
+        "complementarity": 1.000000257671419e-09
+      },
+      "predictor_transfer": "primal_dual",
+      "termination": "strict",
+      "dual": 4.294403612658506e-12,
+      "solver_wall_s": 163.87482592199922,
+      "solver_cpu_s": 149.202573484,
+      "phase_cpu_s": {
+        "jacobian": 13.268413949999882,
+        "hessian": 54.45141046499995,
+        "direction": 12.063079713999976,
+        "line_search": 27.372958470999933
+      },
+      "total_cpu_s": 159.044009821,
+      "total_wall_s": 175.8693454459999,
+      "iterations": [
+        30,
+        116
+      ],
+      "derivative_mode": "implicit-sx",
+      "actual_update": "contact_pmi_scc_centered",
+      "literal": {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.004182648755063412,
+          "object_translation_m": 0.0002773610868257448,
+          "object_rotation_rad": 0.0012012120841216223,
+          "object_internal_coordinates": 9.445184780882151e-05
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_pmi_scc_centered",
+        "not_a_continuous_certificate": true
+      },
+      "objective": 0.19742437163138601,
+      "method": "motion_cost",
+      "duration_s": 1.8000001490549211,
+      "primal": 2.2440001079537808e-08,
+      "candidates": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 2.2439832281836297e-08,
+          "integration": 2.220446049250313e-16,
+          "complementarity": 4.774746248644895e-16,
+          "dissipation": 2.8566311948784625e-17,
+          "capability": 0.0,
+          "closure": 4.440892098500626e-16,
+          "rotation_closure": 6.822226877004041e-16,
+          "grasp_velocity": 2.3059216352898203e-15,
+          "point_alignment": 4.489171412973389e-16,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 1.0437497666345802e-17,
+          "quaternion_norm": 2.220446049250313e-16,
+          "scc_closing_m_s": 2.3059216352898203e-15,
+          "scc_cone_Ns": 0.0,
+          "scc_normal_J": 3.923905913626255e-15,
+          "scc_friction_J": 2.8566311948784625e-17,
+          "scc_projection_Ns": 2.220446049250313e-15,
+          "work_balance_J": 4.081522359672407e-11,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_pmi_scc_centered",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 2.089941049110422e-07,
+          "minimum_native_singular_value": 0.15540150079685439
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms",
+        "work": {
+          "max_body_defect_J": 4.081522359672407e-11,
+          "sum_abs_body_defect_J": 8.298126432954717e-11,
+          "contact_work_J": 4.708674151780177e-16,
+          "positive_contact_work_J": 3.06439603601579e-15,
+          "max_body_correction_J": 1.339205359690565e-06,
+          "max_net_excess_J": 1.028377849178676e-13
+        }
+      },
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "solution_sha256": "af44f9659273f21cdc721cc85c3f06874e64b6c7bb3592575cc380a6f1d417fd",
+      "failed_attempts": [
+        {
+          "index": 1,
+          "start": "hold",
+          "end": "hold",
+          "steps": 16,
+          "endpoints_sha256": "d5411b8fc391fe42d1eb819b5e62e80830b1fc3d848201c0898c0429233ff10f",
+          "passed": false,
+          "seed": "explicit",
+          "max_iterations": 240,
+          "nx": 2171,
+          "ng": 3380,
+          "initial_sha256": "c6fb9f54efee55df58e19722701fdcbdb439688e400a2055c1f1ef9c2b7963ec",
+          "derivative_cache": "disabled",
+          "derivative_key": null,
+          "derivative_lookup_cpu_s": 0.0,
+          "derivative_build_cpu_s": 25.225788092000002,
+          "solver_wall_s": 296.24839309699996,
+          "solver_cpu_s": 164.969309997,
+          "last_iterate": {
+            "it": 139.0,
+            "cost": 0.1987880571355346,
+            "primal": 4.37484768353601,
+            "slack": 5.689893365163397e-18,
+            "dual": 61453592.000678524,
+            "complementarity": 8.70919133517248e-05,
+            "mu": 1e-07
+          },
+          "total_cpu_s": 167.986749659,
+          "total_wall_s": 303.808993505,
+          "error": "RuntimeError: DDP curvature correction failed"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "269a21265326d84205d05cb69ddf77014266eff1f2677cb3704692d62dc4e4fb",
+      "passed": true,
+      "seed": "smooth",
+      "max_iterations": 1000,
+      "initial_sha256": "237048580b842d23656972e29c6c1b93548a0b1317000fcdfaf61d028cfb0201",
+      "nx": 74,
+      "ng": 103,
+      "solver_cpu_s": 0.15752351399999043,
+      "solver_wall_s": 0.3962238639999214,
+      "termination": "strict",
+      "dual": 5.981694071971869e-10,
+      "dwell_block_sizes": [
+        16
+      ],
+      "total_cpu_s": 0.5542569349999553,
+      "total_wall_s": 1.3898958519998814,
+      "iterations": [
+        15
+      ],
+      "derivative_mode": "global",
+      "actual_update": "contact_pmi_scc_centered",
+      "literal": {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_pmi_scc_centered",
+        "not_a_continuous_certificate": true
+      },
+      "objective": 0.10856862243000283,
+      "method": "fixed_mode_dwell",
+      "duration_s": 1.0,
+      "primal": 1.9195132006100124e-07,
+      "candidates": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 1.9195132017202354e-07,
+          "integration": 1.1102230246251565e-16,
+          "complementarity": 1.8379063334588907e-16,
+          "dissipation": 0.0,
+          "capability": 0.0,
+          "closure": 4.440892098500626e-16,
+          "rotation_closure": 6.31388111286595e-16,
+          "grasp_velocity": 3.0995025346973925e-15,
+          "point_alignment": 1.2714549571982619e-16,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 0.0,
+          "quaternion_norm": 0.0,
+          "scc_closing_m_s": 0.0,
+          "scc_cone_Ns": 0.0,
+          "scc_normal_J": 2.940650133534225e-15,
+          "scc_friction_J": 0.0,
+          "scc_projection_Ns": 3.1086244689504383e-15,
+          "work_balance_J": 0.0,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_pmi_scc_centered",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 0.0,
+          "minimum_native_singular_value": null
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms",
+        "work": {
+          "max_body_defect_J": 0.0,
+          "sum_abs_body_defect_J": 0.0,
+          "contact_work_J": 0.0,
+          "positive_contact_work_J": 0.0,
+          "max_body_correction_J": 0.0,
+          "max_net_excess_J": 0.0
+        }
+      },
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "solution_sha256": "621dc2fb8372fc40f9cda810b9968bc54390af84e42942abdf4f593e8be2671e",
+      "failed_attempts": []
+    },
+    {
+      "index": 3,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "480de1144ceb22a2f08fd8370d34aa3528ed19892f17c664634e26e46f9015af",
+      "passed": true,
+      "work_form": "bounded",
+      "seed": "explicit",
+      "max_iterations": 240,
+      "nx": 2219,
+      "ng": 3476,
+      "initial_sha256": "681d77e1e9bf1731d587e77a67aca98706be99057511bd9f6fc7e93040ac1863",
+      "derivative_cache": "disabled",
+      "derivative_key": null,
+      "derivative_lookup_cpu_s": 0.0,
+      "derivative_build_cpu_s": 20.03630431800002,
+      "termination": "strict",
+      "dual": 1.817345955076129e-08,
+      "solver_wall_s": 79.27105075899999,
+      "solver_cpu_s": 40.94117045600001,
+      "phase_cpu_s": {
+        "jacobian": 3.3778131999999346,
+        "hessian": 12.099210606999975,
+        "direction": 2.608999881999921,
+        "line_search": 0.8631779129999586
+      },
+      "total_cpu_s": 48.801806707000026,
+      "total_wall_s": 98.21474545499996,
+      "iterations": [
+        18
+      ],
+      "derivative_mode": "implicit-sx",
+      "actual_update": "contact_pmi_scc_centered",
+      "literal": {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.008602920087607657,
+          "object_translation_m": 4.187292834296287e-05,
+          "object_rotation_rad": 0.0002114214163807293,
+          "object_internal_coordinates": 0.006805782719974118
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_pmi_scc_centered",
+        "not_a_continuous_certificate": true
+      },
+      "objective": 0.4057533955712399,
+      "method": "motion_cost",
+      "duration_s": 3.6000153192180036,
+      "primal": 6.273137431733744e-07,
+      "candidates": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 5.258787467710135e-07,
+          "integration": 4.392375352324507e-11,
+          "complementarity": 1.5330497772938946e-10,
+          "dissipation": 2.991809286289539e-12,
+          "capability": 0.0,
+          "closure": 4.379798443768659e-11,
+          "rotation_closure": 9.527852981162146e-13,
+          "grasp_velocity": 9.813434583932458e-12,
+          "point_alignment": 4.593804058308618e-12,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 2.5397712612026298e-14,
+          "quaternion_norm": 1.8386403510817217e-12,
+          "scc_closing_m_s": 9.813434583932458e-12,
+          "scc_cone_Ns": 0.0,
+          "scc_normal_J": 3.434971699391861e-11,
+          "scc_friction_J": 2.991809286289539e-12,
+          "scc_projection_Ns": 9.813483359266684e-12,
+          "work_balance_J": 7.537774182608814e-09,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_pmi_scc_centered",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 1.827121669492615e-05,
+          "minimum_native_singular_value": 0.1493423344093317
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms",
+        "work": {
+          "max_body_defect_J": 7.537774182608814e-09,
+          "sum_abs_body_defect_J": 2.5428596294482624e-08,
+          "contact_work_J": -3.790119996675622e-10,
+          "positive_contact_work_J": 2.3800589872877612e-09,
+          "max_body_correction_J": 0.0001903745151081715,
+          "max_net_excess_J": 1.1140688191003796e-09
+        }
+      },
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "solution_sha256": "69a6b3b032b7c2423309d7e532662dc0677f21b23f48267ba401c436e01ed6c8",
+      "failed_attempts": []
+    },
+    {
+      "index": 4,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "3cc13da06822b3502d592add6cf79b003f0311923ef3d19af2cad502491f411e",
+      "passed": true,
+      "seed": "explicit",
+      "max_iterations": 240,
+      "nx": 2171,
+      "ng": 3380,
+      "initial_sha256": "c958d02831ae227122ed937f794ede0c3728ef99b242a1f14c0d233c3a84df1e",
+      "derivative_cache": "disabled",
+      "derivative_key": null,
+      "derivative_lookup_cpu_s": 0.0,
+      "derivative_build_cpu_s": 35.003697305,
+      "ipopt_predictor": {
+        "limit": 30,
+        "iterations": 30,
+        "status": "Maximum_Iterations_Exceeded",
+        "cpu_s": 15.815449125,
+        "selected_rows": 1637,
+        "primal_sha256": "24a543d9288d086e9e9627a3431555d4b4ba920c5a25d06f0189f5872354acaa",
+        "dual_sha256": "792197c6c4aeeb69479c47e0315d967832eabd629722039d874418fec2678c4c"
+      },
+      "kkt": {
+        "primal": 1.1897695884055537e-09,
+        "stationarity": 5.769185399259878e-12,
+        "dual_sign": 0.0,
+        "complementarity": 1.0000036550708796e-09
+      },
+      "predictor_transfer": "primal_dual",
+      "termination": "strict",
+      "dual": 5.769801221449774e-12,
+      "solver_wall_s": 194.05951502599964,
+      "solver_cpu_s": 85.317535571,
+      "phase_cpu_s": {
+        "jacobian": 4.650247295999989,
+        "hessian": 16.825411765000027,
+        "direction": 3.518700255000013,
+        "line_search": 4.063337053999973
+      },
+      "total_cpu_s": 97.540107864,
+      "total_wall_s": 214.39333943900056,
+      "iterations": [
+        30,
+        20
+      ],
+      "derivative_mode": "implicit-sx",
+      "actual_update": "contact_pmi_scc_centered",
+      "literal": {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.024262085042293886,
+          "object_translation_m": 7.146627361259337e-05,
+          "object_rotation_rad": 0.0005876207571087569,
+          "object_internal_coordinates": 0.007013283466981268
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_pmi_scc_centered",
+        "not_a_continuous_certificate": true
+      },
+      "objective": 0.23000314388618812,
+      "method": "motion_cost",
+      "duration_s": 1.8000001785158282,
+      "primal": 1.1897695884055537e-09,
+      "candidates": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 1.1898173279956126e-09,
+          "integration": 1.4432899320127035e-15,
+          "complementarity": 3.2722090921796737e-15,
+          "dissipation": 1.6493288644126073e-16,
+          "capability": 0.0,
+          "closure": 1.887379141862766e-15,
+          "rotation_closure": 6.985558254877252e-16,
+          "grasp_velocity": 2.522810277283187e-15,
+          "point_alignment": 4.740632026705515e-16,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 6.234625283431432e-17,
+          "quaternion_norm": 1.1102230246251565e-16,
+          "scc_closing_m_s": 2.522810277283187e-15,
+          "scc_cone_Ns": 0.0,
+          "scc_normal_J": 4.413705165296959e-15,
+          "scc_friction_J": 1.6493288644126073e-16,
+          "scc_projection_Ns": 2.4424906541753444e-15,
+          "work_balance_J": 2.1758220225542857e-11,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_pmi_scc_centered",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 2.2599757819818933e-05,
+          "minimum_native_singular_value": 0.07870099317524386
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms",
+        "work": {
+          "max_body_defect_J": 2.1758220225542857e-11,
+          "sum_abs_body_defect_J": 4.7147185407072495e-11,
+          "contact_work_J": 9.867947671927779e-15,
+          "positive_contact_work_J": 7.646110348062168e-14,
+          "max_body_correction_J": 0.00013030073800494174,
+          "max_net_excess_J": 1.4671452369763033e-13
+        }
+      },
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "solution_sha256": "35ca97e8f2481fb097f0bc0002edc25dcabee5623de40296f9f915b3e2a7b38b",
+      "failed_attempts": [
+        {
+          "index": 4,
+          "start": "hold",
+          "end": "hold",
+          "steps": 16,
+          "endpoints_sha256": "3cc13da06822b3502d592add6cf79b003f0311923ef3d19af2cad502491f411e",
+          "passed": false,
+          "seed": "explicit",
+          "max_iterations": 240,
+          "nx": 2171,
+          "ng": 3380,
+          "initial_sha256": "c958d02831ae227122ed937f794ede0c3728ef99b242a1f14c0d233c3a84df1e",
+          "derivative_cache": "disabled",
+          "derivative_key": null,
+          "derivative_lookup_cpu_s": 0.0,
+          "derivative_build_cpu_s": 21.392063344999997,
+          "solver_wall_s": 154.8203507049999,
+          "solver_cpu_s": 89.098280357,
+          "last_iterate": {
+            "it": 69.0,
+            "cost": 0.23356877314959715,
+            "primal": 0.10042628647786256,
+            "slack": 1.526556443792631e-18,
+            "dual": 2718129.081775816,
+            "complementarity": 1.0162141855726644e-05,
+            "mu": 1e-07
+          },
+          "total_cpu_s": 93.32570308900003,
+          "total_wall_s": 160.44323118500006,
+          "error": "RuntimeError: DDP curvature correction failed"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "e76f5acea1211907690dc9dc6340bb3ffdf1716ae182fa181217c38adc687cb5",
+      "passed": true,
+      "seed": "explicit",
+      "max_iterations": 240,
+      "nx": 2171,
+      "ng": 3380,
+      "initial_sha256": "00dab74e383ced6df03661da4c12e2e0e8baa1125715ddc26272348355712778",
+      "derivative_cache": "disabled",
+      "derivative_key": null,
+      "derivative_lookup_cpu_s": 0.0,
+      "derivative_build_cpu_s": 25.997869030999997,
+      "ipopt_predictor": {
+        "limit": 30,
+        "iterations": 30,
+        "status": "Maximum_Iterations_Exceeded",
+        "cpu_s": 17.62132657,
+        "selected_rows": 1637,
+        "primal_sha256": "3f3ab66d3d80f9614f56549a79317da90491f93c279fdef38c4ce69f86ff8abe",
+        "dual_sha256": "da023ae1346d276328a201723cb8e5e182ef0fc8a65b5d26f2a9bcef69778607"
+      },
+      "kkt": {
+        "primal": 8.875744583747291e-11,
+        "stationarity": 2.3297794069795192e-12,
+        "dual_sign": 0.0,
+        "complementarity": 1.0000006575039584e-09
+      },
+      "predictor_transfer": "primal_dual",
+      "termination": "strict",
+      "dual": 2.329785313763777e-12,
+      "solver_wall_s": 238.2050586969999,
+      "solver_cpu_s": 111.88431904199999,
+      "phase_cpu_s": {
+        "jacobian": 9.117288415000047,
+        "hessian": 37.794249287999975,
+        "direction": 7.874667263000006,
+        "line_search": 7.397707103000087
+      },
+      "total_cpu_s": 122.178922837,
+      "total_wall_s": 255.79101488299966,
+      "iterations": [
+        30,
+        50
+      ],
+      "derivative_mode": "implicit-sx",
+      "actual_update": "contact_pmi_scc_centered",
+      "literal": {
+        "passed": false,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.014933693683371274,
+          "object_translation_m": 7.003721734014966e-05,
+          "object_rotation_rad": 0.0002218430165410053,
+          "object_internal_coordinates": 0.0019022005325572966
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_pmi_scc_centered",
+        "not_a_continuous_certificate": true
+      },
+      "objective": 0.20431544021054404,
+      "method": "motion_cost",
+      "duration_s": 1.8000001514717523,
+      "primal": 8.875744583747291e-11,
+      "candidates": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 8.870326695387121e-11,
+          "integration": 6.661338147750939e-16,
+          "complementarity": 7.932463458708755e-16,
+          "dissipation": 4.095157725520321e-17,
+          "capability": 0.0,
+          "closure": 9.992007221626409e-16,
+          "rotation_closure": 7.035515387670313e-16,
+          "grasp_velocity": 1.4349438114661048e-15,
+          "point_alignment": 5.276595778929012e-15,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 8.625965000391685e-18,
+          "quaternion_norm": 1.1102230246251565e-16,
+          "scc_closing_m_s": 1.2761129035079333e-15,
+          "scc_cone_Ns": 0.0,
+          "scc_normal_J": 2.527112939710054e-15,
+          "scc_friction_J": 4.095157725520321e-17,
+          "scc_projection_Ns": 1.3322676295501878e-15,
+          "work_balance_J": 1.4042547506754044e-12,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_pmi_scc_centered",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 3.998670400462423e-06,
+          "minimum_native_singular_value": 0.033871063295577895
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms",
+        "work": {
+          "max_body_defect_J": 1.4042547506754044e-12,
+          "sum_abs_body_defect_J": 1.3220491013239168e-11,
+          "contact_work_J": -8.145961055292028e-15,
+          "positive_contact_work_J": 2.6236002056970478e-14,
+          "max_body_correction_J": 2.430369776043606e-05,
+          "max_net_excess_J": 8.884454390136821e-14
+        }
+      },
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "solution_sha256": "8db4abdfcb74834835d412a461a4b0a44bfac65c1548efe66908b022eda9ca30",
+      "failed_attempts": [
+        {
+          "index": 5,
+          "start": "hold",
+          "end": "hold",
+          "steps": 16,
+          "endpoints_sha256": "e76f5acea1211907690dc9dc6340bb3ffdf1716ae182fa181217c38adc687cb5",
+          "passed": false,
+          "seed": "explicit",
+          "max_iterations": 240,
+          "nx": 2171,
+          "ng": 3380,
+          "initial_sha256": "00dab74e383ced6df03661da4c12e2e0e8baa1125715ddc26272348355712778",
+          "derivative_cache": "disabled",
+          "derivative_key": null,
+          "derivative_lookup_cpu_s": 0.0,
+          "derivative_build_cpu_s": 21.95057826300001,
+          "solver_wall_s": 205.19973773900006,
+          "solver_cpu_s": 104.77368193400002,
+          "last_iterate": {
+            "it": 82.0,
+            "cost": 0.21477880005662645,
+            "primal": 1.0412530011265801,
+            "slack": 0.0012207189920278739,
+            "dual": 229509182.73219338,
+            "complementarity": 3.475567587936611e-05,
+            "mu": 1e-07
+          },
+          "total_cpu_s": 108.93228104599996,
+          "total_wall_s": 215.55658675299992,
+          "error": "RuntimeError: DDP curvature correction failed"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "start": "hold",
+      "end": "hold",
+      "steps": 16,
+      "endpoints_sha256": "6ffaa5304a590411898304ffda06d0485976cfcc4d220bf1c2b5fb5adf997663",
+      "passed": true,
+      "seed": "smooth",
+      "max_iterations": 1000,
+      "initial_sha256": "f2f9918bb5ed1d91c312dde2774fd899b9cf4ec29ae555dd8241499e4435f5a5",
+      "nx": 74,
+      "ng": 103,
+      "solver_cpu_s": 0.2394626150000363,
+      "solver_wall_s": 0.6020845819998613,
+      "termination": "strict",
+      "dual": 3.8497347492874753e-10,
+      "dwell_block_sizes": [
+        16
+      ],
+      "total_cpu_s": 0.7239858180000169,
+      "total_wall_s": 1.7389722549999078,
+      "iterations": [
+        26
+      ],
+      "derivative_mode": "global",
+      "actual_update": "contact_pmi_scc_centered",
+      "literal": {
+        "passed": true,
+        "tolerance": 2e-05,
+        "residuals": {
+          "joint_coordinates": 0.0,
+          "object_translation_m": 0.0,
+          "object_rotation_rad": 0.0,
+          "object_internal_coordinates": 0.0
+        },
+        "reference": "independent native post-step joint and SE(3) integration",
+        "optimized_configuration_update": "contact_pmi_scc_centered",
+        "not_a_continuous_certificate": true
+      },
+      "objective": 0.5488012780438326,
+      "method": "fixed_mode_dwell",
+      "duration_s": 5.0,
+      "primal": 3.8833584270481225e-07,
+      "candidates": [
+        "base_grasp",
+        "base_support",
+        "moving_manipulation"
+      ],
+      "independent": {
+        "passed": true,
+        "residuals": {
+          "momentum": 3.8833584259378995e-07,
+          "integration": 1.1102230246251565e-16,
+          "complementarity": 2.428590019544362e-16,
+          "dissipation": 0.0,
+          "capability": 0.0,
+          "closure": 8.326672684688674e-17,
+          "rotation_closure": 3.1443422477228666e-16,
+          "grasp_velocity": 1.5760726406760256e-16,
+          "point_alignment": 5.2758817798721885e-15,
+          "point_tangent_bounds": 0.0,
+          "limits": 0.0,
+          "endpoint_velocity": 0.0,
+          "quaternion_norm": 0.0,
+          "scc_closing_m_s": 0.0,
+          "scc_cone_Ns": 0.0,
+          "scc_normal_J": 7.771488062541958e-16,
+          "scc_friction_J": 0.0,
+          "scc_projection_Ns": 0.0,
+          "work_balance_J": 0.0,
+          "contact_chart_singularity": 0.0
+        },
+        "configuration_update": "contact_pmi_scc_centered",
+        "configuration_defect": {
+          "maximum_translation_component_m": 0.0,
+          "maximum_rotation_component_rad": 0.0,
+          "maximum_translation_norm_m": 0.0,
+          "maximum_rotation_norm_rad": 0.0,
+          "bounds": []
+        },
+        "contact_chart": {
+          "dependent_joint_midpoint_difference_rad": 0.0,
+          "minimum_native_singular_value": null
+        },
+        "independent": "native Pinocchio mass/bias/J and NumPy transforms",
+        "work": {
+          "max_body_defect_J": 0.0,
+          "sum_abs_body_defect_J": 0.0,
+          "contact_work_J": 0.0,
+          "positive_contact_work_J": 0.0,
+          "max_body_correction_J": 0.0,
+          "max_net_excess_J": 0.0
+        }
+      },
+      "structure": {
+        "formulation": "fixed_mode_to",
+        "unresolved_cells": {}
+      },
+      "solution_sha256": "a7015bdb04cd99ea2f3ba6ed6ed4d6f85f6048d999459d0d8a1e7f00c639fcc1",
+      "failed_attempts": []
+    }
+  ],
+  "planned": true,
+  "strict": true,
+  "configuration_update": "contact_pmi_scc_centered",
+  "fixed_sites": true,
+  "max_num_dir": 16,
+  "tolerance": 1e-06,
+  "acceptance": 2e-06,
+  "independent_tolerance": 2e-05,
+  "total_cpu_s": 799.724712896,
+  "total_wall_s": 1428.8073732829998,
+  "initial_max_motion_iterations": 240,
+  "objective": 1.911793548800448,
+  "accepted_times": {
+    "solver_cpu_s": 387.91807523800003,
+    "solver_wall_s": 676.8557075289984,
+    "total_cpu_s": 429.479979102,
+    "total_wall_s": 748.9985618399999
+  },
+  "solver_cpu_s": 746.759347526,
+  "solver_wall_s": 1333.1241890699985
+}

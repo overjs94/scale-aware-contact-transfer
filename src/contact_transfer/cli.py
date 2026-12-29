@@ -9,7 +9,7 @@ import numpy as np
 
 from .embodiments import catalog, load
 from .robot import Robot
-from .optimization import INTERVAL_BACKENDS, INTERVAL_POLICIES, TARGET_PROFILES
+from .optimization import INTERVAL_BACKENDS, INTERVAL_DERIVATIVES, INTERVAL_POLICIES, TARGET_PROFILES
 
 
 def _robot(model, fixed=False):
@@ -36,6 +36,10 @@ def main(argv=None):
     run.add_argument('--output',type=Path,default=Path('outputs/framework'))
     run.add_argument('--solver',choices=['ipopt','snopt'],default='ipopt')
     run.add_argument('--interval-backend', choices=INTERVAL_BACKENDS, default='inherit')
+    run.add_argument('--interval-derivatives',choices=INTERVAL_DERIVATIVES,default='global',
+                     help='Derivative assembly for moving mass-root PMI intervals')
+    run.add_argument('--derivative-cache-size', type=int, default=0, metavar='N',
+                     help='Reuse up to N stagewise or implicit-sx graphs within this run')
     run.add_argument('--interval-policy', choices=INTERVAL_POLICIES, default='auto')
     run.add_argument('--target-profile', choices=TARGET_PROFILES, default='base')
     run.add_argument('--conic-solver',choices=['clarabel','scs'],default='clarabel')
@@ -80,14 +84,19 @@ def main(argv=None):
     elif args.command=='run':
         from .full_pipeline import run_task,scenario_solver_settings
         from .conic_backends import ConicSettings
+        from .stage_cache import derivative_cache
         overrides={} if args.configuration is None else json.loads(args.configuration.read_text())
         if args.source_failure_policy is not None:overrides.setdefault('source',{})['failure_policy']=args.source_failure_policy
-        results=run_task(args.task,args.output/args.task,variants=args.variants,steps=args.steps,max_steps=args.max_steps,
-                         settings=replace(scenario_solver_settings(args.iterations,backend=args.solver),
-                                          interval_backend=args.interval_backend,
-                                          target_profile=args.target_profile,
-                                          interval_policy=args.interval_policy),configuration=overrides,
-                         conic_settings=ConicSettings(backend=args.conic_solver))
+        if args.derivative_cache_size < 0 or (args.derivative_cache_size and args.interval_derivatives == 'global'):
+            parser.error('Use a positive cache size with stagewise or implicit-sx, or 0 to disable')
+        with derivative_cache(args.derivative_cache_size):
+            results=run_task(args.task,args.output/args.task,variants=args.variants,steps=args.steps,max_steps=args.max_steps,
+                             settings=replace(scenario_solver_settings(args.iterations,backend=args.solver),
+                                              interval_backend=args.interval_backend,
+                                              interval_derivatives=args.interval_derivatives,
+                                              target_profile=args.target_profile,
+                                              interval_policy=args.interval_policy),configuration=overrides,
+                             conic_settings=ConicSettings(backend=args.conic_solver))
         print(json.dumps({name:r['execution_passed'] for name,r in results.items()},indent=2))
         if 'full' in results and not results['full']['execution_passed']:raise SystemExit(1)
     elif args.command == "models":

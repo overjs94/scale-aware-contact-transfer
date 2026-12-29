@@ -1,0 +1,59 @@
+{
+  "plan_id": "83e1d3d2ea6396d20ac459876af77178206f1fb354828f8439566786fb491fc9",
+  "reference_cache_ids": [
+    "d2aa35e3975aa88de087dcacd577ee0b092d583412da6700390d739c181b0c8f",
+    "54a278e1165f4fcf33af7d28e03a334403a84ff7aa99b7e2c6a2f4faa0498eab"
+  ],
+  "samples": 30581,
+  "release_duration_s": 0.12,
+  "first_effort_difference_s": 25.001,
+  "before": {
+    "execution_passed": true,
+    "effort_limit_events": [
+      {
+        "name": "arm0_right_driver_joint",
+        "effort_limit_Nm": 2.5,
+        "samples": 12,
+        "first_s": 25.001,
+        "last_s": 25.012,
+        "longest_run_ms": 12.000000000000455,
+        "peak_Nm": 2.5
+      },
+      {
+        "name": "arm0_left_driver_joint",
+        "effort_limit_Nm": 2.5,
+        "samples": 12,
+        "first_s": 25.001,
+        "last_s": 25.012,
+        "longest_run_ms": 12.000000000000455,
+        "peak_Nm": 2.5
+      }
+    ],
+    "drivers": {
+      "arm0_right_driver_joint": {
+        "peak_Nm": 2.5,
+        "peak_from_change_Nm": 2.5
+      },
+      "arm0_left_driver_joint": {
+        "peak_Nm": 2.5,
+        "peak_from_change_Nm": 2.5
+      }
+    },
+    "last_sample_above_0p1_N_ms": 0.0
+  },
+  "after": {
+    "execution_passed": true,
+    "effort_limit_events": [],
+    "drivers": {
+      "arm0_right_driver_joint": {
+        "peak_Nm": 1.0865911450508605,
+        "peak_from_change_Nm": 0.9319424374221725
+      },
+      "arm0_left_driver_joint": {
+        "peak_Nm": 1.082155666508612,
+        "peak_from_change_Nm": 0.9330684471673418
+      }
+    },
+    "last_sample_above_0p1_N_ms": 32.00000000000003
+  }
+}

@@ -36,7 +36,7 @@ def final_support_force(trace,object_geometries,counterpart,window=.25):
 def capability_samples(episode,trace,scene,sample_dt=.05):
     p=episode.problem;h=trace.metadata['timestep'];stride=max(1,round(sample_dt/h));step=np.rint(trace.contact_time/h).astype(int);starts=np.searchsorted(step,np.arange(len(trace.time)),side='left');ends=np.searchsorted(step,np.arange(len(trace.time)),side='right');records={}
     for arm,(f,spec,cap) in enumerate(zip(p.task_definition.features,p.specs,p.hardware_capabilities)):
-        count=failed=0;maximum=0.;index=frame_index(episode,trace,scene,f.frame)
+        count=failed=unavailable=0;maximum=0.;index=frame_index(episode,trace,scene,f.frame)
         for k in range(int(np.ceil((episode.preparation+.1)/h)),len(trace.time),stride):
             t=trace.time[k]
             if not episode.attached(arm,t):continue
@@ -49,8 +49,19 @@ def capability_samples(episode,trace,scene,sample_dt=.05):
                 sign=1 if tool==1 else -1;F=sign*trace.contact_wrench[row,3:];M=sign*trace.contact_wrench[row,:3];w+=np.r_[Rc.T@(M+np.cross(trace.contact_position[row]-point,F)),Rc.T@F]
             if cap.kind=='P':res=max(0.,-w[5],w[5]-cap.normal_max,np.linalg.norm(w[3:5])-cap.mu*w[5]);ok=res<=2e-5
             else:check=cap.check(w);res=check['primal_residual'];ok=check['feasible']
-            count+=1;failed+=not ok;maximum=max(maximum,float(res))
-        records[f.id]=dict(samples=count,failed_samples=failed,maximum_residual=maximum,passed=count>0 and failed==0)
+            # An infeasible inner wrench solve may return +inf with no
+            # witness. Retain the failure and serialize a missing bound.
+            count+=1
+            if not np.isfinite(res) or not np.isfinite(w).all():
+                unavailable+=1
+                failed+=1
+            else:
+                failed+=not ok
+                maximum=max(maximum,float(res))
+        records[f.id]=dict(samples=count,failed_samples=failed,
+                           maximum_residual=None if unavailable else maximum,
+                           passed=count>0 and failed==0)
+        if unavailable:records[f.id]['nonfinite_residual_samples']=unavailable
     return dict(sample_dt_s=stride*h,raw_native_contacts=True,continuous_certificate=False,interfaces=records,passed=all(s['passed'] for s in records.values()))
 
 
@@ -104,6 +115,16 @@ def assess(episode,trace,controller,scene,*,geometry):
             name=' / '.join(pair);unexpected[name]=max(unexpected.get(name,0.),float(max(0.,-gap)))
     capability=capability_samples(episode,trace,scene);tracking=all(e['maximum_position_error_m']<=.008 and e['maximum_rotation_error_rad']<=.06 for e in errors.values());retention=all(v is None or v>=.99 for v in contact_fractions.values());passed=tracking and retention and margin>=-1e-8 and all(v['passed'] for v in jaws.values()) and capability['passed'] and task_pass and geometry['passed'] and not unexpected
     report=dict(execution_passed=bool(passed),engine=trace.metadata['engine'],duration_s=float(trace.time[-1]),object_tracking=errors,task_metrics=task_metrics,task_passed=bool(task_pass),tracking_passed=tracking,maintained_contact_fraction=contact_fractions,geometric_holding_contact_fraction=geometric_fractions,required_loaded_contact_samples=required_samples,contact_retention_definition='P: stored planned normal reaction >0.1 N; G: attached holding gripper. Zero-force handoff remains in geometric_holding_contact_fraction.',contact_retention_passed=retention,jaw_force=jaws,minimum_actuator_margin_Nm=margin,sampled_interface_wrench_capability=capability,unexpected_loaded_contact_penetrations_m=unexpected,reference_geometry=geometry,object_pose_prescribed=False,object_equality_constraints_used=0,internal_gripper_equalities=trace.metadata['internal_gripper_equalities'],controller=episode.control_mode,arm_measured_force_feedback=episode.control_mode=='hybrid_feedback',arm_force_selection=[0.]*6 if episode.control_mode=='impedance_feedforward' else [0.,0.,0.,0.,0.,1.],joint_nullspace_impedance=dict(stiffness=task_configuration(task).execution.joint_k,damping=task_configuration(task).execution.joint_d),arm_reaction_feedforward=episode.force_feedforward,measured_jaw_force_feedback=True,jaw_force_fraction=episode.jaw_force_fraction,jaw_force_target_N={f.id:episode.jaw_force_fraction*c.closing_force_per_finger for f,c in zip(task.features,p.hardware_capabilities) if c.kind=='G'},contacts_enabled=trace.metadata['contacts_enabled'],full_paper_pipeline_executed=False)
+    if getattr(task,'workcell',None):
+        report['workcell_sha256']=task.workcell.identity
+        report['arm_control']=[
+            dict(group=s['group_id'],station=s['station'],model=s['model'],kind=s['kind'],
+                 servo=s['servo'],normal_feedback=s['kind']=='P' and episode.control_mode!='impedance_feedforward',
+                 torque_integration=episode.torque_integration if s['controller']=='torque' else None)
+            for s in p.specs]
+        report['measured_jaw_force_feedback']=any(s['kind']=='G' for s in p.specs)
+        if all(s['controller']=='position' for s in p.specs):
+            report['joint_nullspace_impedance']=None
     report['effort_limit_events'] = effort_limit_events(
         trace.time, trace.torque, trace.metadata['joint_names'], effort)
     report['online_allocation']=trace.metadata.get('online_allocation')

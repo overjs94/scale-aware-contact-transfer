@@ -1,0 +1,69 @@
+{
+  "plan_id": "74beb6308490898b264ee8dda0930eae5c45c15960bc443e1107639859014941",
+  "execution_sha256": "6461f018105648a7fe15e9d1fcf00df4edb2eeb182e12a2d14b69bc16d1b179b",
+  "duration_s": 20.001,
+  "execution_passed": true,
+  "actuator_limit_samples": 0,
+  "min_actuator_margin_Nm": 1.244353954252265,
+  "minimum_contact_fraction": 1.0,
+  "dwell": {
+    "direction": [
+      2.0,
+      -1.0,
+      -3.0
+    ],
+    "rho": 18.70862315104915,
+    "fraction": 0.5,
+    "pulses": [
+      {
+        "body": "object_urdf_base",
+        "start": 2.75,
+        "duration": 0.5,
+        "force_world_N": [
+          4.999366449742994,
+          -2.499683224871497,
+          -7.499049674614492
+        ],
+        "point_body_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moment_world_Nm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "profile": "sin_squared",
+        "linear_impulse_Ns": [
+          1.2498416124357485,
+          -0.6249208062178743,
+          -1.874762418653623
+        ],
+        "frame": "force/moment world; application point body"
+      }
+    ],
+    "common_radius": 18.70591640587069
+  },
+  "allocation": {
+    "log_sha256": "4f538047889825c2adfa77e9a26a8abf1565cb41dc2f5aa3362bd233b69b1781",
+    "scope_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "solves": 1801,
+    "accepted": 1801,
+    "rejected": 0,
+    "first_rejection_s": null,
+    "scheduled_support_updates": 0,
+    "first_scheduled_support_s": null,
+    "no_holding_updates": 0,
+    "full_rank_point_witnesses": 0,
+    "support_point_witnesses": 0,
+    "corrected_commands": 0,
+    "first_correction_s": null,
+    "peak_weighted_correction_N": 0.0,
+    "max_point_residual": null,
+    "min_point_friction_slack_N": null,
+    "allocation_wall_ms_p50": 5.998755999826244,
+    "allocation_wall_ms_p95": 27.083500000117056,
+    "allocation_calls_over_period": 393
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "execution_passed": false,
+  "keyframe_errors_m_rad": [
+    [
+      5.551115123125783e-17,
+      0.0
+    ],
+    [
+      0.006719438538713128,
+      0.008431472501945748
+    ],
+    [
+      0.011404339036022216,
+      0.013255175750307633
+    ],
+    [
+      0.008007248858550916,
+      0.01189013752391971
+    ]
+  ],
+  "loaded_contact_fractions": [
+    1.0,
+    1.0,
+    0.99575,
+    0.954
+  ],
+  "after_handover_fractions": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "fixed_support_released": true,
+  "unexpected_penetrations_m": {},
+  "min_effort_margin": 0.0,
+  "support_peak_Nm": [
+    2.97467165036889,
+    10.0,
+    10.0,
+    3.182476157465885,
+    3.2596797121266263,
+    2.6523528112306565
+  ],
+  "base_tilt_rad": 0.005222015409075853,
+  "duration_s": 8.0,
+  "initial_pose_sha256": "3ec84ae3d8967e9473d20d883d7f6517ce832f6b54940e6da3551efbcf1e4bc2",
+  "engine_version": "4.0.0",
+  "scene_sha256": "9b8bb6a02fa552dce8b58ecfec985f2d08dec6004d9b79eb144926855dafd75e",
+  "compiled_model_sha256": "742218896beae697e589e908c9889c070ae11acb2cb6e5cba1afd4e62267d804",
+  "case_id": "38bc20181eb2a4f6df353e61136a4b7066d38fd4faca9e0e724d86c0a0da7abd",
+  "plan_id": "e47b1aecc7907eac1003d7f648e23df2b359bfbf6d81a81702a3475d05a987b5",
+  "timestep": 0.001,
+  "actuator_modes": [
+    "torque",
+    "torque",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position"
+  ],
+  "attachments": [],
+  "admittance_time_constant_s": 0.4,
+  "control": "admittance",
+  "envelopes": {
+    "edge_grip": {
+      "peak_force_violation_N": 0.0,
+      "peak_moment_violation_Nm": 0.275388655535896,
+      "peak_moment_or_friction_time_s": 5.524,
+      "peak_normal_N": 7.627495863120626,
+      "passed": false
+    },
+    "under_right": {
+      "peak_force_violation_N": 1.7763568394002505e-15,
+      "peak_moment_violation_Nm": 0.0,
+      "peak_moment_or_friction_time_s": 5.898,
+      "peak_normal_N": 16.57570575799007,
+      "passed": true
+    },
+    "under_left": {
+      "peak_force_violation_N": 5.329070518200751e-15,
+      "peak_moment_violation_Nm": 0.0,
+      "peak_moment_or_friction_time_s": 5.631,
+      "peak_normal_N": 32.17998356106017,
+      "passed": true
+    }
+  },
+  "tracking_contact_passed": true,
+  "native_point_mu": 0.8,
+  "external_disturbances": [
+    {
+      "body": "panel",
+      "start": 3.75,
+      "duration": 0.5,
+      "force_world_N": [
+        0.0,
+        -3.0391809749455296,
+        0.0
+      ],
+      "point_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment_world_Nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "profile": "sin_squared",
+      "linear_impulse_Ns": [
+        0.0,
+        -0.7597952437363824,
+        0.0
+      ],
+      "frame": "force/moment world; application point body"
+    }
+  ]
+}

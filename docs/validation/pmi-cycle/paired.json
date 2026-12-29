@@ -1,0 +1,1256 @@
+[
+  {
+    "lag_steps": 0,
+    "worker": null,
+    "point_cycle": false,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "execution_sha256": "08e43cddb6d6d8138cae57944854945289834fc9ae3c824a5911e0d7a0c5671e",
+    "matching_prefix_s": 3.75,
+    "start_s": 2.0,
+    "allocation_attempts": 175,
+    "callbacks": {
+      "wall": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 5.575429724571428,
+          "median_ms": 3.6419585,
+          "p95_ms": 14.573189449999996,
+          "p99_ms": 28.85995267,
+          "max_ms": 363.035897,
+          "over_budget": 1706
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 4.402631957460317,
+          "median_ms": 3.2765199999999997,
+          "p95_ms": 9.085649999999998,
+          "p99_ms": 13.271064059999988,
+          "max_ms": 363.035897,
+          "over_budget": 1531
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 16.130609628571428,
+          "median_ms": 12.472244,
+          "p95_ms": 29.365263299999988,
+          "p99_ms": 74.62951961999978,
+          "max_ms": 137.24493999999999,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.40451419657142856,
+          "median_ms": 0.111186,
+          "p95_ms": 1.5844230499999998,
+          "p99_ms": 3.98006379,
+          "max_ms": 62.454404,
+          "over_budget": 140
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.9334163634285713,
+          "median_ms": 1.0640844999999999,
+          "p95_ms": 5.512327499999999,
+          "p99_ms": 7.777583809999997,
+          "max_ms": 36.846423,
+          "over_budget": 920
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 3.237499164571428,
+          "median_ms": 1.351318,
+          "p95_ms": 11.247230299999996,
+          "p99_ms": 24.008523589999996,
+          "max_ms": 361.844652,
+          "over_budget": 1026
+        }
+      },
+      "thread_cpu": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 5.571768070857143,
+          "median_ms": 3.661037,
+          "p95_ms": 14.5420564,
+          "p99_ms": 28.86416753,
+          "max_ms": 363.01545699999997,
+          "over_budget": 1709
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 4.399312983492064,
+          "median_ms": 3.2831639999999997,
+          "p95_ms": 9.0477779,
+          "p99_ms": 12.949404999999999,
+          "max_ms": 363.01545699999997,
+          "over_budget": 1534
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 16.123863857142855,
+          "median_ms": 12.373076,
+          "p95_ms": 29.378329999999988,
+          "p99_ms": 74.63708621999977,
+          "max_ms": 137.256084,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.394964072,
+          "median_ms": 0.10959449999999998,
+          "p95_ms": 1.5804047999999995,
+          "p99_ms": 3.98062143,
+          "max_ms": 59.268778,
+          "over_budget": 135
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.9333152239999998,
+          "median_ms": 1.066134,
+          "p95_ms": 5.51054485,
+          "p99_ms": 7.780114769999997,
+          "max_ms": 36.849424,
+          "over_budget": 920
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 3.243488774857143,
+          "median_ms": 1.3622584999999998,
+          "p95_ms": 11.249978199999997,
+          "p99_ms": 24.012153089999995,
+          "max_ms": 361.823024,
+          "over_budget": 1029
+        }
+      }
+    }
+  },
+  {
+    "lag_steps": 0,
+    "worker": null,
+    "point_cycle": true,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "execution_sha256": "08e43cddb6d6d8138cae57944854945289834fc9ae3c824a5911e0d7a0c5671e",
+    "matching_prefix_s": 3.75,
+    "start_s": 2.0,
+    "allocation_attempts": 175,
+    "callbacks": {
+      "wall": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.3405052954285714,
+          "median_ms": 0.8059704999999999,
+          "p95_ms": 3.8118447499999997,
+          "p99_ms": 5.65138597,
+          "max_ms": 154.35307699999998,
+          "over_budget": 500
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.0064636088888887,
+          "median_ms": 0.77459,
+          "p95_ms": 1.7126496999999998,
+          "p99_ms": 3.3003847199999994,
+          "max_ms": 154.35307699999998,
+          "over_budget": 325
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 4.346880474285714,
+          "median_ms": 3.7414069999999997,
+          "p95_ms": 6.566514399999983,
+          "p99_ms": 14.601877819999974,
+          "max_ms": 44.258576,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.012283279999999999,
+          "median_ms": 0.008050499999999999,
+          "p95_ms": 0.011230949999999998,
+          "p99_ms": 0.06620350999999988,
+          "max_ms": 3.6004289999999997,
+          "over_budget": 1
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.5680066954285714,
+          "median_ms": 0.37956,
+          "p95_ms": 0.92265135,
+          "p99_ms": 1.9588223299999998,
+          "max_ms": 153.444641,
+          "over_budget": 76
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.7602153199999998,
+          "median_ms": 0.343783,
+          "p95_ms": 3.2929243999999995,
+          "p99_ms": 4.577554849999999,
+          "max_ms": 43.664491999999996,
+          "over_budget": 222
+        }
+      },
+      "thread_cpu": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.3433790348571428,
+          "median_ms": 0.8101835,
+          "p95_ms": 3.81245325,
+          "p99_ms": 5.655401009999999,
+          "max_ms": 154.359603,
+          "over_budget": 504
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.0093874647619048,
+          "median_ms": 0.777071,
+          "p95_ms": 1.7211936999999993,
+          "p99_ms": 3.3024248199999993,
+          "max_ms": 154.359603,
+          "over_budget": 329
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 4.349303165714286,
+          "median_ms": 3.754997,
+          "p95_ms": 6.5689031999999825,
+          "p99_ms": 14.590629979999974,
+          "max_ms": 44.263087,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.010981571428571427,
+          "median_ms": 0.0067115000000000005,
+          "p95_ms": 0.009450949999999996,
+          "p99_ms": 0.06350698999999985,
+          "max_ms": 3.6000479999999997,
+          "over_budget": 1
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.5702584959999999,
+          "median_ms": 0.380592,
+          "p95_ms": 0.9248086499999999,
+          "p99_ms": 1.9608763599999999,
+          "max_ms": 153.449288,
+          "over_budget": 77
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.7621389674285715,
+          "median_ms": 0.345202,
+          "p95_ms": 3.295803549999999,
+          "p99_ms": 4.580724739999999,
+          "max_ms": 43.669312999999995,
+          "over_budget": 222
+        }
+      }
+    }
+  },
+  {
+    "lag_steps": 5,
+    "worker": {
+      "lag_steps": 5,
+      "submitted": 175,
+      "applied": 175,
+      "discarded": 0,
+      "rejected": 0,
+      "worker_late": 122,
+      "peak_wait_ms": 1.952413,
+      "median_worker_ms": 6.0623119999999995,
+      "simulation_waits_at_delivery": true
+    },
+    "point_cycle": true,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "execution_sha256": "e1fda36c6f4f4a59226fa85d6d022dae935401657cd4c7e555c938701a5cb6e6",
+    "matching_prefix_s": 3.75,
+    "start_s": 2.0,
+    "allocation_attempts": 175,
+    "callbacks": {
+      "wall": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.7297328914285712,
+          "median_ms": 1.054835,
+          "p95_ms": 4.454092099999999,
+          "p99_ms": 6.524888249999999,
+          "max_ms": 99.303015,
+          "over_budget": 924
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.014851215428571428,
+          "median_ms": 0.00876,
+          "p95_ms": 0.014955149999999999,
+          "p99_ms": 0.11623310999999993,
+          "max_ms": 2.568186,
+          "over_budget": 2
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.7768746051428571,
+          "median_ms": 0.4386635,
+          "p95_ms": 2.5918300499999996,
+          "p99_ms": 4.05732644,
+          "max_ms": 9.397829,
+          "over_budget": 352
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.9380070708571429,
+          "median_ms": 0.403764,
+          "p95_ms": 3.021715749999999,
+          "p99_ms": 4.795173299999999,
+          "max_ms": 98.97063899999999,
+          "over_budget": 438
+        },
+        "with_submission": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 3.937043491428572,
+          "median_ms": 2.804011,
+          "p95_ms": 6.547377299999996,
+          "p99_ms": 11.44078829999998,
+          "max_ms": 99.303015,
+          "over_budget": 165
+        },
+        "without_submission": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.4844761580952381,
+          "median_ms": 0.9653419999999999,
+          "p95_ms": 3.8516806999999997,
+          "p99_ms": 5.065737459999999,
+          "max_ms": 19.513325,
+          "over_budget": 759
+        }
+      },
+      "thread_cpu": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.4607057594285715,
+          "median_ms": 0.9543849999999999,
+          "p95_ms": 3.7341110999999994,
+          "p99_ms": 5.074969869999999,
+          "max_ms": 19.516341999999998,
+          "over_budget": 824
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.012286685142857145,
+          "median_ms": 0.0074399999999999996,
+          "p95_ms": 0.012776549999999998,
+          "p99_ms": 0.09399365999999997,
+          "max_ms": 2.5687349999999998,
+          "over_budget": 2
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.7778819794285714,
+          "median_ms": 0.43993849999999995,
+          "p95_ms": 2.5944967999999995,
+          "p99_ms": 4.05892232,
+          "max_ms": 9.400756,
+          "over_budget": 351
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.6705370948571429,
+          "median_ms": 0.3905395,
+          "p95_ms": 2.2691650999999986,
+          "p99_ms": 3.59001571,
+          "max_ms": 12.670463999999999,
+          "over_budget": 278
+        },
+        "with_submission": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 1.6081416457142856,
+          "median_ms": 1.067874,
+          "p95_ms": 3.8895182999999984,
+          "p99_ms": 5.424522819999997,
+          "max_ms": 11.144447,
+          "over_budget": 103
+        },
+        "without_submission": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.4443239942857145,
+          "median_ms": 0.9294399999999999,
+          "p95_ms": 3.7124839999999995,
+          "p99_ms": 4.9779453999999985,
+          "max_ms": 19.516341999999998,
+          "over_budget": 721
+        }
+      }
+    }
+  },
+  {
+    "lag_steps": 0,
+    "worker": null,
+    "point_cycle": true,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "execution_sha256": "08e43cddb6d6d8138cae57944854945289834fc9ae3c824a5911e0d7a0c5671e",
+    "matching_prefix_s": 3.75,
+    "start_s": 2.0,
+    "allocation_attempts": 175,
+    "callbacks": {
+      "wall": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 2.0592232137142856,
+          "median_ms": 0.9425915,
+          "p95_ms": 6.942534449999992,
+          "p99_ms": 13.939871499999997,
+          "max_ms": 123.033808,
+          "over_budget": 830
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.5011344952380952,
+          "median_ms": 0.870485,
+          "p95_ms": 3.882480499999999,
+          "p99_ms": 7.394340239999999,
+          "max_ms": 123.033808,
+          "over_budget": 655
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 7.08202168,
+          "median_ms": 5.296335,
+          "p95_ms": 15.237748699999997,
+          "p99_ms": 21.486986639999994,
+          "max_ms": 24.680767,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.023014033714285714,
+          "median_ms": 0.0086355,
+          "p95_ms": 0.015057199999999996,
+          "p99_ms": 0.17440090999999983,
+          "max_ms": 7.3465039999999995,
+          "over_budget": 7
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.8683565811428572,
+          "median_ms": 0.4137495,
+          "p95_ms": 2.744653349999999,
+          "p99_ms": 4.738009699999999,
+          "max_ms": 122.36879099999999,
+          "over_budget": 316
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.1678525988571429,
+          "median_ms": 0.3430585,
+          "p95_ms": 4.922369949999991,
+          "p99_ms": 11.650681619999997,
+          "max_ms": 22.306789,
+          "over_budget": 374
+        }
+      },
+      "thread_cpu": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 2.0613467222857143,
+          "median_ms": 0.944571,
+          "p95_ms": 6.944861049999991,
+          "p99_ms": 13.945218969999997,
+          "max_ms": 123.180386,
+          "over_budget": 831
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.5029531555555553,
+          "median_ms": 0.869257,
+          "p95_ms": 3.8851832999999987,
+          "p99_ms": 7.397103079999999,
+          "max_ms": 123.180386,
+          "over_budget": 656
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 7.0868888228571425,
+          "median_ms": 5.2988669999999995,
+          "p95_ms": 15.242626799999996,
+          "p99_ms": 21.490309839999995,
+          "max_ms": 24.685062,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.019185813714285717,
+          "median_ms": 0.007214999999999999,
+          "p95_ms": 0.012417199999999993,
+          "p99_ms": 0.1304397699999996,
+          "max_ms": 7.347906999999999,
+          "over_budget": 6
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.8697881954285714,
+          "median_ms": 0.415583,
+          "p95_ms": 2.7467796499999997,
+          "p99_ms": 4.73950815,
+          "max_ms": 122.515799,
+          "over_budget": 318
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.172372713142857,
+          "median_ms": 0.344271,
+          "p95_ms": 5.038945999999997,
+          "p99_ms": 11.654219839999998,
+          "max_ms": 22.310406,
+          "over_budget": 375
+        }
+      }
+    }
+  },
+  {
+    "lag_steps": 5,
+    "worker": {
+      "lag_steps": 5,
+      "submitted": 175,
+      "applied": 175,
+      "discarded": 0,
+      "rejected": 0,
+      "worker_late": 153,
+      "peak_wait_ms": 21.646537,
+      "median_worker_ms": 7.459142,
+      "simulation_waits_at_delivery": true
+    },
+    "point_cycle": true,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "execution_sha256": "e1fda36c6f4f4a59226fa85d6d022dae935401657cd4c7e555c938701a5cb6e6",
+    "matching_prefix_s": 3.75,
+    "start_s": 2.0,
+    "allocation_attempts": 175,
+    "callbacks": {
+      "wall": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.8789558188571427,
+          "median_ms": 1.0045104999999999,
+          "p95_ms": 4.690740749999999,
+          "p99_ms": 7.746356129999997,
+          "max_ms": 182.260411,
+          "over_budget": 879
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.013556365142857142,
+          "median_ms": 0.008808,
+          "p95_ms": 0.013818999999999998,
+          "p99_ms": 0.07622814999999997,
+          "max_ms": 1.94621,
+          "over_budget": 3
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.9092911239999999,
+          "median_ms": 0.4295405,
+          "p95_ms": 2.614053199999999,
+          "p99_ms": 4.685236779999998,
+          "max_ms": 181.260468,
+          "over_budget": 298
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.9561083297142857,
+          "median_ms": 0.409261,
+          "p95_ms": 3.2428921999999996,
+          "p99_ms": 5.3379976099999995,
+          "max_ms": 47.548345999999995,
+          "over_budget": 437
+        },
+        "with_submission": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 3.665450834285713,
+          "median_ms": 3.037428,
+          "p95_ms": 6.939294599999995,
+          "p99_ms": 9.993416679999997,
+          "max_ms": 49.135628,
+          "over_budget": 161
+        },
+        "without_submission": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.6804563726984125,
+          "median_ms": 0.9432039999999999,
+          "p95_ms": 4.112055799999999,
+          "p99_ms": 6.609144319999998,
+          "max_ms": 182.260411,
+          "over_budget": 718
+        }
+      },
+      "thread_cpu": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.5876977920000002,
+          "median_ms": 0.933162,
+          "p95_ms": 3.875012449999998,
+          "p99_ms": 6.499002249999999,
+          "max_ms": 182.273903,
+          "over_budget": 770
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.011750020571428571,
+          "median_ms": 0.0074885,
+          "p95_ms": 0.012237299999999998,
+          "p99_ms": 0.05682572999999994,
+          "max_ms": 1.9395049999999998,
+          "over_budget": 3
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.9004170308571429,
+          "median_ms": 0.43056849999999997,
+          "p95_ms": 2.6065653999999996,
+          "p99_ms": 4.687539939999998,
+          "max_ms": 181.27219599999998,
+          "over_budget": 294
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.6755307405714285,
+          "median_ms": 0.39133399999999996,
+          "p95_ms": 2.263244599999998,
+          "p99_ms": 3.6938725599999995,
+          "max_ms": 18.589333,
+          "over_budget": 255
+        },
+        "with_submission": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 1.662247257142857,
+          "median_ms": 1.1330449999999999,
+          "p95_ms": 4.113220599999998,
+          "p99_ms": 5.983927679999999,
+          "max_ms": 6.767986,
+          "over_budget": 110
+        },
+        "without_submission": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.579414518095238,
+          "median_ms": 0.913468,
+          "p95_ms": 3.8458753999999993,
+          "p99_ms": 6.54033992,
+          "max_ms": 182.273903,
+          "over_budget": 660
+        }
+      }
+    }
+  },
+  {
+    "lag_steps": 0,
+    "worker": null,
+    "point_cycle": false,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "execution_sha256": "08e43cddb6d6d8138cae57944854945289834fc9ae3c824a5911e0d7a0c5671e",
+    "matching_prefix_s": 3.75,
+    "start_s": 2.0,
+    "allocation_attempts": 175,
+    "callbacks": {
+      "wall": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 2.7746327611428567,
+          "median_ms": 1.7146979999999998,
+          "p95_ms": 7.681962099999998,
+          "p99_ms": 13.687075709999995,
+          "max_ms": 112.170374,
+          "over_budget": 1628
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 2.2113920736507935,
+          "median_ms": 1.5769659999999999,
+          "p95_ms": 5.150437299999997,
+          "p99_ms": 9.859692199999994,
+          "max_ms": 38.896903,
+          "over_budget": 1453
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 7.843798948571428,
+          "median_ms": 6.044042999999999,
+          "p95_ms": 14.2184787,
+          "p99_ms": 23.687803219999967,
+          "max_ms": 112.170374,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.17871735142857142,
+          "median_ms": 0.08645599999999999,
+          "p95_ms": 0.5624463499999981,
+          "p99_ms": 1.6739450999999996,
+          "max_ms": 10.664403,
+          "over_budget": 49
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.023996349142857,
+          "median_ms": 0.644955,
+          "p95_ms": 2.816280349999999,
+          "p99_ms": 5.125599179999999,
+          "max_ms": 31.705005,
+          "over_budget": 466
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.5719190605714284,
+          "median_ms": 0.6608479999999999,
+          "p95_ms": 5.678722149999998,
+          "p99_ms": 10.667409069999998,
+          "max_ms": 111.23248099999999,
+          "over_budget": 560
+        }
+      },
+      "thread_cpu": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 2.758235208571428,
+          "median_ms": 1.713684,
+          "p95_ms": 7.566132549999999,
+          "p99_ms": 13.432249259999999,
+          "max_ms": 89.47142199999999,
+          "over_budget": 1629
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 2.2074924069841266,
+          "median_ms": 1.580157,
+          "p95_ms": 5.105272999999999,
+          "p99_ms": 9.633106899999998,
+          "max_ms": 38.903057,
+          "over_budget": 1454
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 7.714920422857142,
+          "median_ms": 6.03947,
+          "p95_ms": 14.222311699999999,
+          "p99_ms": 23.686770219999968,
+          "max_ms": 89.47142199999999,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.17444051085714285,
+          "median_ms": 0.08502599999999999,
+          "p95_ms": 0.5303619499999991,
+          "p99_ms": 1.601032619999999,
+          "max_ms": 10.665294,
+          "over_budget": 48
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.0256840114285715,
+          "median_ms": 0.6460744999999999,
+          "p95_ms": 2.818425949999999,
+          "p99_ms": 5.127424039999999,
+          "max_ms": 31.70959,
+          "over_budget": 469
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.5581106862857144,
+          "median_ms": 0.6637605,
+          "p95_ms": 5.655507449999998,
+          "p99_ms": 10.670095539999998,
+          "max_ms": 88.533594,
+          "over_budget": 562
+        }
+      }
+    }
+  },
+  {
+    "lag_steps": 5,
+    "worker": {
+      "lag_steps": 5,
+      "submitted": 175,
+      "applied": 175,
+      "discarded": 0,
+      "rejected": 0,
+      "worker_late": 167,
+      "peak_wait_ms": 7.263241,
+      "median_worker_ms": 8.124699,
+      "simulation_waits_at_delivery": true
+    },
+    "point_cycle": true,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "execution_sha256": "e1fda36c6f4f4a59226fa85d6d022dae935401657cd4c7e555c938701a5cb6e6",
+    "matching_prefix_s": 3.75,
+    "start_s": 2.0,
+    "allocation_attempts": 175,
+    "callbacks": {
+      "wall": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.5858019897142857,
+          "median_ms": 1.053569,
+          "p95_ms": 3.8822783499999987,
+          "p99_ms": 7.906706819999997,
+          "max_ms": 81.543942,
+          "over_budget": 932
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.016042885714285714,
+          "median_ms": 0.0091265,
+          "p95_ms": 0.016235149999999945,
+          "p99_ms": 0.1450086699999999,
+          "max_ms": 2.2070339999999997,
+          "over_budget": 2
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.6749971514285714,
+          "median_ms": 0.476338,
+          "p95_ms": 1.7064913499999999,
+          "p99_ms": 3.3223289599999997,
+          "max_ms": 19.277894,
+          "over_budget": 211
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.8947619525714284,
+          "median_ms": 0.4307875,
+          "p95_ms": 2.6291818499999984,
+          "p99_ms": 6.425575919999999,
+          "max_ms": 81.162318,
+          "over_budget": 372
+        },
+        "with_submission": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 3.5172771028571423,
+          "median_ms": 2.6461259999999998,
+          "p95_ms": 8.5489001,
+          "p99_ms": 12.923719019999991,
+          "max_ms": 26.105105,
+          "over_budget": 166
+        },
+        "without_submission": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.3711936438095238,
+          "median_ms": 0.982132,
+          "p95_ms": 3.0131511,
+          "p99_ms": 5.189807119999998,
+          "max_ms": 81.543942,
+          "over_budget": 766
+        }
+      },
+      "thread_cpu": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.2670715102857144,
+          "median_ms": 0.9950515,
+          "p95_ms": 2.79651435,
+          "p99_ms": 4.54036393,
+          "max_ms": 22.724442999999997,
+          "over_budget": 866
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.014117010285714287,
+          "median_ms": 0.007663999999999999,
+          "p95_ms": 0.013063999999999997,
+          "p99_ms": 0.13582276,
+          "max_ms": 2.207712,
+          "over_budget": 2
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.668868392,
+          "median_ms": 0.4779075,
+          "p95_ms": 1.6738078999999986,
+          "p99_ms": 3.3090260199999997,
+          "max_ms": 19.279805,
+          "over_budget": 206
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.5840861079999999,
+          "median_ms": 0.4262895,
+          "p95_ms": 1.3886734499999995,
+          "p99_ms": 2.9133441699999993,
+          "max_ms": 10.402115,
+          "over_budget": 183
+        },
+        "with_submission": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 1.5281057142857146,
+          "median_ms": 1.244691,
+          "p95_ms": 3.0763224999999994,
+          "p99_ms": 4.466726839999989,
+          "max_ms": 15.685582,
+          "over_budget": 125
+        },
+        "without_submission": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.2380677098412698,
+          "median_ms": 0.963023,
+          "p95_ms": 2.742250099999999,
+          "p99_ms": 4.538453179999999,
+          "max_ms": 22.724442999999997,
+          "over_budget": 741
+        }
+      }
+    }
+  },
+  {
+    "lag_steps": 0,
+    "worker": null,
+    "point_cycle": false,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "execution_sha256": "08e43cddb6d6d8138cae57944854945289834fc9ae3c824a5911e0d7a0c5671e",
+    "matching_prefix_s": 3.75,
+    "start_s": 2.0,
+    "allocation_attempts": 175,
+    "callbacks": {
+      "wall": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.930845478285714,
+          "median_ms": 1.4103925,
+          "p95_ms": 4.8934878,
+          "p99_ms": 7.35442068,
+          "max_ms": 27.395431,
+          "over_budget": 1578
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.5714789803174603,
+          "median_ms": 1.3330069999999998,
+          "p95_ms": 2.6550036999999995,
+          "p99_ms": 4.0864775799999995,
+          "max_ms": 27.395431,
+          "over_budget": 1403
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 5.16514396,
+          "median_ms": 4.6934759999999995,
+          "p95_ms": 7.899131599999984,
+          "p99_ms": 12.190792139999976,
+          "max_ms": 25.139198999999998,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.1315467874285714,
+          "median_ms": 0.08369599999999999,
+          "p95_ms": 0.3062914,
+          "p99_ms": 0.6298834499999999,
+          "max_ms": 14.046251999999999,
+          "over_budget": 7
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.7388988508571429,
+          "median_ms": 0.6052895,
+          "p95_ms": 1.3727600999999996,
+          "p99_ms": 2.1741943199999993,
+          "max_ms": 24.668702,
+          "over_budget": 231
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.0603998399999999,
+          "median_ms": 0.6201935,
+          "p95_ms": 4.006354699999999,
+          "p99_ms": 5.925756709999999,
+          "max_ms": 24.308405999999998,
+          "over_budget": 359
+        }
+      },
+      "thread_cpu": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.9213321845714284,
+          "median_ms": 1.4115685,
+          "p95_ms": 4.892788299999999,
+          "p99_ms": 7.3599447399999995,
+          "max_ms": 27.391254,
+          "over_budget": 1579
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 1.5648792063492063,
+          "median_ms": 1.336385,
+          "p95_ms": 2.6386720999999986,
+          "p99_ms": 4.0644226,
+          "max_ms": 27.391254,
+          "over_budget": 1404
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 5.129408988571429,
+          "median_ms": 4.696853,
+          "p95_ms": 7.902931299999984,
+          "p99_ms": 12.195282559999978,
+          "max_ms": 18.562818,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.12762486399999998,
+          "median_ms": 0.0822455,
+          "p95_ms": 0.30449724999999994,
+          "p99_ms": 0.63073867,
+          "max_ms": 9.598341999999999,
+          "over_budget": 7
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.7350876097142858,
+          "median_ms": 0.6073284999999999,
+          "p95_ms": 1.3640093999999992,
+          "p99_ms": 2.0802627899999995,
+          "max_ms": 24.570968999999998,
+          "over_budget": 232
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.058619710857143,
+          "median_ms": 0.6226229999999999,
+          "p95_ms": 4.008447449999999,
+          "p99_ms": 5.92844383,
+          "max_ms": 17.731127,
+          "over_budget": 359
+        }
+      }
+    }
+  },
+  {
+    "lag_steps": 0,
+    "worker": null,
+    "point_cycle": true,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "execution_sha256": "08e43cddb6d6d8138cae57944854945289834fc9ae3c824a5911e0d7a0c5671e",
+    "matching_prefix_s": 3.75,
+    "start_s": 2.0,
+    "allocation_attempts": 175,
+    "callbacks": {
+      "wall": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.354404497142857,
+          "median_ms": 0.8946004999999999,
+          "p95_ms": 4.150597399999999,
+          "p99_ms": 6.476429579999998,
+          "max_ms": 11.860654,
+          "over_budget": 689
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 0.9921167409523809,
+          "median_ms": 0.8529629999999999,
+          "p95_ms": 1.9591883999999997,
+          "p99_ms": 2.9291358999999995,
+          "max_ms": 6.572057,
+          "over_budget": 514
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 4.614994302857142,
+          "median_ms": 4.108899,
+          "p95_ms": 8.650931199999997,
+          "p99_ms": 10.73834529999999,
+          "max_ms": 11.860654,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.012124381714285714,
+          "median_ms": 0.008979,
+          "p95_ms": 0.012949299999999995,
+          "p99_ms": 0.12248514999999995,
+          "max_ms": 0.48474,
+          "over_budget": 0
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.5578983965714286,
+          "median_ms": 0.4365765,
+          "p95_ms": 1.1580255999999987,
+          "p99_ms": 2.12578758,
+          "max_ms": 6.4391099999999994,
+          "over_budget": 126
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.7843817188571429,
+          "median_ms": 0.3720425,
+          "p95_ms": 3.6558368,
+          "p99_ms": 5.670155489999999,
+          "max_ms": 11.242213,
+          "over_budget": 226
+        }
+      },
+      "thread_cpu": {
+        "all": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 1.353328373142857,
+          "median_ms": 0.8969389999999999,
+          "p95_ms": 4.152676499999999,
+          "p99_ms": 6.479208749999998,
+          "max_ms": 11.609065,
+          "over_budget": 692
+        },
+        "without_solve": {
+          "samples": 1575,
+          "budget_ms": 1.0,
+          "mean_ms": 0.9933114476190474,
+          "median_ms": 0.854221,
+          "p95_ms": 1.971806799999999,
+          "p99_ms": 2.9308005599999998,
+          "max_ms": 6.575114,
+          "over_budget": 517
+        },
+        "with_solve": {
+          "samples": 175,
+          "budget_ms": 1.0,
+          "mean_ms": 4.593480702857143,
+          "median_ms": 4.110827,
+          "p95_ms": 8.540645299999998,
+          "p99_ms": 10.030219319999993,
+          "max_ms": 11.609065,
+          "over_budget": 175
+        },
+        "reference": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.01026278057142857,
+          "median_ms": 0.007444,
+          "p95_ms": 0.010738249999999998,
+          "p99_ms": 0.10693874999999993,
+          "max_ms": 0.483944,
+          "over_budget": 0
+        },
+        "observation": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.5565692154285714,
+          "median_ms": 0.43766399999999994,
+          "p95_ms": 1.1597170999999984,
+          "p99_ms": 2.12756423,
+          "max_ms": 5.144928999999999,
+          "over_budget": 127
+        },
+        "command": {
+          "samples": 1750,
+          "budget_ms": 1.0,
+          "mean_ms": 0.7864963771428571,
+          "median_ms": 0.375038,
+          "p95_ms": 3.6581330499999996,
+          "p99_ms": 5.673245749999999,
+          "max_ms": 11.245464,
+          "over_budget": 227
+        }
+      }
+    }
+  }
+]

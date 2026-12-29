@@ -1,0 +1,127 @@
+{
+  "task": "assembly",
+  "backend": "ipopt",
+  "case_id": "8a354e3f4980e2c183ea88c73eb77cebb7f86f4a4a819510b89dfa6c1b255eab",
+  "plan_id": "ce1b40e23253a178c100905a02045411edfb41a9dfb7ed0b2d571305c6ea8194",
+  "structure": [
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "restricted_cito",
+      "unresolved_cells": {
+        "shoulder_0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shoulder_1": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shoulder_2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    }
+  ],
+  "scope": {
+    "fresh_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "interval_sha256": {
+      "0": "b6991dc9113d7b2517620e8b182c0205c6b83eefe66ce19e89ab4b6607da4d71",
+      "1": "ac188f7419385ecd7c64e24403be3feaab20cf79b8263fed0f79dea06b5088b6",
+      "2": "f5c5ae1d0b8cb87bd921e8034ff536fb98e214da6901086a84bfb9c92a3defd1",
+      "3": "f5d126777f12e5dbb7edf1440e7a56fd3332b9e9bdca4bcf709f2035058a5eda",
+      "4": "43f968358dbbe2468d3aa47836d1e4c24acc8a4cf1c8a06e943c5708a0fd6aec",
+      "5": "ee64fe8dd36d0a424eb60d1939c083fd95065869ede569b94a087cae552392be",
+      "6": "f600f5953712143f962f19290debf744fc63f719747d129d75527311e4e30817",
+      "7": "0434c794ea21e27776e1f768e02b62f9dcf47bf3495705832c516ddd32ef6743",
+      "8": "72b95ef663a044038bf4a0e61cfdcd56a4e35f7c71c0d9ea3eb76a32f3eee4ec"
+    },
+    "archived_indices": [],
+    "input_report_sha256": "a4b7d54d2c1b9c581255d9ef83d13deecf4a7b311bfca7c54b045e632ad08962",
+    "full_reoptimization": true
+  },
+  "release_duration_s": 0.12
+}

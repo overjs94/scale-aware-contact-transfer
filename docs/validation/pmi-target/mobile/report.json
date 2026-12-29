@@ -1,0 +1,646 @@
+{
+  "scenario": "mobile_panel",
+  "duration_seconds": 36.0,
+  "keyframes": 9,
+  "keyframe_errors": [
+    {
+      "id": "shared_support",
+      "time": 0,
+      "translation_m": 5.551115123125783e-17,
+      "rotation_rad": 0.0
+    },
+    {
+      "id": "grasp_settled",
+      "time": 2,
+      "translation_m": 0.0055755726460032864,
+      "rotation_rad": 0.007131363196114168
+    },
+    {
+      "id": "handover",
+      "time": 6,
+      "translation_m": 0.005346200878289509,
+      "rotation_rad": 0.005535533936915166
+    },
+    {
+      "id": "depart",
+      "time": 8,
+      "translation_m": 0.006365863633679828,
+      "rotation_rad": 0.009265179605205126
+    },
+    {
+      "id": "outside_fixed_workspace",
+      "time": 18,
+      "translation_m": 0.006578734474700674,
+      "rotation_rad": 0.009482899682749315
+    },
+    {
+      "id": "arrive",
+      "time": 24,
+      "translation_m": 0.006779375046696653,
+      "rotation_rad": 0.0056355064380159475
+    },
+    {
+      "id": "seat",
+      "time": 28,
+      "translation_m": 0.005646809368483081,
+      "rotation_rad": 0.0022641599702894555
+    },
+    {
+      "id": "load_transfer",
+      "time": 31,
+      "translation_m": 0.005604233756129703,
+      "rotation_rad": 0.00041931804713214553
+    },
+    {
+      "id": "released",
+      "time": 36,
+      "translation_m": 0.005603748504721584,
+      "rotation_rad": 0.0004190572192553794
+    }
+  ],
+  "source": {
+    "origin": "synthetic_mobile_handover_fixture",
+    "inference_executed": false,
+    "synthetic_input": true,
+    "source_robustness_enabled": true,
+    "source_optimized_rho": 1.1132775610548349,
+    "source_balance_cases": 64,
+    "source_refinement_enabled": true,
+    "source_contact_positions_optimized": true,
+    "source_group_ids": [
+      "edge_grip",
+      "under_left",
+      "under_right"
+    ],
+    "effective_source_refinement": {
+      "position_radius_m": 0.002,
+      "normal_radius": 0.0,
+      "geometry_weight": 1000.0,
+      "mu": 0.8,
+      "normal_max_N": 2.0
+    },
+    "source_object": {
+      "size": [
+        0.15,
+        0.1,
+        0.01
+      ],
+      "mass": 0.03125,
+      "com": [
+        0,
+        0,
+        0
+      ]
+    },
+    "source_to_target_scale": 4.0,
+    "source_object_rotation_world": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "source_positions_before_m": [
+      [
+        -0.075,
+        0.0,
+        0.0
+      ],
+      [
+        0.025,
+        -0.03,
+        -0.005
+      ],
+      [
+        0.025,
+        0.01,
+        -0.005
+      ]
+    ],
+    "source_positions_after_m": [
+      [
+        -0.075,
+        0.00010793912736194213,
+        0.0
+      ],
+      [
+        0.023000044466850333,
+        -0.030013225883175648,
+        -0.005
+      ],
+      [
+        0.023000028893131057,
+        0.010010725542595536,
+        -0.005
+      ]
+    ],
+    "source_normals": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "source_rho_before": 1.0512235110954413,
+    "source_rho_after": 1.1132775766474965,
+    "source_certificate": true,
+    "source_status": "positive_margin",
+    "source_validation_residual": 7.479641905838719e-11,
+    "target_positions_m": [
+      [
+        -0.3,
+        0.0004317565094477685,
+        0.0
+      ],
+      [
+        0.09200017786740133,
+        -0.12005290353270259,
+        -0.02
+      ],
+      [
+        0.09200011557252423,
+        0.040042902170382144,
+        -0.02
+      ]
+    ],
+    "target_normals": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "source_forces_transferred": false,
+    "target_mass_reused_from_source": false
+  },
+  "workspace_comparison": {
+    "tip_right": {
+      "fixed_base_target_distance_m": 1.8038502326189898,
+      "URDF_chain_radius_bound_m": 0.8104056080178097,
+      "provably_outside_fixed_base": true,
+      "comparison_scope": "same_fixed_torso_ready_posture"
+    },
+    "tip_left": {
+      "fixed_base_target_distance_m": 1.7661998032947066,
+      "URDF_chain_radius_bound_m": 0.7554056080178096,
+      "provably_outside_fixed_base": true,
+      "comparison_scope": "same_fixed_torso_ready_posture"
+    },
+    "panda": {
+      "fixed_base_target_distance_m": 1.2962738908394469,
+      "URDF_chain_radius_bound_m": 1.0512623327153459,
+      "provably_outside_fixed_base": true,
+      "comparison_scope": "counterfactual_Panda_keeps_same_panel_anchor"
+    }
+  },
+  "base_travel_m": 1.4000043213423954,
+  "base_final_position": [
+    1.4000043213423954,
+    -6.909556506247704e-05,
+    0.001160213412894637
+  ],
+  "maximum_base_roll_pitch_rad": 0.0052444015494295115,
+  "wheel_ground_contact_fraction": [
+    1.0,
+    1.0
+  ],
+  "wheel_odometry_final_m": 1.400241459795021,
+  "wheel_odometry_error_m": 0.00023713845262562927,
+  "force_checks": [
+    {
+      "tool": "rby_gripper",
+      "maximum_force_violation_N": 0.0,
+      "maximum_moment_violation_Nm": 0.0,
+      "contact_fraction": 1.0
+    },
+    {
+      "tool": "rby_support",
+      "maximum_force_violation_N": 0.0,
+      "maximum_moment_violation_Nm": 0.0,
+      "contact_fraction": 1.0
+    },
+    {
+      "tool": "panda_support",
+      "maximum_force_violation_N": 0.0,
+      "maximum_moment_violation_Nm": 0.0,
+      "contact_fraction": 1.0
+    }
+  ],
+  "force_envelopes_passed": true,
+  "tracking_passed": true,
+  "fixture_supported": true,
+  "jig_support_final_N": 19.61999999999999,
+  "all_tools_released": true,
+  "carrying_contact_fraction": [
+    1.0,
+    1.0
+  ],
+  "unexpected_penetrations_m": {},
+  "minimum_torque_margin_Nm": 6.683216654703948,
+  "actuator_limits_passed": true,
+  "control_settings": {
+    "position_kp": 4000.0,
+    "position_kd": 100.0,
+    "wheel_kv": 30.0,
+    "wheel_effort": 40.0,
+    "base_kp": 0.8,
+    "heading_kp": 2.0,
+    "base_speed_max": 0.3,
+    "yaw_speed_max": 0.4,
+    "pad_closed": -0.003,
+    "pad_open": 0.025,
+    "pad_kp": 8000.0,
+    "pad_kd": 30.0
+  },
+  "validation_tolerances": {
+    "translation_m": 0.015,
+    "rotation_rad": 0.08,
+    "force_N": 0.1,
+    "moment_Nm": 0.01,
+    "unexpected_penetration_m": 0.002
+  },
+  "planner_scope": "coupled longitudinal drive, torso, arms, tool and ground reactions during carry only",
+  "ground_reactions_optimized": true,
+  "primal_residual": 4.518607710224387e-13,
+  "full_geometry_certified": false,
+  "mobile_base_pose_prescribed": false,
+  "object_pose_prescribed": false,
+  "equality_constraints_used": 0,
+  "network_inference_executed": false,
+  "hardware_transmission_executed": false,
+  "limitations": [
+    "supplied initial grasp, straight corridor, SE3 path and handover schedule",
+    "synthetic source and grasp capability; assumed inner servos and 40 Nm wheel bound",
+    "official chassis support meshes skid at low friction; passive caster rolling not modeled",
+    "convex hulls of official arm OBJ and chassis pieces; native hand visual geometry has no collision model; no continuous geometry certificate",
+    "mechanical parent/grandparent self-collision exclusions"
+  ],
+  "execution_passed": true,
+  "plan_id": "b68dfe01479fd343adabbd8568beabe4225d880d913c8dc3edf8f902c0f4dd23",
+  "native_point_mu": 0.8,
+  "whole_body": {
+    "solver": "ipopt",
+    "objective": 129.18931938071336,
+    "cpu_s": 71.359228937,
+    "primal": 4.518607710224387e-13,
+    "nodes": 65,
+    "variables": 5200,
+    "constraints": 15096,
+    "settings": {
+      "wheel_mu": 0.6,
+      "base_deviation_m": 0.06,
+      "posture_deviation_rad": 0.15,
+      "weights": {
+        "base_tracking": 0.01,
+        "posture": 0.01,
+        "joint_velocity": 0.2,
+        "joint_acceleration": 0.1,
+        "base_acceleration": 1.0,
+        "effort": 1.0,
+        "reaction": 1.0,
+        "ground": 0.01
+      },
+      "tracking_reserve": {
+        "effort_fraction": 0.1,
+        "point_min_N": 4.0,
+        "gripper_moment_Nm": 0.1
+      }
+    },
+    "support_points_m": [
+      [
+        0.228,
+        -0.265,
+        0.0
+      ],
+      [
+        0.228,
+        0.265,
+        0.0
+      ],
+      [
+        -0.28032886,
+        -0.08304091499999999,
+        0.0
+      ],
+      [
+        -0.28032883,
+        0.08304091499999999,
+        0.0
+      ]
+    ],
+    "max_base_deviation_m": 0.024202224107426673,
+    "max_torso_change_rad": 0.07710500360650085,
+    "max_arm_change_rad": 0.11093197901502672,
+    "independent_residuals": {
+      "endpoints": 5.757769598460616e-26,
+      "base_acceleration": 1.8644807919798723e-14,
+      "forward_speed": 9.251422017398496e-31,
+      "speed_limit": 0.0,
+      "base_curve": 0.0,
+      "speed_curve": 5.757769598460616e-26,
+      "spline_velocity": 3.400058012914542e-16,
+      "spline_position": 2.0383000842727483e-15,
+      "rolling": 2.220446049250313e-16,
+      "rolling_velocity": 2.7755575615628914e-17,
+      "rolling_acceleration": 3.469446951953614e-18,
+      "velocity": 0.0,
+      "effort": 0.0,
+      "upper": 0.0,
+      "lower": 0.0,
+      "posture": 0.0,
+      "drive_corridor": 0.0,
+      "posture_closure": 4.8632015520020393e-26,
+      "stopped": 6.891431712103546e-25,
+      "velocity_polygon": 0.0,
+      "forward_polygon": 0.0,
+      "speed_polygon": 0.0,
+      "upper_polygon": 0.0,
+      "lower_polygon": 0.0,
+      "external_support": 0.0,
+      "tool_pose": 8.528211452445907e-13,
+      "gripper": 0.0,
+      "point": 0.0,
+      "panel_balance": 5.9438010069357006e-12,
+      "ground_normal": 0.0,
+      "ground_friction": 0.0,
+      "chassis_balance": 1.3142198440618813e-10,
+      "joint_balance": 1.2789769243681803e-13
+    },
+    "minimum_effort_margin_Nm": 7.450174404142604,
+    "minimum_ground_normal_N": 250.93590133494612,
+    "independent_passed": true
+  },
+  "max_drive_error_m": 0.00022343810627673233,
+  "point_admittance": true,
+  "admittance_time_constant_s": 0.2,
+  "guard": {
+    "normal_reference_min_N": 10.0,
+    "servo": {
+      "knee_fraction": 0.9,
+      "limit_fraction": 0.98,
+      "back_calculation_s": 0.004,
+      "recovery_s": 1.0
+    }
+  },
+  "servo_reserve": {
+    "indices": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "affected_samples": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "peak_requested_ratio": [
+      0.10817517703856297,
+      0.20793299694295905,
+      0.42263273712519445,
+      0.261935948574208,
+      0.1765779879009489,
+      0.0170152710822592,
+      0.1473747864487403,
+      0.38296258898506236,
+      0.19028615163401696,
+      0.04730651438989774,
+      1.7471752296737023e-07,
+      0.22993587228649232,
+      0.16569141924197353,
+      1.4420227353953335e-06,
+      0.09036342156988855,
+      0.25623680378778535,
+      0.3316783345296047,
+      0.12130561138666143,
+      0.20145890122118928,
+      0.07758773266038677,
+      0.10355271264117552,
+      0.0013482984991949332,
+      3.7645048809102094e-05,
+      2.0738322058491936e-05,
+      0.507473984523321,
+      0.46115827309301577
+    ],
+    "max_reference_change": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "joint_check": {
+    "passed": true,
+    "saturated_samples": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "max_ratio": 0.507473984523321,
+    "limiting_joint": "rby_pad_negative_joint",
+    "peak": [
+      10.38126839248335,
+      10.362000110677098,
+      29.207297800412007,
+      56.14190917459882,
+      114.11083902380233,
+      31.432313828905535,
+      21.18935854811387,
+      2.0418325298711046,
+      10.31623505141215,
+      26.807381228954,
+      13.320030614381722,
+      3.311456007292918,
+      0.00017471752296737024,
+      16.095511060054378,
+      11.598399346938095,
+      0.0014420227353953334,
+      3.6145368627958305,
+      10.249472151511327,
+      3.3167833452960522,
+      1.2130561138674238,
+      2.0145890122116725,
+      0.7758773266041317,
+      0.8284217011294004,
+      0.010786387993448443,
+      0.03764504880910209,
+      0.020738322058491937,
+      25.37369922616605,
+      23.05791365465079,
+      3.9127781467845777,
+      38.81854968773406,
+      25.795959844172476,
+      17.102483916089216,
+      1.0597551271601264,
+      2.912268979464722,
+      0.44717718394180533
+    ],
+    "limits": [
+      40.0,
+      40.0,
+      270.0,
+      270.0,
+      270.0,
+      120.0,
+      120.0,
+      120.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      1000.0,
+      70.0,
+      70.0,
+      1000.0,
+      40.0,
+      40.0,
+      10.0,
+      10.0,
+      10.0,
+      10.0,
+      8.0,
+      8.0,
+      1000.0,
+      1000.0,
+      50.0,
+      50.0,
+      87.0,
+      87.0,
+      87.0,
+      87.0,
+      12.0,
+      12.0,
+      12.0
+    ]
+  },
+  "tracking_contact_passed": true
+}

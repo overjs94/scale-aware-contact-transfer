@@ -137,6 +137,7 @@ class MobilePlan:
     source: dict
     workspace: dict
     drive: object = None
+    rolling: object = None
 
     def plan_id(self):
         digest = hashlib.sha256(self.q.tobytes()+self.reactions.tobytes())
@@ -144,6 +145,10 @@ class MobilePlan:
             digest.update(b'carry-v1')
             for array in (self.times,self.v,self.a,self.torque,self.drive.times,self.drive.x,
                           self.drive.speed,self.drive.acceleration,self.drive.ground):
+                digest.update(np.asarray(array,dtype='<f8').tobytes())
+        if self.rolling is not None:
+            digest.update(b'rolling-pmi-v1')
+            for array in self.rolling.arrays().values():
                 digest.update(np.asarray(array,dtype='<f8').tobytes())
         return digest.hexdigest()
 
@@ -207,7 +212,29 @@ def workspace_comparison(case,Q,source):
     return rows
 
 
-def build_scene(case,destination):
+def planning_contact_bounds(cfg, reserve):
+    """Apply the same physical contact headroom during handover and drive."""
+    if not isinstance(reserve,dict) or set(reserve)-{'point_min_N','gripper_moment_Nm','effort_fraction'}:
+        raise ValueError('Unknown tracking reserve')
+    minimum=reserve.get('point_min_N',0.)
+    moment=reserve.get('gripper_moment_Nm',0.)
+    if any(isinstance(x,(bool,np.bool_)) or not isinstance(x,(int,float,np.integer,np.floating))
+           or not np.isfinite(x) for x in (minimum,moment)):
+        raise ValueError('Expected finite scalar contact bounds')
+    grip=np.array(cfg['gripper_moment_bounds']+cfg['gripper_force_bounds'],float)
+    if not 0 <= minimum < cfg['point_normal_max']:
+        raise ValueError(f"Point force reserve must be in [0, {cfg['point_normal_max']}) N")
+    if not 0 <= moment < min(grip[:3]):
+        raise ValueError(f"Gripper moment reserve must be in [0, {min(grip[:3])}) N m")
+    grip[:3]-=moment
+    return minimum,grip
+
+
+def build_scene(case,destination,*,panel_density_scale=1.):
+    # A uniform density change preserves geometry, the COM and inertia axes.
+    # Apply it to the simulated object only, leaving the planner untouched.
+    if not np.isfinite(panel_density_scale) or panel_density_scale<=0:
+        raise ValueError('Expected positive finite panel density')
     d=case.data;root=ET.Element('mujoco',model='mobile_RBY1_Panda_panel');ET.SubElement(root,'compiler',angle='radian',inertiafromgeom='false',fusestatic='false');ET.SubElement(root,'option',timestep=str(d['timestep']),gravity='0 0 -9.81',integrator='implicitfast',cone='elliptic',impratio='100',iterations='80',tolerance='1e-9')
     world=ET.SubElement(root,'worldbody');assets=ET.SubElement(root,'asset');act=ET.SubElement(root,'actuator');contact=ET.SubElement(root,'contact')
     support = d.get('fixed_support',{})
@@ -253,7 +280,7 @@ def build_scene(case,destination):
         name=motor.get('joint')[4:]
         if name in ['right_wheel','left_wheel']:continue
         attrs=dict(motor.attrib);act.remove(motor);j=case.rby.joint_names.index(name);attrs.update(kp=str(cfg['pad_kp'] if name.startswith('pad_') else cfg['position_kp']),kv=str(cfg['pad_kd'] if name.startswith('pad_') else cfg['position_kd']),ctrlrange=_text([case.rby.lower[j],case.rby.upper[j]]),forcerange=_text([-case.rby.effort[j],case.rby.effort[j]]));ET.SubElement(act,'position',**attrs)
-    pose=object_reference(case,0)[0];body=ET.SubElement(world,'body',name='panel',pos=_text(pose[:3]),quat=_text([pose[6],*pose[3:6]]));ET.SubElement(body,'freejoint',name='panel_free');l=case.panel.tree.links['panel'];I=l.inertia;ET.SubElement(body,'inertial',mass=str(l.mass),pos=_text(l.com),fullinertia=_text([I[0,0],I[1,1],I[2,2],I[0,1],I[0,2],I[1,2]]));size=np.array(ET.parse(case.panel.path).find('link/collision/geometry/box').get('size').split(),float)/2;ET.SubElement(body,'geom',name='panel_collision_0',type='box',size=_text(size),mass='0',contype='1',conaffinity='3',solref='.008 1')
+    pose=object_reference(case,0)[0];body=ET.SubElement(world,'body',name='panel',pos=_text(pose[:3]),quat=_text([pose[6],*pose[3:6]]));ET.SubElement(body,'freejoint',name='panel_free');l=case.panel.tree.links['panel'];I=l.inertia*panel_density_scale;ET.SubElement(body,'inertial',mass=str(l.mass*panel_density_scale),pos=_text(l.com),fullinertia=_text([I[0,0],I[1,1],I[2,2],I[0,1],I[0,2],I[1,2]]));size=np.array(ET.parse(case.panel.path).find('link/collision/geometry/box').get('size').split(),float)/2;ET.SubElement(body,'geom',name='panel_collision_0',type='box',size=_text(size),mass='0',contype='1',conaffinity='3',solref='.008 1')
     fixtures=[]
     for i,g in enumerate(ET.parse(case.path.parent/'jig.urdf').findall('link/collision')):
         R,p=origin(g);size=np.array(g.find('geometry/box').get('size').split(),float);ET.SubElement(world,'geom',name='jig_'+str(i),type='box',pos=_text(p),size=_text(size/2),contype='1',conaffinity='3');fixtures.append(dict(name='jig_'+str(i),position=p.tolist(),size=size.tolist(),quaternion_xyzw=[0,0,0,1]))
@@ -307,6 +334,9 @@ class MobileController:
             drive=self.plan.drive
             wheel_ff=(np.interp(self.t,self.plan.times,self.plan.torque[:,j])
                       if drive is not None and drive.times[0]<self.t<drive.times[-1] else 0.)
+            rolling=getattr(self.plan,'rolling',None)
+            if rolling is not None and drive.times[0]<self.t<drive.times[-1]:
+                wheel_ff=rolling.sample(self.t)[1][j]
             cmd[j]=np.clip(wheel_ff+cfg['wheel_kv']*(wanted-v[j]),-cfg['wheel_effort'],cfg['wheel_effort'])
         rp=case.panda;qp,vp=q[n:],v[n:];T=rp.fk(qp,'tip');J=rp.jacobian(qp,'tip');w=loads[2]
         reaction=J.T@np.r_[T[:3,:3].T@w[:3],w[3:]]
@@ -330,11 +360,21 @@ def save_mobile_plan(output,plan):
         plan.drive.save(output/'drive.npz')
         planning['whole_body']=plan.drive.audit
         planning['plan_id']=plan.plan_id()
+    if plan.rolling is not None:
+        from dataclasses import replace
+        from .rolling_pmi import rolling_loads
+        verified=rolling_loads(replace(plan,rolling=None))
+        for name,array in verified.arrays().items():
+            np.testing.assert_allclose(plan.rolling.arrays()[name],array,rtol=0.,atol=1.e-8)
+        np.savez_compressed(output/'rolling.npz',**plan.rolling.arrays())
+        planning['rolling_pmi']=verified.checks
     (output/'planning.json').write_text(json.dumps(planning,indent=2,allow_nan=False)+'\n')
 
 
 def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress=None,disturbances=(),shared_tool=False,
-               point_admittance=False):
+               point_admittance=False,guard=None,admittance_time_constant_s=None):
+    if not point_admittance and (guard is not None or admittance_time_constant_s is not None):
+        raise ValueError('Point admittance required for guarded carry')
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     if plan is None:
         if progress:progress('optimization')
@@ -342,6 +382,8 @@ def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress
     elif shared_tool and 'mobile_support_tool' not in plan.case.data:
         raise ValueError('Cannot change the mounted tool on an existing plan')
     case=plan.case
+    if plan.rolling is not None and not point_admittance:
+        raise ValueError('Rolling force allocation requires the carry feedback path')
     save_mobile_plan(output,plan)
     asset_names={case.data['rby_urdf'],case.data['panda_urdf'],case.data['source_file'],'rby1.urdf','panel.urdf','jig.urdf','panda.srdf','provenance.json','collision_assets.json','franka_panda_provenance.json','LICENSE.authored','LICENSE.panda','LICENSE.rby1','NOTICE.rby1'}
     prepared={r.path.name:r.path for r in (case.rby,case.panda)}
@@ -352,8 +394,10 @@ def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress
     fixtures=build_scene(case,output/'scene.xml');names=['rby_'+n for n in case.rby.joint_names]+['panda_'+n for n in case.panda.joint_names];motors=['rby_motor_'+n for n in case.rby.joint_names]+['panda_motor_'+n for n in case.panda.joint_names];modes=['torque' if 'wheel' in n else 'position' for n in case.rby.joint_names]+['torque']*case.panda.n
     scene=MujocoContactScene(output/'scene.xml',names,motors,['panel','rby_urdf_base'],actuator_modes=modes)
     if point_admittance:
-        from .transfer_lift import CarryAdmittance
-        controller=CarryAdmittance(plan,scene)
+        from .transfer_lift import CarryAdmittance, GuardedCarryAdmittance
+        opts={} if admittance_time_constant_s is None else dict(time_constant_s=admittance_time_constant_s)
+        controller=(CarryAdmittance(plan,scene,**opts) if guard is None else
+                    GuardedCarryAdmittance(plan,scene,guard=guard,**opts))
     else:
         controller=MobileController(plan,scene)
     bad=planned_collisions(plan,scene)
@@ -366,10 +410,18 @@ def run_mobile(output='outputs/mobile_panel',*,case_path=None,plan=None,progress
         trace.metadata['support_tools']=[case.data[k] for k in ('mobile_support_tool','external_support_tool')]
     trace.metadata.update(point_admittance=point_admittance,
                           admittance_time_constant_s=getattr(controller,'time_constant_s',None))
+    if guard is not None:
+        trace.metadata.update(guard=guard,servo_reserve=controller.servo.summary())
     trace.save(output/'execution.npz')
     report,flags=mobile_report(plan,trace)
     report.update(point_admittance=point_admittance,
                   admittance_time_constant_s=trace.metadata['admittance_time_constant_s'])
+    if guard is not None:
+        from .servo_reserve import check_effort
+        check=check_effort(np.r_[case.rby.effort,case.panda.effort],trace)
+        report.update(guard=guard,servo_reserve=controller.servo.summary(),joint_check=check,
+                      tracking_contact_passed=report['execution_passed'])
+        report['execution_passed'] &= check['passed']
     (output/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     np.savez_compressed(output/'mobile_metrics.npz',contact_flags=flags)
     return plan,trace,report,flags

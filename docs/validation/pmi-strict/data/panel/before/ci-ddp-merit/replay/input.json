@@ -1,0 +1,139 @@
+{
+  "task": "panel",
+  "backend": "ci-ddp-merit",
+  "case_id": "b267bc4fcfc3699a1d207259f9f52bd3187dc4939cade4d429fb99ff2c8c6771",
+  "plan_id": "700c9f4f5ccac176c04a1ea2a2965f9a0faf6057709312680fef73383b1642aa",
+  "structure": [
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "restricted_cito",
+      "unresolved_cells": {
+        "jig_0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "jig_2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "jig_4": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "jig_6": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    }
+  ],
+  "scope": {
+    "fresh_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "interval_sha256": {
+      "0": "9390c7d590646cf672c2d8d93054819ee9a4ba39bdad952e07b56c79245b5bb5",
+      "1": "ae28fecfc0e1378b91874607ea669e267fb0fad9d3df7a4d4ac7e111139abce2",
+      "2": "0b1d5c2d32ffed31ca7e77b33324aa66271422a144cd7f878fda8ec7ba25d352",
+      "3": "a6aab3be13eb24793c84c0458ffcbe4aa14dd69c02597a66875f157cf9da3b84",
+      "4": "b4a30adbe2e7d219a2e59be61b4799a7ea3d7106567d85f9eed5926d172100a7",
+      "5": "03de6633ff2483e513de72df051e4dd280009e8a933e065e8925632807cb29f2",
+      "6": "cc306a8e4e2f3110415c57c5766bd1d2ba931e8e283c305ded71008e7914cc54",
+      "7": "42f70fa719a0e132cbe3ac7a68c542a328011bb5f639820aede16de3a7d17d0b"
+    },
+    "archived_indices": [],
+    "input_report_sha256": "f6ae6ac7e742bfc63bf41e35982c091f145d92ae6889d0694a94cdfcc3536f8b",
+    "full_reoptimization": true
+  },
+  "release_duration_s": 0.12
+}

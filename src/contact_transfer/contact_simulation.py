@@ -115,7 +115,8 @@ class MujocoContactScene:
         self.vadr = self.model.jnt_dofadr[self.joints]
 
     def run(self, controller, reference, duration, *, case_id, plan_id, attachments=(),
-            initial_q=None, initial_articulated_q=None, external_forces=None, progress=None):
+            initial_q=None, initial_articulated_q=None, external_forces=None, progress=None,
+            initial_translation_offsets=None):
         """reference(t)->(q_d,v_d,a_d); controller.command returns torque (Nm) or position (rad), per joint mode.
 
         attachments contains (time, equality_name, active). Named equality
@@ -124,7 +125,9 @@ class MujocoContactScene:
         initial state, never at interpolated optimized object poses.
 
         initial_q and initial_articulated_q set controlled/passive scalar joints
-        once after reset, before stepping; they are never object references. Optional
+        once after reset, before stepping. initial_translation_offsets maps
+        logged free-body names to world-space XYZ offsets in metres at reset.
+        Neither option changes the trajectory reference. Optional
         external_forces(mj, model, data, t) may add generalized/body forces after
         the runner clears applied-force arrays each step; it must not prescribe
         object state. Stateful force models are owned/reset by the caller.
@@ -155,6 +158,20 @@ class MujocoContactScene:
             jid=int(self.observed_ids[self.observed_names.index(name)])
             if model.jnt_limited[jid] and not model.jnt_range[jid,0]<=value<=model.jnt_range[jid,1]:raise ValueError('Initial articulated coordinate outside joint limits')
             data.qpos[model.jnt_qposadr[jid]]=value
+        # Perturb free roots once, after reset and before the first observation.
+        # Neither model.qpos0 nor the controller reference changes.
+        offsets = {}
+        for name, delta in dict(initial_translation_offsets or {}).items():
+            delta = np.asarray(delta, float)
+            if name not in self.object_names or delta.shape != (3,) or not np.isfinite(delta).all():
+                raise ValueError('Expected a finite world translation for a logged object')
+            body = self.objects[self.object_names.index(name)]
+            jid = model.body_jntadr[body]
+            if jid < 0 or model.jnt_type[jid] != mj.mjtJoint.mjJNT_FREE:
+                raise ValueError('Initial translations require a free root')
+            start = model.jnt_qposadr[jid]
+            data.qpos[start:start+3] += delta
+            offsets[name] = delta.tolist()
         mj.mj_forward(model, data)
         times, qs, refs, poses, torques, contacts = [], [], [], [], [], []
         observed_q,observed_v=[],[]
@@ -232,6 +249,8 @@ class MujocoContactScene:
                     "attachments": [list(e) for e in attachments],
                     "actuator_modes": self.actuator_modes,
                     "full_geometry_certified": False}
+        if offsets:
+            metadata['initial_translation_offsets_world_m'] = offsets
         if len(self.observed_ids):metadata['articulated_state']=dict(joint_names=self.observed_names,q=observed_q,v=observed_v)
         log = ExecutionTrace(metadata, np.array(times), np.array(qs), np.array(refs),
                              np.array(torques).reshape(steps, len(self.joints)), np.array(poses))

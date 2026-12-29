@@ -1,0 +1,187 @@
+[
+  {
+    "source": "on",
+    "backend": "ci-ddp-merit",
+    "gain": 2.0,
+    "filter_s": 0.002,
+    "plan_id": "eaa641e96f5dea433c9e9d0f90814e7cae5eca5717f5c5d6093ad27c5f99dbdd",
+    "original": "../pmi-target/panda/panel/on/ci-ddp-merit/result.json",
+    "variant": "panel/on/ci-ddp-merit/result.json",
+    "before": {
+      "missing": {
+        "edge_grip": 80,
+        "under_left": 11,
+        "under_right": 21
+      },
+      "missing_total": 112,
+      "longest_ms": 20,
+      "retention": 0.9964777880508959,
+      "margin_Nm": 8.949908993647334,
+      "final_position_mm": 0.3285418849980965,
+      "final_rotation_mrad": 1.1856074872383504,
+      "passed": true
+    },
+    "after": {
+      "missing": {
+        "edge_grip": 56,
+        "under_left": 1,
+        "under_right": 1
+      },
+      "missing_total": 58,
+      "longest_ms": 3,
+      "retention": 0.9975344516356272,
+      "margin_Nm": 7.80187952761907,
+      "final_position_mm": 0.1718795239785534,
+      "final_rotation_mrad": 1.2985971906793317,
+      "passed": true
+    }
+  },
+  {
+    "source": "on",
+    "backend": "ipopt",
+    "gain": 2.0,
+    "filter_s": 0.002,
+    "plan_id": "c437c4184e69ec92b6c9076b76e860fccaf8bc395c13c967fabfd0d770ee7a48",
+    "original": "../pmi-target/panda/panel/on/ipopt/result.json",
+    "variant": "panel/on/ipopt/result.json",
+    "before": {
+      "missing": {
+        "edge_grip": 82,
+        "under_left": 12,
+        "under_right": 21
+      },
+      "missing_total": 115,
+      "longest_ms": 20,
+      "retention": 0.9963897327521684,
+      "margin_Nm": 8.949908993647334,
+      "final_position_mm": 0.33157256855183576,
+      "final_rotation_mrad": 1.4014236346815314,
+      "passed": true
+    },
+    "after": {
+      "missing": {
+        "edge_grip": 57,
+        "under_left": 1,
+        "under_right": 0
+      },
+      "missing_total": 58,
+      "longest_ms": 3,
+      "retention": 0.9974904239862634,
+      "margin_Nm": 7.80187952761907,
+      "final_position_mm": 0.16237599002346076,
+      "final_rotation_mrad": 1.3875814752952182,
+      "passed": true
+    }
+  },
+  {
+    "source": "off",
+    "backend": "ci-ddp-merit",
+    "gain": 2.0,
+    "filter_s": 0.002,
+    "plan_id": "c778c26791dd21911f1740ce9d721f88b73b9618ce8fb9a0009bb265e081e004",
+    "original": "../pmi-target/panda/panel/off/ci-ddp-merit/result.json",
+    "variant": "panel/off/ci-ddp-merit/result.json",
+    "before": {
+      "missing": {
+        "edge_grip": 85,
+        "under_left": 19,
+        "under_right": 22
+      },
+      "missing_total": 126,
+      "longest_ms": 21,
+      "retention": 0.9962576498040769,
+      "margin_Nm": 8.939524388057631,
+      "final_position_mm": 0.36729951160033336,
+      "final_rotation_mrad": 1.2889884095639172,
+      "passed": true
+    },
+    "after": {
+      "missing": {
+        "edge_grip": 67,
+        "under_left": 1,
+        "under_right": 0
+      },
+      "missing_total": 68,
+      "longest_ms": 4,
+      "retention": 0.9970501474926253,
+      "margin_Nm": 7.8140868307768745,
+      "final_position_mm": 0.19151336658310436,
+      "final_rotation_mrad": 1.4710336808013709,
+      "passed": true
+    }
+  },
+  {
+    "source": "off",
+    "backend": "ipopt",
+    "gain": 2.0,
+    "filter_s": 0.002,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "original": "../pmi-recovery/panel/off/ipopt/result.json",
+    "variant": "panel/off/ipopt/result.json",
+    "before": {
+      "missing": {
+        "edge_grip": 89,
+        "under_left": 16,
+        "under_right": 24
+      },
+      "missing_total": 129,
+      "longest_ms": 23,
+      "retention": 0.9960815392066218,
+      "margin_Nm": 8.939524388057631,
+      "final_position_mm": 0.3879855089503978,
+      "final_rotation_mrad": 1.461232874831638,
+      "passed": true
+    },
+    "after": {
+      "missing": {
+        "edge_grip": 69,
+        "under_left": 1,
+        "under_right": 0
+      },
+      "missing_total": 70,
+      "longest_ms": 5,
+      "retention": 0.9969620921938978,
+      "margin_Nm": 7.8140868307768745,
+      "final_position_mm": 0.2022308323388047,
+      "final_rotation_mrad": 1.605008521322761,
+      "passed": true
+    }
+  },
+  {
+    "source": "off",
+    "backend": "ipopt",
+    "gain": 4.0,
+    "filter_s": 0.002,
+    "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+    "original": "../pmi-recovery/panel/off/ipopt/result.json",
+    "variant": "diagnostics/panel-k4/result.json",
+    "before": {
+      "missing": {
+        "edge_grip": 89,
+        "under_left": 16,
+        "under_right": 24
+      },
+      "missing_total": 129,
+      "longest_ms": 23,
+      "retention": 0.9960815392066218,
+      "margin_Nm": 8.939524388057631,
+      "final_position_mm": 0.3879855089503978,
+      "final_rotation_mrad": 1.461232874831638,
+      "passed": true
+    },
+    "after": {
+      "missing": {
+        "edge_grip": 69,
+        "under_left": 1,
+        "under_right": 0
+      },
+      "missing_total": 70,
+      "longest_ms": 6,
+      "retention": 0.9969620921938978,
+      "margin_Nm": 7.372632603667925,
+      "final_position_mm": 0.26868524179511766,
+      "final_rotation_mrad": 1.8719994532377489,
+      "passed": true
+    }
+  }
+]

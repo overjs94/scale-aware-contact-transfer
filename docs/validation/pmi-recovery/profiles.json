@@ -1,0 +1,16 @@
+[
+  {
+    "task": "assembly",
+    "source": "off",
+    "backend": "ci-ddp-merit",
+    "index": 5,
+    "restoration_profile": "low",
+    "initial_barrier": 1e-09,
+    "narrow_barrier_floor": 1e-12,
+    "solution_sha256": "27bcb4a330132fc82ad366b6214575c769c477522daf27897c19d33972e2994d",
+    "note": "Replay used the original pilot before the explicit profile flag. The independent rerun uses the integrated option.",
+    "verification": "diagnostics/off-k5-ci-ddp-merit-integrated.json",
+    "verification_solution": "diagnostics/interval5.npz",
+    "verification_sha256": "0453d9804f692879622dd0dbdca2cf9143c31f041526bf17f0b6ec106a6baf49"
+  }
+]

@@ -1,0 +1,242 @@
+{
+  "protocol": {
+    "baseline_commit": "9be65c4a389d7e4c815b895258375f54f20e7840",
+    "control": {
+      "admittance_time_constant_s": 0.282842712474619,
+      "guard": {
+        "normal_reference_min_N": 10.0,
+        "servo": {
+          "knee_fraction": 0.9,
+          "limit_fraction": 0.98,
+          "back_calculation_s": 0.004,
+          "recovery_s": 1.0
+        },
+        "force_mobility_m_per_Ns": 0.000565685424949238
+      }
+    },
+    "plants": {
+      "mass": {
+        "density_scale": 1.1,
+        "point_mu": 0.8
+      }
+    },
+    "pulse_peak_N": 3.6,
+    "pulses": {
+      "orthogonal": {
+        "start_s": 4.25,
+        "duration_s": 0.5,
+        "direction": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "trials": [
+    {
+      "source": "on",
+      "solver": "ci-ddp-merit",
+      "baseline_sha256": "9fca19eae7923b9ebdc6148b78c0ed32b7d6956fd5fb9e0a370bbb3271b82e67",
+      "separated": 0,
+      "execution_passed": true,
+      "continuous_passed": true,
+      "minimum_retention": 1.0,
+      "missed_by_contact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peak_moment_Nm": 0.9042433311626841,
+      "peak_moment_time_s": 6.001,
+      "min_external_normal_N": 2.065393093339785,
+      "max_effort_ratio": 0.9793008741490212,
+      "saturated_samples": 0,
+      "final_error_m": 0.007218051551813,
+      "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+      "initial_pose": "14d87b0fed1a4fa8243e710f43dbf035fd777ebaee36047f0cd96def20fbe93a",
+      "plan_id": "5a2ebbb631ec032696e34440de8769038dea94863a02729ac4b8ccc9e34353e4",
+      "trace_sha256": "592c6f7b7ddcabe44005f82d27c429f5e9fe84e3dbf05c22a0a741aead6fbfdb",
+      "result_sha256": "30e12b34f117481f5df91f5f864bf45d3be62b5884ffeded43647e635fed353f",
+      "worst_requested_joint": "panda_elbow",
+      "peak_requested_ratio": 1.1171487685181505,
+      "shaped_servo_samples": 4202,
+      "min_support_margin_Nm": 0.20699125850978817,
+      "below_2N_ticks": 0,
+      "below_4N_ticks": 1880,
+      "point_minima_N": [
+        9.187060089751226,
+        2.065393093339785
+      ],
+      "point_ticks": 4000,
+      "windows": {
+        "orthogonal": {
+          "prefix": "0424ed7356f170e28c85379e8add8a9f10886d0f106f12b1c1330064c49f5d11",
+          "missed": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "source": "on",
+      "solver": "ipopt",
+      "baseline_sha256": "e11fed8144fec0af63bb711844ae6778e6dcd20bcaa3adec9c59e07bb33368f1",
+      "separated": 0,
+      "execution_passed": true,
+      "continuous_passed": true,
+      "minimum_retention": 1.0,
+      "missed_by_contact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peak_moment_Nm": 0.9042135594397291,
+      "peak_moment_time_s": 6.001,
+      "min_external_normal_N": 2.0609703054961694,
+      "max_effort_ratio": 0.9793008008116431,
+      "saturated_samples": 0,
+      "final_error_m": 0.00721195125489019,
+      "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+      "initial_pose": "14d87b0fed1a4fa8243e710f43dbf035fd777ebaee36047f0cd96def20fbe93a",
+      "plan_id": "de507a95776025a9465ad9b5dfe5913760ed0a0b40136690d6eeb2ae8a45eb27",
+      "trace_sha256": "3b6850dc9be805f1b04dc702e567735fe28a536e291fdc00aac6ce0c92b30dd2",
+      "result_sha256": "d2187fe4be5dcd208b3bcd16761427c7ad5ff38e4a720d3826ca72f2c6adc511",
+      "worst_requested_joint": "panda_elbow",
+      "peak_requested_ratio": 1.1171445543773224,
+      "shaped_servo_samples": 4202,
+      "min_support_margin_Nm": 0.20699199188356943,
+      "below_2N_ticks": 0,
+      "below_4N_ticks": 1883,
+      "point_minima_N": [
+        9.188553908477543,
+        2.0609703054961694
+      ],
+      "point_ticks": 4000,
+      "windows": {
+        "orthogonal": {
+          "prefix": "e29138c457879d8b3acb0e29f08ad41c624ab90d3c9f98bad3b2f4f9a8166d88",
+          "missed": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "source": "off",
+      "solver": "ci-ddp-merit",
+      "baseline_sha256": "c0bd9e22d1a1d3a8066f2ab24664889b159a74adca98a3838904fab58e3ca805",
+      "separated": 0,
+      "execution_passed": true,
+      "continuous_passed": true,
+      "minimum_retention": 1.0,
+      "missed_by_contact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peak_moment_Nm": 0.897699302610376,
+      "peak_moment_time_s": 6.001,
+      "min_external_normal_N": 1.8708043872286184,
+      "max_effort_ratio": 0.9792384188277538,
+      "saturated_samples": 0,
+      "final_error_m": 0.006732379340951551,
+      "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+      "initial_pose": "0c79a6f8f3c7127ae5bf94804c052f8f680550b2a1d13f5453b35b5a5433179c",
+      "plan_id": "f54ed275f443682b140bebca4f6b0ac975482fd975cb18f1ba64f80748d4a1cf",
+      "trace_sha256": "dceea756c7c5b76bbc646d18221fb11d3e5b76245f3688ba17d8e0eb1d392ef5",
+      "result_sha256": "ecbafd8ea8ac13955198727295f60eb692e58089a4b79530f57546c49e4b56e8",
+      "worst_requested_joint": "panda_elbow",
+      "peak_requested_ratio": 1.1137104434282312,
+      "shaped_servo_samples": 4322,
+      "min_support_margin_Nm": 0.20761581172246224,
+      "below_2N_ticks": 11,
+      "below_4N_ticks": 1821,
+      "point_minima_N": [
+        7.303497803905681,
+        1.8708043872286184
+      ],
+      "point_ticks": 4000,
+      "windows": {
+        "orthogonal": {
+          "prefix": "66f488d7fe650c8f0651fbe03ac3fc6f0806562fe5f2d3824fdd86b4b10f50d5",
+          "missed": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "source": "off",
+      "solver": "ipopt",
+      "baseline_sha256": "088b3e3d8271aaa49175a639aaeb7b09b7ec2e5b8f2c5eceae54e28ac508ef9e",
+      "separated": 0,
+      "execution_passed": true,
+      "continuous_passed": true,
+      "minimum_retention": 1.0,
+      "missed_by_contact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peak_moment_Nm": 0.897725507161636,
+      "peak_moment_time_s": 6.001,
+      "min_external_normal_N": 1.827660714666189,
+      "max_effort_ratio": 0.9792385345977437,
+      "saturated_samples": 0,
+      "final_error_m": 0.006730119897778834,
+      "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+      "initial_pose": "0c79a6f8f3c7127ae5bf94804c052f8f680550b2a1d13f5453b35b5a5433179c",
+      "plan_id": "3c23db2f9576d8c5a6a7d57caf1e99fee9ad49d74e69fa03c50c8a1c4f7acf5d",
+      "trace_sha256": "54c23e63ecc61d880c58655a9ef6958475b66deb2b42d58b787144669e3a3147",
+      "result_sha256": "cf07e26fe116f9ed36c076990b4e1fb76250fddc8265ac14a59e4de37e380067",
+      "worst_requested_joint": "panda_elbow",
+      "peak_requested_ratio": 1.1137165534777074,
+      "shaped_servo_samples": 4321,
+      "min_support_margin_Nm": 0.20761465402256363,
+      "below_2N_ticks": 12,
+      "below_4N_ticks": 1810,
+      "point_minima_N": [
+        7.3037800180289,
+        1.827660714666189
+      ],
+      "point_ticks": 4000,
+      "windows": {
+        "orthogonal": {
+          "prefix": "d0a563fae16a2e2fab32c6c32f2532cc7c269938538a6a5c47fa88e38abc59a9",
+          "missed": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

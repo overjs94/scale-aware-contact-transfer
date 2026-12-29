@@ -1,0 +1,96 @@
+{
+  "plan_id": "ca96958a485951197c3bc07e10062b0ab45c9d8482387e346ebb2619404341a8",
+  "execution_sha256": "25d2f0a2b9b8edd586aa26e1ab726122c33c1d7668c2b6a98501793b7d9e22d1",
+  "duration_s": 30.381,
+  "execution_passed": true,
+  "actuator_limit_samples": 0,
+  "min_actuator_margin_Nm": 1.0212144292948295,
+  "minimum_contact_fraction": 1.0,
+  "dwell": {
+    "direction": [
+      2.0,
+      -1.0,
+      -3.0
+    ],
+    "rho": 7.321829421614222,
+    "fraction": 0.5,
+    "pulses": [
+      {
+        "body": "tabletop_urdf_tabletop",
+        "start": 2.75,
+        "duration": 0.5,
+        "force_world_N": [
+          1.042749732873928,
+          -0.7825160832668978,
+          -2.6216371720776155
+        ],
+        "point_body_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moment_world_Nm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "profile": "sin_squared",
+        "linear_impulse_Ns": [
+          0.260687433218482,
+          -0.19562902081672445,
+          -0.6554092930194039
+        ],
+        "frame": "force/moment world; application point body"
+      },
+      {
+        "body": "leg_urdf_leg",
+        "start": 2.75,
+        "duration": 0.5,
+        "force_world_N": [
+          0.3912580416334488,
+          -0.1956290208167244,
+          -0.5868870624501733
+        ],
+        "point_body_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moment_world_Nm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "profile": "sin_squared",
+        "linear_impulse_Ns": [
+          0.0978145104083622,
+          -0.0489072552041811,
+          -0.14672176561254333
+        ],
+        "frame": "force/moment world; application point body"
+      }
+    ],
+    "common_radius": 7.3197677080625
+  },
+  "allocation": {
+    "log_sha256": "6ec03779f97c1cac996023f5047b46caa5cda55ec62e09dd3d340b4dc20f5754",
+    "scope_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "solves": 2839,
+    "accepted": 2839,
+    "rejected": 0,
+    "first_rejection_s": null,
+    "scheduled_support_updates": 0,
+    "first_scheduled_support_s": null,
+    "no_holding_updates": 0,
+    "full_rank_point_witnesses": 0,
+    "support_point_witnesses": 0,
+    "corrected_commands": 613,
+    "first_correction_s": 2.0100000000000002,
+    "peak_weighted_correction_N": 1.2025705814325216,
+    "max_point_residual": null,
+    "min_point_friction_slack_N": null,
+    "allocation_wall_ms_p50": 4.399047999868344,
+    "allocation_wall_ms_p95": 12.780592100216364,
+    "allocation_calls_over_period": 177
+  }
+}

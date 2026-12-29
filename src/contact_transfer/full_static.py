@@ -59,7 +59,7 @@ def fixed_posture_keyframe(problem,k,previous,environment,retreat):
         mode=phase_mode(goal['phase'],f)
         if mode=='released':
             if retreat:
-                T=problem.task_definition.object.fk(qo,f.frame);target=r.fk(previous.q[qs],frame).copy();target[:3,3]=T[:3,3]+T[:3,:3]@(p+R[:,2]*retreat);q[qs]=release_ik(r,frame,target,previous.q[qs])
+                T=problem.task_definition.object.fk(qo,f.frame);target=r.fk(previous.q[qs],frame).copy();target[:3,3]=T[:3,3]+T[:3,:3]@(p+R[:,2]*retreat);q[qs]=release_ik(r,frame,target,problem.specs[i].get('posture_hints',{}).get(str(k),previous.q[qs]))
             continue
         interfaces.append(SimpleNamespace(group_id=f.id,force_enabled=mode=='holding'))
         if mode=='holding':contacts.append(Contact(f.id,p,R[:,2],cap,robot_index=i,frame=frame,object_frame=f.frame,rotation_object=R))

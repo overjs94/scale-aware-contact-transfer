@@ -1,0 +1,10 @@
+{
+  "control": {
+    "admittance_time_constant_s": 0.2,
+    "guard": {
+      "servo": {"knee_fraction": 0.90, "limit_fraction": 0.98, "back_calculation_s": 0.004, "recovery_s": 1.0},
+      "normal_reference_min_N": 8.0
+    }
+  },
+  "pulses": {"fraction": 0.75, "start_s": 4.0, "duration_s": 0.5}
+}

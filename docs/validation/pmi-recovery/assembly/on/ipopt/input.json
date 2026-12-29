@@ -1,0 +1,127 @@
+{
+  "task": "assembly",
+  "backend": "ipopt",
+  "case_id": "54ecbecd672f56330b78fb387af2ef99ceda3e467e0fa48cc4a942db7c11481c",
+  "plan_id": "993276759af776c3d0917a50f723b3f4ebf15260750fb83794a8abeb4718dcd0",
+  "structure": [
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "restricted_cito",
+      "unresolved_cells": {
+        "shoulder_0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shoulder_1": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shoulder_2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    }
+  ],
+  "scope": {
+    "fresh_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "interval_sha256": {
+      "0": "bd03ffc74aad43712a028d7d8a55503ac3ff85721ae8ffac869b8ef29dfc6982",
+      "1": "3ae97644f1189bbc38ba0a88434fc0896409a6d18c10c42aeb788e36a4a4137b",
+      "2": "3972d05f2641d4afbdc2beab37bb33dc7dcfb59556ad92147abeb4eb3fc241a8",
+      "3": "2383437c2e774155cff292310dd197a6042a6442e7b187c2456a5df816b5d708",
+      "4": "207c60dd14300a9df8ae5ce929b23660cb391e7d36ea6b7ff9aefee06080c901",
+      "5": "df383485e344f455c933478677fb1813850a3f262cd486821cffa4faa160b619",
+      "6": "e7ee5825a0db2f22cc0a8ca68180e318514509688abca467a90860062a02bc34",
+      "7": "535e677874750d9854d36cf31982161edd9b3bf134fa98c5224ab3d44eba357b",
+      "8": "e480b59b9871ce9f8bc162a11c8ba7543439da1e22cae08efc9c33390af8a708"
+    },
+    "archived_indices": [],
+    "input_report_sha256": "a4b7d54d2c1b9c581255d9ef83d13deecf4a7b311bfca7c54b045e632ad08962",
+    "full_reoptimization": true
+  },
+  "release_duration_s": 0.12
+}

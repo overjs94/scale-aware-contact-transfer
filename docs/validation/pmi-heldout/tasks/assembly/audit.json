@@ -1,0 +1,78 @@
+{
+  "task": "assembly",
+  "backend": "ci-ddp-merit",
+  "intervals": 9,
+  "duration_s": 30.381,
+  "execution_sha256": "8ae8a49f58da963a97ec81ca0eaab42d032660ee9a71ff8821a6cf10a738f9b4",
+  "plan_id": "3f85f85210a943d82eb5b2e670914b6941080a82ea08b1417dcba1953f1bd879",
+  "nominal_passed": true,
+  "execution_passed": true,
+  "minimum_contact_fraction": 1.0,
+  "actuator_limit_samples": 0,
+  "min_actuator_margin_Nm": 1.0212476743570598,
+  "dwell": {
+    "direction": [
+      1.0,
+      -2.0,
+      1.0
+    ],
+    "rho": 7.319767707855317,
+    "fraction": 0.5,
+    "pulses": [
+      {
+        "body": "tabletop_urdf_tabletop",
+        "start": 2.75,
+        "duration": 0.5,
+        "force_world_N": [
+          1.417712162703166,
+          -2.3906261226596186,
+          0.9206730434279006
+        ],
+        "point_body_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moment_world_Nm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "profile": "sin_squared",
+        "linear_impulse_Ns": [
+          0.3544280406757915,
+          -0.5976565306649047,
+          0.23016826085697514
+        ],
+        "frame": "force/moment world; application point body"
+      },
+      {
+        "body": "leg_urdf_leg",
+        "start": 2.75,
+        "duration": 0.5,
+        "force_world_N": [
+          0.29882826533245227,
+          -0.5976565306649045,
+          0.29882826533245227
+        ],
+        "point_body_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moment_world_Nm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "profile": "sin_squared",
+        "linear_impulse_Ns": [
+          0.07470706633311307,
+          -0.14941413266622613,
+          0.07470706633311307
+        ],
+        "frame": "force/moment world; application point body"
+      }
+    ]
+  }
+}

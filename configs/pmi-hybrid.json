@@ -1,0 +1,10 @@
+{
+  "formulation_mode": "declared_extension",
+  "transition": {
+    "configuration_update": "contact_pmi_secant"
+  },
+  "execution": {
+    "control_mode": "hybrid_feedback",
+    "torque_integration": "pmi"
+  }
+}

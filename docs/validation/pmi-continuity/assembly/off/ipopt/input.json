@@ -1,0 +1,127 @@
+{
+  "task": "assembly",
+  "backend": "ipopt",
+  "case_id": "f5db8d216ad8df6f9dff511c9982fd7c52bdcd3fbd33db3590ce5c12100d921b",
+  "plan_id": "ca96958a485951197c3bc07e10062b0ab45c9d8482387e346ebb2619404341a8",
+  "structure": [
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "restricted_cito",
+      "unresolved_cells": {
+        "shoulder_0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shoulder_1": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shoulder_2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    },
+    {
+      "formulation": "fixed_mode_to",
+      "unresolved_cells": {}
+    }
+  ],
+  "scope": {
+    "fresh_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "interval_sha256": {
+      "0": "5d22f637878262478f131eab2211704715513f8b0abb6f65fce1b36735310325",
+      "1": "45c7c3b100779732864ceb2467e82315b5731e1895361bb8f996035df101efc3",
+      "2": "63d2849441d5c12b4784b3bb56256a84faf284745d0136ff8ce484663df1d1b7",
+      "3": "d3d2d9f93f17e8bb1b6699db9c1b81fdd118bb10aa6169b4750182fce51b75b1",
+      "4": "44fccd9ecc6f7562ec9769ec412a0897e79b2c1e6297e6cccfd246b7265938d6",
+      "5": "1c4fe1f068099d7e387160fe826b0d66076b38e4b60829695438b736ef947fb1",
+      "6": "1197f387d59119c3714baa4b350099af04fc6f07ac6313ae46757f092e481636",
+      "7": "d65be2c3495e285f91e7ae6edffdaf4881a3ce36742459aff58e830fb18c51c0",
+      "8": "f45b1013f80a6db8d382f88e338c7bf88369d60a06f62b2a3e9f7f1fb73a6e8f"
+    },
+    "archived_indices": [],
+    "input_report_sha256": "a4b7d54d2c1b9c581255d9ef83d13deecf4a7b311bfca7c54b045e632ad08962",
+    "full_reoptimization": true
+  },
+  "release_duration_s": 0.12
+}

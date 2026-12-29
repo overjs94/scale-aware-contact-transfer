@@ -1,0 +1,47 @@
+{
+  "execution_passed": false,
+  "continuous_passed": false,
+  "minimum_retention": 0.96175,
+  "missed_by_contact": [
+    0,
+    0,
+    153,
+    115,
+    0,
+    0,
+    0
+  ],
+  "peak_moment_Nm": 1.4768533395726868,
+  "peak_moment_time_s": 5.689,
+  "min_external_normal_N": 0.0,
+  "max_effort_ratio": 0.9795966096372467,
+  "saturated_samples": 0,
+  "final_error_m": 0.003602497181105538,
+  "model": "a96c86eedd39081458ad77a16230c9129b68c973ce6963ece536cb5255497b97",
+  "initial_pose": "0c79a6f8f3c7127ae5bf94804c052f8f680550b2a1d13f5453b35b5a5433179c",
+  "plan_id": "f54ed275f443682b140bebca4f6b0ac975482fd975cb18f1ba64f80748d4a1cf",
+  "trace_sha256": "ac9a05f4302ad6e1deed5c9a709f5b9a0a5c5b133d2b220872c8be5053e9bf46",
+  "result_sha256": "03e50246bf059c8ba99c4812678db4e43600c2b8b20e74aa0ef7bc00a7d151c6",
+  "worst_requested_joint": "panda_elbow",
+  "peak_requested_ratio": 1.1392199994265737,
+  "shaped_servo_samples": 3254,
+  "min_support_margin_Nm": 0.2040339036275327,
+  "below_2N_ticks": 119,
+  "below_4N_ticks": 708,
+  "point_minima_N": [
+    0.0,
+    0.0
+  ],
+  "point_ticks": 4000,
+  "windows": {
+    "late": {
+      "prefix": "a1271882de266db4011cadc7e38b2cdbc47399225ebf1b760a7ce12a77999c9a",
+      "missed": [
+        88,
+        81,
+        67,
+        0
+      ]
+    }
+  }
+}

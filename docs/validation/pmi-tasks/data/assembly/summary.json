@@ -1,0 +1,76 @@
+{
+  "ci-ddp-merit": {
+    "initial_passed": 6,
+    "initial_times": {
+      "solver_cpu_s": 533.327827699,
+      "solver_wall_s": 972.6145572859932,
+      "total_cpu_s": 583.2555908090001,
+      "total_wall_s": 1070.8357488190013
+    },
+    "accepted_times": {
+      "solver_cpu_s": 372.9571104379999,
+      "solver_wall_s": 788.881299446999,
+      "total_cpu_s": 425.765133164,
+      "total_wall_s": 906.5430469400089
+    },
+    "charged_times": {
+      "solver_cpu_s": 621.9986004829999,
+      "solver_wall_s": 1136.4063006389952,
+      "total_cpu_s": 688.975075934,
+      "total_wall_s": 1270.7537676800057
+    },
+    "objective": 2.967226743575952,
+    "execution_passed": true,
+    "task_metrics": {
+      "insertion_depth_m": 0.02500146648928233,
+      "lateral_error_m": 0.00034367664439626314,
+      "two_independent_free_bodies": true,
+      "leg_release_planned": true,
+      "leg_released": true,
+      "leg_support_from_tabletop_N": [
+        5.3474886379909544e-05,
+        2.018506873801895e-05,
+        3.92394208193815
+      ],
+      "leg_weight_N": 3.9240000000000004
+    },
+    "trace_sha256": "a4c796a90d7c58e3125dff17221160e079efb11ae6de67af18efe9ae1ef5e611"
+  },
+  "ipopt": {
+    "initial_passed": 6,
+    "initial_times": {
+      "solver_cpu_s": 315.715841236,
+      "solver_wall_s": 658.4019349200062,
+      "total_cpu_s": 349.215758846,
+      "total_wall_s": 732.1669251349995
+    },
+    "accepted_times": {
+      "solver_cpu_s": 386.912049426,
+      "solver_wall_s": 875.6913100160054,
+      "total_cpu_s": 456.40133566,
+      "total_wall_s": 1041.6524976539986
+    },
+    "charged_times": {
+      "solver_cpu_s": 604.6036784080001,
+      "solver_wall_s": 1313.1241310890073,
+      "total_cpu_s": 684.971855603,
+      "total_wall_s": 1499.360032210996
+    },
+    "objective": 2.9814742928491706,
+    "execution_passed": true,
+    "task_metrics": {
+      "insertion_depth_m": 0.025001449842831685,
+      "lateral_error_m": 0.00033905790273400905,
+      "two_independent_free_bodies": true,
+      "leg_release_planned": true,
+      "leg_released": true,
+      "leg_support_from_tabletop_N": [
+        1.2701759956090004e-06,
+        6.242271095461702e-06,
+        3.9239395215505763
+      ],
+      "leg_weight_N": 3.9240000000000004
+    },
+    "trace_sha256": "0365babf7abae6d8b9359b267a2a499c3f33ace3794963eb6f741482f4f50a40"
+  }
+}

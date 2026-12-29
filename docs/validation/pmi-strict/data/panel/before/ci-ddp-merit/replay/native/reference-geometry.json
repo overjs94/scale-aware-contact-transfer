@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "samples": 1457,
+  "continuous_certificate": false,
+  "reference_interpolation": "object_SE3_and_conditioned_joint_Hermite_with_dense_IK",
+  "reference_id": "ee622750179f3ad1222cc2fa8ce821ab4cba44be24f5b148e2743a56bc5497ff",
+  "reference_mesh": {
+    "minimum_spacing_s": 0.01666666666666572,
+    "maximum_joint_acceleration_rad_s2": 0.3758009997875082,
+    "optimized_node_velocities_preserved": true
+  },
+  "released_gripper_reference": "native URDF open configuration after stationary opening dwell",
+  "projection_limit_rad": 0.02,
+  "projection_max_rad": 1.2328677193362836e-05,
+  "compliant_pad_allowance_m": 0.001,
+  "unintended_clearance_m": 0.001,
+  "violations": []
+}

@@ -1,0 +1,139 @@
+{
+  "task": "assembly",
+  "timings": {
+    "ci-ddp-merit": {
+      "cold": {
+        "total_cpu_s": 390.134140882,
+        "solver_cpu_s": 343.4825393779999,
+        "total_wall_s": 661.4507011210007,
+        "objective": 2.966987807236443,
+        "derivative_build_cpu_s": 144.93120378199995,
+        "derivative_lookup_cpu_s": 6.739899073000018,
+        "hits": 0
+      },
+      "warm": {
+        "total_cpu_s": 232.78007422100006,
+        "solver_cpu_s": 186.91622349199992,
+        "total_wall_s": 443.2452854080002,
+        "objective": 2.966987807236443,
+        "derivative_build_cpu_s": 0.0,
+        "derivative_lookup_cpu_s": 6.698505119000004,
+        "hits": 5
+      },
+      "disabled": {
+        "total_cpu_s": 393.91876866700017,
+        "solver_cpu_s": 326.5251408020001,
+        "total_wall_s": 810.5042962930002,
+        "objective": 2.966987807236443,
+        "derivative_build_cpu_s": 137.91460165,
+        "derivative_lookup_cpu_s": 0.0,
+        "hits": 0
+      }
+    },
+    "ipopt": {
+      "cold": {
+        "total_cpu_s": 349.95049309499996,
+        "solver_cpu_s": 309.50756881800004,
+        "total_wall_s": 640.7418407820023,
+        "objective": 2.9669200551235195,
+        "derivative_build_cpu_s": 121.086996753,
+        "derivative_lookup_cpu_s": 5.772038184000007,
+        "hits": 0
+      },
+      "warm": {
+        "total_cpu_s": 264.99482893800007,
+        "solver_cpu_s": 211.09184253799995,
+        "total_wall_s": 648.6688084899997,
+        "objective": 2.9669200551235195,
+        "derivative_build_cpu_s": 0.0,
+        "derivative_lookup_cpu_s": 8.229890611999991,
+        "hits": 5
+      },
+      "disabled": {
+        "total_cpu_s": 426.112229951,
+        "solver_cpu_s": 355.61276112200005,
+        "total_wall_s": 935.991520497002,
+        "objective": 2.9669200551235195,
+        "derivative_build_cpu_s": 148.18531811900002,
+        "derivative_lookup_cpu_s": 0.0,
+        "hits": 0
+      }
+    }
+  },
+  "cold_replay": {
+    "ci-ddp-merit": {
+      "initial_passed": 9,
+      "initial_times": {
+        "solver_cpu_s": 343.4825393779999,
+        "solver_wall_s": 578.3910260050034,
+        "total_cpu_s": 390.134140882,
+        "total_wall_s": 661.4507011210007
+      },
+      "accepted_times": {
+        "solver_cpu_s": 343.4825393779999,
+        "solver_wall_s": 578.3910260050034,
+        "total_cpu_s": 390.134140882,
+        "total_wall_s": 661.4507011210007
+      },
+      "charged_times": {
+        "solver_cpu_s": 343.4825393779999,
+        "solver_wall_s": 578.3910260050034,
+        "total_cpu_s": 390.134140882,
+        "total_wall_s": 661.4507011210007
+      },
+      "objective": 2.966987807236443,
+      "execution_passed": true,
+      "task_metrics": {
+        "insertion_depth_m": 0.025001466689329115,
+        "lateral_error_m": 0.0003648361594267082,
+        "two_independent_free_bodies": true,
+        "leg_release_planned": true,
+        "leg_released": true,
+        "leg_support_from_tabletop_N": [
+          3.774497159786803e-05,
+          9.199902292672933e-06,
+          3.9239427931242843
+        ],
+        "leg_weight_N": 3.9240000000000004
+      },
+      "trace_sha256": "fb3e4a5feef0e7f7872e5b10e6ecbc1322e15a6776c359129dbaf8d95bebabb8"
+    },
+    "ipopt": {
+      "initial_passed": 9,
+      "initial_times": {
+        "solver_cpu_s": 309.50756881800004,
+        "solver_wall_s": 575.8371667240026,
+        "total_cpu_s": 349.95049309499996,
+        "total_wall_s": 640.7418407820023
+      },
+      "accepted_times": {
+        "solver_cpu_s": 309.50756881800004,
+        "solver_wall_s": 575.8371667240026,
+        "total_cpu_s": 349.95049309499996,
+        "total_wall_s": 640.7418407820023
+      },
+      "charged_times": {
+        "solver_cpu_s": 309.50756881800004,
+        "solver_wall_s": 575.8371667240026,
+        "total_cpu_s": 349.95049309499996,
+        "total_wall_s": 640.7418407820023
+      },
+      "objective": 2.9669200551235195,
+      "execution_passed": true,
+      "task_metrics": {
+        "insertion_depth_m": 0.025001463798138508,
+        "lateral_error_m": 0.00034350556617935614,
+        "two_independent_free_bodies": true,
+        "leg_release_planned": true,
+        "leg_released": true,
+        "leg_support_from_tabletop_N": [
+          1.1918484616014405e-05,
+          9.677440440679468e-06,
+          3.9239458681806374
+        ],
+        "leg_weight_N": 3.9240000000000004
+      },
+      "trace_sha256": "2a3dfdb1a9dc7a923a51efd5943047c2f83fcc2e89c3115e0d98cf3329da5358"
+    }
+  }
+}

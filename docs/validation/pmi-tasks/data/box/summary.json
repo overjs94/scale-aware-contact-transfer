@@ -1,0 +1,64 @@
+{
+  "ci-ddp-merit": {
+    "initial_passed": 6,
+    "initial_times": {
+      "solver_cpu_s": 207.524297907,
+      "solver_wall_s": 249.1242825269983,
+      "total_cpu_s": 234.97384959000001,
+      "total_wall_s": 281.0028442460098
+    },
+    "accepted_times": {
+      "solver_cpu_s": 163.82595393199998,
+      "solver_wall_s": 231.26681062199714,
+      "total_cpu_s": 195.62379450100002,
+      "total_wall_s": 279.09255116300847
+    },
+    "charged_times": {
+      "solver_cpu_s": 546.539016652,
+      "solver_wall_s": 784.328766235998,
+      "total_cpu_s": 586.432900887,
+      "total_wall_s": 846.6078110870112
+    },
+    "objective": 1.9112551006259677,
+    "execution_passed": true,
+    "task_metrics": {
+      "final_hinge_angle_rad": 1.0480673692043678,
+      "target_hinge_angle_rad": 1.0471975511965976,
+      "hinge_error_rad": 0.0008698180077701956,
+      "floating_box": true,
+      "passive_hinge": true
+    },
+    "trace_sha256": "c9dcccfd9c1735a8a65311de90d11da02ba6951d4b7415a249ec482280923a35"
+  },
+  "ipopt": {
+    "initial_passed": 5,
+    "initial_times": {
+      "solver_cpu_s": 242.434150698,
+      "solver_wall_s": 327.50756104200264,
+      "total_cpu_s": 267.075867946,
+      "total_wall_s": 364.1586711870041
+    },
+    "accepted_times": {
+      "solver_cpu_s": 266.32943817,
+      "solver_wall_s": 455.92954410600214,
+      "total_cpu_s": 300.94915539699997,
+      "total_wall_s": 517.0146925590052
+    },
+    "charged_times": {
+      "solver_cpu_s": 424.170743712,
+      "solver_wall_s": 672.3208920280049,
+      "total_cpu_s": 465.75340496800004,
+      "total_wall_s": 745.4225558910039
+    },
+    "objective": 1.9111763372472157,
+    "execution_passed": true,
+    "task_metrics": {
+      "final_hinge_angle_rad": 1.0480156171127581,
+      "target_hinge_angle_rad": 1.0471975511965976,
+      "hinge_error_rad": 0.0008180659161605153,
+      "floating_box": true,
+      "passive_hinge": true
+    },
+    "trace_sha256": "7efcffb6c5a7de3fa5169e6cbc3836297e0d9c4b867e2fc78e285116aaeca81f"
+  }
+}

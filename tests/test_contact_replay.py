@@ -120,3 +120,20 @@ def test_passive_robot_coordinate_is_observed_without_an_actuator(scene):
     np.testing.assert_array_equal(log.torque,0.)
     bad=SimpleNamespace(command=lambda *args:np.ones(1))
     with pytest.raises(RuntimeError,match='passive observed joint'):sim.run(bad,stationary,.02,case_id='passive',plan_id='bad')
+
+
+def test_initial_free_body_offset_is_once_and_cleared_on_reset(scene):
+    sim = MujocoContactScene(scene, ["slide"], ["motor"], ["panel"])
+    args = dict(case_id="drop", plan_id="stationary")
+    offsets = {'panel': [0., -.001, .02]}
+    trial = sim.run(PD(), stationary, .1, initial_translation_offsets=offsets, **args)
+    nominal = sim.run(PD(), stationary, .1, **args)
+    assert trial.metadata['initial_translation_offsets_world_m'] == offsets
+    assert 'initial_translation_offsets_world_m' not in nominal.metadata
+    np.testing.assert_allclose(nominal.object_pose[0,0,:3], [0., 0., .3])
+    delta = trial.object_pose[:,0,:3]-nominal.object_pose[:,0,:3]
+    np.testing.assert_allclose(delta, np.broadcast_to(offsets['panel'], delta.shape), atol=1.e-13)
+    assert trial.object_pose[-1,0,2] < trial.object_pose[0,0,2]
+    for invalid in ({'arm':[0.,0.,0.]}, {'panel':[0., np.nan, 0.]}, {'panel':[1.]}):
+        with pytest.raises(ValueError, match='translation'):
+            sim.run(PD(), stationary, .1, initial_translation_offsets=invalid, **args)

@@ -1,0 +1,86 @@
+{
+  "baseline": {
+    "on": {
+      "ci-ddp-merit": {
+        "runs": 2,
+        "passed": 2,
+        "continuous": 2,
+        "no_moment_slack": 2,
+        "saturated": 0,
+        "below_2N_ticks": 0,
+        "below_4N_ticks": 267,
+        "shaped_servo_samples": 7456,
+        "separated_ticks": 0,
+        "unloaded_touch_ticks": 0,
+        "missed_pulse_ticks": 0,
+        "missed_baseline_ticks": 0,
+        "max_effort_ratio": 0.979411512220031,
+        "peak_moment_Nm": 0.8161194649945777,
+        "peak_requested_ratio": 1.1240675241256426,
+        "final_error_m": 0.007714113615779451,
+        "min_external_normal_N": 3.423470976826664
+      },
+      "ipopt": {
+        "runs": 2,
+        "passed": 2,
+        "continuous": 2,
+        "no_moment_slack": 2,
+        "saturated": 0,
+        "below_2N_ticks": 0,
+        "below_4N_ticks": 266,
+        "shaped_servo_samples": 7451,
+        "separated_ticks": 0,
+        "unloaded_touch_ticks": 0,
+        "missed_pulse_ticks": 0,
+        "missed_baseline_ticks": 0,
+        "max_effort_ratio": 0.979411510480577,
+        "peak_moment_Nm": 0.8160378223493503,
+        "peak_requested_ratio": 1.124067405459775,
+        "final_error_m": 0.007714793702996585,
+        "min_external_normal_N": 3.43223808993731
+      }
+    }
+  },
+  "loaded": {
+    "on": {
+      "ci-ddp-merit": {
+        "runs": 4,
+        "passed": 4,
+        "continuous": 4,
+        "no_moment_slack": 4,
+        "saturated": 0,
+        "below_2N_ticks": 0,
+        "below_4N_ticks": 725,
+        "shaped_servo_samples": 14747,
+        "separated_ticks": 0,
+        "unloaded_touch_ticks": 0,
+        "missed_pulse_ticks": 0,
+        "missed_baseline_ticks": 0,
+        "max_effort_ratio": 0.979411512220031,
+        "peak_moment_Nm": 0.8154569704606036,
+        "peak_requested_ratio": 1.1240675241256426,
+        "final_error_m": 0.007716293700949066,
+        "min_external_normal_N": 3.266950457392679
+      },
+      "ipopt": {
+        "runs": 4,
+        "passed": 4,
+        "continuous": 4,
+        "no_moment_slack": 4,
+        "saturated": 0,
+        "below_2N_ticks": 0,
+        "below_4N_ticks": 726,
+        "shaped_servo_samples": 14743,
+        "separated_ticks": 0,
+        "unloaded_touch_ticks": 0,
+        "missed_pulse_ticks": 0,
+        "missed_baseline_ticks": 0,
+        "max_effort_ratio": 0.979411510480577,
+        "peak_moment_Nm": 0.815378262404544,
+        "peak_requested_ratio": 1.124067405459775,
+        "final_error_m": 0.007719707133202297,
+        "min_external_normal_N": 3.2703201844641887
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "plan_id": "a3846c6b62aff3871cd0a5af8122ea944463a81e4701a268c7ba0185ccd9a6fa",
+  "execution_sha256": "b12c22be2bfe806f950e7e3f7b00adc659ab2d8d72f32fa901813e1a29b3179a",
+  "duration_s": 30.581,
+  "execution_passed": true,
+  "actuator_limit_samples": 0,
+  "min_actuator_margin_Nm": 8.939524388057631,
+  "minimum_contact_fraction": 0.9998679170519086,
+  "dwell": {
+    "direction": [
+      2.0,
+      -1.0,
+      -3.0
+    ],
+    "rho": 1.6006671812013886,
+    "fraction": 0.5,
+    "pulses": [
+      {
+        "body": "object_urdf_panel",
+        "start": 2.75,
+        "duration": 0.5,
+        "force_world_N": [
+          0.2850321455179776,
+          -0.21389814936817145,
+          -0.7166157366134865
+        ],
+        "point_body_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moment_world_Nm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "profile": "sin_squared",
+        "linear_impulse_Ns": [
+          0.0712580363794944,
+          -0.05347453734204286,
+          -0.17915393415337164
+        ],
+        "frame": "force/moment world; application point body"
+      }
+    ],
+    "common_radius": 1.6006671812013886
+  },
+  "allocation": {
+    "log_sha256": "59d445e3c78d8a425dbff6d1498c458821bc38b51e20af3a3fda9e77d1cc828f",
+    "scope_sha256": "5fd5d9f13879a24315486b5cf28e58d42f21504b4de033f10b86c4a6321c785a",
+    "solves": 2301,
+    "accepted": 2301,
+    "rejected": 0,
+    "first_rejection_s": null,
+    "scheduled_support_updates": 0,
+    "first_scheduled_support_s": null,
+    "no_holding_updates": 558,
+    "full_rank_point_witnesses": 1989,
+    "support_point_witnesses": 312,
+    "corrected_commands": 312,
+    "first_correction_s": 21.89,
+    "peak_weighted_correction_N": 4.76903389750653,
+    "max_point_residual": 8.08242361927114e-13,
+    "min_point_friction_slack_N": 1.1980819114576491e-11,
+    "allocation_wall_ms_p50": 1.5648769999643264,
+    "allocation_wall_ms_p95": 6.0805990001426835,
+    "allocation_calls_over_period": 75
+  }
+}

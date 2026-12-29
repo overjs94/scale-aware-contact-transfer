@@ -13,6 +13,7 @@ from contact_transfer.conic_backends import CONIC_BACKENDS,ConicSettings
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--workcell',type=Path,help='Robot, tool, mount and servo configuration')
     parser.add_argument('--tasks',nargs='+',choices=['panel','box','assembly'],default=['panel','box','assembly'])
     parser.add_argument('--variants',nargs='+',choices=ABLATIONS,default=list(ABLATIONS))
     parser.add_argument('--steps',type=int,default=16)
@@ -50,7 +51,7 @@ def main():
             parser.error('--source-bounds requires source IPOPT')
         source.options.update(simple_bound_options())
     for task in args.tasks:
-        result=run_task(task,args.output/task,variants=args.variants,selection_search=args.selection_search,steps=args.steps,max_steps=args.max_steps,settings=settings,web_directory=args.web,keyframe_archive=args.keyframe_archive,interval_archive=args.interval_archive,configuration=args.configuration,source_settings=source,conic_settings=ConicSettings(backend=args.conic_solver));passed=passed and all(r['execution_passed'] for v,r in result.items() if v=='full');print(task,{v:r['execution_passed'] for v,r in result.items()},flush=True)
+        result=run_task(task,args.output/task,variants=args.variants,selection_search=args.selection_search,steps=args.steps,max_steps=args.max_steps,settings=settings,web_directory=args.web,keyframe_archive=args.keyframe_archive,interval_archive=args.interval_archive,configuration=args.configuration,workcell=args.workcell,source_settings=source,conic_settings=ConicSettings(backend=args.conic_solver));passed=passed and all(r['execution_passed'] for v,r in result.items() if v=='full');print(task,{v:r['execution_passed'] for v,r in result.items()},flush=True)
     return 0 if passed else 1
 
 

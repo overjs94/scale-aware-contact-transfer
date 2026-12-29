@@ -1,0 +1,272 @@
+{
+  "source": {
+    "origin": "synthetic_mobile_handover_fixture",
+    "inference_executed": false,
+    "synthetic_input": true,
+    "source_robustness_enabled": true,
+    "source_optimized_rho": 1.1132775610548349,
+    "source_balance_cases": 64,
+    "source_refinement_enabled": true,
+    "source_contact_positions_optimized": true,
+    "source_group_ids": [
+      "edge_grip",
+      "under_left",
+      "under_right"
+    ],
+    "effective_source_refinement": {
+      "position_radius_m": 0.002,
+      "normal_radius": 0.0,
+      "geometry_weight": 1000.0,
+      "mu": 0.8,
+      "normal_max_N": 2.0
+    },
+    "source_object": {
+      "size": [
+        0.15,
+        0.1,
+        0.01
+      ],
+      "mass": 0.03125,
+      "com": [
+        0,
+        0,
+        0
+      ]
+    },
+    "source_to_target_scale": 4.0,
+    "source_object_rotation_world": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "source_positions_before_m": [
+      [
+        -0.075,
+        0.0,
+        0.0
+      ],
+      [
+        0.025,
+        -0.03,
+        -0.005
+      ],
+      [
+        0.025,
+        0.01,
+        -0.005
+      ]
+    ],
+    "source_positions_after_m": [
+      [
+        -0.075,
+        0.00010793912736194213,
+        0.0
+      ],
+      [
+        0.023000044466850333,
+        -0.030013225883175648,
+        -0.005
+      ],
+      [
+        0.023000028893131057,
+        0.010010725542595536,
+        -0.005
+      ]
+    ],
+    "source_normals": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "source_rho_before": 1.0512235110954413,
+    "source_rho_after": 1.1132775766474965,
+    "source_certificate": true,
+    "source_status": "positive_margin",
+    "source_validation_residual": 7.479641905838719e-11,
+    "target_positions_m": [
+      [
+        -0.3,
+        0.0004317565094477685,
+        0.0
+      ],
+      [
+        0.09200017786740133,
+        -0.12005290353270259,
+        -0.02
+      ],
+      [
+        0.09200011557252423,
+        0.040042902170382144,
+        -0.02
+      ]
+    ],
+    "target_normals": [
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "source_forces_transferred": false,
+    "target_mass_reused_from_source": false
+  },
+  "workspace": {
+    "tip_right": {
+      "fixed_base_target_distance_m": 1.8038502326189898,
+      "URDF_chain_radius_bound_m": 0.8104056080178097,
+      "provably_outside_fixed_base": true,
+      "comparison_scope": "same_fixed_torso_ready_posture"
+    },
+    "tip_left": {
+      "fixed_base_target_distance_m": 1.7661998032947066,
+      "URDF_chain_radius_bound_m": 0.7554056080178096,
+      "provably_outside_fixed_base": true,
+      "comparison_scope": "same_fixed_torso_ready_posture"
+    },
+    "panda": {
+      "fixed_base_target_distance_m": 1.2962738908394469,
+      "URDF_chain_radius_bound_m": 1.0512623327153459,
+      "provably_outside_fixed_base": true,
+      "comparison_scope": "counterfactual_Panda_keeps_same_panel_anchor"
+    }
+  },
+  "residual": 4.518607710224387e-13,
+  "whole_body": {
+    "solver": "ipopt",
+    "objective": 129.18931938071336,
+    "cpu_s": 71.359228937,
+    "primal": 4.518607710224387e-13,
+    "nodes": 65,
+    "variables": 5200,
+    "constraints": 15096,
+    "settings": {
+      "wheel_mu": 0.6,
+      "base_deviation_m": 0.06,
+      "posture_deviation_rad": 0.15,
+      "weights": {
+        "base_tracking": 0.01,
+        "posture": 0.01,
+        "joint_velocity": 0.2,
+        "joint_acceleration": 0.1,
+        "base_acceleration": 1.0,
+        "effort": 1.0,
+        "reaction": 1.0,
+        "ground": 0.01
+      },
+      "tracking_reserve": {
+        "effort_fraction": 0.1,
+        "point_min_N": 4.0,
+        "gripper_moment_Nm": 0.1
+      }
+    },
+    "support_points_m": [
+      [
+        0.228,
+        -0.265,
+        0.0
+      ],
+      [
+        0.228,
+        0.265,
+        0.0
+      ],
+      [
+        -0.28032886,
+        -0.08304091499999999,
+        0.0
+      ],
+      [
+        -0.28032883,
+        0.08304091499999999,
+        0.0
+      ]
+    ],
+    "max_base_deviation_m": 0.024202224107426673,
+    "max_torso_change_rad": 0.07710500360650085,
+    "max_arm_change_rad": 0.11093197901502672,
+    "independent_residuals": {
+      "endpoints": 5.757769598460616e-26,
+      "base_acceleration": 1.8644807919798723e-14,
+      "forward_speed": 9.251422017398496e-31,
+      "speed_limit": 0.0,
+      "base_curve": 0.0,
+      "speed_curve": 5.757769598460616e-26,
+      "spline_velocity": 3.400058012914542e-16,
+      "spline_position": 2.0383000842727483e-15,
+      "rolling": 2.220446049250313e-16,
+      "rolling_velocity": 2.7755575615628914e-17,
+      "rolling_acceleration": 3.469446951953614e-18,
+      "velocity": 0.0,
+      "effort": 0.0,
+      "upper": 0.0,
+      "lower": 0.0,
+      "posture": 0.0,
+      "drive_corridor": 0.0,
+      "posture_closure": 4.8632015520020393e-26,
+      "stopped": 6.891431712103546e-25,
+      "velocity_polygon": 0.0,
+      "forward_polygon": 0.0,
+      "speed_polygon": 0.0,
+      "upper_polygon": 0.0,
+      "lower_polygon": 0.0,
+      "external_support": 0.0,
+      "tool_pose": 8.528211452445907e-13,
+      "gripper": 0.0,
+      "point": 0.0,
+      "panel_balance": 5.9438010069357006e-12,
+      "ground_normal": 0.0,
+      "ground_friction": 0.0,
+      "chassis_balance": 1.3142198440618813e-10,
+      "joint_balance": 1.2789769243681803e-13
+    },
+    "minimum_effort_margin_Nm": 7.450174404142604,
+    "minimum_ground_normal_N": 250.93590133494612,
+    "independent_passed": true
+  },
+  "plan_id": "b68dfe01479fd343adabbd8568beabe4225d880d913c8dc3edf8f902c0f4dd23",
+  "rolling_pmi": {
+    "kinematics": 3.626372205994821e-12,
+    "work_J": 1.1227130336521896e-13,
+    "projected_effort": 2.6290081223123707e-13,
+    "allocation": 4.547473508864641e-13,
+    "tool_frame": 1.5451661502463576e-05,
+    "cpu_s": 3.439208002000001,
+    "cells": 256,
+    "refinements": 2,
+    "seed_id": "bfae08065c8dea0233f492a635c2dc1d1fa754dd2181795c4f691160eced7aaa"
+  }
+}

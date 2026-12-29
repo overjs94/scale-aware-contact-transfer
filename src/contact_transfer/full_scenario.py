@@ -131,6 +131,7 @@ class FullTask:
     gripper_force_coordinates: str='cartesian'
     include_fixtures: bool=True
     configuration: TaskConfiguration | None=None
+    workcell: object | None=None
     def __post_init__(self):
         if self.configuration is None:self.configuration=load_task_configuration(self.id)
         policy=self.configuration.allowed_contact_types
@@ -144,7 +145,14 @@ class FullTask:
                 raise ValueError(f'No compatible physical interface for {feature.id}')
             feature.allowed_types=allowed
     @classmethod
-    def load(cls,id,directory,*,configuration=None):
+    def load(cls,id,directory,*,configuration=None,workcell=None):
+        task=cls._load_task(id,directory,configuration=configuration)
+        if workcell is not None:
+            from .workcell import configure
+            return configure(task,workcell,directory)
+        return task
+    @classmethod
+    def _load_task(cls,id,directory,*,configuration=None):
         out=Path(directory);out.mkdir(parents=True,exist_ok=True);config=load_task_configuration(id,configuration)
         if id=='panel':
             c=PanelCase.load();features=[];raw=load_source(c.path.parent/c.data['source_file'])
@@ -242,6 +250,7 @@ class FullProblem:
     refine_enabled: bool=True
     source_settings: SolverSettings | None=None
     conic_settings: ConicSettings=field(default_factory=ConicSettings)
+    source_robustness: bool=True
     def branch_reference(self,k):
         """Task-data IK branch guide, not a force or trajectory certificate."""
         if not hasattr(self,'_branch_references'):
@@ -255,7 +264,9 @@ class FullProblem:
                 row=[]
                 for i,(feature,robot,frame,cap) in enumerate(zip(self.task_definition.features,self.robots,self.frames,self.capabilities)):
                     To=self.task_definition.object.fk(goal['object_q'],feature.frame);target=To.copy();target[:3,3]+=To[:3,:3]@feature.surface;target[:3,:3]=To[:3,:3]@(contact_basis(feature.normal)@np.diag([1.,-1.,-1.]) if cap.kind=='G' else feature.tool_rotation);mode=phase_mode(goal['phase'],feature)
-                    if mode=='released':target[:3,3]+=To[:3,:3]@feature.normal*goal.get('retreat_m',.06);fit=release_ik(robot,frame,target,seeds[i])
+                    hint=self.specs[i].get('posture_hints',{}).get(str(index))
+                    if hint is not None:fit=np.asarray(hint)
+                    elif mode=='released':target[:3,3]+=To[:3,:3]@feature.normal*goal.get('retreat_m',.06);fit=release_ik(robot,frame,target,seeds[i])
                     elif cap.kind=='P':fit=point_pose_ik(robot,frame,target[:3,3],To[:3,:3]@feature.normal,seeds[i])
                     else:fit=numerical_pose_ik(robot,frame,target,seeds[i])
                     seeds[i]=fit;row.extend(fit)
@@ -270,17 +281,23 @@ class FullProblem:
         if not hasattr(self,'_case'):self._case=SimpleNamespace(path=self.task_definition.original.path,panel=self.task_definition.object,full_robots=self.full_robots,data={'arms':list(self.specs),'simulation':{'timestep':self.task_definition.configuration.execution.physics_dt_s}})
         return self._case
     @classmethod
-    def create(cls,task,directory,types,assignment=(0,1,2),*,refine_source=True,source_settings=None,conic_settings=None,archived_tool=False):
+    def create(cls,task,directory,types,assignment=(0,1,2),*,refine_source=True,source_settings=None,conic_settings=None,archived_tool=False,source_robustness=True):
+        if type(source_robustness) is not bool:raise ValueError("Expected Boolean source robustness")
         out=Path(directory);out.mkdir(parents=True,exist_ok=True)
         if len(types)!=len(task.features) or sorted(assignment)!=list(range(len(task.arms))):raise ValueError('One tool and injective arm assignment per functional group required')
+        cell=getattr(task,'workcell',None)
         robots=[];full=[];caps=[];frames=[];specs=[]
         for i,(f,kind,hardware) in enumerate(zip(task.features,types,assignment)):
             if kind not in f.allowed_types:raise RuntimeError(f'{kind} has no accessible local feature at {f.id}')
             arm=task.arms[hardware];spec=dict(id=f'arm{i}',physical_arm=hardware,group_id=f.id,kind=kind,controller='torque',model='franka_panda',object_frame=f.frame,q_initial=task.seeds[hardware].tolist())
+            if cell:spec.update(cell.spec(hardware,kind))
             if kind=='P':
-                r,profile=mount_point(arm,out/f'point_{i}.urdf',archived=archived_tool);spec.update(point_tool_profile=profile,locked_joints={},tool_frame='tip');cap=Capability(mu=.8,normal_max=40.);frame='tip';full.append(r)
+                r,profile=mount_point(arm,out/f'point_{i}.urdf',archived=archived_tool,ee_frame='tool_flange' if cell else 'panda_link8');spec.update(point_tool_profile=profile,locked_joints={},tool_frame='tip');cap=Capability(mu=.8,normal_max=40.);frame='tip';full.append(r)
             else:
                 r,profile=compiled_gripper(task,arm,f,out/f'gripper{i}');tcp=f.surface-profile['minimum_inset_m']*f.normal if f.edge_pinch else f.tcp-.001*f.tool_rotation[:,2]
+                if cell:
+                    from .workcell import graft_gripper
+                    r=graft_gripper(r,arm,out/f'gripper_{i}_mounted.urdf')
                 profile['feature_approach_clearance_m']=0. if f.edge_pinch else .001
                 Ttcp=np.eye(4);Ttcp[:3,:3]=f.tool_rotation;Ttcp[:3,3]=tcp;R=contact_basis(f.normal);Ti=np.eye(4);Ti[:3,:3]=R@np.diag([1.,-1.,-1.]);Ti[:3,3]=f.surface;Tti=np.linalg.inv(Ttcp)@Ti
                 tree=ET.parse(r.path);ET.SubElement(tree.getroot(),'link',name='paper_interface');j=ET.SubElement(tree.getroot(),'joint',name='paper_interface_mount',type='fixed');ET.SubElement(j,'parent',link='tip');ET.SubElement(j,'child',link='paper_interface');ET.SubElement(j,'origin',xyz=' '.join(map(str,Tti[:3,3])),rpy=' '.join(map(str,Rotation.from_matrix(Tti[:3,:3]).as_euler('xyz'))));path=out/f'gripper_{i}_interface.urdf';ET.indent(tree);tree.write(path,encoding='utf-8',xml_declaration=True);r=Robot(path,base_pose=arm.base_pose);full.append(r)
@@ -295,7 +312,7 @@ class FullProblem:
         system=MechanicalSystem([r.symbolic() for r in robots],obj,object_passive_bias=passive)
         from .online_wrench import operating_capabilities
         physical_caps=tuple(caps);caps=operating_capabilities(physical_caps,task.configuration.target.gripper_force_fraction)
-        result=cls(task,out,tuple(types),tuple(assignment),tuple(robots),tuple(full),caps,tuple(frames),tuple(specs),system,refine_source,source_settings,conic_settings or ConicSettings())
+        result=cls(task,out,tuple(types),tuple(assignment),tuple(robots),tuple(full),caps,tuple(frames),tuple(specs),system,refine_source,source_settings,conic_settings or ConicSettings(),source_robustness)
         result._hardware_capabilities=physical_caps
         return result
 
@@ -317,7 +334,7 @@ class FullProblem:
         if task.configuration.source.site_file:
             from .grouped_source import fixture_path
             source_hash=(source_hash,file_digest(fixture_path(task.configuration.source.site_file)))
-        identity=content_identity(dict(configuration=task.configuration,source_settings=self.source_settings,conic_settings=getattr(self,"conic_settings",None),source_file=source_hash,case=task.original.data,scale=task.scale,models=[model_manifest(o) for o in objects],features=[vars(f) for f in task.features],object_q=key['object_q'],enabled=self.refine_enabled,code={p.name:file_digest(p) for p in Path(__file__).parent.glob('*.py')}),namespace='source')
+        identity=content_identity(dict(configuration=task.configuration,source_robustness=self.source_robustness,source_settings=self.source_settings,conic_settings=getattr(self,"conic_settings",None),source_file=source_hash,case=task.original.data,scale=task.scale,models=[model_manifest(o) for o in objects],features=[vars(f) for f in task.features],object_q=key['object_q'],enabled=self.refine_enabled,code={p.name:file_digest(p) for p in Path(__file__).parent.glob('*.py')}),namespace='source')
         if not hasattr(task,'_source_cache'):task._source_cache={}
         if identity in task._source_cache:
             result=deepcopy(task._source_cache[identity]);result['record'].update(source_cache_hit=True,new_source_solver_executed=False);return result
@@ -328,7 +345,7 @@ class FullProblem:
     def _compute_source(self,key):
         task=self.task_definition;qo=key['object_q'];obj=task.object
         if 'source_file' in task.original.data and task.configuration.source.representation=='single_point':
-            cfg=task.configuration.source;result=refine_source_and_transfer(task.original.path.parent/task.original.data['source_file'],enabled=self.refine_enabled,geometry_weight=cfg.geometry_weight,position_radius=cfg.position_radius_m,normal_radius=cfg.normal_radius,object_rotation=Rotation.from_quat(qo[3:7]).as_matrix(),settings=self.source_settings);return dict(positions=np.array(result['target_positions_m']),normals=np.array(result['target_normals']),record=result)
+            cfg=task.configuration.source;result=refine_source_and_transfer(task.original.path.parent/task.original.data['source_file'],enabled=self.refine_enabled,geometry_weight=cfg.geometry_weight,position_radius=cfg.position_radius_m,normal_radius=cfg.normal_radius,object_rotation=Rotation.from_quat(qo[3:7]).as_matrix(),settings=self.source_settings,robustness_enabled=self.source_robustness);return dict(positions=np.array(result['target_positions_m']),normals=np.array(result['target_normals']),record=result)
         def scaled(part,name):
             masses={n:link.mass/task.scale**3 for n,link in part.tree.links.items() if link.mass>0}
             return source_urdf(SimpleNamespace(object=part),self.directory/f'source_{name}.urdf',task.scale,masses)
@@ -338,10 +355,10 @@ class FullProblem:
             from .grouped_source import refine_functional_groups
             return refine_functional_groups(src,qs,self.task_load(qs,source_object=src),task.features,
                 scale=task.scale,policy=task.configuration.source,enabled=self.refine_enabled,
-                settings=self.source_settings,conic_settings=self.conic_settings)
+                settings=self.source_settings,conic_settings=self.conic_settings,robustness_enabled=self.source_robustness)
         from .structural import free_body_span_failures
-        cfg=task.configuration.source;load=self.task_load(qs,source_object=src);structural=free_body_span_failures(src,task.features,('P',)*len(task.features),load);patches=[SurfacePatch.plane(f.surface/task.scale,f.normal,(cfg.patch_half_size_m,)*2) for f in task.features];source_model=src.symbolic();maps=[link_reaction_map(source_model,qs,f.frame) for f in task.features];prior=source_prior(patches,load,[Capability(mu=cfg.mu,normal_max=cfg.normal_max_N) for _ in patches],group_ids=[f.id for f in task.features],reaction_maps=maps,position_radius=cfg.position_radius_m if self.refine_enabled else 0.,normal_radius=cfg.normal_radius,geometry_weight=cfg.geometry_weight,failure_policy=cfg.failure_policy,structural_failures=structural,settings=self.source_settings or SolverSettings(max_iterations=400,options={'expand':False}));transfer=scale_prior(prior,task.scale)
-        return dict(positions=transfer['positions'],normals=transfer['normals'],record=dict(synthetic_input=True,network_inference_executed=False,source_refinement_enabled=self.refine_enabled,source_status=prior.source_status,source_certificate=prior.source_certificate,source_rho=prior.source_rho,source_failure=prior.failure_reason,source_failure_kind=prior.failure_kind,source_diagnostics=prior.diagnostics,source_geometry_fallback=not prior.source_certificate,source_forces_transferred=False,source_to_target_scale=task.scale))
+        cfg=task.configuration.source;load=self.task_load(qs,source_object=src);structural=free_body_span_failures(src,task.features,('P',)*len(task.features),load);patches=[SurfacePatch.plane(f.surface/task.scale,f.normal,(cfg.patch_half_size_m,)*2) for f in task.features];source_model=src.symbolic();maps=[link_reaction_map(source_model,qs,f.frame) for f in task.features];prior=source_prior(patches,load,[Capability(mu=cfg.mu,normal_max=cfg.normal_max_N) for _ in patches],group_ids=[f.id for f in task.features],reaction_maps=maps,position_radius=cfg.position_radius_m if self.refine_enabled else 0.,normal_radius=cfg.normal_radius,geometry_weight=cfg.geometry_weight,failure_policy=cfg.failure_policy,robustness_enabled=self.source_robustness,structural_failures=structural,settings=self.source_settings or SolverSettings(max_iterations=400,options={'expand':False}));transfer=scale_prior(prior,task.scale)
+        return dict(positions=transfer['positions'],normals=transfer['normals'],record=dict(synthetic_input=True,network_inference_executed=False,source_robustness_enabled=self.source_robustness,source_refinement_enabled=self.refine_enabled,source_status=prior.source_status,source_certificate=prior.source_certificate,source_rho=prior.source_rho,source_failure=prior.failure_reason,source_failure_kind=prior.failure_kind,source_diagnostics=prior.diagnostics,source_geometry_fallback=not prior.source_certificate,source_forces_transferred=False,source_to_target_scale=task.scale))
 
     def keyframe(self,k,previous=None,*,environment=(),settings=None):
         key=self.task_definition.keyframes[k];qo=key['object_q'];policy=self.task_definition.configuration.target
@@ -350,6 +367,8 @@ class FullProblem:
             from .full_static import fixed_posture_keyframe
             return fixed_posture_keyframe(self,k,previous,environment,retreat)
         same_posture_reference=self.task_definition.posture_reference_rule=='hardware_seed'
+        if previous is not None and any(s.get('posture_hints',{}).get(str(k))!=s.get('posture_hints',{}).get(str(k-1)) for s in self.specs):
+            same_posture_reference=False
         if previous is not None and self.task_definition.posture_reference_rule=='sequential_ik_branch':same_posture_reference=previous.posture_reference is not None and np.array_equal(self.branch_reference(k)[:self.system.object_q.start],previous.posture_reference)
         if same_posture_reference and previous is not None and key['phase']==previous.phase and retreat==getattr(previous,'retreat_m',.06 if previous.phase in {'released','release_leg'} else 0.) and np.array_equal(qo,previous.q[self.system.object_q]) and set(c.name for c in environment)==set(previous.environment_reactions):
             # Identical task pose, transferred prior, force mode and environment
@@ -368,7 +387,11 @@ class FullProblem:
             mode=contact_phase_mode(key['phase'],f);released=mode=='released';unload=mode=='unloaded'
             if released:goal[:3,3]+=T[:3,:3]@n*retreat
             seed=previous.q[self.system.q_slices[i]] if previous is not None else spec['q_initial']
-            if released:fit=release_ik(r,frame,goal,seed)
+            # A posture hint need not fit the unrefined anchor. The target
+            # optimization enforces the actual interface and limits.
+            hint=spec.get('posture_hints',{}).get(str(k))
+            if hint is not None and not released:fit=np.asarray(hint)
+            elif released:fit=release_ik(r,frame,goal,seed)
             elif cap.kind=='P':fit=point_pose_ik(r,frame,goal[:3,3],T[:3,:3]@n,seed)
             else:
                 try:fit=numerical_pose_ik(r,frame,goal,seed)
@@ -378,6 +401,7 @@ class FullProblem:
         seed=np.r_[initial,qo];reference=seed.copy();bounds=None
         for i,(f,spec,qs) in enumerate(zip(self.task_definition.features,self.specs,self.system.q_slices)):
             if contact_phase_mode(key['phase'],f)!='released':reference[qs]=previous.q[qs] if previous is not None and self.task_definition.posture_reference_rule=='previous_keyframe' else spec['q_initial']
+            if str(k) in spec.get('posture_hints',{}):reference[qs]=spec['posture_hints'][str(k)]
         if self.task_definition.posture_reference_rule=='sequential_ik_branch':
             reference=self.branch_reference(k);radius=self.task_definition.posture_trust_radius_rad;bounds=(reference[:self.system.object_q.start]-radius,reference[:self.system.object_q.start]+radius);seed[:self.system.object_q.start]=np.clip(seed[:self.system.object_q.start],bounds[0]+1e-6,bounds[1]-1e-6)
         target_settings=(settings or SolverSettings(tolerance=1e-7,max_iterations=800,options={'expand':False})).for_target()

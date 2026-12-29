@@ -1,0 +1,54 @@
+{
+  "contact_coordinate_midpoint": {
+    "planning_sha256": "3a69df58fd68cefdde84c102c0b6910544c5ab096d771cd84d6290288fa5ee27",
+    "objective": 2.9224516704514,
+    "cpu_including_timeouts_s": 137.99076465300004,
+    "common_work": {
+      "max_tree_error_J": 0.010102765011235526,
+      "sum_abs_tree_error_J": 0.29882817199397604,
+      "positive_contact_J": 4.975037675032336e-05,
+      "net_contact_J": -0.03740722480209886
+    },
+    "native_max_tree_error_J": 0.008857236919296074,
+    "native_positive_contact_J": 4.606288275494581e-05
+  },
+  "contact_implicit_midpoint": {
+    "planning_sha256": "848811ccc68f26162b0468203a54cc8edcaf5b3f5d3321fb015638f326e10d2e",
+    "objective": 2.9223250651060186,
+    "cpu_including_timeouts_s": 241.90494911699994,
+    "common_work": {
+      "max_tree_error_J": 4.21337530336352e-05,
+      "sum_abs_tree_error_J": 0.001410382276928292,
+      "positive_contact_J": 4.970937638149128e-05,
+      "net_contact_J": -0.03737500603338537
+    },
+    "native_max_tree_error_J": 0.0009667096867110175,
+    "native_positive_contact_J": 0.0010497993467240936
+  },
+  "contact_pmi": {
+    "planning_sha256": "8969d7f47b9e0bed597a4c43864b9211913f3ac8405a6e695dfb72e33a850b08",
+    "objective": 2.922323637541063,
+    "cpu_including_timeouts_s": 628.4543975649999,
+    "common_work": {
+      "max_tree_error_J": 0.000982644770175501,
+      "sum_abs_tree_error_J": 0.021298971315658645,
+      "positive_contact_J": 4.989097372760917e-05,
+      "net_contact_J": -0.037401736849826075
+    },
+    "native_max_tree_error_J": 2.835719778437884e-08,
+    "native_positive_contact_J": 0.0010492501788837464
+  },
+  "contact_pmi_secant": {
+    "planning_sha256": "89da8a143c731eb07e2b9c32c34eaa8caebde0a7e9f3c74b6cfc76fe97609d50",
+    "objective": 2.922323352223422,
+    "cpu_including_timeouts_s": 754.847084365,
+    "common_work": {
+      "max_tree_error_J": 2.8798857829581692e-06,
+      "sum_abs_tree_error_J": 0.00010674665782163685,
+      "positive_contact_J": 4.971412290710881e-05,
+      "net_contact_J": -0.03737473479388736
+    },
+    "native_max_tree_error_J": 2.8355684578151852e-08,
+    "native_positive_contact_J": 2.688124157624105e-07
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "control": {
+    "admittance_time_constant_s": 0.2,
+    "guard": {
+      "normal_reference_min_N": 10.0,
+      "servo": {
+        "knee_fraction": 0.9,
+        "limit_fraction": 0.98,
+        "back_calculation_s": 0.004,
+        "recovery_s": 1.0
+      }
+    }
+  },
+  "tracking_reserve": {
+    "effort_fraction": 0.1,
+    "point_min_N": 4.0,
+    "gripper_moment_Nm": 0.1
+  },
+  "max_effort_ratio": 0.507473984523321,
+  "saturated_samples": 0,
+  "limiting_joint": "rby_pad_negative_joint",
+  "peak_requested_ratio": 0.507473984523321,
+  "base_travel_m": 1.4000043213423954,
+  "max_drive_error_m": 0.00022343810627673233,
+  "wheel_odometry_error_m": 0.00023713845262562927,
+  "plan_id": "b68dfe01479fd343adabbd8568beabe4225d880d913c8dc3edf8f902c0f4dd23",
+  "case_id": "ca9a3ab3b1c437d4fc7b1a897e6b773f6cec374348f98b3f81f0bccb7b2b634d",
+  "execution_sha256": "d3a592ee5d3679e28e08f7ed5089dfe34956128ac96fc700df802731bfbec050",
+  "compiled_model_sha256": "2b260687a0adcea99b4e18c70a2c3b01a718eb45b26af315a00fa614b96feded",
+  "timestep": 0.001,
+  "engine_version": "4.0.0",
+  "scene_sha256": "644d4a349f30e7680b0e624a124abc15af4955c23b4e7941434ace1c75ecf610",
+  "actuator_modes": [
+    "torque",
+    "torque",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "position",
+    "torque",
+    "torque",
+    "torque",
+    "torque",
+    "torque",
+    "torque",
+    "torque"
+  ],
+  "point_admittance": true,
+  "admittance_time_constant_s": 0.2,
+  "initial_state_sha256": "b908ccf1050814b7c6608d1ac0e85f589fd541cb07dad10d820d457ea21b4fbc",
+  "ground_reactions_optimized": true,
+  "force_checks": [
+    {
+      "tool": "rby_gripper",
+      "maximum_force_violation_N": 0.0,
+      "maximum_moment_violation_Nm": 0.0,
+      "contact_fraction": 1.0
+    },
+    {
+      "tool": "rby_support",
+      "maximum_force_violation_N": 0.0,
+      "maximum_moment_violation_Nm": 0.0,
+      "contact_fraction": 1.0
+    },
+    {
+      "tool": "panda_support",
+      "maximum_force_violation_N": 0.0,
+      "maximum_moment_violation_Nm": 0.0,
+      "contact_fraction": 1.0
+    }
+  ],
+  "max_translation_m": 0.006779375046696653,
+  "jig_support_final_N": 19.61999999999999,
+  "passed": true
+}

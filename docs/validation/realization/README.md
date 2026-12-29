@@ -104,9 +104,9 @@ The default command below enables feedback for this demonstration. A [fresh solv
 python tools/run_mobile_carry.py --output outputs/new-carry
 ~~~
 
-## Remaining checks
+## Follow-up checks
 
-1. Compare post-step and midpoint formulations on identical endpoints before making a literal Eq. (17) claim. Publish integration defects for both.
+1. The [matched integration comparison](../integration-65/README.md) now reports post-step, midpoint and passive midpoint defects. The complete plans use a declared extension to Eq. (17).
 2. Test release profiles that preserve the physical effort limits and remove the 12 ms driver saturation. Obtain actual RB5 joint effort limits before hardware tests.
 3. Separate nodal interpolation from feedback, and normal preload from moment reserve. Repeat across held-out initial poses, material parameters and disturbances inside each certified set.
 4. Benchmark additional embodiments and alternate drive paths with fixed compute budgets before choosing a default solver across tasks.

@@ -1,0 +1,82 @@
+{
+  "executions": {
+    "pmi": {
+      "execution_sha256": "20fc979cd5aebe05889507418fedbab877bbb9adec35c053caeeb7d7b1fbf729",
+      "plan_id": "b343981f4a17cd39598fa96f51f685ab052f8458408d54933fbede27ffa336ef",
+      "samples": 30582,
+      "duration_s": 30.581,
+      "passed": true,
+      "max_closed_loop_torque_difference_Nm": 0.0,
+      "metrics": {
+        "placed_on_jig": true,
+        "jig_support_final_N": [
+          -1.0561678686801785e-15,
+          -2.1289596125511815e-15,
+          19.619999999999933
+        ],
+        "object_weight_N": 19.62,
+        "all_tools_released": true,
+        "robot_release_planned": true,
+        "final_position_error_m": 0.0006617179885062103,
+        "final_rotation_error_rad": 0.0006605751771045722
+      },
+      "contact": {
+        "edge_grip": 1.0,
+        "under_left": 1.0,
+        "under_right": 1.0
+      }
+    },
+    "pmi_eigen": {
+      "execution_sha256": "d19b70821fd29357fc7f7e3f6161eb4e2096c59a13d02db61eb57d8384d9477f",
+      "plan_id": "b343981f4a17cd39598fa96f51f685ab052f8458408d54933fbede27ffa336ef",
+      "samples": 30582,
+      "duration_s": 30.581,
+      "passed": true,
+      "max_closed_loop_torque_difference_Nm": 0.00021697942531062608,
+      "metrics": {
+        "placed_on_jig": true,
+        "jig_support_final_N": [
+          -3.48840800435635e-16,
+          -5.453825161652517e-16,
+          19.619999999999937
+        ],
+        "object_weight_N": 19.62,
+        "all_tools_released": true,
+        "robot_release_planned": true,
+        "final_position_error_m": 0.0006617814676115856,
+        "final_rotation_error_rad": 0.0006605154500078905
+      },
+      "contact": {
+        "edge_grip": 1.0,
+        "under_left": 1.0,
+        "under_right": 1.0
+      }
+    },
+    "pmi_root_eigen": {
+      "execution_sha256": "be657a07dcc6a8b4d419a0b0694c4da1377f25898151370b701214e7c19fb813",
+      "plan_id": "b343981f4a17cd39598fa96f51f685ab052f8458408d54933fbede27ffa336ef",
+      "samples": 30582,
+      "duration_s": 30.581,
+      "passed": true,
+      "max_closed_loop_torque_difference_Nm": 0.016185883142561863,
+      "metrics": {
+        "placed_on_jig": true,
+        "jig_support_final_N": [
+          3.3491984364954577e-16,
+          7.433449305308657e-16,
+          19.61999999999994
+        ],
+        "object_weight_N": 19.62,
+        "all_tools_released": true,
+        "robot_release_planned": true,
+        "final_position_error_m": 0.0006621143447950534,
+        "final_rotation_error_rad": 0.0006591580747581277
+      },
+      "contact": {
+        "edge_grip": 1.0,
+        "under_left": 1.0,
+        "under_right": 1.0
+      }
+    }
+  }
+}

@@ -57,6 +57,9 @@ def test_lift_reserves_do_not_change_physical_limits_or_departing_contact():
     p.config['tracking_reserve']['gripper_moment_Nm']=1.
     with pytest.raises(ValueError,match='moment reserve'):
         lift_contacts(p,2,6)
+    p.config['tracking_reserve'] = dict(point_min_N=20.)
+    with pytest.raises(ValueError, match='Point force reserve'):
+        lift_contacts(p,2,6)
 
 
 def test_mixed_lift_qdldl_recovery_preserves_contact_gates(tmp_path):

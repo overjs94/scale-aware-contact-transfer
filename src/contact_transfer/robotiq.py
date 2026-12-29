@@ -205,17 +205,51 @@ def run_native_clamp(assets,output):
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n');(out/'control.json').write_text(json.dumps(records,separators=(',',':')));np.savez_compressed(out/'recording.npz',time=np.array([r['time'] for r in records]),q=np.array(Q),object_pose=np.array(poses),joint_names=np.array(robot.joint_names));return report
 
 
+def release_duration(seconds):
+    value = float(seconds)
+    if not np.isfinite(value) or value < 0:
+        raise ValueError('release_duration_s must be finite and nonnegative')
+    return value
+
+
+class JawRelease:
+    """Interpolate the coupled tendon command, never the measured jaw state."""
+    def __init__(self, duration_s):
+        self.duration_s = release_duration(duration_s)
+        self.reset()
+
+    def reset(self):
+        self.start = None
+        self.elapsed = 0.
+
+    def step(self, current_command, dt):
+        if not np.isfinite(dt) or dt <= 0:
+            raise ValueError('Expected a positive finite servo period')
+        if self.duration_s == 0:
+            return 0.
+        if self.start is None:
+            self.start = float(current_command)
+        self.elapsed = min(self.duration_s, self.elapsed + dt)
+        u = 1. - self.elapsed / self.duration_s
+        return self.start * u**3 * (10. - 15.*u + 6.*u*u)
+
+
 class RobotiqForceServo:
     """Native parallel-mode gain + virtual PMI force admittance for firmware PD.
 
     Returns a single driver position, distributed through the native coupled
     transmission. Passive mechanism joints never receive control commands.
     """
-    def __init__(self,profile,assets='.cache/robotiq_2f85'):
+    def __init__(self,profile,assets='.cache/robotiq_2f85',*,release_duration_s=0.):
+        self.release = JawRelease(release_duration_s)
         import mujoco as mj
         self.mj=mj;root=ET.parse(Path(assets)/'2f85.xml').getroot();root.find('compiler').set('meshdir',str((Path(assets)/'assets').resolve()));root.find('option').set('jacobian','dense');self.model=mj.MjModel.from_xml_string(ET.tostring(root,encoding='unicode'));self.data=mj.MjData(self.model);self.profile=profile;self.names=[mj.mj_id2name(self.model,mj.mjtObj.mjOBJ_JOINT,j) for j in range(self.model.njnt)];self.direction=np.array([profile['drivers'].get(n,0.) for n in self.names]);self.theta=sum(profile['drivers'][n]*profile['hold'][n] for n in profile['drivers']);self.virtual_velocity=np.zeros(1);self.last={}
     def command(self,position,velocity,normal_forces,desired_force,dt,attached=True):
         from .pmi import passive_midpoint_step
         d,m=self.data,self.model;d.qpos[:]=[position[n] for n in self.names];d.qvel[:]=[velocity[n] for n in self.names];self.mj.mj_forward(m,d)
-        if not attached:self.theta=0.;self.virtual_velocity[:]=0;return self.theta
+        if not attached:
+            self.virtual_velocity.fill(0.)
+            self.theta = self.release.step(self.theta, dt)
+            return self.theta
+        self.release.reset()
         _,derivative=transmission(m,d,self.direction);port=max(0.,-derivative)*(desired_force-max(normal_forces));_,self.virtual_velocity,balance=passive_midpoint_step([0.],self.virtual_velocity,[port],dt,mass=self.profile['settings']['force_admittance_virtual_inertia'],damping=self.profile['settings']['force_admittance_virtual_damping']);self.theta+=dt*float(balance['midpoint_velocity'][0]);self.theta=float(np.clip(self.theta,0.,min(m.jnt_range[[self.names.index(n) for n in self.profile['drivers']],1])));self.last=dict(force_target_N=desired_force,virtual_pmi_energy_residual=balance['balance_residual']);return self.theta

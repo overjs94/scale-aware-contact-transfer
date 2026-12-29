@@ -21,6 +21,26 @@ def _new_ddp(settings):
     return ImplicitDDP(batch_readout=True,verbose=settings.verbose)
 
 
+def _new_ddp_prox(settings):
+    from .proximal_riccati import ProximalRiccati
+    return ProximalRiccati(batch_readout=True, verbose=settings.verbose)
+
+
+def _new_ddp_merit(settings):
+    from .proximal_riccati import MeritRiccati
+    return MeritRiccati(batch_readout=True, verbose=settings.verbose)
+
+
+def _new_ddp_cost(settings):
+    from .implicit_ddp import ImplicitDDP
+    return ImplicitDDP(batch_readout=True,verbose=settings.verbose,cost_curvature=True)
+
+
+def _new_ddp_refresh(settings):
+    from .implicit_ddp import ImplicitDDP
+    return ImplicitDDP(batch_readout=True,verbose=settings.verbose,reuse_curvature=True)
+
+
 def _new_ddp_cse(settings):
     from .implicit_ddp import ImplicitDDP
     return ImplicitDDP(batch_readout=True, verbose=settings.verbose, common_subexpressions=True)
@@ -51,11 +71,15 @@ def _new_ldl(settings):
     return InertiaNewton(batch_readout=True, verbose=settings.verbose)
 
 
-INTERVAL_FACTORIES = {'ci-ddp': _new_ddp, 'ci-ddp-cse': _new_ddp_cse,
+INTERVAL_FACTORIES = {'ci-ddp': _new_ddp, 'ci-ddp-prox': _new_ddp_prox,
+                      'ci-ddp-merit': _new_ddp_merit, 'ci-ddp-cost': _new_ddp_cost,
+                      'ci-ddp-refresh': _new_ddp_refresh, 'ci-ddp-cse': _new_ddp_cse,
                       'ci-ddp-aligator': _new_aligator, 'sparse-kkt': _new_sparse,
                       'pdip-qdldl': _new_ldl,
                       'ci-ddp-sx': _new_ddp_sx, 'fatrop-ocp': _new_fatrop_ocp}
 INTERVAL_BACKENDS = ('inherit', *INTERVAL_FACTORIES, *NLP_BACKENDS)
+STAGEWISE_BACKENDS = ('ipopt', 'ci-ddp', 'ci-ddp-prox', 'ci-ddp-merit', 'ci-ddp-refresh', 'sparse-kkt')
+INTERVAL_DERIVATIVES = ('global', 'stagewise', 'implicit-sx')
 INTERVAL_POLICIES = ('auto', 'transcribe', 'compact')
 
 
@@ -92,8 +116,25 @@ class SolverSettings:
     target_profile: str = 'base'
     interval_backend: str = 'inherit'
     interval_policy: str = 'auto'
+    interval_derivatives: str = 'global'
+    pmi_work_form: str = 'direct'
+    pmi_integration_scale: float = 1.
+    pmi_tight_work: bool = False
+    pmi_analytic_work: bool = False
+    ipopt_predictor_iterations: int = 0
+    pmi_restoration_profile: str = "default"
 
     def __post_init__(self):
+        if self.pmi_restoration_profile not in ('default','low','mu-based','regularized'):
+            raise ValueError('Unknown arm restoration barrier profile')
+        if type(self.ipopt_predictor_iterations) is not int or self.ipopt_predictor_iterations < 0:
+            raise ValueError('Nonnegative IPOPT predictor iteration count required')
+        if not np.isfinite(self.pmi_integration_scale) or self.pmi_integration_scale <= 0:
+            raise ValueError('Positive finite PMI integration scale required')
+        if self.pmi_work_form not in ('direct', 'bounded', 'bounded-projection'):
+            raise ValueError('Unknown PMI work formulation')
+        if self.interval_derivatives not in INTERVAL_DERIVATIVES:
+            raise ValueError(f'Expected interval derivatives in {INTERVAL_DERIVATIVES}')
         if self.interval_backend not in INTERVAL_BACKENDS:
             raise ValueError(f'interval_backend must be one of {INTERVAL_BACKENDS}')
         if self.interval_policy not in INTERVAL_POLICIES:
